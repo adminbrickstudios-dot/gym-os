@@ -120,7 +120,7 @@ try {
   if (c.errores.length) falla(`celular: ${c.errores.join(" | ")}`);
   await c.context().close();
 } catch (e) {
-  falla(`el recorrido se cortó: ${e.message.split("\n")[0]}`);
+  falla(`el recorrido se cortó: ${e.message.split("\n").slice(0, 4).join(" | ")}`);
 } finally {
   await b.close();
 }
