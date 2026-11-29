@@ -47,4 +47,31 @@ describe("Pase 2.0 · organización: el menú en bloques", () => {
     expect(menu.find((b) => b.clave === "entrada")?.ruta).toBe("/panel/entrada");
     expect(menu.find((b) => b.clave === "socios")?.rutas).toContain("/panel/retencion");
   });
+
+  // 29/11: el profe tocaba "Para hacer hoy" y la recepción "Sala" y les abría una pestaña que su rol no ve ("No tenés acceso").
+  it("cada rol: cada entrada del menú y de la barra abre en una pestaña que ese rol ve", () => {
+    for (const rol of ["dueno", "encargado", "recepcion", "profe"] as const) {
+      const sec = seccionesPara(rol, []);
+      const bloques = bloquesPara(sec);
+      const abre = (ruta: string, clave: string) => {
+        const b = bloques.find((x) => x.clave === clave)!;
+        const pedida = new URL(ruta, "http://x").searchParams.get("pestana");
+        const seccion = b.pestanas.length === 1 ? b.pestanas[0].seccion : (pedida ?? b.pestanas[0].seccion);
+        expect(b.visibles.map((p) => p.seccion), `${rol} · ${clave} abre ${seccion}`).toContain(seccion);
+      };
+      for (const m of menuBloques(sec)) abre(m.ruta, m.clave);
+      for (const x of barraCelular(sec).filter((y) => y.clave !== "inicio")) abre(x.ruta, x.clave);
+    }
+    const ruta = (rol: "profe" | "recepcion", clave: string) => menuBloques(seccionesPara(rol, [])).find((b) => b.clave === clave)?.ruta;
+    expect(ruta("profe", "hoy")).toBe("/panel/bloque/hoy?pestana=tareas");
+    expect(ruta("recepcion", "sala")).toBe("/panel/bloque/sala?pestana=maquinas");
+    // El dueño sigue abriendo cada bloque en su primera pestaña, sin ?pestana=.
+    expect(ruta("recepcion" as never, "hoy")).toBe("/panel/bloque/hoy");
+  });
+
+  it("la lista de Para hacer hoy no se muestra a quien la base no se la da (el profe)", () => {
+    const hoy = (rol: "dueno" | "encargado" | "recepcion" | "profe") => bloquesPara(seccionesPara(rol, [])).find((b) => b.clave === "hoy")?.visibles.map((p) => p.seccion);
+    for (const rol of ["dueno", "encargado", "recepcion"] as const) expect(hoy(rol)?.[0]).toBe("hoy");
+    expect(hoy("profe")).not.toContain("hoy");
+  });
 });

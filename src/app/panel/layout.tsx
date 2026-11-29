@@ -22,7 +22,7 @@ import type { PanelGimnasio } from "@/lib/panel/servidor";
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
 function menuOrganizacion(panel: PanelGimnasio) {
   const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas);
-  const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
+  const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, primera: b.pestanas[0].seccion, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
   return { bloques: menuBloques(secciones), barra: barraCelular(secciones), pestanas };
 }
 import { sedeActiva } from "@/lib/panel/sede";
