@@ -17,7 +17,6 @@ import { RegistrarSesion } from "@/components/panel/RegistrarSesion";
 import { CONFIG_ENTRADA_POR_DEFECTO } from "./entrada/config";
 import { rutaDisponible, seccionesPara } from "@/lib/panel/secciones";
 import { barraCelular, bloquesPara, menuBloques } from "@/lib/panel/organizacion";
-import { PestanasDelPanel } from "@/components/panel/organizacion/TituloPestana";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
@@ -122,8 +121,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
         <FranjaMantenimiento />
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <AyudaPantalla ambito="panel" rol={panel.yo.rol} inicial={ayudas} />}
-        {/* 29/11: dentro de un bloque, el título de cada pantalla es el de su pestaña (TituloPestana, en Encabezado). */}
-        <PestanasDelPanel bloques={organizacion?.pestanas ?? []}>{children}</PestanasDelPanel>
+        {children}
         {conWhatsappAyuda && <AyudaBrik whatsapp={contactoAyuda?.whatsapp ?? null} gimnasio={panel.gimnasio.nombre} nombre={panel.yo.nombre} rol={panel.yo.rol} conFormulario={pideAyuda} />}
       </Marco>
     </>

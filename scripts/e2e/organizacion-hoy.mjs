@@ -115,8 +115,8 @@ try {
     const filtrosVisibles = await c.locator("[data-filtro-estados]:visible").count();
     chequear(filtrosVisibles === 0 && await c.locator("[data-abrir-filtros]").isVisible(), "celular: los filtros de Socios no ocupan renglones; hay un botón Filtrar", "celular: los filtros de Socios siguen arriba de la lista");
     await c.locator("[data-abrir-filtros]").click();
-    await c.locator('[data-hoja-filtros="abierta"] [data-filtro-estados]').waitFor({ timeout: 5000 }).then(() => ok("celular: Filtrar abre la hoja con los filtros"), () => chequear(false, "", "celular: Filtrar no abrió la hoja"));
-    await c.locator('[data-hoja-filtros="abierta"] [data-filtro-estados] a[data-estado]').first().click();
+    await c.locator('[data-hoja-filtros] [data-filtro-estados]:visible').waitFor({ timeout: 5000 }).then(() => ok("celular: Filtrar abre la hoja con los filtros"), () => chequear(false, "", "celular: Filtrar no abrió la hoja"));
+    await c.locator('[data-hoja-filtros] [data-filtro-estados] a[data-estado]:visible').first().click();
     await c.waitForURL(/estado=/, { timeout: 30000 }).then(() => ok("celular: tocar un filtro en la hoja filtra la lista"), () => chequear(false, "", `celular: el filtro de la hoja no filtró (${c.url()})`));
     await c.context().close();
   }
