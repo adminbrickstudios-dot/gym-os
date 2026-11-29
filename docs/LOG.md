@@ -1,3 +1,42 @@
+## 2026-11-28 · Publicar Pase 2.0, arreglar lo roto y la lista de mejoras (rama `dia/2026-11-28`)
+
+**QUÉ HICE**
+- **Vercel: no lo pude tocar.** La CLI de esta compu y el conector de Vercel entran con la cuenta `bolterusr` (un solo equipo, "bolterusr's projects"), que no tiene el proyecto de Pase; Actions no tiene `VERCEL_TOKEN` (solo `SUPABASE_DB_URL`). No se pudo ver la conexión con GitHub, ni reconectar, ni deployar desde un worktree limpio. Producción sigue en `2a1639c` (/api/salud en pasegym.com y templegymsalta.com, 16:07 y 16:10 UTC). Después del merge de hoy, `5f56b5df` tampoco tiene ningún estado de Vercel (0 checks, 0 deployments en GitHub): sigue cortado.
+- **Migraciones aplicadas** (Mateo autorizó SIN COPIA para estas dos): base-de-datos.yml, rama `dia/2026-11-26-pase2`, `aplicar` (run 46163475095): pre-vuelo OK, `20261126120000_direccion_organizacion` y `20261126130000_socios_ficha_organizacion` aplicadas, chequeos contra la base real "Todo en verde". `tipos` (run 46163597466) dejó diff (los tipos de `historia_socio`, `numeros_fila_socio` y `organizacion` en la marca): commit `aee314e4` en la rama; typecheck limpio. Producción (código viejo) siguió en 200 con /api/salud ok después de aplicar.
+- **PR #50 mergeado** a main: `5f56b5df`. Se vuelve a `58de2cc3`. **No está publicado** (Vercel). Las migraciones son aditivas: el código de producción (`2a1639c`) y el de `58de2cc3` andan con ellas.
+- **Interesados con el menú viejo (llave apagada):** no se pudo mirar en producción con sesión (sin cuenta de Vercel ni de Supabase de Pase, sin navegador conectado, y no se escriben contraseñas). Local, con `next start` y la llave apagada, dueña y recepción, compu y celular: menú, pestaña, /panel/prospectos, base lenta y un caso nuevo (todo viaje al servidor demorado 1,5 s, Menú → Socios y tocar Interesados en cuanto aparece la pestaña): 16/16 **con el arreglo y también con el `MemoriaLista` de producción** (se armó el build con el archivo de `58de2cc3`). Con la llave apagada las pestañas de Socios están en la misma página que la lista (sin Suspense entre las dos): la carrera de ayer no se da. El paso nuevo queda en `interesados-menu.mjs`. **No encontré la causa**: lo que queda depende de los datos de Temple o de producción, que no puedo ver.
+- **Las 4 e2e que fallaban también en main: las 4 eran de la prueba, no del sistema** (commit `61f58629`):
+  - `semaforo-pantallas` (`semaforo=undefined`): `n-nuevas` borra todas las llaves del demo (`delete from funciones_nuevas_gimnasio`) y no las devolvía; los recorridos siguientes veían el demo sin `pista_semaforo` (y sin `pase_2_organizacion`: por eso la tanda completa con la llave prendida no servía, LOG 27/11). `n-nuevas` ahora las guarda al empezar y las devuelve al final. Sola, `semaforo-pantallas` 29/29.
+  - `vd-61` (registro "sin pasos"): esperaba siempre 4 pasos; desde D83 "Cómo pagás" aparece solo al elegir un plan (`FormAlta.tsx`). La prueba ahora mira los dos casos. 60/60.
+  - `pulido-roto` ("Renovando tu QR…"): el QR vale por ventanas de 30 s (`mi_qr`, `ventana_qr`); si la app abre al final de una, arranca vencido y se renueva a los 5 s (`MINIMO_MS`, a propósito desde `d9f3cdbb`). La prueba leía en el instante; ahora espera la condición. Reproducido local (1 de 2 corridas rojas), después 18/18.
+  - `vd-28` (clic en Cobrar desde la ficha, agotado): sola pasa 12/12 local; en la tanda corre después de `n-nuevas`. En Actions falla también sola a veces, en Cobrar desde la ficha (run 46178869585: 1 de 5 pasos rojo) y otras pasa 12/12 (run 46275872467); local pasa siempre. No encontré la causa: el error ahora dice qué locator esperaba (commit `20263997`). Toca el cobro: no se tocó el sistema; queda apartada con este motivo.
+- **Pantallas en Actions** (rama `dia/2026-11-28`, llave apagada, tanda completa, run 46167167774): barrido 248/248; `pulido-roto`, `semaforo-pantallas`, `vd-61`, `n-nuevas` e `interesados-menu` en verde. Rojas: `flujo-cierre` ("aparece el pago online con el cobro online apagado"), `vd-13` ("después de cobrar, la persona sigue en la lista"), `vd-58` (PT sin horarios cargados), `velocidad-a` ("no hay ingreso en la base") y `vd-28`. Las cuatro primeras pasan solas (run 46178869585): dependen del orden de la tanda (un recorrido anterior deja estado; `flujo-cierre` probablemente por MercadoPago conectado en el demo por `n-nuevas`, sin verificar). **"Pantallas (e2e y barrido)" no quedó verde.**
+- **Lista de mejoras**: en `docs/base/PASE-1.0.md` § 7 de "Para Pase 2.0". 174 pantallas (4 roles × compu y celular + públicas) en el [demo] LOCAL con la llave prendida y `next start`, más lo público de producción.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- Con la llave prendida, el profe toca "Para hacer hoy" y la recepción toca "Sala" y ven "No tenés acceso a esta pantalla": el bloque abre en su primera pestaña sin mirar el rol. Solo pasa con la llave (Temple la tiene apagada). Toca qué ve cada rol: no lo toqué. Está en la lista de mejoras.
+- `vercel` CLI 59.16 (hay 68).
+- Producción: no hay ningún [demo] con dirección propia que responda (`demo-mateo.pasegym.com` y `/g/demo-mateo` dan 404); la acción `estado` no lista direcciones de los demo.
+
+**QUÉ CORRÉS VOS**
+1. Vercel (cuenta donde está Pase) → proyecto → Settings → Git: conectar `adminbrickstudios-dot/gym-os`, rama de producción `main`. Si GitHub no deja: GitHub → Settings → Applications → Vercel → darle acceso al repo.
+2. Deployments → Redeploy de `main` (`5f56b5df` o el merge de `dia/2026-11-28`). Las migraciones ya están aplicadas.
+3. /api/salud en pasegym.com y templegymsalta.com con el commit nuevo. En los 5 minutos: Temple con la llave apagada (/panel, Menú → Socios → Interesados, /hacete-socio, /app en 200 y el menú de siempre) y un [demo] con la llave prendida (menú en bloques, pestañas, ver sin entrar, ficha, Interesados).
+- Se vuelve a: `2a1639ca` (lo que está hoy en producción) o `58de2cc3` (main antes del PR #50).
+
+**QUÉ CONFIGURÁS VOS**
+- Vercel conectado a GitHub (arriba). Si querés que el agente deploye: un `VERCEL_TOKEN` en Actions o la CLI de esta compu logueada en la cuenta de Pase.
+- `COPIA_CLAVE` en Actions (las copias siguen fallando).
+
+**SIN ARREGLAR**
+- Interesados en el menú viejo en producción: sin reproducir (arriba).
+- El bloque que abre en una pestaña prohibida para el rol (toca qué ve cada rol).
+
+**LO QUE NO PUDE VERIFICAR**
+- Nada de esto está publicado: producción sigue en `2a1639c` (mirado otra vez el 29/11 a las 11:58: pasegym.com y templegymsalta.com). La sesión quedó parada la noche del 28 y siguió el 29.
+- No miré producción con sesión, ni como dueña, recepción, profe o socio: la lista de mejoras es del demo local con `next start` (mismo código, otra base y otra red).
+- Los 5 minutos mirando producción después del deploy: no hubo deploy.
+
 ## 2026-11-27 · Pase 2.0 · organización: Interesados, el tope de JS y el cierre de las Partes 3 a 6 (rama `dia/2026-11-26-pase2`, PR a main sin mergear)
 
 **QUÉ HICE**
