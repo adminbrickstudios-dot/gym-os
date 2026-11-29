@@ -12,6 +12,7 @@ import { estiloTipografia } from "@/lib/landing-estilo";
 import { Icono } from "@/components/ui/Icono";
 import { NOMBRE_PRODUCTO } from "@/lib/producto";
 import { Barra, Banco, Cronometro, Kettlebell, LineaPista, Mancuerna, Soga } from "@/components/ilustraciones/Gimnasio";
+import { precioDesde } from "@/lib/landing-precio";
 import { AvisoCierres, ClasesSemana, EstadoAhora, Logo, TarjetaPlan, type SesionLanding } from "./Landing";
 
 /** En qué es fuerte: las actividades que cargó el dueño (hasta 4). Sin actividades, nada. */
@@ -22,11 +23,6 @@ export function fuertesDe(landing: LandingPublicada): string[] {
 }
 
 /** El precio más bajo que se puede mostrar ("desde $X"), solo si el dueño muestra precios. */
-export function precioDesde(landing: LandingPublicada): number | null {
-  if (!landing.mostrar_precios) return null;
-  const precios = landing.planes.map((p) => (p.precio == null ? NaN : Number(p.precio))).filter((n) => Number.isFinite(n) && n > 0);
-  return precios.length ? Math.min(...precios) : null;
-}
 
 function Titulo({ id, children, dibujo }: { id: string; children: string; dibujo?: React.ReactNode }) {
   return (

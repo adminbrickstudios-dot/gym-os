@@ -31,6 +31,8 @@ import { Hace } from "@/components/ui/Hace";
 import { venceDe } from "@/lib/puerta";
 import { headers } from "next/headers";
 import { PlataEnJuego, VolvieronMes, type PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
+import { faltasDePagina, type FaltaPagina } from "@/lib/panel/faltas-pagina";
+import { traerAgenda, traerLanding } from "@/lib/landing";
 
 // VD-12b: lo que hay para hacer hoy, calculado por la base (nada se guarda).
 type ParaHacer = { clave: string; emoji: string; texto: string; cantidad: number; href: string };
@@ -146,6 +148,11 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
     const g = { p_gimnasio_id: panel.gimnasio.id };
     // Pase 2.0 · organización (26/11): con la llave, "Plata en juego hoy" y "Volvieron este mes", en el mismo viaje (la llave viene con la dirección).
     const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" && rol !== "profe";
+    // 29/11 (con la llave): al dueño, lo que le falta a su página (dirección, horario, WhatsApp). Página y agenda salen del caché, en paralelo.
+    const hostPagina = rol === "dueno" && organizacion ? (await headers()).get("x-gimnasio-host") : null;
+    const faltasP = hostPagina
+      ? Promise.all([traerLanding(hostPagina).catch(() => null), traerAgenda(hostPagina).catch(() => null)]).then(([l, a]) => faltasDePagina(l, a))
+      : Promise.resolve([] as FaltaPagina[]);
     const [datos, numerosElegidos, pasos, cumples, pedidosPausa, dejados, invitados, anular, stock, productos, alertasCaja, olvidadas, pedidosBaja, novedadesGymOSTodas, tareas, paraHacer, entradasVivo, fichaje, maquinasFuera, lockersVencen, datosEjemplo, seguridad, extraSemaforo, plataEnJuego, volvieron] = await rpcLote(
       lectura<Inicio>("panel_inicio", g),
       // VD-12: los 4 números elegidos, en un solo viaje (el profe conserva los suyos de panel_inicio).
@@ -191,7 +198,8 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       organizacion ? lectura<PlataEnJuegoDatos | null>("plata_en_juego", g, true) : fijo<PlataEnJuegoDatos | null>(null),
       organizacion ? lectura<{ cantidad: number } | null>("volvieron_mes", g, true) : fijo<{ cantidad: number } | null>(null),
     );
-    const plata = <PlataEnJuego datos={plataEnJuego} />;
+    const faltas = await faltasP;
+    const plata = <>{faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}<PlataEnJuego datos={plataEnJuego} /></>;
     const volvieronEsteMes = organizacion ? <VolvieronMes cantidad={volvieron?.cantidad ?? null} /> : null;
     const novedadesGymOS = novedadesGymOSTodas ?? [];
     // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
@@ -581,4 +589,17 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       </>
     );
   });
+}
+
+/** 29/11: "A tu página le falta …", con un botón a donde se completa cada cosa. */
+function PaginaIncompleta({ faltas }: { faltas: FaltaPagina[] }) {
+  const lista = faltas.map((f) => f.texto);
+  const frase = lista.length === 1 ? lista[0] : `${lista.slice(0, -1).join(", ")} y ${lista.at(-1)}`;
+  return (
+    <section className="tarjeta p-4 mb-4 flex flex-wrap items-center gap-3" aria-label="A tu página le falta" data-pagina-incompleta={faltas.map((f) => f.clave).join(" ")}>
+      <span className="flex-1 min-w-56"><strong>A tu página le falta {frase}.</strong>
+        <span className="block texto-suave text-sm">Sin eso, quien la ve no sabe dónde quedás, cuándo abrís o cómo escribirte.</span></span>
+      {faltas.map((f) => <Link key={f.clave} href={f.href} className="boton" data-completar={f.clave}>Completar {f.texto.replace(/^(la|el) /, "")}</Link>)}
+    </section>
+  );
 }

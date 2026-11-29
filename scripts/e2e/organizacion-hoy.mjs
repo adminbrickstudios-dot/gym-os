@@ -120,6 +120,17 @@ try {
   const hay = await so.locator("[data-hay-mucha-gente]").count();
   chequear(LLAVE ? hay === 1 : hay === 0, LLAVE ? "app: ¿Hay mucha gente? con la hora de ahora marcada" : "llave apagada: la app sin ¿Hay mucha gente?", LLAVE ? "app: falta ¿Hay mucha gente?" : "llave apagada: apareció ¿Hay mucha gente?");
   if (LLAVE) await capturar(so, "org-celu-app-socio", true);
+  // 29/11 · Mi plan: su precio y cuándo le toca pagar (de la base), solo con la llave.
+  await so.goto(`${G}/app/plan`, { waitUntil: "load", timeout: 90000 });
+  await so.locator("[data-plan-socio]").waitFor({ timeout: 30000 });
+  const ahora = await so.locator("[data-mi-plan-ahora]").count();
+  const tienePlan = /Ahora estás en/.test(await so.locator("[data-plan-socio]").innerText());
+  if (LLAVE && !tienePlan) ok("Mi plan: este socio no tiene plan mensual (no hay precio que mostrar)");
+  else if (LLAVE) {
+    const precio = await so.locator("[data-mi-plan-precio]").innerText().catch(() => "");
+    const paga = await so.locator("[data-mi-plan-paga]").innerText().catch(() => "");
+    chequear(ahora === 1 && /\$/.test(precio) && paga.length > 0, `Mi plan: ${precio} · ${paga}`, `Mi plan sin precio o sin cuándo paga (${precio} | ${paga})`);
+  } else chequear(ahora === 0, "llave apagada: Mi plan como siempre", "llave apagada: Mi plan muestra lo nuevo");
   await so.context().close();
 } finally {
   await b.close();
