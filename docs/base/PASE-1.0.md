@@ -174,3 +174,39 @@ Entradas sin internet (N9), débito automático (N1), resumen de la noche (N3), 
 - **`ent-6` (QR de la tablet en la puerta) apartado de la cadena e2e por intermitente:** pasó 2 de 4 corridas con la app compilada; cuando falla, el socio ve "entró" en su app (la entrada se registra) pero el cartel "¡Pasá, …!" de la tablet no aparece en 30 s (la tablet pregunta cada 1,5 s con una acción del servidor, `Kiosco.tsx`). Hay que encontrar por qué una de dos veces no lo ve y volver a meterlo en la cadena.
 - **La lista de clases para probar de la página solo muestra clases que ya existen** (`clases_para_probar` lee `public.clases`, y las clases de cada día se crean al abrirlo, `materializar_dia`): en un gimnasio donde nadie abrió los próximos días, el formulario "Probá una clase" no ofrece clase y queda el pedido de siempre (no se rompe, pero ofrece menos). Arreglo de Pase 2.0: crear los próximos 7 días desde la grilla al consultar (la función de lectura es `stable`: hay que hacerlo en una escritura aparte). Los recorridos `vd-51` y `com-12` ya crean los días ellos mismos (eran los que fallaban según el orden de las tandas).
 - **Recorridos que dependían del orden de la cadena** (corrían bien en serie y fallaban al arrancar una tanda con la base nueva): `vd-51`, `com-12` y `soc-14`; ya son deterministas. Si aparece otro así, el patrón es el mismo.
+
+### 7. Mejoras vistas el 28/11 con la llave `pase_2_organizacion` prendida (solo mirado, sin tocar código)
+
+Recorrido de cada pantalla del menú y de sus pestañas como dueña, recepción, profe y socio, en compu (1440) y celular (390), más la página
+pública y /hacete-socio: 174 pantallas, ninguna rota, sin errores de consola ni desborde. **En el [demo] LOCAL con `next start`**: en
+producción no hay sesión posible (la cuenta de Vercel y el Supabase de Pase no están en esta compu, y Actions solo tiene `SUPABASE_DB_URL`).
+De producción se miró lo público: pasegym.com, templegymsalta.com y su /hacete-socio. Tamaño: **G** grande, **M** mediana, **C** chica.
+
+- **Roto**
+  - **M** · El bloque abre en una pestaña que el rol no puede ver: el profe toca "Para hacer hoy" y la recepción toca "Sala", y los dos ven
+    "No tenés acceso a esta pantalla" (el proxy elige `bloque.pestanas[0]` sin mirar el rol). Mejora: abrir la primera pestaña que el rol
+    puede ver, y no mostrar el bloque si no puede ver ninguna. Toca qué pantallas ve cada rol: decide Mateo.
+- **Confunde**
+  - **M** · Doble fila de pestañas: en Socios, las del bloque ("Todos / Dejaron de venir / Interesados") y abajo las de la pantalla
+    ("Socios / Interesados (2 nuevos)"). Interesados dentro de "Para hacer hoy" muestra el título "Socios" con sus pestañas de Socios.
+    Mejora: con la llave, la pantalla no dibuja sus pestañas propias y toma el título de la pestaña del bloque.
+  - **C** · Títulos que no son la pestaña: Tareas dice "Para hacer hoy"; "Marca y reglas" dice "Configuración"; el bloque Sueldos abre en
+    "Horas del equipo"; Extras abre en "Personal trainer". Mejora: el título es el de la pestaña.
+  - **C** · Para hacer hoy repite el plan en cada fila ("Plan Full Plan Full $25.000"). Mejora: una vez.
+  - **C** · Retención arranca con "Al día ↓ 45 contra hace 4 semanas 199": el número grande y la flecha se leen al revés. Mejora: "199 al
+    día (45 menos que hace 4 semanas)".
+  - **C** · /hacete-socio (producción, Temple): el DNI de ejemplo "12345678" se ve grande como si estuviera escrito; la casilla del
+    reglamento es chica para el dedo (menos de 44 px); el aviso legal dice "templegym" en minúscula y "politica" sin tilde.
+- **Sobra**
+  - **M** · Para hacer hoy en el celular mide 13.400 px (55 filas con dos botones cada una). Mejora: de a 10 por grupo con "ver más".
+  - **C** · Socios en el celular mide 10.300 px y los filtros ocupan tres renglones antes de la lista. Mejora: filtros en una hoja.
+- **Falta**
+  - **M** · La página de Temple no dice dónde está, ni el horario, ni WhatsApp (el demo sí los tiene: falta cargarlos, son datos de Temple).
+    Mejora: en Configuración → Página, avisar "te falta dirección, horario y WhatsApp" antes de publicar.
+  - **C** · "Planes desde $11.000" toma el pase diario: parece barato y no es el mensual. Mejora: "desde" cuenta solo los planes por mes.
+  - **C** · Mi plan (socio) lista los otros planes pero no el precio del suyo ni cuándo le toca pagar.
+- **Lento** (local, `next start`, primera carga de cada pantalla)
+  - **M** · Retención 4,0 s en la compu, Para hacer hoy 3,4 s, Vencen hoy 2,8 s, Clases 2,7 s, Resultado 2,6 s; el resto entre 0,7 y 2 s.
+    Mejora: medir sus viajes a la base (no se midieron hoy), llevarlas a un viaje cada una si hacen más, y sumarlas a `topes-viajes.json`.
+  - **C** · Mi QR puede abrir "Renovando tu QR…" hasta 5 s si la app abre al final de su ventana de 30 s (`MINIMO_MS`). Mejora: pedir el
+    código de la ventana siguiente cuando quedan menos de 3 s, en el servidor.
