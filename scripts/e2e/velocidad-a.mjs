@@ -57,10 +57,10 @@ try {
 
   // 3. Ingreso optimista.
   const { rows: [s] } = await db.query(`
-    select s.id, s.nombre || ' ' || s.apellido as nombre, s.numero from public.socios s
+    select s.id, s.nombre || ' ' || s.apellido as nombre, s.numero, s.dni from public.socios s
      where s.gimnasio_id = $1 and s.dado_de_baja_en is null and s.numero >= 10 and s.cubierto_hasta > now() + interval '10 days'
        -- 29/11: ni los testigos (otras pruebas los congelan o les dan pases: en la tanda salía "Testigo Congelada Con Pase") ni un congelado.
-       and s.nombre not like 'Testigo%' and (privado.calcular_acceso(s.id, now(), null)).color = 'verde'
+       and s.dni is not null and s.nombre not like 'Testigo%' and (privado.calcular_acceso(s.id, now(), null)).color = 'verde'
      order by s.numero limit 1`, [gim]);
   if (!s) throw new Error("no hay un socio al día en el demo");
   await r.goto(`${G}/panel/entrada`);
@@ -76,7 +76,8 @@ try {
     }
     return ruta.continue();
   });
-  await campo.fill(String(s.numero));   // de 2 cifras o más: con una sola la búsqueda de Entrada no arranca
+  // 29/11: por DNI (único). Por número, "12" también encuentra al 120 o al 1200 y Enter entraba a otro (en la base no quedaba el de la prueba).
+  await campo.fill(String(s.dni));
   await r.waitForTimeout(400);
   await campo.press("Enter");
   await r.locator("[data-veredicto], [data-color]").first().waitFor({ timeout: 30000 }).catch(() => {});
@@ -98,7 +99,7 @@ try {
   await r.reload();
   await campo.waitFor({ timeout: 30000 });
   frenar = false; cortar = false;
-  await campo.fill(String(s.numero)); await r.waitForTimeout(400); await campo.press("Enter");
+  await campo.fill(String(s.dni)); await r.waitForTimeout(400); await campo.press("Enter");
   await r.waitForTimeout(1500);
   frenar = true; cortar = true;
   await r.keyboard.press("Enter");

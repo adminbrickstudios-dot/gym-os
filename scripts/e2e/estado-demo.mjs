@@ -12,6 +12,8 @@ export async function guardarDemo(slug = "demo") {
   const gim = (await db.query("select id from public.gimnasios where slug = $1", [slug])).rows[0]?.id;
   const mp = gim ? (await db.query("select id, activo from public.proveedores_pago where gimnasio_id = $1 and proveedor = 'mercadopago'", [gim])).rows : [];
   return {
+    /** Lo que da por hecho una prueba que mira "sin cobro online": MercadoPago apagado en el demo (devolverDemo lo deja como estaba). */
+    async apagarMercadoPago() { if (gim) await db.query("update public.proveedores_pago set activo = false where gimnasio_id = $1 and proveedor = 'mercadopago'", [gim]); },
     async devolverDemo() {
       try {
         if (!gim) return;

@@ -36,8 +36,15 @@ try {
     await d.locator('[data-cobrar][data-estado="listo"]').waitFor({ timeout: 30000 });
     await d.locator("[data-cobrar-linea=cuota]").waitFor({ timeout: 30000 });
     ok("“💵 Cobrar” de la tarea abre la hoja Cobrar con la cuota (VD-5)");
-    const transf = d.locator('[data-cobrar-medio="transferencia"]:not([disabled])');
-    if (await transf.count()) await transf.click();
+    // 29/11: un medio que se acredita en el acto (débito o crédito); si no hay, transferencia con su comprobante. Antes dependía de cómo
+    // dejaba otra prueba la transferencia y, en la tanda, el cobro no sacaba a la persona de la lista.
+    let medio = null;
+    for (const m of ["debito", "credito", "transferencia"]) if (!medio && await d.locator(`[data-cobrar-medio="${m}"]:not([disabled])`).count()) medio = m;
+    if (medio) await d.locator(`[data-cobrar-medio="${medio}"]`).click();
+    if (medio === "transferencia" && await d.locator("[data-cobrar-comprobante] input[type=file]").count()) {
+      await d.locator("[data-cobrar-comprobante] input[type=file]").setInputFiles({ name: "comprobante.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+      await d.locator("[data-cobrar-archivo]").waitFor({ timeout: 10000 }).catch(() => {});
+    }
     await d.locator("[data-cobrar-confirmar]").click();
     await d.locator("[data-cobrar-volver]").waitFor({ timeout: 30000 });
     await d.locator("[data-cobrar-volver]").click();

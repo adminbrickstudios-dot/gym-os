@@ -17,7 +17,7 @@ const BAJA = { width: 1440, height: 520 };   // una ventana baja: hasta una list
 /** Un link a una ficha que se vea en pantalla ahora (el último visible: lejos del tope si la lista está scrolleada). */
 async function ultimaFichaVisible(p) {
   const hrefs = await p.evaluate(() => [...document.querySelectorAll("[data-lista] a[href^='/panel/socios/']")]
-    .filter((a) => { const r = a.getBoundingClientRect(); return r.top > 120 && r.bottom < window.innerHeight - 20; })
+    .filter((a) => { const r = a.getBoundingClientRect(); return r.height > 0 && r.top > 60 && r.top + r.height / 2 < window.innerHeight - 20; })   /* 29/11: el link a la vista (antes pedía la fila entera y en la ventana chica a veces no había ninguna) */
     .map((a) => a.getAttribute("href")));
   return hrefs.at(-1) ?? null;
 }

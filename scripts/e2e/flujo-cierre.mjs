@@ -10,6 +10,7 @@
 import { execSync } from "node:child_process";
 import pg from "pg";
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { guardarDemo } from "./estado-demo.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -21,6 +22,8 @@ const pesos = (n) => `$${Number(n).toLocaleString("es-AR")}`;
 const numero = (t) => { const m = String(t).match(/\$\s*([\d.]+)(?:,(\d{2}))?/); return m ? Number(m[1].replace(/\./g, "") + (m[2] ? `.${m[2]}` : "")) : NaN; };
 const totalCaja = (p) => p.locator("[data-medio]").evaluateAll((es) => es.reduce((s, e) => s + Number(e.getAttribute("data-total") ?? 0), 0));
 const cobrado = async (p) => { await p.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 }); return numero(await p.locator("[data-resultado-cobrado]").innerText()); };
+const demo = await guardarDemo();   // 29/11: L4 mira "con el cobro online apagado": se apaga acá y al final vuelve como estaba
+await demo.apagarMercadoPago();
 let abrioTurno = null;   // 29/11: la pantalla de la recepción, si esta prueba abrió su turno de caja
 try {
   if (!vencida) throw new Error("no está el socio Testigo Vencida en el demo");
@@ -148,6 +151,7 @@ if (abrioTurno) {
     ok("al final: la recepción cierra el turno que abrió esta prueba (el demo queda como estaba)");
   } catch (e) { falla(`no se pudo cerrar el turno que abrió esta prueba: ${e.message.split("\n")[0]}`); }
 }
+await demo.devolverDemo();
 await db.end();
 await b.close();
 resultado();
