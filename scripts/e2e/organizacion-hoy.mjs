@@ -96,6 +96,9 @@ try {
     await entrar(c, "duena@ejemplo.invalid");
     await ir(c, "/panel/bloque/hoy?pestana=hoy");
     await c.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
+    const alto = async (sel) => (await c.locator(sel).first().boundingBox())?.height ?? 999;
+    const desborda = await c.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    chequear(await alto("[data-pestanas-bloque]") < 70 && await alto("[data-filtros-hoy]") < 70 && !desborda, "celular: pestañas y filtros en una línea cada uno, sin desborde", `celular: pestañas ${await alto("[data-pestanas-bloque]")} px, filtros ${await alto("[data-filtros-hoy]")} px, desborde ${desborda}`);
     const porGrupo = await c.locator("[data-fila-hoy]:visible").evaluateAll((xs) => xs.reduce((m, x) => ({ ...m, [x.dataset.filaHoy]: (m[x.dataset.filaHoy] ?? 0) + 1 }), {}));
     const total = await c.locator("[data-fila-hoy]").count();
     chequear(Object.values(porGrupo).every((n) => n <= 10), `celular: Para hacer hoy muestra hasta 10 por grupo (${JSON.stringify(porGrupo)} de ${total})`, `celular: más de 10 en un grupo: ${JSON.stringify(porGrupo)}`);

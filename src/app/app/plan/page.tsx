@@ -23,7 +23,8 @@ export default async function PlanSocio({ searchParams }: { searchParams: Promis
     const conLlave = (await headers()).get("x-gimnasio-organizacion") === "si";
     const v = yo.acceso; const zona = yo.zona ?? "America/Argentina/Buenos_Aires";
     const precio = yo.plan?.precio_transferencia ?? null;
-    const pagaEl = v?.vence_en ? fechaCorta(new Date(v.vence_en), zona) : null;
+    // vence_en es la medianoche que cierra la cobertura: el día de pagar es el anterior ("vence el 07/12" en el Inicio).
+    const pagaEl = v?.vence_en ? fechaCorta(new Date(new Date(v.vence_en).getTime() - 1), zona) : null;
     return (
       <div className="space-y-6" data-plan-socio>
         <Link href={`/app/yo${q}`} className="texto-suave inline-flex min-h-11 items-center">← Volver</Link>

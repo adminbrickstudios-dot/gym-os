@@ -20,12 +20,14 @@ export function PestanasBloque({ bloques }: { bloques: PestanasDeBloque[] }) {
   const ajena = !!bloque && !pedida && !sp.get("vista") && !!bloque.primera && !bloque.pestanas.some((p) => p.seccion === bloque.primera);
   const destino = ajena && bloque?.pestanas[0] ? `/panel/bloque/${bloque.clave}?pestana=${bloque.pestanas[0].seccion}` : null;
   useEffect(() => { if (destino) router.replace(destino); }, [destino, router]);
+  // En el celular las pestañas van en una línea que se corre de costado: la activa queda a la vista.
+  useEffect(() => { document.querySelector('[data-pestanas-bloque] [aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" }); }, [pedida, clave]);
   if (!bloque || bloque.pestanas.length < 2) return null;
   const activa = bloque.pestanas.find((p) => p.seccion === pedida)
     ?? (sp.get("vista") === "interesados" ? bloque.pestanas.find((p) => p.seccion === "prospectos") : undefined)
     ?? bloque.pestanas[0];
   return (
-    <nav aria-label={bloque.titulo} className="flex flex-wrap gap-2 mb-5" data-pestanas-bloque data-bloque={bloque.clave} data-pestana-activa={activa.seccion}>
+    <nav aria-label={bloque.titulo} className="flex gap-2 mb-5 sm:flex-wrap max-sm:overflow-x-auto max-sm:-mx-4 max-sm:px-4 max-sm:pb-1 [&>a]:shrink-0" data-una-linea-celu data-pestanas-bloque data-bloque={bloque.clave} data-pestana-activa={activa.seccion}>
       {bloque.pestanas.map((p) => (
         <Link key={p.seccion} href={`/panel/bloque/${bloque.clave}?pestana=${p.seccion}`} className="pestana" data-transicion data-pestana-bloque={p.seccion}
           aria-current={p.seccion === activa.seccion ? "page" : undefined}>{p.titulo}</Link>

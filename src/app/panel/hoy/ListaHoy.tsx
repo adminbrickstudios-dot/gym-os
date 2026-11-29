@@ -73,7 +73,8 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
           <span className="block texto-suave text-sm">resueltas{entraron ? ` · ${entraron} ${entraron === 1 ? "cobro" : "cobros"}` : ""}</span></p>
       </section>
 
-      <nav className="flex flex-wrap gap-2" aria-label="Filtrar" data-filtros-hoy>
+      {/* 29/11: en el celular, una sola línea que se corre de costado (eran tres renglones antes de la lista). */}
+      <nav className="flex gap-2 sm:flex-wrap max-sm:overflow-x-auto max-sm:-mx-4 max-sm:px-4 max-sm:pb-1 [&>button]:shrink-0" aria-label="Filtrar" data-filtros-hoy>
         {FILTROS.filter(([t]) => t === "todo" || cuenta(t) > 0).map(([t, nombre, icono]) => (
           <button key={t} type="button" className="pestana" aria-pressed={filtro === t} aria-current={filtro === t ? "page" : undefined} onClick={() => setFiltro(t)} data-filtro-hoy={t}>
             <Icono nombre={icono} /> {nombre} <span className="texto-suave">{cuenta(t)}</span>
