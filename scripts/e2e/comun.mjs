@@ -102,7 +102,10 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
       // Antes de irse de una pantalla se espera a que terminen sus pedidos (una acción del servidor a medio contestar al cortar la carga deja errores de React en la página vieja).
       if (metodo === "goto" && ultimaPagina === p) await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
       if (metodo === "goto") p.irse = Date.now();
-      const r = await original(...a); await listo(); return r;
+      const r = await original(...a);
+      // 29/11: about:blank no tiene React: esperar su hidratación costaba 20 s por vuelta (viajes.mjs y _lentas lo usan entre pantallas).
+      if (!(metodo === "goto" && typeof a[0] === "string" && a[0].startsWith("about:"))) await listo();
+      return r;
     };
   }
   p.on("framenavigated", (fr) => { if (fr === p.mainFrame()) p.irse = 0; });

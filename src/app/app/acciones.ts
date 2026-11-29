@@ -50,8 +50,16 @@ export const informarCompraApp = async (socioId: string, planId: string, path: s
 });
 
 /** El QR de entrada (ENT-2): lo arma y lo firma la base; cambia cada 30 segundos. */
-export async function codigoQR(gimnasioId: string, socioId: string): Promise<{ codigo?: string; vence_en?: string; ahora?: string; error?: string }> {
-  try { return await rpc<{ codigo: string; vence_en: string; ahora?: string }>("mi_qr", { p_gimnasio_id: gimnasioId, p_socio_id: socioId }); }
+export async function codigoQR(gimnasioId: string, socioId: string, siguienteDe?: string): Promise<{ codigo?: string; vence_en?: string; ahora?: string; error?: string }> {
+  // 29/11: `siguienteDe` (el vence_en del código que se muestra) pide el de la ventana que empieza ahí, para cambiarlo justo al vencer sin
+  // "Renovando…". Solo la próxima ventana (hasta 35 s adelante): cuánto vale cada código y cómo se valida no cambia.
+  let momento: string | undefined;
+  if (siguienteDe) {
+    const t = Date.parse(siguienteDe);
+    if (!Number.isFinite(t) || t - Date.now() > 35_000 || t < Date.now() - 35_000) return { error: "Pedido de QR inválido" };
+    momento = new Date(t + 1000).toISOString();
+  }
+  try { return await rpc<{ codigo: string; vence_en: string; ahora?: string }>("mi_qr", { p_gimnasio_id: gimnasioId, p_socio_id: socioId, ...(momento ? { p_momento: momento } : {}) }); }
   catch (e) { return { error: (e as Error).message }; }
 }
 
