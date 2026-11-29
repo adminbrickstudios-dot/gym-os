@@ -19,7 +19,7 @@ const slugsAnteriores = memoriaCorta<string | null>(60_000);
 // Encabezados que solo pone este middleware. Si vienen del navegador se
 // borran: nadie puede elegir su gimnasio mandando un header. x-gimnasio-estilo ya no se pone (Pista es el único estilo desde el 26/11),
 // pero se sigue borrando si llega del navegador.
-const CABECERAS = ["x-gymos-contexto", "x-gimnasio-id", "x-gimnasio-slug", "x-gimnasio-host", "x-gimnasio-estilo", "x-gimnasio-modo", "x-gimnasio-semaforo", "x-gimnasio-organizacion", "x-pestana-titulo"] as const;
+const CABECERAS = ["x-gymos-contexto", "x-gimnasio-id", "x-gimnasio-slug", "x-gimnasio-host", "x-gimnasio-estilo", "x-gimnasio-modo", "x-gimnasio-semaforo", "x-gimnasio-organizacion", "x-pestana-titulo", "x-bloque-sin-pestana"] as const;
 
 
 
@@ -50,7 +50,7 @@ function aSuPestana(req: NextRequest, organizacion: boolean | null | undefined):
  * dirección del navegador queda como pestaña). Así ninguna página junta el JS de todas las pantallas. Sin la llave, lleva (307) a la de siempre.
  * La ?sub= vuelve a ser la ?pestana= propia de la pantalla; una ?pestana= que no es del bloque (Configuración usa la suya) va tal cual a la primera.
  */
-function pestanaDelBloque(req: NextRequest, organizacion: boolean | null | undefined): { ir?: NextResponse; reescribir?: URL; titulo?: string } | null {
+function pestanaDelBloque(req: NextRequest, organizacion: boolean | null | undefined): { ir?: NextResponse; reescribir?: URL; titulo?: string; sinPestana?: string } | null {
   const clave = /^\/panel\/bloque\/([a-z]+)$/.exec(req.nextUrl.pathname)?.[1];
   const bloque = clave ? BLOQUES.find((b) => b.clave === clave && b.pestanas.length > 1) : undefined;
   if (!bloque) return null;
@@ -74,7 +74,8 @@ function pestanaDelBloque(req: NextRequest, organizacion: boolean | null | undef
   url.pathname = destino(activa.seccion);
   url.search = nuevos.toString() ? `?${nuevos}` : "";
   // 29/11: el título de la pantalla es el de su pestaña (Encabezado lo lee de x-pestana-titulo): sin JS de más en el navegador.
-  return { reescribir: url, titulo: activa.titulo };
+  // Sin ?pestana= (una dirección escrita o guardada) el layout, que sabe el rol, lleva a la primera pestaña que ese rol ve.
+  return { reescribir: url, titulo: activa.titulo, sinPestana: !pedida && !sub && !viejos.get("vista") ? bloque.clave : undefined };
 }
 
 // Rutas que piden sesión. El resto (landing, ingresar) es público.
@@ -282,6 +283,7 @@ async function proxyInterno(req: NextRequest) {
       const pb = pestanaDelBloque(req, elegido.organizacion);
       if (pb?.ir) return pb.ir;
       if (pb?.titulo) cabeceras.set("x-pestana-titulo", encodeURIComponent(pb.titulo));
+  if (pb?.sinPestana) cabeceras.set("x-bloque-sin-pestana", pb.sinPestana);
   return conSesion(req, cabeceras, supabaseUrl, anon, pb?.reescribir);
     }
     cabeceras.set("x-gymos-contexto", "plataforma");
@@ -332,6 +334,7 @@ async function proxyInterno(req: NextRequest) {
   const pb = pestanaDelBloque(req, gimnasio.organizacion);
   if (pb?.ir) return pb.ir;
   if (pb?.titulo) cabeceras.set("x-pestana-titulo", encodeURIComponent(pb.titulo));
+  if (pb?.sinPestana) cabeceras.set("x-bloque-sin-pestana", pb.sinPestana);
   return conSesion(req, cabeceras, supabaseUrl, anon, pb?.reescribir);
 }
 

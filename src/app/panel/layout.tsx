@@ -16,14 +16,21 @@ type EstadoSoporte = { activo: boolean; motivo?: string; minutos?: number; rol?:
 import { RegistrarSesion } from "@/components/panel/RegistrarSesion";
 import { CONFIG_ENTRADA_POR_DEFECTO } from "./entrada/config";
 import { rutaDisponible, seccionesPara } from "@/lib/panel/secciones";
-import { barraCelular, bloquesPara, menuBloques } from "@/lib/panel/organizacion";
+import { barraCelular, bloquesPara, menuBloques, rutaBloquePara } from "@/lib/panel/organizacion";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
 function menuOrganizacion(panel: PanelGimnasio) {
   const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas);
-  const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, primera: b.pestanas[0].seccion, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
+  const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
   return { bloques: menuBloques(secciones), barra: barraCelular(secciones), pestanas };
+}
+
+/** 29/11: /panel/bloque/<x> sin ?pestana= abre la primera del bloque; si no es del rol ("No tenés acceso"), a la primera que sí ve. */
+function irAPestanaDelRol(panel: PanelGimnasio, clave: string | null) {
+  if (!clave) return;
+  const b = bloquesPara(seccionesPara(panel.yo.rol, panel.secciones_apagadas)).find((x) => x.clave === clave);
+  if (b && b.visibles[0] && b.visibles[0].seccion !== b.pestanas[0].seccion) redirect(rutaBloquePara(b));
 }
 import { sedeActiva } from "@/lib/panel/sede";
 import { dominioPlataforma } from "@/lib/dominios";
@@ -112,6 +119,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
   const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" ? menuOrganizacion(panel) : null;
+  if (organizacion) irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
   return (
     <>
       <RegistrarSesion />
