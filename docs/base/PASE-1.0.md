@@ -210,3 +210,23 @@ De producción se miró lo público: pasegym.com, templegymsalta.com y su /hacet
     Mejora: medir sus viajes a la base (no se midieron hoy), llevarlas a un viaje cada una si hacen más, y sumarlas a `topes-viajes.json`.
   - **C** · Mi QR puede abrir "Renovando tu QR…" hasta 5 s si la app abre al final de su ventana de 30 s (`MINIMO_MS`). Mejora: pedir el
     código de la ventana siguiente cuando quedan menos de 3 s, en el servidor.
+
+**Estado al 29/11** (rama `dia/2026-11-29`): hecho todo lo de arriba salvo lo que se dice acá.
+- ✅ Roto, Confunde, Sobra y Falta: hechos, con prueba (organizacion-menu, organizacion-hoy, vd-61, landing-precio y faltas-pagina).
+  "política" ya tenía tilde en main, y el nombre del gimnasio ya salía de `gimnasios.nombre`: "templegym" es el nombre guardado de
+  Temple (lo cambia Mateo en Configuración).
+- ✅ Lento: la medición del 28/11 estaba inflada por el recorrido, que esperaba 20 s en `about:blank` y que la red se calmara con
+  `panel_vivo` sondeando. Con el "load" del navegador: Retención 468–580 ms, Para hacer hoy ~300, Vencen hoy ~350, Clases ~230,
+  Resultado ~330. Resultado hacía 13 viajes y ahora 3 (migración `20261129100000`). Topes en `topes-tiempo.json` y `topes-viajes.json`,
+  exigidos por `chequeos`.
+- ✅ Mi QR ya no dice "Renovando…": pide el código de la ventana siguiente 3 s antes de vencer.
+- Lo que apareció al buscar más:
+  - 🔐 **M** · El encargado ve "Liquidación de profes" (secciones.ts: GESTION) y la base se la niega (`config_liquidacion` exige
+    dueño). Pasa con la llave prendida y apagada. Mejora: decidir si el encargado la ve; si no, sacar el rol de la sección; si sí, la
+    base tiene que dársela. Toca permisos: no se tocó.
+  - **C** · En el celular, el botón flotante de la Entrada tapa lo último de la pantalla (en Para hacer hoy, la pastilla de
+    Interesados). Mejora: dejar abajo un margen igual al alto del botón.
+  - **C** · Retención es la pantalla que más pide a la base (unos 320 ms de lote; `tablero_retencion` ~120 ms). Si crece el
+    gimnasio, es la primera candidata a una función que junte resumen, tablero, lista y riesgo.
+  - Pruebas que dependían del orden (flujo-cierre, vd-13, vd-28, vd-58, velocidad-a): ahora cada una deja el demo como lo encontró
+    (`scripts/e2e/estado-demo.mjs`). vd-28 era la prueba: el freno de cobro doble hizo lo correcto.

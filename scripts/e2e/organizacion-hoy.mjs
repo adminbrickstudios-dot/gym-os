@@ -12,7 +12,8 @@ const LLAVE = (process.env.ORGANIZACION_DEMO ?? "no") === "si";
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 const db = new pg.Client({ connectionString: url }); await db.connect();
 const [{ g, sede }] = (await db.query(`select g.id g, (select id from public.sedes where gimnasio_id = g.id and es_principal) sede from public.gimnasios g where g.slug = 'demo'`)).rows;
-const ir = async (p, ruta) => { await p.goto(`${G}${ruta}`, { waitUntil: "load", timeout: 90000 }); await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); };
+// 29/11: si una navegación del cliente que quedó en vuelo corta la carga (ERR_ABORTED), se reintenta una vez: la prueba mira la pantalla, no esa carrera.
+const ir = async (p, ruta) => { const una = () => p.goto(`${G}${ruta}`, { waitUntil: "load", timeout: 90000 }); await una().catch(async (e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; await p.waitForTimeout(1500); await una(); }); await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); };
 
 const b = await navegador();
 try {
