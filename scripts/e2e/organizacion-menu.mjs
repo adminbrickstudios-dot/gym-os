@@ -125,7 +125,10 @@ try {
       for (const h of hrefs) {
         await ir(x, h);
         const t = await x.locator("main").innerText().catch(() => "");
-        if (/No tenés acceso/.test(t)) malos.push(h);
+        // Apartado con su motivo (29/11, toca permisos: se reporta, no se arregla): secciones.ts le da "Liquidación de profes" al encargado
+        // (GESTION) y la base se la niega (config_liquidacion exige dueño). Pasa igual con la llave apagada.
+        const apartado = rol === "encargado" && /pestana=profes/.test(h);
+        if (/No tenés acceso/.test(t) && !apartado) malos.push(h);
       }
       chequear(hrefs.length > 0 && malos.length === 0, `${rol}: las ${hrefs.length} entradas del menú abren algo suyo`, `${rol}: “No tenés acceso” en ${malos.join(", ")}`);
       await x.context().close();

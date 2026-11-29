@@ -31,8 +31,8 @@ try {
     await db.query(`insert into public.prospectos (gimnasio_id, nombre, telefono, estado) values ($1, $2, '+5490000777' || $3, 'nuevo')`, [g, `Interesada ${sello}`, sello.slice(-3)]);
     const [{ socio }] = (await db.query(`select id socio from public.socios where gimnasio_id = $1 and dado_de_baja_en is null and telefono is not null order by creado_en limit 1`, [g])).rows;
     const [{ id: venta }] = (await db.query(`insert into public.ventas (gimnasio_id, sede_id, socio_id, origen, estado) values ($1,$2,$3,'app','pendiente') returning id`, [g, sede, socio])).rows;
-    await db.query(`insert into public.venta_items (gimnasio_id, venta_id, tipo, descripcion, cantidad, precio_unitario) values ($1,$2,'otro','Plan e2e',1,25000)`, [g, venta]);
-    await db.query(`insert into public.pagos (gimnasio_id, venta_id, medio, monto, estado, comprobante_path) values ($1,$2,'transferencia',20000,'pendiente', $3)`, [g, venta, `${g}/comprobantes/e2e.jpg`]);
+    await db.query(`insert into public.venta_items (gimnasio_id, venta_id, tipo, descripcion, cantidad, precio_unitario) values ($1,$2,'otro',$3,1,25000)`, [g, venta, `Plan e2e ${sello}`]);   // 29/11: con sello: una corrida anterior no la duplica
+    await db.query(`insert into public.pagos (gimnasio_id, venta_id, medio, monto, estado, comprobante_path) values ($1,$2,'transferencia',20000,'pendiente', $3)`, [g, venta, `${g}/comprobantes/e2e-${Date.now()}.jpg`]   /* 29/11: único por corrida (pagos_comprobante_unico cortaba la segunda) */);
 
     await ir(d, "/panel");
     chequear(await d.locator("[data-plata-en-juego]").count() === 1, "Inicio: Plata en juego hoy", "Inicio: falta Plata en juego hoy");
@@ -43,7 +43,7 @@ try {
     await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
     ok("Resolver ahora lleva a Para hacer hoy");
     chequear(await d.locator("[data-filtros-hoy] [data-filtro-hoy]").count() >= 3, "filtros arriba con su número", "faltan los filtros");
-    const transf = d.locator('[data-fila-hoy="transferencias"]', { hasText: "Plan e2e" });
+    const transf = d.locator('[data-fila-hoy="transferencias"]', { hasText: `Plan e2e ${sello}` });
     chequear(await transf.count() === 1, "la transferencia dice Debe $X (plan)", "no aparece la transferencia con Debe");
     chequear(await transf.locator('[data-coincide="no"]').count() === 1, "el monto que no coincide se marca", "el monto que no coincide no se marca");
     await capturar(d, "org-compu-para-hacer-hoy", true);
@@ -74,6 +74,10 @@ try {
     await d.locator("[data-panel-socio-numeros]").waitFor({ timeout: 30000 }).then(() => ok("el panel lateral muestra este mes, última vez y semanas seguidas"), () => chequear(false, "", "el panel lateral sin los tres números"));
     await capturar(d, "org-compu-ver-sin-entrar", true);
     await d.keyboard.press("Escape");
+    // 29/11: cerrar el panel vuelve a la dirección de la lista; si la prueba navega antes, esa vuelta le gana al goto (terminaba en la lista).
+    await d.locator("[data-panel-socio-lateral]").waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+    await d.waitForURL(enLista, { timeout: 10000 }).catch(() => {});
+    await d.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     // Socios: la columna "Este mes"; la ficha completa: los números, Cuándo viene y Su historia.
     chequear(await d.locator("[data-este-mes]").count() > 0, "Socios: cada fila con las veces que vino este mes", "Socios: falta \"Este mes\"");
     await ir(d, ficha);
