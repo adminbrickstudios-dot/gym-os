@@ -26,6 +26,8 @@ const FILTROS: [FilaHoy["tipo"] | "todo", string, string][] = [
   ["todo", "Todo", "lista"], ["cobrar", "Cobrar", "plata"], ["vencen", "Vencen hoy", "reloj-arena"], ["transferencias", "Transferencias", "banco"],
   ["interesados", "Interesados", "hoja"], ["tareas", "Tareas", "lista"],
 ];
+const POR_GRUPO = 10;
+const NOMBRE: Record<FilaHoy["tipo"], string> = { cobrar: "para cobrar", vencen: "que vencen hoy", transferencias: "transferencias", interesados: "interesados", tareas: "tareas" };
 const ICONO: Record<FilaHoy["tipo"], string> = { cobrar: "plata", vencen: "reloj-arena", transferencias: "banco", interesados: "hoja", tareas: "lista" };
 
 export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; total: number; hechos: HechoHoy[]; zona: string }) {
@@ -34,9 +36,15 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
   const [msj, setMsj] = useState<string | null>(null);
   const [ocupado, empezar] = useTransition();
   const [avisando, setAvisando] = useState<number | null>(null);
+  // 29/11: en el celular, de a POR_GRUPO por tipo (Cobrar, Vencen hoy…) con "Ver más": la lista entera medía 13.000 px. En la compu, todo.
+  const [abiertos, setAbiertos] = useState<Set<FilaHoy["tipo"]>>(new Set());
   const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
   const cuenta = (t: FilaHoy["tipo"] | "todo") => (t === "todo" ? filas.length : filas.filter((f) => f.tipo === t).length);
   const vistas = filtro === "todo" ? filas : filas.filter((f) => f.tipo === filtro);
+  const indice = new Map<string, number>();
+  const enGrupo: Partial<Record<FilaHoy["tipo"], number>> = {};
+  for (const f of vistas) { const n = enGrupo[f.tipo] ?? 0; indice.set(f.clave, n); enGrupo[f.tipo] = n + 1; }
+  const escondidas = (Object.entries(enGrupo) as [FilaHoy["tipo"], number][]).filter(([t, n]) => n > POR_GRUPO && !abiertos.has(t));
   const resueltas = hechos.length;
   const entraron = useMemo(() => hechos.filter((h) => h.referencia.startsWith("pago:")).length, [hechos]);
   // "Avisar a los N": los que vencen hoy con teléfono, de a uno.
@@ -91,7 +99,7 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
               {vistas.map((f) => {
                 const wa = linkWhatsappSocio(f.telefono, f.mensaje);
                 return (
-                  <li key={f.clave} className="tarjeta fila flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]" data-fila-hoy={f.tipo}>
+                  <li key={f.clave} className={`tarjeta fila flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]${(indice.get(f.clave) ?? 0) >= POR_GRUPO && !abiertos.has(f.tipo) ? " max-lg:hidden" : ""}`} data-fila-hoy={f.tipo}>
                     {f.manual
                       ? <input type="checkbox" className="size-6 flex-none" aria-label={`Hecho: ${f.titulo}`} disabled={ocupado} onChange={() => hacer(() => tildarHecho(f.clave, `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`))} data-tildar />
                       : <span className="size-6 flex-none" aria-hidden />}
@@ -112,6 +120,15 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
                 );
               })}
             </ul>
+          )}
+          {escondidas.length > 0 && (
+            <div className="flex flex-wrap gap-2 lg:hidden" data-ver-mas-hoy>
+              {escondidas.map(([t, n]) => (
+                <button key={t} type="button" className="boton" onClick={() => setAbiertos((a) => new Set(a).add(t))} data-ver-mas-grupo={t}>
+                  <Icono nombre={ICONO[t]} /> Ver {n - POR_GRUPO} más {NOMBRE[t]}
+                </button>
+              ))}
+            </div>
           )}
         </section>
 

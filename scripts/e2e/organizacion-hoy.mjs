@@ -86,6 +86,32 @@ try {
     chequear(/\/panel\/bloque\/hoy\?pestana=hoy/.test(d.url()), "/panel/hoy lleva a la lista de Para hacer hoy", `/panel/hoy terminó en ${d.url()}`);
   }
   await d.context().close();
+  // 29/11 · En el celular: Para hacer hoy de a 10 por grupo con "Ver más", y los filtros de Socios en una hoja.
+  if (LLAVE) {
+    const c = await pagina(b, CELU);
+    await entrar(c, "duena@ejemplo.invalid");
+    await ir(c, "/panel/bloque/hoy?pestana=hoy");
+    await c.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
+    const porGrupo = await c.locator("[data-fila-hoy]:visible").evaluateAll((xs) => xs.reduce((m, x) => ({ ...m, [x.dataset.filaHoy]: (m[x.dataset.filaHoy] ?? 0) + 1 }), {}));
+    const total = await c.locator("[data-fila-hoy]").count();
+    chequear(Object.values(porGrupo).every((n) => n <= 10), `celular: Para hacer hoy muestra hasta 10 por grupo (${JSON.stringify(porGrupo)} de ${total})`, `celular: más de 10 en un grupo: ${JSON.stringify(porGrupo)}`);
+    const verMas = c.locator("[data-ver-mas-grupo]").first();
+    if (await verMas.count()) {
+      const grupo = await verMas.getAttribute("data-ver-mas-grupo");
+      const antes = await c.locator(`[data-fila-hoy="${grupo}"]:visible`).count();
+      await verMas.click();
+      const despues = await c.locator(`[data-fila-hoy="${grupo}"]:visible`).count();
+      chequear(despues > antes, `celular: “Ver más” abre el resto de ${grupo} (${antes} → ${despues})`, `celular: “Ver más” no abrió nada (${antes} → ${despues})`);
+    } else ok("celular: ningún grupo pasa de 10 hoy (no hay “Ver más”)");
+    await ir(c, "/panel/bloque/socios?pestana=socios");
+    const filtrosVisibles = await c.locator("[data-filtro-estados]:visible").count();
+    chequear(filtrosVisibles === 0 && await c.locator("[data-abrir-filtros]").isVisible(), "celular: los filtros de Socios no ocupan renglones; hay un botón Filtrar", "celular: los filtros de Socios siguen arriba de la lista");
+    await c.locator("[data-abrir-filtros]").click();
+    await c.locator('[data-hoja-filtros="abierta"] [data-filtro-estados]').waitFor({ timeout: 5000 }).then(() => ok("celular: Filtrar abre la hoja con los filtros"), () => chequear(false, "", "celular: Filtrar no abrió la hoja"));
+    await c.locator('[data-hoja-filtros="abierta"] [data-filtro-estados] a[data-estado]').first().click();
+    await c.waitForURL(/estado=/, { timeout: 30000 }).then(() => ok("celular: tocar un filtro en la hoja filtra la lista"), () => chequear(false, "", `celular: el filtro de la hoja no filtró (${c.url()})`));
+    await c.context().close();
+  }
   // App del socio: "¿Hay mucha gente?" solo con la llave.
   const so = await pagina(b, CELU);
   await entrarSocio(so, "+5490000100002");

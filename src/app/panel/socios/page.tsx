@@ -11,6 +11,7 @@ import { Pestanas } from "@/components/ui/Pestanas";
 import { cargarInteresados } from "../prospectos/Interesados";
 import { Prospectos } from "../prospectos/Prospectos";
 import { MemoriaSocios } from "./MemoriaSocios";
+import { HojaFiltros } from "@/components/panel/HojaFiltros";
 import { ListaSocios } from "./ListaSocios";
 import { InvitadosPorSeguir } from "../prospectos/InvitadosPorSeguir";
 import { OrigenAltas } from "../prospectos/OrigenAltas";
@@ -123,6 +124,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           {plan && <input type="hidden" name="plan" value={plan} />}
           {web && <input type="hidden" name="web" value="1" />}
         </form>
+        {(() => {
+          const filtrosLista = <>
         {filtros.todos + filtros.bajas > 0 && (
           <nav className="pestanas mb-3" aria-label="Filtrar por estado" data-filtro-estados>
             {/* Filtros: links comunes (recargan la lista). Con la app compilada, la navegación de <Link> a la misma
@@ -152,6 +155,11 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
             ))}
           </nav>
         )}
+          </>;
+          // 29/11 (con la llave): en el celular, los filtros en una hoja que se abre con "Filtrar".
+          const activo = [estado && ESTADOS.find(([k]) => k === estado)?.[1], plan && filtros.planes.find((p) => p.plan_id === plan)?.nombre, etiqueta && etiquetas.find((e) => e.id === etiqueta)?.nombre, web && "por la web"].filter(Boolean).join(" · ") || null;
+          return conBloque ? <HojaFiltros activo={activo}>{filtrosLista}</HojaFiltros> : filtrosLista;
+        })()}
         <div data-lista>
         {filas.length === 0 ? (
           filtrado && !q
