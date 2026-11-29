@@ -5,6 +5,7 @@ import { urlMarca } from "@/lib/url-marca";
 import { GRUPOS, NOMBRE_ROL, principalesCelular, rutaDisponible, seccionesPara, type Acceso } from "@/lib/panel/secciones";
 import type { BloqueMenu } from "@/lib/panel/organizacion";
 import { PestanasBloque, type PestanasDeBloque } from "./organizacion/PestanasBloque";
+import { TituloPestana } from "./organizacion/TituloPestana";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 import { Navegacion } from "./Navegacion";
 import { Campana } from "./Campana";
@@ -114,7 +115,7 @@ export function Encabezado({ icono, emoji, titulo, bajada, accion, volver, volve
         {/* DISENO: título de pantalla de 28 px; el ícono va al lado, del tamaño del título y en el acento (no 36 px arriba). */}
         <h1 className="titular text-[28px] flex items-center gap-2.5">
           {(icono ?? emoji) && <span className="text-[var(--acento)] flex-none enc-icono" aria-hidden><Icono nombre={icono ?? emoji} sistema /></span>}
-          <span className="min-w-0">{titulo}</span>
+          <span className="min-w-0"><Suspense fallback={titulo}><TituloPestana titulo={titulo} /></Suspense></span>
         </h1>
         {bajada && <p className="texto-suave text-[15px] mt-1.5 enc-bajada">{bajada}</p>}
       </div>

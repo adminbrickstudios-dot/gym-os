@@ -28,7 +28,7 @@ export const BLOQUES: Bloque[] = [
   { clave: "clases", grupo: "Hoy", emoji: "calendario", titulo: "Clases", linea: "Cupos, reservas y presentes", pestanas: [{ seccion: "clases", titulo: "Clases" }] },
   // SOCIOS
   { clave: "socios", grupo: "Socios", emoji: "usuarios", titulo: "Socios", linea: "Todos, interesados, se están yendo",
-    pestanas: [{ seccion: "socios", titulo: "Todos" }, { seccion: "retencion", titulo: "Dejaron de venir" }, { seccion: "prospectos", titulo: "Interesados" }] },
+    pestanas: [{ seccion: "socios", titulo: "Socios" }, { seccion: "retencion", titulo: "Dejaron de venir" }, { seccion: "prospectos", titulo: "Interesados" }] },
   { clave: "mensajes", grupo: "Socios", emoji: "mensaje", titulo: "Mensajes", linea: "Consultas y quejas, para contestar", pestanas: [{ seccion: "mensajes", titulo: "Mensajes" }] },
   { clave: "extras", grupo: "Socios", emoji: "objetivo", titulo: "Extras", linea: "PT, lockers, eventos",
     pestanas: [{ seccion: "pt", titulo: "Personal trainer" }, { seccion: "lockers", titulo: "Lockers" }, { seccion: "eventos", titulo: "Eventos" }] },

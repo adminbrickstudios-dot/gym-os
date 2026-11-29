@@ -46,6 +46,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     const panel = await contextoPanel();
     exigirSeccion(panel, "socios");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
+    // 29/11: con la llave, las pestañas del bloque ya están arriba: la pantalla no dibuja las suyas (eran dos filas).
+    const conBloque = (await headers()).get("x-gimnasio-organizacion") === "si";
     // VD-15 (D22): Socios · Interesados. Los Interesados (ex-Prospectos) viven en la segunda pestaña.
     if (interesados) {
       const { lista, pagina, invitados, activas } = await cargarInteresados(panel);
@@ -54,7 +56,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       return (
         <>
           <Encabezado icono="usuarios" titulo="Socios" bajada="Los que ya son socios y los que preguntaron y todavía no." />
-          <PestanasSocios activa="interesados" nuevos={nuevos} />
+          {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas />
           {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
@@ -112,7 +114,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
               </div>
             );
           })()} />
-        <PestanasSocios activa="socios" nuevos={nuevosInteresados} />
+        {!conBloque && <PestanasSocios activa="socios" nuevos={nuevosInteresados} />}
         <Atenuable>
         <form className="mb-4" role="search" data-transicion>
           <input name="q" defaultValue={q} placeholder="Buscar socio" className="campo !min-h-14 !text-lg" aria-label="Buscar socio" autoComplete="off" />

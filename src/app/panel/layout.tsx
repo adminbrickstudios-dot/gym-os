@@ -17,6 +17,7 @@ import { RegistrarSesion } from "@/components/panel/RegistrarSesion";
 import { CONFIG_ENTRADA_POR_DEFECTO } from "./entrada/config";
 import { rutaDisponible, seccionesPara } from "@/lib/panel/secciones";
 import { barraCelular, bloquesPara, menuBloques } from "@/lib/panel/organizacion";
+import { PestanasDelPanel } from "@/components/panel/organizacion/TituloPestana";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
@@ -111,16 +112,18 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   ]);
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
+  const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" ? menuOrganizacion(panel) : null;
   return (
     <>
       <RegistrarSesion />
       {!temaCookie && <SincronizarTema />}
       {/* Pase 2.0 · organización: la llave viaja con la dirección (el proxy la resolvió con el gimnasio): no es un viaje más. */}
-      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={(await headers()).get("x-gimnasio-organizacion") === "si" ? menuOrganizacion(panel) : null}>
+      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion}>
         <FranjaMantenimiento />
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <AyudaPantalla ambito="panel" rol={panel.yo.rol} inicial={ayudas} />}
-        {children}
+        {/* 29/11: dentro de un bloque, el título de cada pantalla es el de su pestaña (TituloPestana, en Encabezado). */}
+        <PestanasDelPanel bloques={organizacion?.pestanas ?? []}>{children}</PestanasDelPanel>
         {conWhatsappAyuda && <AyudaBrik whatsapp={contactoAyuda?.whatsapp ?? null} gimnasio={panel.gimnasio.nombre} nombre={panel.yo.nombre} rol={panel.yo.rol} conFormulario={pideAyuda} />}
       </Marco>
     </>
