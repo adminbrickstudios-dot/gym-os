@@ -67,7 +67,10 @@ try {
   ok("la dueña arma un pack de 3 sesiones");
 
   // Horarios del profe demo, tres días desde hoy.
-  const { rows: [pt] } = await db.query(`select e.id from public.equipo e join public.gimnasios g on g.id = e.gimnasio_id where g.slug = 'demo' and e.rol = 'profe' and e.activo order by e.id limit 1`);
+  // 29/11: siempre el profe demo (profe@ejemplo.invalid). Antes era "el primer profe por id": en la tanda otras pruebas suman profes.
+  const { rows: [pt] } = await db.query(`select e.id from public.equipo e join public.gimnasios g on g.id = e.gimnasio_id join auth.users u on u.id = e.usuario_id where g.slug = 'demo' and e.rol = 'profe' and e.activo and u.email = 'profe@ejemplo.invalid' limit 1`);
+  // La franja que el socio reserva es una de este profe (la primera de la lista podía ser de otro PT).
+  const franjaDelPt = async () => (await db.query(`select f.id from public.pt_franjas f where f.entrenador_id = $1 and f.cancelada_en is null and f.inicio > now() order by f.inicio limit 1`, [pt.id])).rows[0]?.id;
   await d.locator("[data-cargar-horarios] summary").click();
   if (pt && await d.locator("[data-franja-pt]").count()) await d.locator("[data-franja-pt]").selectOption(pt.id);
   await d.locator("[data-franja-inicio]").fill(enDias(3, "10:00"));
@@ -87,7 +90,7 @@ try {
   await s.goto(`${G}/app/pt`);
   await s.locator("[data-mi-pt]").waitFor({ timeout: 30000 });
   chequear(await s.locator('[data-pack-restantes="3"]').count() === 1, "el socio ve que le quedan 3 sesiones", "no ve el saldo del pack");
-  await s.locator("[data-reservar-franja]").first().click();
+  await s.locator(`[data-reservar-franja="${await franjaDelPt()}"]`).click();
   await s.locator("[data-mi-sesion]").first().waitFor({ timeout: 30000 });
   await s.reload();
   chequear(await s.locator('[data-pack-restantes="2"]').count() === 1, "reservar gasta una sesión: le quedan 2", "no bajó el saldo");
@@ -114,12 +117,12 @@ try {
   chequear(await s.locator('[data-pack-restantes="3"]').count() === 1, "cancelar con antelación devuelve la sesión: vuelve a tener 3", "no se devolvió la sesión");
 
   // Vuelve a reservar y el PT marca que se dio (se adelanta la franja a hoy para que ya haya empezado).
-  await s.locator("[data-reservar-franja]").first().click();
+  await s.locator(`[data-reservar-franja="${await franjaDelPt()}"]`).click();
   await s.locator("[data-mi-sesion]").first().waitFor({ timeout: 30000 });
   await db.query("alter table public.pt_franjas disable trigger pt_franja_inmutable");
   await db.query(`update public.pt_franjas set inicio = now() - interval '2 hours', fin = now() - interval '1 hour' where id in (select franja_id from public.sesiones_pt where estado = 'reservada' and socio_id in (select id from public.socios where apellido = 'Vence Hoy'))`);
   await db.query("alter table public.pt_franjas enable trigger pt_franja_inmutable");
-  const { rows: [uPt] } = await db.query(`select u.email from public.equipo e join auth.users u on u.id = e.usuario_id join public.gimnasios g on g.id = e.gimnasio_id where g.slug = 'demo' and e.rol = 'profe' and e.activo order by e.id limit 1`);
+  const uPt = { email: "profe@ejemplo.invalid" };   // 29/11: el mismo profe demo que cargó la franja
   const p = await pagina(b, COMPU);
   await entrar(p, uPt?.email ?? "profe@ejemplo.invalid");
   await p.goto(`${G}/panel/pt`);

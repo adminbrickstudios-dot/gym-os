@@ -59,6 +59,8 @@ try {
   const { rows: [s] } = await db.query(`
     select s.id, s.nombre || ' ' || s.apellido as nombre, s.numero from public.socios s
      where s.gimnasio_id = $1 and s.dado_de_baja_en is null and s.numero >= 10 and s.cubierto_hasta > now() + interval '10 days'
+       -- 29/11: ni los testigos (otras pruebas los congelan o les dan pases: en la tanda salía "Testigo Congelada Con Pase") ni un congelado.
+       and s.nombre not like 'Testigo%' and (privado.calcular_acceso(s.id, now(), null)).color = 'verde'
      order by s.numero limit 1`, [gim]);
   if (!s) throw new Error("no hay un socio al día en el demo");
   await r.goto(`${G}/panel/entrada`);

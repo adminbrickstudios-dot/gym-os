@@ -21,6 +21,7 @@ const pesos = (n) => `$${Number(n).toLocaleString("es-AR")}`;
 const numero = (t) => { const m = String(t).match(/\$\s*([\d.]+)(?:,(\d{2}))?/); return m ? Number(m[1].replace(/\./g, "") + (m[2] ? `.${m[2]}` : "")) : NaN; };
 const totalCaja = (p) => p.locator("[data-medio]").evaluateAll((es) => es.reduce((s, e) => s + Number(e.getAttribute("data-total") ?? 0), 0));
 const cobrado = async (p) => { await p.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 }); return numero(await p.locator("[data-resultado-cobrado]").innerText()); };
+let abrioTurno = null;   // 29/11: la pantalla de la recepción, si esta prueba abrió su turno de caja
 try {
   if (!vencida) throw new Error("no está el socio Testigo Vencida en el demo");
 
@@ -52,7 +53,10 @@ try {
   // La caja: la recepción abre su turno (sin turno no hay caja del día) y la dueña la mira desde otra compu.
   await r.goto(`${G}/panel/caja`);
   await r.locator("main h1").waitFor({ timeout: 60000 });
+  // 29/11: si el turno lo abre esta prueba, lo cierra al final (dejaba el turno de la recepción abierto y vd-13 / vd-28, que cobran
+  // después en la misma tanda, veían otra caja).
   if (!(await r.locator('button:has-text("Cerrar caja")').count())) {
+    abrioTurno = r;
     await r.locator('input[placeholder="$ 0"]').first().fill("1.000");
     await r.locator('button:has-text("Abrir caja")').first().click();
     await r.locator('button:has-text("Cerrar caja")').waitFor({ timeout: 30000 });
@@ -132,6 +136,17 @@ try {
   for (const [q, p] of [["recepción", r], ["dueña", dueña], ["caja", cajaDueña], ["socio", socio], ["visita", visita]]) if (p.errores.length) falla(`${q}: ${p.errores.join(" | ")}`);
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
+}
+if (abrioTurno) {
+  try {
+    await abrioTurno.goto(`${G}/panel/caja`);
+    await abrioTurno.locator('button:has-text("Cerrar caja")').first().click({ timeout: 30000 });
+    await abrioTurno.locator('input[placeholder="$ contado"]').fill("0");
+    await abrioTurno.locator('button:has-text("Cerrar con este monto")').click();
+    await abrioTurno.locator('button:has-text("Listo")').click({ timeout: 30000 });
+    await abrioTurno.locator('button:has-text("Abrir caja")').first().waitFor({ timeout: 30000 });
+    ok("al final: la recepción cierra el turno que abrió esta prueba (el demo queda como estaba)");
+  } catch (e) { falla(`no se pudo cerrar el turno que abrió esta prueba: ${e.message.split("\n")[0]}`); }
 }
 await db.end();
 await b.close();
