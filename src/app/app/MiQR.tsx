@@ -52,12 +52,9 @@ export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; soc
     // 29/11: 3 s antes de vencer se pide el código de la ventana SIGUIENTE (la que empieza en vence_en) y, al vencer, se cambia en el acto:
     // ya no queda "Renovando…" hasta 5 s si la app abre al final de una ventana. Si ese pedido falla, sigue como antes (renovar al vencer).
     const pedirSiguiente = () => codigoQR(gimnasioId, socioId, qr.vence_en).then((r) => {
-      if (vivo && r.codigo && r.vence_en && Date.parse(r.vence_en) > vence) siguiente.current = { de: qr.vence_en, codigo: r.codigo, vence_en: r.vence_en };
+      if (vivo && r.codigo && Date.parse(r.vence_en!) > vence) siguiente.current = { codigo: r.codigo, vence_en: r.vence_en!, de: qr.vence_en };
     }, () => {});
-    const alVencer = () => {
-      const s = siguiente.current;
-      if (s?.de === qr.vence_en) { setError(null); setQr({ codigo: s.codigo, vence_en: s.vence_en, ahora: qr.ahora }); } else void renovar();
-    };
+    const alVencer = () => { const s = siguiente.current; if (s?.de === qr.vence_en) { setError(null); setQr(s); } else void renovar(); };
     const resta = vence - ahoraBase();
     const previo = setTimeout(pedirSiguiente, resta - 3000);
     // Si ya falló una vez, cada REINTENTO_MS; si no, al vencer (con el siguiente ya pedido). Nunca antes de MINIMO_MS desde el último pedido.
