@@ -69,10 +69,9 @@ export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; soc
     };
     document.addEventListener("visibilitychange", alVolver);
     window.addEventListener("online", alVolver);
-    window.addEventListener("focus", alVolver);
     return () => {
       vivo = false; clearTimeout(t); clearTimeout(previo);
-      document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("online", alVolver); window.removeEventListener("focus", alVolver);
+      document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("online", alVolver);
     };
   }, [qr, error, fallos, gimnasioId, socioId]);
 
