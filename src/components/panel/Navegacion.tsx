@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { LINEA_GRUPO, type Acceso, type Grupo, type Seccion } from "@/lib/panel/secciones";
+import { useEffect, useState } from "react";
+import type { Acceso, Seccion } from "@/lib/panel/secciones";
 import type { BloqueMenu } from "@/lib/panel/organizacion";
 import { GRUPOS_MANEJO } from "@/lib/panel/grupos-manejo";
 import { pedirVivo } from "@/lib/panel/vivo-cliente";
@@ -23,7 +23,6 @@ type Props = {
   /** Las secciones que el gimnasio apagó: el número de la campana (que se pide junto con los del menú) no cuenta lo que lleva a una pantalla apagada. */
   apagadas?: string[];
   secciones: Seccion[];
-  grupos: Grupo[];
   principales: Acceso[];
   buscaSocios: boolean;
   /** EQU-2 (D3): el profe ve nombre, foto y semáforo, sin abrir la ficha. */
@@ -32,8 +31,8 @@ type Props = {
   puedeCobrar?: boolean;
   /** Desde la dirección de la plataforma: volver a elegir gimnasio (y al super admin). */
   cambiarGimnasio?: boolean;
-  /** Pase 2.0 · organización (llave pase_2_organizacion): el menú en bloques. Sin esto, el menú de siempre. */
-  bloques?: BloqueMenu[];
+  /** Pase 2.0 (el único desde el 29/11): el menú en bloques. El menú de antes (por grupos, con la hoja "Menú") se sacó. */
+  bloques: BloqueMenu[];
 };
 
 const activa = (actual: string, ruta: string) => (ruta === "/panel" ? actual === "/panel" : actual === ruta || actual.startsWith(`${ruta}/`));
@@ -117,40 +116,8 @@ function MenuBloques({ bloques, actual, alElegir, pendientes }: { bloques: Bloqu
   );
 }
 
-function Menu({ props, actual, alElegir, pendientes }: { props: Props; actual: string; alElegir?: () => void; pendientes: Pendientes | null }) {
-  if (props.bloques) return <MenuBloques bloques={props.bloques} actual={actual} alElegir={alElegir} pendientes={pendientes} />;
-  return (
-    <nav aria-label="Secciones" className="space-y-6">
-      <Item s={{ ruta: "/panel", emoji: "inicio", titulo: "Inicio" }} actual={actual} alElegir={alElegir} />
-      {props.grupos.map((g) => {
-        const items = props.secciones.filter((s) => s.grupo === g);
-        if (!items.length) return null;
-        const principales = items.filter((s) => !s.secundaria);
-        const mas = items.filter((s) => s.secundaria);
-        // Lo de "Más" queda a un toque, y se abre solo si estás parado en una de esas pantallas o hay un número adentro.
-        const masAbierto = mas.some((s) => activa(actual, s.ruta) || numeroDe(pendientes, s.clave) > 0);
-        return (
-          <div key={g} data-grupo={g}>
-            <p className="titulo-grupo px-3">{g}</p>
-            <p className="px-3 mb-1.5 text-[13px] texto-tenue leading-snug linea-grupo">{LINEA_GRUPO[g]}</p>
-            <div className="space-y-0.5">{principales.map((s) => <Item key={s.clave} s={{ ...s, descripcion: undefined }} actual={actual} alElegir={alElegir} n={numeroDe(pendientes, s.clave)} />)}</div>
-            {mas.length > 0 && (
-              <details key={masAbierto ? "abierto" : "cerrado"} open={masAbierto} className="mt-0.5" data-mas-grupo={g}>
-                <summary className="flex items-center gap-3 rounded-[var(--radio)] px-3 min-h-12 cursor-pointer texto-suave hover:bg-[var(--tarjeta)] list-none [&::-webkit-details-marker]:hidden">
-                  <span className="w-7 text-center" aria-hidden><Icono nombre="abajo" /></span>
-                  <span className="font-semibold">Más</span>
-                  <span className="texto-tenue text-[13px]">{mas.length}</span>
-                </summary>
-                <div className="space-y-0.5">{mas.map((s) => <Item key={s.clave} s={{ ...s, descripcion: undefined }} actual={actual} alElegir={alElegir} n={numeroDe(pendientes, s.clave)} />)}</div>
-              </details>
-            )}
-          </div>
-        );
-      })}
-      {/* VD-63: el centro de ayuda, para todos los roles (no depende de ninguna sección). */}
-      <div className="space-y-0.5"><Item s={{ ruta: "/panel/ayuda", emoji: "ayuda", titulo: "Ayuda", descripcion: "Preguntas cortas y cómo se hace" }} actual={actual} alElegir={alElegir} /></div>
-    </nav>
-  );
+function Menu({ props, actual, pendientes }: { props: Props; actual: string; pendientes: Pendientes | null }) {
+  return <MenuBloques bloques={props.bloques} actual={actual} pendientes={pendientes} />;
 }
 
 function Salir() {
@@ -168,27 +135,6 @@ function Logo({ url, tam }: { url?: string | null; tam: string }) {
 
 export function Navegacion(props: Props) {
   const actual = usePathname();
-  const [abierto, setAbierto] = useState(false);
-  const porEnlace = useRef(false);
-  useEffect(() => { document.body.style.overflow = abierto ? "hidden" : ""; }, [abierto]);
-  // Regla 5 (FLUIDEZ): la hoja del menú se cierra con Esc y con el "atrás" del teléfono (que cierra el menú y no saca de la pantalla).
-  useEffect(() => {
-    if (!abierto) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setAbierto(false); };
-    const atras = () => setAbierto(false);
-    const previo = history.state;
-    history.pushState({ menu: 1 }, "");
-    window.addEventListener("keydown", esc);
-    window.addEventListener("popstate", atras);
-    return () => {
-      window.removeEventListener("keydown", esc);
-      window.removeEventListener("popstate", atras);
-      // Con la X o Esc se saca la entrada que sumó el menú. Con un enlace NO: un back() acá pisaba la navegación que el enlace estaba empezando (el menú del celular no llevaba a ningún lado); se le devuelve su estado a la entrada y listo.
-      if (history.state?.menu === 1) { if (porEnlace.current) history.replaceState(previo, ""); else history.back(); }
-      porEnlace.current = false;
-    };
-  }, [abierto]);
-
   // VD-37: los números salen de la base en un solo pedido. Se piden al cargar, al cambiar de pantalla,
   // al cobrar o resolver algo, y cada 60 s con la pestaña visible. Si falla se conserva el último número.
   const [pendientes, setPendientes] = useState<Pendientes | null>(null);
@@ -218,7 +164,7 @@ export function Navegacion(props: Props) {
         <div className="mt-5 mb-6"><Buscador secciones={props.secciones} buscaSocios={props.buscaSocios} soloVer={props.soloVerSocios} puedeCobrar={props.puedeCobrar} rol={props.rolClave ?? props.rol} /></div>
         <Menu props={props} actual={actual} pendientes={pendientes} />
         <div className="mt-auto pt-8 space-y-3">
-          <Link href="/panel/cuenta" onClick={() => setAbierto(false)} className="block px-3 text-sm hover:underline"><Icono nombre="persona" /> <span className="font-semibold">{props.persona}</span> <span className="texto-tenue">· {props.rol}</span></Link>
+          <Link href="/panel/cuenta" className="block px-3 text-sm hover:underline"><Icono nombre="persona" /> <span className="font-semibold">{props.persona}</span> <span className="texto-tenue">· {props.rol}</span></Link>
           {props.cambiarGimnasio && <Link href="/elegir" className="boton w-full !justify-start text-[15px]"><Icono nombre="repetir" /> Cambiar de gimnasio</Link>}
           <Salir />
         </div>
@@ -236,7 +182,7 @@ export function Navegacion(props: Props) {
       <nav aria-label="Principales" className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--borde)] bg-[var(--fondo)] pb-[env(safe-area-inset-bottom)]">
         <ul className="grid grid-cols-5">
           {props.principales.map((a) => {
-            const delBloque = props.bloques?.find((b) => b.ruta === a.ruta);
+            const delBloque = props.bloques.find((b) => b.ruta === a.ruta);
             const on = delBloque ? bloqueActivo(actual, delBloque) : activa(actual, a.ruta);
             const punto = delBloque ? numeroBloque(pendientes, delBloque) > 0 : numeroDe(pendientes, a.clave) > 0;
             const rojo = delBloque ? claveNumero(pendientes, delBloque) !== delBloque.clave : ROJOS.has(a.clave);
@@ -253,7 +199,6 @@ export function Navegacion(props: Props) {
               </li>
             );
           })}
-          {props.bloques ? (
           <li className="col-start-5">
             <Link href="/panel/manejo" aria-current={actual === "/panel/manejo" ? "page" : undefined} data-boton-manejo
               className={`w-full flex flex-col items-center justify-center gap-0.5 h-16 text-[12px] font-semibold ${actual === "/panel/manejo" ? "" : "texto-tenue"}`}>
@@ -263,33 +208,9 @@ export function Navegacion(props: Props) {
               </span>Manejo
             </Link>
           </li>
-          ) : (
-          <li className="col-start-5">
-            <button type="button" onClick={() => setAbierto(true)} className="w-full flex flex-col items-center justify-center gap-0.5 h-16 text-[12px] font-semibold texto-tenue">
-              <span className="relative text-2xl" aria-hidden>
-                <Icono nombre="menu" />
-                {hayAlgo(pendientes) && <span data-menu-punto={hayRojo(pendientes) ? "rojo" : "neutro"} className="absolute -top-1 -right-2 size-2.5 rounded-full" style={{ background: hayRojo(pendientes) ? "var(--rojo)" : "var(--texto-tenue)" }} />}
-              </span><span className="etq-menu">Menú</span><span className="etq-mas">Más</span>
-            </button>
-          </li>
-          )}
         </ul>
       </nav>
 
-      {abierto && (
-        <div className="hoja lg:hidden fixed inset-0 z-40 bg-[var(--fondo)] overflow-y-auto px-4 pt-4 pb-24" role="dialog" aria-modal="true" aria-label="Menú">
-          <div className="flex items-center justify-between mb-6">
-            <p className="titulo text-2xl">{props.bloques ? "Más" : "Menú"}</p>
-            <button type="button" onClick={() => setAbierto(false)} className="boton !min-h-11 !px-4" aria-label="Cerrar menú"><Icono nombre="cerrar" /></button>
-          </div>
-          <Menu props={props} actual={actual} alElegir={() => { porEnlace.current = true; setAbierto(false); }} pendientes={pendientes} />
-          <div className="mt-8 space-y-3">
-            <Link href="/panel/cuenta" onClick={() => { porEnlace.current = true; setAbierto(false); }} className="block px-3 text-sm hover:underline"><Icono nombre="persona" /> <span className="font-semibold">{props.persona}</span> <span className="texto-tenue">· {props.rol}</span></Link>
-            {props.cambiarGimnasio && <Link href="/elegir" className="boton w-full !justify-start text-[15px]"><Icono nombre="repetir" /> Cambiar de gimnasio</Link>}
-            <Salir />
-          </div>
-        </div>
-      )}
     </>
   );
 }

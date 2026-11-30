@@ -119,8 +119,9 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   ]);
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
-  const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" ? menuOrganizacion(panel, completo.lateral) : null;
-  if (organizacion) irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
+  // Pase 2.0 es el único (ítem 1): el menú en bloques siempre (antes, solo con la llave que traía el proxy).
+  const organizacion = menuOrganizacion(panel, completo.lateral);
+  irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
   return (
     <>
       <RegistrarSesion />

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { dominioPlataforma } from "@/lib/dominios";
+import { normalizarHost } from "@/lib/host";
 import Link from "next/link";
 import { BotonAcceso } from "@/components/panel/BotonAcceso";
 import { Encabezado } from "@/components/panel/Marco";
@@ -24,6 +27,8 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
     const enLateral = new Set(principales.map((b) => b.clave));
     const resto = bloques.filter((b) => !enLateral.has(b.clave));
     const esDueno = panel.yo.rol === "dueno";
+    // Desde la dirección de la plataforma, volver a elegir gimnasio (en el celular estaba en la hoja "Más", que reemplaza Manejo).
+    const enPlataforma = normalizarHost((await headers()).get("host")) === dominioPlataforma();
     const roles: Rol[] = ["dueno", "encargado", "recepcion", "profe"];
     const rolElegido = (roles.includes(sp.rol as Rol) ? sp.rol : "dueno") as Rol;
     // El lateral del rol que se está editando (el del dueño ya vino en el contexto): un viaje más, solo para el dueño en esta pantalla.
@@ -83,6 +88,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
 
         <section className="space-y-2 lg:hidden" aria-label="Tu cuenta">
           <Link href="/panel/cuenta" className="boton w-full !justify-start"><Icono nombre="persona" /> Mi cuenta</Link>
+          {enPlataforma && <Link href="/elegir" className="boton w-full !justify-start"><Icono nombre="repetir" /> Cambiar de gimnasio</Link>}
           <form action="/salir" method="post"><button type="submit" className="boton w-full !justify-start"><Icono nombre="puerta" /> Cerrar sesión</button></form>
         </section>
       </div>
