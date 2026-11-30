@@ -61,8 +61,9 @@ try {
   await d.goto(`${G}/panel/prospectos`);
   await d.waitForURL(/\/panel\/socios\?vista=interesados/, { timeout: 30000 });
   ok("/panel/prospectos lleva a Socios → Interesados");
-  await d.locator("[data-pestanas-socios]").waitFor({ timeout: 30000 });
-  await d.locator('[data-pestanas-socios] a[aria-current="page"]', { hasText: "Interesados" }).waitFor({ timeout: 30000 });
+  // Ítem 1 (29/11): Interesados es una pestaña del bloque Socios (la fila propia de Socios ya no se dibuja).
+  await d.locator("[data-pestanas-bloque]").waitFor({ timeout: 30000 });
+  await d.locator('[data-pestanas-bloque] a[aria-current="page"]', { hasText: "Interesados" }).waitFor({ timeout: 30000 });
   await d.locator('button:has-text("Anotar uno que preguntó")').click();
   await d.locator('[data-form-prospecto] input[name="nombre"]').fill(`Interesada${s5}`);
   await d.locator('[data-form-prospecto] input[name="telefono"]').fill(cel(1));

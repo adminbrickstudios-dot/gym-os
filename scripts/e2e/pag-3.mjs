@@ -5,7 +5,7 @@
 // WhatsApp armado → recepción le escribe, vino, "Hacerlo socio" → alta con sus
 // datos → queda en "Se hicieron socios" con su ficha.
 //   npm run e2e:pag-3            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, esperarAntiRobot, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, esperarAntiRobot, falla, navegador, ok, pagina, resultado, enElMenu } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -72,7 +72,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/prospectos`);
   await r.locator("[data-prospectos]").waitFor({ timeout: 60000 });
-  chequear(await r.locator('aside a[href="/panel/prospectos"]').count() > 0, "recepción tiene Prospectos en el menú", "Prospectos no está en el menú de recepción");
+  chequear(await enElMenu(r, "/panel/socios") && await r.locator("[data-pestanas-bloque] a", { hasText: "Interesados" }).count() > 0, "recepción tiene Prospectos en el menú", "Prospectos no está en el menú de recepción");
   const fila = r.locator("[data-prospecto]", { hasText: NOMBRE });
   chequear(await fila.count() === 1, "el pedido aparece una sola vez en Nuevos", `aparece ${await fila.count()} veces`);
   chequear((await fila.innerText()).includes("Funcional a la tarde") && (await fila.innerText()).includes("Página"), "con lo que le interesa y que vino de la página", "le falta el interés o el origen");

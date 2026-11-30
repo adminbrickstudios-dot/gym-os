@@ -10,7 +10,7 @@
 //   node scripts/e2e/pulido-roto-2.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 
 const G = GIMNASIO();
@@ -184,7 +184,7 @@ try {
   await k.locator('input[aria-label="Fondo del turno"]').fill("1.000");
   await k.locator("[data-abrir-turno]").click();
   await oferta.waitFor({ state: "detached", timeout: 30000 });
-  chequear(new URL(k.url()).pathname === "/panel/vender" && /Agua 500 ml/.test(await carrito.innerText()), "al abrir el turno seguís en Vender con el Agua en el carrito", `la pantalla quedó en ${k.url()} y el carrito: ${(await carrito.innerText()).slice(0, 80)}`);
+  chequear(new URL(direccionDeSiempre(k.url())).pathname === "/panel/vender" && /Agua 500 ml/.test(await carrito.innerText()), "al abrir el turno seguís en Vender con el Agua en el carrito", `la pantalla quedó en ${k.url()} y el carrito: ${(await carrito.innerText()).slice(0, 80)}`);
   chequear(await k.locator("aside[data-carrito] > button.boton-principal, [data-carrito] button.boton-principal").last().isEnabled(), "…y Cobrar queda a mano", "Cobrar quedó apagado después de abrir el turno");
 
   // 6. La caja abierta: botones con ícono y sin emojis crudos.

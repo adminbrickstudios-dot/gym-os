@@ -75,7 +75,7 @@ export async function fichaRapida(socioId: string): Promise<{ ficha?: import("@/
     const activas = await rpc<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id });
     const datosDePago = activas.includes("panel_pago");
     // Pase 2.0 · organización: con la llave, los tres números de ver sin entrar (este mes, última vez, semanas seguidas). Si fallan, no se muestran.
-    const numeros = activas.includes("pase_2_organizacion") && panel.yo.rol !== "profe"
+    const numeros = panel.yo.rol !== "profe"   /* ítem 1: Pase 2.0 es el único */
       ? await rpc<NumerosSocio>("numeros_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: socioId }).catch(() => null) : null;
     // Detalle 20: con la función prendida, el panel también muestra las notas y etiquetas del socio (la profe no las ve: la base no se las da).
     let notas: string[] | undefined, etiquetas: string[] | undefined;

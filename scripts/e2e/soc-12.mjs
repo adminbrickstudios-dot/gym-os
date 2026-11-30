@@ -50,6 +50,8 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/socios`);
+  // Ítem 1 (29/11): en el celular los filtros están en la hoja "Filtrar".
+  await c.locator("[data-abrir-filtros]").click();
   await c.locator("[data-filtro-estados]").waitFor({ timeout: 30000 });
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `celular: las píldoras se deslizan sin mover la página (${ancho}px)`, `mide ${ancho}px`);

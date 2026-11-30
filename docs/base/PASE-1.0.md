@@ -230,3 +230,9 @@ De producción se miró lo público: pasegym.com, templegymsalta.com y su /hacet
     gimnasio, es la primera candidata a una función que junte resumen, tablero, lista y riesgo.
   - Pruebas que dependían del orden (flujo-cierre, vd-13, vd-28, vd-58, velocidad-a): ahora cada una deja el demo como lo encontró
     (`scripts/e2e/estado-demo.mjs`). vd-28 era la prueba: el freno de cobro doble hizo lo correcto.
+
+### 8. Publicación posterior de Pase 2.0 es el único (≥7 días después del ítem 1 de la vuelta grande, como con el clásico)
+- Sacar del código el menú viejo (`Navegacion` sin bloques, `PestanasSocios`, la rama `organizacion !== true` de `aSuPestana` y
+  `pestanaDelBloque` en el proxy, las condiciones `x-gimnasio-organizacion === "si"`) y la llave `pase_2_organizacion` del catálogo de
+  funciones nuevas (migración que la quita de `funciones_nuevas_catalogo` y deja las filas de `funciones_nuevas_gimnasio` como historia).
+- Hasta entonces el proxy manda "si" para todos y la base no pide la llave (20261130110000): un revert del código no deja nada roto.

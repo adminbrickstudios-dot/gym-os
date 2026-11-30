@@ -1,4 +1,5 @@
 "use client";
+import { rutaDeSiempre } from "@/lib/panel/rutas";
 // VD-28 · "← Volver a Socios": lleva a donde estabas (la lista con su búsqueda, filtros y scroll), no a una ruta
 // fija. Si no hay origen (se abrió la pantalla directo), cae en el link de siempre. Con <Link>, nunca router.push.
 import Link from "next/link";
@@ -15,6 +16,6 @@ export function VolverAlOrigen({ href, texto, className = "inline-block texto-su
   const crudo = useSyncExternalStore(suscribir, leer, () => "");
   const origen = useMemo(() => (crudo ? origenPara(pathname, crudo) : null), [crudo, pathname]);
   return origen
-    ? <Link href={`${origen.ruta}${origen.q}`} className={className} data-volver-origen={origen.ruta}>← Volver a {origen.nombre}</Link>
+    ? <Link href={`${origen.ruta}${origen.q}`} className={className} data-volver-origen={rutaDeSiempre(origen.ruta, new URLSearchParams(origen.q).get("pestana"))}>← Volver a {origen.nombre}</Link>
     : <Link href={href} className={className} data-volver-origen="">← {texto}</Link>;
 }

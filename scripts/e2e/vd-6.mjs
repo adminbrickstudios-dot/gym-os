@@ -7,7 +7,7 @@
 //     hoja, listo con bienvenida); un Interesado con ese celular se ofrece.
 //  4) Celular sin desbordes.
 //   node scripts/e2e/vd-6.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 process.env.HORA_NAVEGADOR = "mediodia";   // F8.2: no depende de la hora del día
 // F1.9: un error que nadie atrapó deja de colgar el recorrido sin ✗: se escribe qué esperaba y cuándo, y se corta con código 1.
@@ -67,7 +67,7 @@ try {
   await r.waitForFunction(() => document.activeElement?.hasAttribute("data-ventana-anotar"), null, { timeout: 10000 });
   await r.keyboard.press("Enter");
   await r.locator('[data-ventana-hecho="entro"]').waitFor({ timeout: 30000 });
-  chequear(new URL(r.url()).pathname === "/panel/socios", "DNI nuevo → alta → cobro → entró, sin salir de la pantalla de origen", `terminó en ${r.url()}`);
+  chequear(new URL(direccionDeSiempre(r.url())).pathname === "/panel/socios", "DNI nuevo → alta → cobro → entró, sin salir de la pantalla de origen", `terminó en ${r.url()}`);
   chequear(Date.now() - t0 < 30000, `detalle 14: alta + cobro + entrada en ${Math.round((Date.now() - t0) / 1000)} s (menos de 30)`, `el alta tardó ${Math.round((Date.now() - t0) / 1000)} s (tope: 30)`);
   await capturar(r, "vd6-compu-entro");
   await r.keyboard.press("Escape");

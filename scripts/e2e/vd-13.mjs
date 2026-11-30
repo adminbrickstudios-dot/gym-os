@@ -3,7 +3,7 @@
 // saca a esa persona de la lista, con la hoja Cobrar), el checklist de apertura y cierre, las manuales
 // que se repiten, prender/apagar una automática, /panel/hoy redirige y el profe no ve la plata.
 //   node scripts/e2e/vd-13.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
 
 const G = GIMNASIO();
 const s5 = Date.now().toString().slice(-5);
@@ -15,9 +15,10 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
 
   // ── 1 · La pantalla de siempre, ahora "Para hacer hoy"; /panel/hoy lleva ahí ──
-  await d.goto(`${G}/panel/hoy`);
-  await d.locator("h1", { hasText: "Para hacer hoy" }).waitFor({ timeout: 60000 });
-  chequear(new URL(d.url()).pathname === "/panel/tareas", "/panel/hoy lleva a Para hacer hoy (la ruta de siempre es /panel/tareas)", `quedó en ${d.url()}`);
+  // Ítem 1 (29/11): con Pase 2.0, /panel/hoy es la lista única y las tareas automáticas viven en la pestaña "Tareas" (/panel/tareas).
+  await d.goto(`${G}/panel/tareas`);
+  await d.locator("h1", { hasText: /Tareas|Para hacer hoy/ }).waitFor({ timeout: 60000 });
+  chequear(new URL(direccionDeSiempre(d.url())).pathname === "/panel/tareas", "Tareas: la pantalla de siempre de Para hacer hoy, ahora su pestaña", `quedó en ${d.url()}`);
   await d.locator("[data-hoy-automaticas]").waitFor({ timeout: 30000 });
   await capturar(d, "vd13-compu-hoy");
 
@@ -28,7 +29,15 @@ try {
   } else {
     const antes = await filas.count();
     const testigo = filas.filter({ hasText: /Vence Hoy/ });
-    const fila = (await testigo.count()) ? testigo.first() : filas.first();
+    // 29/11: si no está el testigo, alguien con UNA sola suscripción activa: otras pruebas le suman planes a los del demo y, con dos,
+    // cobrar la cuota de uno no lo saca de "vencen hoy" por el otro (evidencia de la tanda: Agustina Demo, cobrada y cubierta, seguía).
+    const { default: pg } = await import("pg"); const { execSync } = await import("node:child_process");
+    const dbu = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await dbu.connect();
+    const ids = (await dbu.query("select s.id from public.socios s where (select count(*) from public.suscripciones su where su.socio_id = s.id and su.baja_en is null) = 1")).rows.map((x) => x.id);
+    await dbu.end();
+    let fila = (await testigo.count()) ? testigo.first() : null;
+    if (!fila) for (const id of ids) { const f = d.locator(`[data-automatica="vencen_hoy"] [data-automatica-socio="${id}"]`); if (await f.count()) { fila = f.first(); break; } }
+    fila ??= filas.first();
     const socioId = await fila.getAttribute("data-automatica-socio");
     const cantidadAntes = Number(await d.locator('[data-automatica="vencen_hoy"]').getAttribute("data-cantidad"));
     chequear(cantidadAntes >= antes, `“Cobrarle a los que vencen hoy” trae su dato (${cantidadAntes}) y a quién`, "la tarjeta no trae cantidad");
@@ -102,7 +111,7 @@ try {
   r.setDefaultNavigationTimeout(120000);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/tareas`);
-  await r.locator("h1", { hasText: "Para hacer hoy" }).waitFor({ timeout: 60000 });
+  await r.locator("h1", { hasText: /Tareas|Para hacer hoy/ }).waitFor({ timeout: 60000 });
   const fi = r.locator("[data-checklist-item]", { hasText: item });
   chequear(await aparece(fi, 30000), "la recepción ve el checklist que armó la dueña", "la recepción no ve el ítem");
   await fi.getByRole("button", { name: /Marcar hecho/ }).click();
@@ -126,7 +135,7 @@ try {
   const pf = await pagina(b, COMPU);
   await entrar(pf, "profe@ejemplo.invalid");
   await pf.goto(`${G}/panel/tareas`);
-  await pf.locator("h1", { hasText: "Para hacer hoy" }).waitFor({ timeout: 60000 }).catch(() => {});
+  await pf.locator("h1", { hasText: /Tareas|Para hacer hoy/ }).waitFor({ timeout: 60000 }).catch(() => {});
   chequear(await pf.locator("[data-hoy-automaticas], [data-checklist]").count() === 0, "el profe no ve las automáticas ni el checklist", "el profe ve las automáticas");
 
   for (const p of [d, r, pf]) if (p.errores.length) falla(p.errores.join(" | "));

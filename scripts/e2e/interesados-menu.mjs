@@ -94,7 +94,9 @@ try {
     if (await enHoja.count()) await enHoja.first().click();
     else {
       await hoja.locator('a[href^="/panel/bloque/socios"], a[href="/panel/socios"]').first().click();
-      await c.locator('[data-pestanas-bloque] a, [data-pestanas-socios] a', { hasText: "Interesados" }).first().click();
+      // 30/11: en el celular la fila de pestañas se desliza de costado: se trae a la vista antes de tocar (si no, "stable" no llega).
+      const pInt = c.locator('[data-pestanas-bloque] a, [data-pestanas-socios] a', { hasText: "Interesados" }).first();
+      await pInt.scrollIntoViewIfNeeded().catch(() => {}); await pInt.click({ timeout: 15000 }).catch(() => pInt.dispatchEvent("click"));
     }
     await enInteresados(c, `${rol} celular (menú)`);
     await c.goto(`${G}/panel/prospectos`);

@@ -482,3 +482,17 @@ WhatsApp. El color del gimnasio solo en los botones.
   aparece solo en el pie y en lo de la plataforma.
 - El repo, el código, las tablas, las variables y los nombres de archivo no
   cambian.
+
+## Vuelta grande 29/11 (Pase 2.0)
+
+### Ítem 1 · Pase 2.0 es el único
+- **Qué cambia**: el menú en bloques, las pestañas, Para hacer hoy, ver sin entrar, la ficha con sus números, Resultado con "Si cobrás lo
+  que falta" y la app con "¿Hay mucha gente?" son para todos los gimnasios, siempre. El proxy deja de mirar `pase_2_organizacion`: la
+  cabecera `x-gimnasio-organizacion` vale "si" para todos y las direcciones viejas llevan a su pestaña. En la base, `exigir_organizacion`,
+  `si_cobras_lo_que_falta` y `ocupacion_por_hora` dejan de pedir la llave (siguen pidiendo el rol).
+- **Por qué**: Temple ya la tiene prendida y mantener dos menús duplica pruebas y errores.
+- **Compu y celular**: lo mismo que ya se veía con la llave prendida.
+- **Nada se pierde**: los accesos rápidos elegidos, las preferencias y los links guardados siguen andando (las direcciones viejas
+  redirigen a su pestaña). La llave queda en el catálogo y en los datos.
+- **Publicación posterior (≥7 días, como el clásico)**: sacar el menú viejo del código (`Navegacion` sin bloques, `PestanasSocios`,
+  la rama `organizacion !== true` del proxy) y la llave del catálogo. Anotado en PASE-1.0.md.

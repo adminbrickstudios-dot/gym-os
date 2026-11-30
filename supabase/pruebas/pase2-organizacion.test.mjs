@@ -1,5 +1,5 @@
 // Pase 2.0 · organización (26/11): los datos nuevos de "ver sin entrar" (DISENO.md § Datos). Todo calculado, con reloj fijo (HOY = sábado 14/11, 19 h).
-// Cada función: con la llave apagada da error con texto; un usuario de otro gimnasio y un rol sin permiso dan error, nunca una lista vacía.
+// Cada función: con la llave apagada anda igual (ítem 1, 29/11: Pase 2.0 es el único); un usuario de otro gimnasio y un rol sin permiso dan error, nunca una lista vacía.
 // Las carreras (dos tildes y dos "deshacer" a la vez) están en pase2-organizacion-carrera.test.mjs, con dos conexiones reales.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -49,13 +49,15 @@ const LECTURAS = [
   ["hecho_hoy", () => [`select public.hecho_hoy($1, $2) r`, [t.g, momento]]],
 ];
 
-test("con la llave apagada, cada lectura da error con texto (nunca vacío)", async () => {
+// Vuelta grande 29/11 · ítem 1 (20261130110000): Pase 2.0 es el único. Con la llave apagada cada lectura ANDA igual (antes daba error);
+// los permisos en negativo siguen abajo, sin cambios.
+test("con la llave apagada, cada lectura anda igual (Pase 2.0 es el único)", async () => {
   await llave(t.g, false);
   for (const [nombre, armar] of LECTURAS) {
     const [sql, p] = armar();
-    await como(u.dueno, () => t.falla(() => t.q(sql, p), /no está prendida/), nombre);
+    await como(u.dueno, () => t.q(sql, p), nombre);
   }
-  await como(u.dueno, () => t.falla(() => t.q(`select public.si_cobras_lo_que_falta($1, $2)`, [t.g, momento]), /no está prendida/));
+  await como(u.dueno, () => t.q(`select public.si_cobras_lo_que_falta($1, $2)`, [t.g, momento]));
   await llave(t.g, true);
 });
 
@@ -184,10 +186,10 @@ test("la tabla nueva: RLS prendida y nadie escribe directo", async () => {
 
 test("columnas de Socios y Su historia: llave, permisos en negativo y lo que muestran", async () => {
   const s = await socioCon("Fila", [-1, -2]);
-  // Con la llave apagada, error (nunca vacío).
+  // Ítem 1 (29/11): con la llave apagada andan igual (Pase 2.0 es el único).
   await llave(t.g, false);
-  await como(u.recepcion, () => t.falla(() => t.q(`select public.numeros_fila_socio($1)`, [s]), /no está prendida/));
-  await como(u.recepcion, () => t.falla(() => t.q(`select public.historia_socio($1, $2)`, [t.g, s]), /no está prendida/));
+  await como(u.recepcion, () => t.q(`select public.numeros_fila_socio($1)`, [s]));
+  await como(u.recepcion, () => t.q(`select public.historia_socio($1, $2)`, [t.g, s]));
   await llave(t.g, true);
   // Otro gimnasio y el profe: error.
   for (const quien of [uOtro, u.profe]) {

@@ -28,8 +28,12 @@ try {
   await d.locator("[data-pestanas]").waitFor({ timeout: 60000 });
   const cuenta = Number((await d.locator('[data-pestana="hoy"] [data-cuenta]').innerText()).trim());
   chequear(cuenta > 0, `hay ${cuenta} que vencen hoy en el demo`, "el demo no tiene a nadie que venza hoy: no se puede probar el cobro");
-  await esperarNumero(d, "vencen_hoy", cuenta);
-  ok(`el menú dice ${cuenta} en “Vencen y cobrar”, igual que la pestaña (lo calcula la base)`);
+  // Ítem 1 (29/11): con Pase 2.0 el número del menú es el del bloque "Para hacer hoy" (suma sus secciones; en rojo si alguien vence hoy).
+  // Se prueba relativo: incluye a los que vencen hoy y cobrar a uno lo baja en uno.
+  const numeroMenu = (p) => p.locator('aside [data-pendiente="vencen_hoy"]').first().getAttribute("data-numero").then(Number, () => 0);
+  await d.waitForFunction(() => !!document.querySelector('aside [data-pendiente="vencen_hoy"]'), null, { timeout: 30000 }).catch(() => {});
+  const n0 = await numeroMenu(d);
+  chequear(n0 >= cuenta, `el menú dice ${n0} en Para hacer hoy (incluye los ${cuenta} que vencen hoy; lo calcula la base)`, `el menú dice ${n0} y vencen hoy ${cuenta}`);
 
   // ── 2 · La regla del rojo y Inicio sin número ──
   chequear(await d.locator('aside [data-pendiente="vencen_hoy"]').getAttribute("data-rojo") === "si", "Vencen y cobrar va en rojo: se pierde si no se cobra hoy", "Vencen no está en rojo");
@@ -52,22 +56,22 @@ try {
     d.locator("[data-cobrar-hecho]").waitFor({ timeout: 30000 }),
     error.waitFor({ timeout: 30000 }).then(async () => { throw new Error(`al cobrar: ${await error.innerText()}`); }),
   ]);
-  await esperarNumero(d, "vencen_hoy", cuenta - 1);
-  ok(`cobrar a uno bajó “Vencen y cobrar” de ${cuenta} a ${cuenta - 1}, sin recargar la página`);
+  await esperarNumero(d, "vencen_hoy", n0 - 1);
+  ok(`cobrar a uno bajó el número de Para hacer hoy de ${n0} a ${n0 - 1}, sin recargar la página`);
   await d.locator("[data-cobrar-volver]").click();
   await d.goto(`${G}/panel/vencen-hoy`);
   await d.locator("[data-pestanas]").waitFor({ timeout: 60000 });
   const despues = Number((await d.locator('[data-pestana="hoy"] [data-cuenta]').innerText()).trim());
   chequear(despues === cuenta - 1, `la pestaña también dice ${despues}: el número y la lista son la misma cuenta`, `la pestaña dice ${despues} y se esperaba ${cuenta - 1}`);
-  await esperarNumero(d, "vencen_hoy", despues);
+  await esperarNumero(d, "vencen_hoy", n0 - 1);
 
   // ── 4 · Cada rol ve lo suyo ──
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/vencen-hoy`);
   await r.locator("[data-pestanas]").waitFor({ timeout: 60000 });
-  await esperarNumero(r, "vencen_hoy", despues);
-  chequear(await r.locator('aside [data-pendiente="control"], aside [data-pendiente="socios"]').count() === 0, "la recepción no ve los números de Control ni de pedidos de socios", "la recepción ve números de gestión");
+  await r.waitForFunction((n) => Number(document.querySelector('aside [data-pendiente="vencen_hoy"]')?.getAttribute("data-numero") ?? 0) >= n, despues, { timeout: 30000 });
+  chequear(await r.locator('aside [data-pendiente="control"]').count() === 0   /* ítem 1: data-pendiente="socios" es la clave del bloque Socios (suma lo que la recepción ve: Interesados) */, "la recepción no ve los números de Control ni de pedidos de socios", "la recepción ve números de gestión");
   ok(`la recepción ve el mismo ${despues} en Vencen y cobrar`);
 
   // ── 5 · Celular: el menú con números, sin desbordes ──

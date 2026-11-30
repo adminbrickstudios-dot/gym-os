@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BLOQUES, REDIRECCION_BLOQUE, barraCelular, bloquesPara, menuBloques } from "./organizacion";
-import { DESTINO } from "./rutas";
+import { DESTINO, PRIMERA_PESTANA, rutaDeSiempre } from "./rutas";
 import { GRUPOS, SECCIONES, seccionesPara } from "./secciones";
 
 describe("Pase 2.0 · organización: el menú en bloques", () => {
@@ -73,5 +73,12 @@ describe("Pase 2.0 · organización: el menú en bloques", () => {
     const hoy = (rol: "dueno" | "encargado" | "recepcion" | "profe") => bloquesPara(seccionesPara(rol, [])).find((b) => b.clave === "hoy")?.visibles.map((p) => p.seccion);
     for (const rol of ["dueno", "encargado", "recepcion"] as const) expect(hoy(rol)?.[0]).toBe("hoy");
     expect(hoy("profe")).not.toContain("hoy");
+  });
+
+  it("PRIMERA_PESTANA (rutas.ts, para el navegador) es la primera pestaña de cada bloque de BLOQUES", () => {
+    for (const b of BLOQUES.filter((x) => x.pestanas.length > 1)) expect(PRIMERA_PESTANA[b.clave], b.clave).toBe(b.pestanas[0].seccion);
+    expect(rutaDeSiempre("/panel/bloque/socios", "retencion")).toBe("/panel/retencion");
+    expect(rutaDeSiempre("/panel/bloque/resultado", null)).toBe("/panel/resultado");
+    expect(rutaDeSiempre("/panel/socios", null)).toBe("/panel/socios");
   });
 });

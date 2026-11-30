@@ -1,5 +1,6 @@
 "use client";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { rutaDeSiempre } from "@/lib/panel/rutas";
 import { useEffect, useRef, useState } from "react";
 import { pedirAyudaBrik } from "@/app/panel/ayuda-acciones";
 import { BotonAccion } from "@/components/ui/BotonAccion";
@@ -17,7 +18,8 @@ const guardarError = (m: string) => { try { sessionStorage.setItem(CLAVE_ULTIMO_
  * El número lo carga el super admin; si no hay, no se muestra el WhatsApp.
  */
 export function AyudaBrik({ whatsapp = null, gimnasio = "", nombre = "", rol = "", conFormulario = true }: { whatsapp?: string | null; gimnasio?: string; nombre?: string; rol?: string; conFormulario?: boolean }) {
-  const pantalla = usePathname();
+  // Ítem 1 (29/11): a BRIK le llega la pantalla de verdad (/panel/control), no el bloque (/panel/bloque/ajustes).
+  const pantalla = rutaDeSiempre(usePathname(), useSearchParams().get("pestana"));
   const [abierto, setAbierto] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");

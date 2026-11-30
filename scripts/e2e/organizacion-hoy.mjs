@@ -8,7 +8,7 @@ import pg from "pg";
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
-const LLAVE = (process.env.ORGANIZACION_DEMO ?? "no") === "si";
+const LLAVE = true;   // vuelta grande 29/11 · ítem 1: Pase 2.0 es el único (la llave ya no se mira)
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 const db = new pg.Client({ connectionString: url }); await db.connect();
 const [{ g, sede }] = (await db.query(`select g.id g, (select id from public.sedes where gimnasio_id = g.id and es_principal) sede from public.gimnasios g where g.slug = 'demo'`)).rows;
@@ -17,7 +17,7 @@ const ir = async (p, ruta) => { const una = () => p.goto(`${G}${ruta}`, { waitUn
 
 const b = await navegador();
 try {
-  const d = await pagina(b, COMPU);
+  const d = await pagina(b, COMPU, { conLateral: true });   // esta prueba mira el panel lateral (ver sin entrar)
   await entrar(d, "duena@ejemplo.invalid");
   await ir(d, "/panel");
   if (!LLAVE) {

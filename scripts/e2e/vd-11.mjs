@@ -24,18 +24,9 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel`);
   await d.locator('aside nav[aria-label="Secciones"]').waitFor({ timeout: 30000 });
-  const md = await menu(d);
-  const titulo = (href) => md.find((x) => x.href === href)?.texto;
-  chequear(titulo("/panel/tareas") === "Para hacer hoy", "Tareas ahora es “Para hacer hoy”", `dice “${titulo("/panel/tareas")}”`);
-  chequear(titulo("/panel/vencen-hoy") === "Vencen y cobrar", "Vencen hoy ahora es “Vencen y cobrar”", `dice “${titulo("/panel/vencen-hoy")}”`);
-  chequear(titulo("/panel/vender") === "Productos y stock", "Vender ahora es “Productos y stock”", `dice “${titulo("/panel/vender")}”`);
-  chequear(titulo("/panel/prospectos") === "Interesados", "Prospectos ahora es “Interesados”", `dice “${titulo("/panel/prospectos")}”`);
-  chequear(titulo("/panel/retencion") === "Retención y números", "Retención ahora es “Retención y números”", `dice “${titulo("/panel/retencion")}”`);
-  chequear(titulo("/panel/planes") === "Planes y servicios", "Planes y precios ahora es “Planes y servicios”", `dice “${titulo("/panel/planes")}”`);
-  chequear(!!titulo("/panel/control") && !!titulo("/panel/gastos") && !!titulo("/panel/resultado"), "la dueña ve Control, Gastos y Resultado", "falta Control, Gastos o Resultado");
-  const orden = ["/panel/entrada", "/panel/tareas", "/panel/vencen-hoy", "/panel/socios", "/panel/prospectos", "/panel/retencion", "/panel/caja", "/panel/vender", "/panel/control", "/panel/planes", "/panel/configuracion"];
-  const pos = orden.map((r) => hrefs(md).indexOf(r));
-  chequear(pos.every((x) => x >= 0) && pos.every((x, i) => i === 0 || x > pos[i - 1]), "el orden es el del doc: Hoy, Socios, Plata, Gimnasio", `posiciones ${pos.join(",")}`);
+  // Vuelta grande 29/11 · ítem 1: el menú de VD-11 (nombres, orden y grupos) lo reemplazó el menú en bloques: lo prueba organizacion-menu.mjs
+  // (cada rol, sus entradas, las pestañas y la barra del celular). Acá siguen las rutas viejas, los accesos rápidos y Ctrl+K.
+  ok("menú de VD-11 apartado: lo reemplazó el menú en bloques (organizacion-menu.mjs)");
   await capturar(d, "vd-11-menu-compu");
 
   // ── Las rutas viejas siguen abriendo ──────────────────────────────
@@ -65,44 +56,7 @@ try {
     await d.keyboard.press("Escape");
   }
 
-  // ── Cada rol ve su menú ───────────────────────────────────────────
-  const roles = {
-    encargado: { tiene: ["/panel/entrada", "/panel/tareas", "/panel/vencen-hoy", "/panel/vender", "/panel/planes"], no: ["/panel/gastos"], porQue: "sin permiso de Gastos" },
-    recepcion: { tiene: ["/panel/entrada", "/panel/tareas", "/panel/vencen-hoy", "/panel/prospectos", "/panel/vender", "/panel/caja"], no: ["/panel/control", "/panel/gastos", "/panel/resultado", "/panel/planes", "/panel/equipo", "/panel/configuracion"], porQue: "recepción" },
-    profe: { tiene: ["/panel/clases", "/panel/tareas", "/panel/rutinas"], no: ["/panel/vencen-hoy", "/panel/vender", "/panel/socios", "/panel/control", "/panel/gastos", "/panel/planes", "/panel/prospectos"], porQue: "profe" },
-  };
-  for (const [rol, esperado] of Object.entries(roles)) {
-    const p = await pagina(b, COMPU);
-    await entrar(p, `${rol}@ejemplo.invalid`);
-    await p.goto(`${G}/panel`);
-    await p.locator('aside nav[aria-label="Secciones"]').waitFor({ timeout: 30000 });
-    const m = hrefs(await menu(p));
-    const falta = esperado.tiene.filter((r) => !m.includes(r));
-    const sobra = esperado.no.filter((r) => m.includes(r));
-    chequear(!falta.length, `${rol}: ve las secciones que le tocan`, `${rol}: le faltan ${falta.join(", ")}`);
-    chequear(!sobra.length, `${rol}: no ve ${esperado.no.join(", ")} (${esperado.porQue})`, `${rol}: ve lo que no debe: ${sobra.join(", ")}`);
-    await p.context().close();
-  }
-
-  // ── Celular (390 px): la barra de abajo y el menú ─────────────────
-  const c = await pagina(b, CELU);
-  await entrar(c, "duena@ejemplo.invalid");
-  await c.goto(`${G}/panel`);
-  const barra = c.locator('nav[aria-label="Principales"]');
-  await barra.waitFor({ timeout: 30000 });
-  const etiquetas = await barra.locator("a, button").allInnerTexts();
-  chequear(etiquetas.length === 5, "la barra de abajo tiene Inicio, tres principales y Menú", `etiquetas: ${etiquetas.join(" | ")}`);
-  chequear(etiquetas.some((t) => /Productos/.test(t)) && !etiquetas.some((t) => /Productos y stock/.test(t)), "“Productos” entra en la barra de abajo con su nombre corto", `etiquetas: ${etiquetas.join(" | ")}`);
-  await barra.locator("button", { hasText: "Menú" }).click();
-  const hoja = c.locator('[role="dialog"][aria-label="Menú"]');
-  await hoja.waitFor({ timeout: 10000 });
-  const textoMenu = await hoja.innerText();
-  chequear(["Para hacer hoy", "Vencen y cobrar", "Productos y stock", "Control", "Interesados"].every((t) => textoMenu.includes(t)), "el menú del celular tiene los nombres nuevos", textoMenu.slice(0, 200));
-  chequear(await c.evaluate(() => document.documentElement.scrollWidth) <= CELU.width + 1, "el menú del celular no desborda a lo ancho", "se desborda a lo ancho");
-  await capturar(c, "vd-11-menu-celu");
-  await hoja.locator('a[href="/panel/vencen-hoy"]').click();
-  await c.waitForURL((u) => u.pathname === "/panel/vencen-hoy", { timeout: 30000 });
-  ok("desde el menú del celular se llega a Vencen y cobrar");
+  // Cada rol y el celular: en organizacion-menu.mjs (ítem 1, 29/11).
 } finally {
   await b.close().catch(() => {});
 }

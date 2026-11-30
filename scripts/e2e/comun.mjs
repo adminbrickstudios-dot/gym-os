@@ -59,11 +59,21 @@ export async function navegador({ camara = false, video = null } = {}) {
 export async function pagina(b, viewport = COMPU, opciones = {}) {
   // opciones: más del contexto (por ejemplo el userAgent de un iPhone).
   // conAyuda: true deja que salgan los globos de ayuda (VD-31); solo e2e/vd-31.mjs lo pide.
-  const { conAyuda = false, conMayusculas = false, ...deContexto } = opciones;
+  // conLateral: true deja que tocar un socio abra el panel lateral ("ver sin entrar", Pase 2.0). Sin eso (las pruebas de antes de Pase 2.0),
+  // tocar un socio va a su ficha, como siempre: un script de inicio marca el link con data-ficha-completa antes de que lo vea la app.
+  const { conAyuda = false, conMayusculas = false, conLateral = false, ...deContexto } = opciones;
   const ctx = await b.newContext({ viewport, deviceScaleFactor: 1, ...deContexto });
   // Pase 2.0 (Pista): los títulos salen en mayúsculas por CSS (text-transform) y el innerText de Playwright las devuelve ya transformadas. Los recorridos comprueban
   // el contenido, no el estilo: siempre leen el texto como se escribió (desde el 26/11 Pista es el único estilo). Las capturas y el inventario piden
   // conMayusculas: true para ver el diseño de verdad.
+  if (!conLateral) {
+    await ctx.addInitScript(() => {
+      document.addEventListener("click", (e) => {
+        const a = e.target?.closest?.("a[href]");
+        if (a && /^\/panel\/socios\/[0-9a-f-]{36}$/.test(new URL(a.href, location.href).pathname)) a.setAttribute("data-ficha-completa", "");
+      }, true);
+    });
+  }
   if (!conMayusculas) {
     await ctx.addInitScript(() => {
       const poner = () => { const s = document.createElement("style"); s.setAttribute("data-e2e-sin-mayusculas", ""); s.textContent = "*, *::before, *::after { text-transform: none !important; }"; document.head.appendChild(s); };
@@ -99,6 +109,9 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
   for (const metodo of ["goto", "reload", "waitForURL"]) {
     const original = p[metodo].bind(p);
     p[metodo] = async (...a) => {
+      // Vuelta grande 29/11 · ítem 1: Pase 2.0 es el único. Una pantalla que pasó a ser pestaña vive en /panel/bloque/<x>?pestana=<sección>;
+      // las pruebas que esperan la dirección de siempre (/panel/socios?estado=…) la aceptan también en su forma de pestaña.
+      if (metodo === "waitForURL" && a[0] !== undefined) a[0] = aceptaPestana(a[0]);
       // Antes de irse de una pantalla se espera a que terminen sus pedidos (una acción del servidor a medio contestar al cortar la carga deja errores de React en la página vieja).
       if (metodo === "goto" && ultimaPagina === p) await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
       if (metodo === "goto") p.irse = Date.now();
@@ -231,7 +244,44 @@ export async function llaveCrearCuenta(d, visible, base = GIMNASIO()) {
   const caja = d.locator("[data-crear-cuenta-llave] input[type=checkbox]");
   await caja.waitFor({ timeout: 60000 });
   if ((await caja.isChecked()) === visible) return;
-  const respuesta = d.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/panel/pagina"), { timeout: 30000 });
+  const respuesta = d.waitForResponse((r) => r.request().method() === "POST" && (r.url().includes("/panel/pagina") || /\/panel\/bloque\/ajustes\?(.*&)?pestana=pagina/.test(r.url())), { timeout: 30000 });
   await (visible ? caja.check() : caja.uncheck());
   await respuesta;
+}
+
+// Vuelta grande 29/11 · ítem 1: la dirección "de siempre" de una pestaña (/panel/bloque/socios?pestana=retencion&x=1 → /panel/retencion?x=1).
+// Las secciones salen de src/lib/panel/rutas.ts (DESTINO), sin copiarlas acá.
+const DESTINO_E2E = Object.fromEntries([...readFileSync(join(process.cwd(), "src/lib/panel/rutas.ts"), "utf8")
+  .matchAll(/^\s+([a-z_]+): "(\/panel[^"]*)"/gm)].map((m) => [m[1], m[2]]));
+export function direccionDeSiempre(url) {
+  const u = new URL(url);
+  const m = /^\/panel\/bloque\/[a-z]+$/.exec(u.pathname);
+  if (!m) return url;
+  const sec = u.searchParams.get("pestana") ?? PRIMERA_PESTANA[u.pathname.split("/").pop()] ?? "";
+  const ruta = sec === "hoy" ? "/panel/hoy" : sec === "prospectos" ? "/panel/socios" : DESTINO_E2E[sec];
+  if (!ruta) return url;
+  const q = new URLSearchParams(u.search); q.delete("pestana");
+  const sub = q.get("sub"); if (sub) { q.delete("sub"); q.set("pestana", sub); }
+  if (sec === "prospectos") q.set("vista", "interesados");
+  return `${u.origin}${ruta}${q.toString() ? `?${q}` : ""}`;
+}
+// La primera pestaña de cada bloque (/panel/bloque/resultado sin ?pestana= abre Resultado), de src/lib/panel/organizacion.ts.
+const PRIMERA_PESTANA = Object.fromEntries([...readFileSync(join(process.cwd(), "src/lib/panel/organizacion.ts"), "utf8")
+  .matchAll(/\{ clave: "([a-z]+)",[\s\S]*?pestanas: \[\{ seccion: "([a-z_]+)"/g)].map((m) => [m[1], m[2]]));
+function aceptaPestana(esperado) {
+  if (typeof esperado === "function") return (u) => esperado(u) || esperado(new URL(direccionDeSiempre(u.toString())));
+  const coincide = (u) => {
+    const s = u.toString();
+    if (esperado instanceof RegExp) return esperado.test(s);
+    if (esperado.includes("*")) { const re = new RegExp("^" + esperado.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, ".*").replace(/(?<!\.)\*/g, "[^/]*") + "$"); return re.test(s); }
+    return s === esperado;
+  };
+  return (u) => coincide(u) || coincide(new URL(direccionDeSiempre(u.toString())));
+}
+
+/** Vuelta grande 29/11 · ítem 1: ¿la sección está en el menú? Un link directo en el lateral, o una pestaña del bloque de la pantalla actual. */
+export async function enElMenu(p, ruta) {
+  if (await p.locator(`aside a[href="${ruta}"]`).count()) return true;
+  const hrefs = await p.locator("[data-pestanas-bloque] a[href]").evaluateAll((xs) => xs.map((x) => x.href));
+  return hrefs.some((h) => new URL(direccionDeSiempre(h)).pathname === ruta);
 }

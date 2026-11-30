@@ -1,12 +1,13 @@
 "use client";
 import { Icono } from "@/components/ui/Icono";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { marcarAyuda } from "@/app/ayuda-acciones";
 import { claveDeRuta, textoAyuda } from "@/lib/ayuda";
 import type { Rol } from "@/lib/panel/secciones";
+import { rutaDeSiempre } from "@/lib/panel/rutas";
 
 export type EstadoAyudas = { vistas: string[]; apagadas: boolean };
 /** Mi cuenta avisa por acá cuando la persona apaga las ayudas o pide verlas de nuevo. */
@@ -22,7 +23,8 @@ export const EVENTO_AYUDAS = "gymos:ayudas";
  * - En una pantalla de error ([data-pantalla-error]) no sale ni el globo ni el "?".
  */
 export function AyudaPantalla({ ambito, rol, inicial }: { ambito: "panel" | "app"; rol?: Rol; inicial: EstadoAyudas }) {
-  const ruta = usePathname();
+  // Ítem 1 (29/11): dentro de un bloque (/panel/bloque/<x>?pestana=) la ayuda es la de la pantalla de esa pestaña.
+  const ruta = rutaDeSiempre(usePathname(), useSearchParams().get("pestana"));
   const clave = claveDeRuta(ruta, ambito);
   const [vistas, setVistas] = useState(() => new Set(inicial.vistas));
   const [apagadas, setApagadas] = useState(inicial.apagadas);

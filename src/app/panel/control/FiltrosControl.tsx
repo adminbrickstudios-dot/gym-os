@@ -19,7 +19,9 @@ export function FiltrosControl({ personas, tipos, quien, desde, hasta, hoy }: {
 
   // Sin filtros en la dirección: se vuelve a poner lo último que se eligió.
   useEffect(() => {
-    if (window.location.search) return;
+    // Ítem 1 (29/11): dentro del bloque Ajustes la dirección siempre trae ?pestana=control (y ?sub=): eso no es un filtro.
+    const propios = new URLSearchParams(window.location.search); propios.delete("pestana"); propios.delete("sub");
+    if (propios.toString()) return;
     try {
       const guardado = localStorage.getItem(CLAVE);
       if (guardado) ruta.replace(`/panel/control?${guardado}`);
