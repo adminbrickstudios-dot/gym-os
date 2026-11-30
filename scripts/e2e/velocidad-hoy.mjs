@@ -8,6 +8,11 @@ import { CELU, COMPU, GIMNASIO, PANTALLA_ROTA, chequear, entrar, falla, navegado
 const G = GIMNASIO();
 const PRIMER_CAMBIO = 100, RESPUESTA = 1000;
 const b = await navegador();
+/** Marca en la página el momento en que React la tomó (html[data-hidratado="1"]), medido desde el inicio de la navegación. */
+const marcarUsable = (p) => p.context().addInitScript(() => {
+  const ver = () => { if (document.documentElement?.dataset.hidratado === "1" && window.__usable == null) window.__usable = Math.round(performance.now()); };
+  new MutationObserver(ver).observe(document, { attributes: true, subtree: true, attributeFilter: ["data-hidratado"] });
+});
 const s5 = Date.now().toString().slice(-6);
 const medidas = [];
 /** Clic y dos esperas: lo primero que se ve (optimista) y la respuesta. Se mide en el navegador (performance.now), sin el ida y vuelta de Playwright. */
@@ -97,11 +102,16 @@ try {
       await p.locator("main h1").first().waitFor({ timeout: 30000 });
       // La carga de Para hacer hoy por rol (la segunda vez, con la app ya caliente): dónde se va el tiempo.
       if (vista === COMPU) {
+        await marcarUsable(p);
         await p.goto(`${G}/panel/bloque/hoy?pestana=tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
         const t = Date.now();
         await p.goto(`${G}/panel/bloque/hoy?pestana=tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
-        const nav = await p.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return n ? { ttfb: Math.round(n.responseStart), html: Math.round(n.responseEnd), listo: Math.round(n.domContentLoadedEventEnd) } : null; });
-        medidas.push({ nombre: `abrir Para hacer hoy (${mail.split("@")[0]}) · ttfb ${nav?.ttfb} · html ${nav?.html} · DOM ${nav?.listo}`, primero: null, respuesta: Date.now() - t });
+        const total = Date.now() - t;
+        const nav = await p.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return n ? { ttfb: Math.round(n.responseStart), html: Math.round(n.responseEnd), listo: Math.round(n.domContentLoadedEventEnd), usable: window.__usable ?? null } : null; });
+        // "usable" = cuando React tomó la página (data-hidratado): desde ahí cada toque anda. El total de la prueba suma además la espera de red
+        // tranquila (networkidle: 500 ms sin pedidos, y la pantalla precarga sus links), que no es tiempo de la persona.
+        medidas.push({ nombre: `abrir Para hacer hoy (${mail.split("@")[0]}) · ttfb ${nav?.ttfb} · html ${nav?.html} · DOM ${nav?.listo} · usable ${nav?.usable}`, primero: null, respuesta: total });
+        chequear(nav?.usable != null && nav.usable < 1000, `${mail.split("@")[0]}: Para hacer hoy usable a los ${nav?.usable} ms (< 1000)`, `${mail.split("@")[0]}: Para hacer hoy usable a los ${nav?.usable} ms`);
       }
       const pestanas = await p.locator("[data-pestanas-bloque] a[href]").evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
       const rotas = [];
