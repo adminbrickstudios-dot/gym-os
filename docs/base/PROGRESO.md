@@ -1,5 +1,33 @@
 # PROGRESO de Pase (antes Base)
 
+## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
+
+- [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
+- [x] 0b. `.github/workflows/publicar.yml` — **ya estaba en main** (PR #53, `5f4b907f`, de otra sesión): hook por secreto, espera /api/salud, "Sin hook" en verde, nunca lo imprime. Se dejó esa versión y se descartó la de esta rama.
+- [x] 0c. Caja "Usar $95.000": **es un error de plata, reportado, no arreglado acá** (lo resuelve el ítem 9, "saldo inicial").
+  `caja_para_cobrar` (20261107004900) sugiere `fondo_fijo` o el `monto_contado` del último turno **contado** (`monto_contado is not null`,
+  por `abierto_en desc`) y saltea los cerrados solos sin contar. Reproducido en el demo, en una transacción que se revierte
+  (`scripts/medir/caja-fondo-sugerido.mjs`): turno contado en $95.000 y después dos sin contar (se esperaban $30.000 y $25.000) →
+  `{"fondo_sugerido":95000}`. Lo que debería quedar en el cajón sale del último turno, aunque no se haya contado, no del contado de hace tres turnos.
+- [x] 0d. "Nuevos (30 días)" con la fecha de alta real — migración `20261130100000_socios_nuevos_alta_real` (`privado.alta_reciente`: un importado
+  es nuevo solo si su alta vino en el Excel, `creado_en` en medianoche local, y cae en 30 días). Cambian buscar_socios, filtros_socios y
+  exportar; no se toca ningún dato. Prueba `socios-nuevos-alta-real.test.mjs` (con permisos en negativo).
+- [ ] 1. Pase 2.0 es el único: el código deja de mirar la llave; lo viejo se saca en una publicación posterior (≥7 días)
+- [ ] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual
+- [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
+- [ ] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple
+- [ ] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja
+- [ ] 6. Para hacer hoy + lentitud y caídas en todo el panel: medir cada acción, < 100 ms al primer cambio, < 1 s la respuesta
+- [ ] 7. Acciones rápidas en todo nombre de socio (ver sin entrar: WhatsApp, Cobrar, Entrada, Ficha, Copiar DNI)
+- [ ] 8. Socios ordenado (buscador, estados en una fila, Filtros, menú ⋯, Nuevo socio grande); Interesados prolijo
+- [ ] 9. Caja: se abre y se cierra sola, pantalla del turno, registro de movimientos; todo en la base; pruebas a la vez
+- [ ] 10. Mensajes agrupados por socio, respuestas rápidas, un viaje
+- [ ] 11. Planes privados y "Algo especial" en la ficha (hechos con fecha, leídos por calcular_acceso y el cobro)
+- [ ] 12. Equipo y sueldos: todo editable por persona, adelantos y pagos, lo que se debe en la base
+- [ ] 13. Cada panel más flexible (editable, opcional, filtros, orden, exportar, notas)
+- [ ] 14. Instantáneo y liviano en toda la web (prefetch, optimista, loading.tsx, efectos con prefers-reduced-motion; tabla antes/después)
+- [ ] 15. Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
+
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
 
 | Publicación | Estado | Merge / migración | Se vuelve a | Lo mirado en producción |
