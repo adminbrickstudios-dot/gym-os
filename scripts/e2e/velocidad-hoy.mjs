@@ -1,0 +1,107 @@
+#!/usr/bin/env node
+// Vuelta grande 29/11 · ítem 6 · Para hacer hoy, medido acción por acción: lo primero que cambia en pantalla < 100 ms (el tilde, "Guardando…")
+// y la respuesta de la base < 1 s (la tarea anotada aparece, el tilde queda firme). Y ninguna pestaña del bloque Hoy se cae, con los 4 roles.
+// Deja todo como estaba (la tarea de la prueba se borra; el ítem del checklist vuelve a su estado).
+//   node scripts/e2e/velocidad-hoy.mjs   (con scripts/local/levantar.sh corriendo)
+import { CELU, COMPU, GIMNASIO, PANTALLA_ROTA, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+
+const G = GIMNASIO();
+const PRIMER_CAMBIO = 100, RESPUESTA = 1000;
+const b = await navegador();
+const s5 = Date.now().toString().slice(-6);
+const medidas = [];
+/** Clic y dos esperas: lo primero que se ve (optimista) y la respuesta. Se mide en el navegador (performance.now), sin el ida y vuelta de Playwright. */
+async function medir(p, nombre, boton, primero, respuesta) {
+  // Las dos condiciones viajan como texto y se miran en cada cuadro (requestAnimationFrame) desde el momento del clic.
+  await p.evaluate(([f1, f2]) => {
+    const s1 = new Function(`return (${f1})()`), s2 = new Function(`return (${f2})()`);
+    const m = (window.__medida = { t0: 0, primero: null, respuesta: null });
+    document.addEventListener("pointerdown", () => {
+      m.t0 = performance.now();
+      const mirar = () => { const t = performance.now() - m.t0; if (m.primero === null && s1()) m.primero = t; if (m.respuesta === null && s2()) m.respuesta = t; if (m.primero === null || m.respuesta === null) requestAnimationFrame(mirar); };
+      requestAnimationFrame(mirar);
+    }, { once: true, capture: true });
+  }, [primero.toString(), respuesta.toString()]);
+  await boton.click();
+  await p.waitForFunction(() => window.__medida.primero !== null && window.__medida.respuesta !== null, null, { timeout: 15000 });
+  const m = await p.evaluate(() => window.__medida);
+  medidas.push({ nombre, primero: Math.round(m.primero), respuesta: Math.round(m.respuesta) });
+  chequear(m.primero < PRIMER_CAMBIO, `${nombre}: el primer cambio a los ${Math.round(m.primero)} ms (< ${PRIMER_CAMBIO})`, `${nombre}: el primer cambio tardó ${Math.round(m.primero)} ms`);
+  chequear(m.respuesta < RESPUESTA, `${nombre}: la respuesta a los ${Math.round(m.respuesta)} ms (< ${RESPUESTA})`, `${nombre}: la respuesta tardó ${Math.round(m.respuesta)} ms`);
+}
+
+try {
+  const d = await pagina(b, COMPU);
+  await entrar(d, "duena@ejemplo.invalid");
+  // Carga de la pantalla, por la dirección del menú (el bloque Hoy, pestaña Para hacer hoy).
+  const t0 = Date.now();
+  await d.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
+  await d.locator("[data-hoy-automaticas]").waitFor({ timeout: 30000 });
+  const carga = Date.now() - t0;
+  medidas.push({ nombre: "abrir Para hacer hoy", primero: null, respuesta: carga });
+  chequear(carga < 1500, `abrir Para hacer hoy: ${carga} ms`, `abrir Para hacer hoy tardó ${carga} ms`);
+
+  // Anotar una tarea: "Guardando…" al instante y la tarea en la lista en menos de 1 s.
+  const que = `Velocidad ${s5}`;
+  await d.locator("button", { hasText: "Nueva tarea" }).first().click();
+  const form = d.locator("[data-nueva-tarea]");
+  await form.locator("input.campo").first().fill(que);
+  await medir(d, "anotar una tarea", form.locator('button[type="submit"]'),
+    () => [...document.querySelectorAll("[data-nueva-tarea] button[type=submit]")].some((x) => x.disabled),
+    () => [...document.querySelectorAll("[data-tarea]")].some((x) => x.textContent.includes(document.querySelector("[data-nueva-tarea] input.campo")?.dataset.q ?? "§")) || [...document.querySelectorAll("[data-tarea]")].some((x) => /Velocidad \d{6}/.test(x.textContent)));
+  const fila = d.locator("[data-tarea]", { hasText: que }).first();
+  await fila.waitFor({ timeout: 15000 });
+
+  // Tildarla: el tilde cambia al instante (optimista) y queda firme cuando responde la base.
+  await medir(d, "tildar la tarea", fila.locator("button").first(),
+    () => [...document.querySelectorAll('[data-tarea="hecha"]')].some((x) => /Velocidad \d{6}/.test(x.textContent)),
+    () => [...document.querySelectorAll('[data-tarea="hecha"]')].some((x) => /Velocidad \d{6}/.test(x.textContent) && !x.querySelector("button").disabled));
+
+  // El checklist (si el demo tiene ítems): tildar y volver a dejarlo como estaba.
+  const item = d.locator("[data-checklist-item]").first();
+  if (await item.count()) {
+    const antes = await item.getAttribute("data-checklist-item");
+    const despues = antes === "hecho" ? "pendiente" : "hecho";
+    await medir(d, "tildar el checklist", item.locator("button").first(),
+      new Function(`return () => document.querySelector("[data-checklist-item]")?.getAttribute("data-checklist-item") === "${despues}"`)(),
+      new Function(`return () => { const x = document.querySelector("[data-checklist-item]"); return x?.getAttribute("data-checklist-item") === "${despues}" && !x.querySelector("button").disabled; }`)());
+    await item.locator("button").first().click();
+    await d.waitForFunction((a) => { const x = document.querySelector("[data-checklist-item]"); return x?.getAttribute("data-checklist-item") === a && !x.querySelector("button").disabled; }, antes, { timeout: 15000 });
+  }
+
+  // Limpieza: se borra la tarea de la prueba.
+  await d.reload();
+  const deNuevo = d.locator("[data-tarea]", { hasText: que }).first();
+  await deNuevo.waitFor({ timeout: 30000 });
+  await deNuevo.locator("[data-borrar]").click();
+  await deNuevo.locator("[data-confirmar-borrar]").click();
+  await d.locator("[data-tarea]", { hasText: que }).waitFor({ state: "detached", timeout: 30000 });
+  ok("la tarea de la prueba se borró");
+  await d.context().close();
+
+  // Ninguna pestaña del bloque Hoy se cae, con cada rol, en compu y celular.
+  for (const mail of ["duena@ejemplo.invalid", "encargado@ejemplo.invalid", "recepcion@ejemplo.invalid", "profe@ejemplo.invalid"]) {
+    for (const vista of [COMPU, CELU]) {
+      const p = await pagina(b, vista);
+      await entrar(p, mail);
+      await p.goto(`${G}/panel/bloque/hoy`);
+      await p.locator("main h1").first().waitFor({ timeout: 30000 });
+      const pestanas = await p.locator("[data-pestanas-bloque] a[href]").evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+      const rotas = [];
+      for (const h of pestanas.length ? pestanas : ["/panel/bloque/hoy"]) {
+        await p.goto(`${G}${h}`);
+        await p.locator("main h1").first().waitFor({ timeout: 30000 });
+        if (PANTALLA_ROTA.test(await p.locator("body").innerText())) rotas.push(h);
+      }
+      chequear(rotas.length === 0, `${mail.split("@")[0]} (${vista.width}px): las ${pestanas.length || 1} pestañas de Hoy abren sin caerse`, `${mail.split("@")[0]} (${vista.width}px): se caen ${rotas.join(", ")}`);
+      await p.context().close();
+    }
+  }
+} catch (e) {
+  falla(`se cortó: ${e.message.split("\n")[0]}`);
+} finally {
+  await b.close();
+  console.log("\n| Acción | Primer cambio (ms) | Respuesta (ms) |\n|---|---:|---:|");
+  for (const m of medidas) console.log(`| ${m.nombre} | ${m.primero ?? "—"} | ${m.respuesta} |`);
+}
+resultado();
