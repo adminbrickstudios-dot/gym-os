@@ -118,8 +118,9 @@ try {
   let nadie = "";
   do { nadie = "99" + String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while ((await db.query("select 1 from public.socios where dni = $1", [nadie])).rowCount);
   await campo.fill(nadie);
+  await r.waitForTimeout(500);   // 30/11: que la búsqueda arranque antes del Enter (en la tanda, a veces el Enter llegaba antes y no buscaba)
   await r.keyboard.press("Enter");
-  await r.locator("[data-ventana-nadie]").waitFor({ timeout: 15000 });
+  await r.locator("[data-ventana-nadie]").waitFor({ timeout: 15000 }).catch(async () => { await r.keyboard.press("Enter"); await r.locator("[data-ventana-nadie]").waitFor({ timeout: 15000 }); });
   chequear((await r.locator("[data-ventana-nadie]").innerText()).includes(`No hay nadie con el DNI ${nadie.slice(0, 2)}.${nadie.slice(2, 5)}.${nadie.slice(5)}`), "DNI inexistente: “No hay nadie con el DNI …” y darlo de alta", "texto de DNI inexistente");
   await r.keyboard.press("Escape");
 

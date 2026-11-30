@@ -29,7 +29,15 @@ try {
   } else {
     const antes = await filas.count();
     const testigo = filas.filter({ hasText: /Vence Hoy/ });
-    const fila = (await testigo.count()) ? testigo.first() : filas.first();
+    // 29/11: si no está el testigo, alguien con UNA sola suscripción activa: otras pruebas le suman planes a los del demo y, con dos,
+    // cobrar la cuota de uno no lo saca de "vencen hoy" por el otro (evidencia de la tanda: Agustina Demo, cobrada y cubierta, seguía).
+    const { default: pg } = await import("pg"); const { execSync } = await import("node:child_process");
+    const dbu = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await dbu.connect();
+    const ids = (await dbu.query("select s.id from public.socios s where (select count(*) from public.suscripciones su where su.socio_id = s.id and su.baja_en is null) = 1")).rows.map((x) => x.id);
+    await dbu.end();
+    let fila = (await testigo.count()) ? testigo.first() : null;
+    if (!fila) for (const id of ids) { const f = d.locator(`[data-automatica="vencen_hoy"] [data-automatica-socio="${id}"]`); if (await f.count()) { fila = f.first(); break; } }
+    fila ??= filas.first();
     const socioId = await fila.getAttribute("data-automatica-socio");
     const cantidadAntes = Number(await d.locator('[data-automatica="vencen_hoy"]').getAttribute("data-cantidad"));
     chequear(cantidadAntes >= antes, `“Cobrarle a los que vencen hoy” trae su dato (${cantidadAntes}) y a quién`, "la tarjeta no trae cantidad");
