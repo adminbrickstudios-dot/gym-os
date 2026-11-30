@@ -507,3 +507,10 @@ WhatsApp. El color del gimnasio solo en los botones.
 - **Siempre se vuelve**: cada sección tiene "← Manejo" arriba (en Encabezado, desde el servidor) y Manejo está siempre en el lateral.
 - **Celular**: barra de abajo con Inicio + las tres primeras principales + Manejo (reemplaza "Más"); Mi cuenta y Cerrar sesión, al pie de Manejo.
 - Ctrl+K sigue encontrando todo. Lo que el rol no puede ver no aparece en ningún lado (principalesDe filtra por bloquesPara).
+
+### Ítem 3 · Un solo botón de acceso; Inicio con la Entrada arriba y los accesos debajo
+- **BotonAcceso** (`src/components/panel/BotonAcceso.tsx`) es el único botón de acceso del panel: grande (ícono de color, título y una línea
+  de qué es) o chico (una fila). Lo usan Manejo, los accesos de Inicio y, desde el ítem 5, "Más de Entrada". Press en CSS (`:active`).
+- **Inicio**: la caja de la Entrada arriba y, justo debajo, los accesos que eligió cada persona (antes, con Pase 2.0, quedaban al final de
+  todo). Después la plata en juego, los números de hoy y el resto, como estaban. El primer acceso ya no va pintado: un solo verde por pantalla
+  (el de la Entrada). La línea de cada acceso es la descripción de su sección (la misma del buscador).

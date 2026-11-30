@@ -1,16 +1,16 @@
 "use client";
-import Link from "next/link";
 import { useState, useTransition } from "react";
 import { guardarAccesos } from "@/app/panel/acciones";
 import type { Acceso } from "@/lib/panel/secciones";
 import { Icono } from "@/components/ui/Icono";
+import { BotonAcceso } from "./BotonAcceso";
 
 /**
- * Los botones grandes del inicio. El primero es el principal (con el color
- * del gimnasio); el resto, blancos sobre la tarjeta. Cada persona elige los
- * suyos y el orden.
+ * Los botones grandes del inicio. Cada persona elige los suyos y el orden.
+ * Vuelta grande 29/11 · ítem 3: son el mismo BotonAcceso de Manejo (ícono de color, título y una línea); `conPrincipal` ya no pinta el
+ * primero (un solo componente, una sola forma en todo el panel).
  */
-export function GrillaAccesos({ elegidos, disponibles, perdidos, conPrincipal = true }: { elegidos: Acceso[]; disponibles: Acceso[]; perdidos: string[]; conPrincipal?: boolean }) {
+export function GrillaAccesos({ elegidos, disponibles, perdidos }: { elegidos: Acceso[]; disponibles: Acceso[]; perdidos: string[] }) {
   // DISENO: un solo verde por pantalla. Si arriba está el botón Cobrar (el principal del mostrador), el primer acceso va en blanco.
   const [editando, setEditando] = useState(false);
   const [seleccion, setSeleccion] = useState(elegidos.map((a) => a.clave));
@@ -20,14 +20,9 @@ export function GrillaAccesos({ elegidos, disponibles, perdidos, conPrincipal = 
   if (!editando) {
     return (
       <section aria-label="Accesos rápidos">
-        <ul className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          {elegidos.map((a, i) => (
-            <li key={a.clave}>
-              <Link href={a.ruta} className={`boton ${i === 0 && conPrincipal ? "boton-principal" : ""} !flex-col !items-start !justify-between w-full aspect-[4/3] sm:aspect-[5/3] !p-4 sm:!p-5 !rounded-[var(--radio-grande)]`}>
-                <span className="text-4xl" aria-hidden><Icono nombre={a.emoji} sistema /></span>
-                <span className="titulo text-xl sm:text-2xl text-left">{a.titulo}</span>
-              </Link>
-            </li>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" data-grilla-accesos>
+          {elegidos.map((a) => (
+            <li key={a.clave}><BotonAcceso href={a.ruta} emoji={a.emoji} titulo={a.titulo} linea={a.descripcion} data-acceso={a.clave} /></li>
           ))}
         </ul>
         {perdidos.length > 0 && (
