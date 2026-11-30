@@ -111,7 +111,7 @@ try {
     }
   }
 } catch (e) {
-  falla(`se cortó: ${e.message.split("\n")[0]}`);
+  falla(`se cortó: ${e.message.slice(0, 900).replace(/\n/g, " | ")}`);
 } finally {
   await b.close();
   console.log("\n| Acción | Primer cambio (ms) | Respuesta (ms) |\n|---|---:|---:|");
