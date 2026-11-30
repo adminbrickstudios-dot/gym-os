@@ -3,7 +3,6 @@ import { gimnasioActual } from "@/lib/supabase/servidor";
 // VD-1: lo que necesita la ventana de Entrada que vive en todas las pantallas.
 import { revalidatePath } from "next/cache";
 import { contextoPanel, rpc, rpcLectura } from "@/lib/panel/servidor";
-import { sedeActiva } from "@/lib/panel/sede";
 import type { ConfigEntrada } from "./config";
 
 export type UltimaEntrada = { ingreso_id: string; momento: string; socio_id: string; socio: string; numero: number; resultado: string; color: string; via_acceso: string };

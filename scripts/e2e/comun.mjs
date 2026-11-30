@@ -61,7 +61,10 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
   // conAyuda: true deja que salgan los globos de ayuda (VD-31); solo e2e/vd-31.mjs lo pide.
   // conLateral: true deja que tocar un socio abra el panel lateral ("ver sin entrar", Pase 2.0). Sin eso (las pruebas de antes de Pase 2.0),
   // tocar un socio va a su ficha, como siempre: un script de inicio marca el link con data-ficha-completa antes de que lo vea la app.
-  const { conAyuda = false, conMayusculas = false, conLateral = false, ...deContexto } = opciones;
+  // conMasDeEntrada: false deja "Más de Entrada" (ítem 5) como lo ve la gente: una hoja que se abre con su botón. Sin eso (las pruebas de antes
+  // del ítem 5, que miran Hoy, Invitados, la caja del turno o la emergencia en la Entrada), un script de inicio la muestra abierta y en el
+  // lugar (no flotando), como era la columna de la derecha. No cambia nada de la app: es solo de las pruebas. e2e/inicio-entrada.mjs la prueba de verdad.
+  const { conAyuda = false, conMayusculas = false, conLateral = false, conMasDeEntrada = true, ...deContexto } = opciones;
   const ctx = await b.newContext({ viewport, deviceScaleFactor: 1, ...deContexto });
   // Pase 2.0 (Pista): los títulos salen en mayúsculas por CSS (text-transform) y el innerText de Playwright las devuelve ya transformadas. Los recorridos comprueban
   // el contenido, no el estilo: siempre leen el texto como se escribió (desde el 26/11 Pista es el único estilo). Las capturas y el inventario piden
@@ -72,6 +75,15 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
         const a = e.target?.closest?.("a[href]");
         if (a && /^\/panel\/socios\/[0-9a-f-]{36}$/.test(new URL(a.href, location.href).pathname)) a.setAttribute("data-ficha-completa", "");
       }, true);
+    });
+  }
+  if (conMasDeEntrada) {
+    await ctx.addInitScript(() => {
+      const abrir = () => document.querySelectorAll("dialog[data-hoja-mas-entrada]:not([open])").forEach((d) => {
+        d.style.cssText = "position:static;display:block;height:auto;max-height:none;width:auto;max-width:none;margin:0;border:0;padding:0;background:transparent";
+        d.show();
+      });
+      new MutationObserver(abrir).observe(document, { childList: true, subtree: true });
     });
   }
   if (!conMayusculas) {

@@ -523,3 +523,11 @@ WhatsApp. El color del gimnasio solo en los botones.
   solo el ícono de cada BotonAcceso (Manejo y accesos de Inicio). No usa el verde/amarillo/rojo del semáforo y nunca es lo único que dice
   qué es (el título está siempre).
 - **Claro/oscuro por persona**: ya estaba (Mi cuenta → cookie `tema`, D37); manda sobre el del gimnasio. No se toca.
+
+### Ítem 5 · Entrada simple
+- A la vista: el campo grande (nombre, DNI, número, QR o llavero) y el resultado; arriba, si hay más de una sede, en qué puerta se anota.
+  El cartel de emergencia activa y el aviso sin internet siguen arriba del campo (son de la puerta, no de "más").
+- **"Más de Entrada · N entradas hoy"**: un botón que abre una hoja (`<dialog>` nativo: Esc y tocar afuera la cierran, el foco queda adentro,
+  lo de adentro no se desarma al cerrar). Adentro: Control de la puerta (BotonAcceso; no para la recepción), la caja del turno, la emergencia
+  (dueño y encargado), quién entró hoy e Invitados. En la compu es un panel a la derecha; en el celular sube desde abajo.
+- La ventana flotante (F2) no cambia: ya era un campo y el resultado.

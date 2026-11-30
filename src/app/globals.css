@@ -919,3 +919,14 @@ html[data-semaforo="si"] .puerta-kiosco[data-larga="si"] .puerta-palabra { font-
   }
   html:root[data-modo], html:root[data-modo] body, html:root[data-modo][data-semaforo], html:root[data-modo][data-semaforo] body { background: #FFFFFF; }
 }
+
+/* Vuelta grande 29/11 · ítem 5: "Más de Entrada" (<dialog> nativo). En la compu, un panel a la derecha; en el celular, sube desde abajo. */
+@layer components {
+  .hoja-dialogo { margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(30rem, 100vw); max-width: 100vw; padding: 0; border: 0;
+    background: var(--fondo); color: var(--texto); border-left: 1px solid var(--borde); }
+  .hoja-dialogo::backdrop { background: rgb(0 0 0 / 0.5); }
+  .hoja-dialogo-cuerpo { padding: 1.25rem 1.25rem 6rem; overflow-y: auto; height: 100%; }
+  @media (max-width: 639px) {
+    .hoja-dialogo { margin: auto 0 0; width: 100vw; height: 88dvh; border-left: 0; border-top: 1px solid var(--borde); border-radius: var(--radio-grande) var(--radio-grande) 0 0; }
+  }
+}

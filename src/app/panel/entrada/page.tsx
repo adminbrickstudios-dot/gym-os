@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { intentar } from "@/lib/panel/intentar";
@@ -18,7 +17,8 @@ import type { MiTurno } from "@/app/panel/caja/tipos";
 import type { Invitado } from "./acciones";
 import { PanelEmergencia } from "./PanelEmergencia";
 import type { EmergenciaHistorial, EstadoEmergencia } from "./emergencia-tipos";
-import { Icono } from "@/components/ui/Icono";
+import { BotonAcceso } from "@/components/panel/BotonAcceso";
+import { MasDeEntrada } from "./MasDeEntrada";
 
 export const metadata: Metadata = { title: "Entrada" };
 
@@ -51,25 +51,29 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
     const vuelto: ResultadoSocio | null = ficha ? { socio_id: ficha.socio.id, numero: ficha.socio.numero, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim(),
       color: ficha.acceso.color, texto: ficha.acceso.texto, puede: ficha.acceso.puede, dado_de_baja: !!ficha.socio.dado_de_baja_en } : null;
 
+    // Ítem 5: la pantalla es el campo y el resultado; lo demás, en "Más de Entrada" (una hoja). La emergencia activa se sigue viendo
+    // arriba del campo (CartelEmergencia, dentro de la Puerta) y SinInternet sigue al lado del campo.
+    const resumen = `${hoy.length} ${hoy.length === 1 ? "entrada" : "entradas"} hoy`;
     return (
       <>
-        <Encabezado icono="puerta" titulo="Entrada" bajada="Buscá al socio: te dice si puede entrar y, si no, por qué."
-          accion={panel.yo.rol !== "recepcion" ? <Link href="/panel/entrada/control" className="boton"><Icono nombre="buscar" /> Control de la puerta</Link> : undefined} />
+        <Encabezado icono="puerta" titulo="Entrada" bajada="Buscá al socio: te dice si puede entrar y, si no, por qué." />
         <RefrescarAlEntrar gimnasioId={panel.gimnasio.id} />
+        {/* La sede queda a la vista: dice en qué puerta se está anotando. */}
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/entrada" />}
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] gap-10 [&>*]:min-w-0">
-          <div className="flex flex-col gap-6">
-            {/* SEG-5: la copia para cuando se corta internet (se prende por compu). */}
-            <SinInternet sedeId={sede.id} zona={panel.gimnasio.zona_horaria} />
-            {miTurno && <TurnoEntrada inicial={miTurno} zona={panel.gimnasio.zona_horaria} />}
-            <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={/^[\p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "").trim() : ""} emergenciaInicial={emergencia?.activa ?? null} emergenciaLeida={emergencia !== null}
+        <div className="max-w-3xl flex flex-col gap-6" data-entrada-simple>
+          {/* SEG-5: la copia para cuando se corta internet (se prende por compu). */}
+          <SinInternet sedeId={sede.id} zona={panel.gimnasio.zona_horaria} />
+          <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={/^[\p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "").trim() : ""} emergenciaInicial={emergencia?.activa ?? null} emergenciaLeida={emergencia !== null}
               pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null} />
+          <MasDeEntrada resumen={resumen}>
+            {panel.yo.rol !== "recepcion" && (
+              <BotonAcceso href="/panel/entrada/control" emoji="buscar" titulo="Control de la puerta" linea="Quién entró, quién quedó afuera y por qué" grupo="Hoy" data-control-puerta="" />
+            )}
+            {miTurno && <TurnoEntrada inicial={miTurno} zona={panel.gimnasio.zona_horaria} />}
             {equipoCompleto && emergencia && <PanelEmergencia sedeId={sede.id} zona={panel.gimnasio.zona_horaria} inicial={emergencia} historial={historialEmergencias ?? []} />}
-          </div>
-          <div>
             <Hoy ingresos={hoy} zona={panel.gimnasio.zona_horaria} />
             <Invitados sedeId={sede.id} inicial={invitados} zona={panel.gimnasio.zona_horaria} />
-          </div>
+          </MasDeEntrada>
         </div>
       </>
     );
