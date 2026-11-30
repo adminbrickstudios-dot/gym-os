@@ -29,10 +29,11 @@ try {
     // ── Llave prendida: el menú en bloques ──
     const menu = d.locator("aside [data-menu-bloques]");
     await menu.waitFor({ timeout: 20000 });
+    // Ítem 2: en Inicio el lateral trae solo lo principal (cada una con su línea chica), Ayuda y Manejo; el resto está en Manejo.
     const entradas = await menu.locator("[data-bloque-menu]").count();
-    chequear(entradas === 12, "la dueña ve 12 entradas en el menú", `la dueña ve ${entradas} entradas (se esperaban 12)`);
-    for (const g of ["Hoy", "Socios", "Plata", "Gimnasio"]) chequear(await menu.locator(`[data-grupo="${g}"]`).count() === 1, `bloque ${g}`, `falta el bloque ${g}`);
-    chequear(await menu.locator("[data-linea-bloque]").count() === 12, "cada entrada con su línea chica", "falta la línea chica en alguna entrada");
+    chequear(entradas === 5, "la dueña ve lo principal en el lateral (5)", `la dueña ve ${entradas} entradas (se esperaban 5)`);
+    chequear(await menu.locator("[data-linea-bloque]").count() === 5, "cada principal con su línea chica", "falta la línea chica en alguna entrada");
+    chequear(await menu.locator('a[href="/panel/ayuda"]').count() === 1 && await menu.locator("[data-boton-manejo]").count() === 1, "Ayuda y Manejo en el lateral", "falta Ayuda o Manejo en el lateral");
     await capturar(d, "org-compu-menu", true);
 
     // Pestañas en la dirección, y Atrás vuelve a la anterior.
@@ -146,7 +147,7 @@ try {
     // Vuelta grande 29/11 · ítem 2 · Compu: el lateral trae lo principal (Entrada, Para hacer hoy, Socios, Caja) y abajo "Manejo".
     await ir(d, "/panel");
     const principales = await d.locator("aside [data-lateral-principal] [data-bloque-menu]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-bloque-menu")));
-    chequear(principales.join(",") === "entrada,hoy,socios,caja", `lateral: ${principales.join(", ")}`, `lateral: ${principales.join(", ")}`);
+    chequear(principales.join(",") === "entrada,hoy,socios,caja,clases", `lateral: ${principales.join(", ")}`, `lateral: ${principales.join(", ")}`);
     await d.locator("aside [data-boton-manejo]").click();
     await d.waitForURL(/\/panel\/manejo/, { timeout: 30000 });
     chequear(await d.locator('aside [data-menu-desplegado="si"]').count() === 1 && await d.locator("aside details[data-grupo]").count() >= 4,
@@ -154,7 +155,7 @@ try {
     chequear(await d.locator('[data-manejo-grupo="Equipo"] [data-manejo-bloque="sueldos"]').count() === 1, "Manejo: Equipo y sueldos en su grupo “Equipo”", "Manejo: falta el grupo Equipo");
     await d.locator('[data-manejo-bloque="resultado"]').first().click();
     await d.waitForURL(/\/panel\/bloque\/resultado/, { timeout: 30000 });
-    chequear(await d.locator("[data-volver-manejo]").count() > 0, "cada sección tiene “← Manejo” arriba", "falta “← Manejo” en Resultado");
+    chequear(await d.locator("[data-volver-manejo]").first().waitFor({ timeout: 20000 }).then(() => true, () => false), "cada sección tiene “← Manejo” arriba", "falta “← Manejo” en Resultado");
     await capturar(d, "org-compu-manejo", true);
     // El dueño elige el lateral de la recepción (de datos); la recepción lo ve; después vuelve a lo de siempre.
     await ir(d, "/panel/manejo?rol=recepcion#lateral");

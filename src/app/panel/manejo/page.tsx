@@ -5,7 +5,7 @@ import { Encabezado } from "@/components/panel/Marco";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { Icono } from "@/components/ui/Icono";
 import { intentar } from "@/lib/panel/intentar";
-import { GRUPOS_MANEJO, LATERAL_POR_DEFECTO, bloquesPara, grupoManejo, principalesDe, rutaBloquePara } from "@/lib/panel/organizacion";
+import { GRUPOS_MANEJO, bloquesPara, grupoManejo, principalesDe, rutaBloquePara } from "@/lib/panel/organizacion";
 import { NOMBRE_ROL, seccionesPara, type Rol } from "@/lib/panel/secciones";
 import { contextoCompleto, contextoPanel, rpcLectura } from "@/lib/panel/servidor";
 import { guardarLateral } from "./acciones";
@@ -75,7 +75,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
               </div>
               <div className="flex flex-wrap gap-2">
                 <button type="submit" className="boton boton-principal" data-guardar-lateral>Guardar</button>
-                <button type="submit" name="volver" value="si" className="boton">Volver a lo de siempre ({LATERAL_POR_DEFECTO.length} principales)</button>
+                <button type="submit" name="volver" value="si" className="boton">Volver a lo de siempre</button>
               </div>
             </form>
           </details>

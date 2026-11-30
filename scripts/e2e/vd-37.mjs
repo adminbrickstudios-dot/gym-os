@@ -79,9 +79,10 @@ try {
   await entrar(c, "duena@ejemplo.invalid");
   await c.goto(`${G}/panel`);
   await c.locator('nav[aria-label="Principales"]').waitFor({ timeout: 30000 });
-  await c.locator('button:has-text("Menú")').click();
-  await c.locator('[role="dialog"][aria-label="Menú"]').waitFor({ timeout: 10000 });
-  chequear(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "celular 390 px: el menú con números no desborda", "desborda a lo ancho");
+  // Ítem 2 (vuelta grande): en el celular el quinto botón es "Manejo" (todas las secciones), no la hoja "Menú".
+  await c.locator('nav[aria-label="Principales"] [data-boton-manejo]').click();
+  await c.locator("[data-manejo]").waitFor({ timeout: 30000 });
+  chequear(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "celular 390 px: Manejo con números no desborda", "desborda a lo ancho");
   await capturar(c, "vd37-celu-menu");
 
   // ── 6 · La campana: agrupada por día, marcar todo leído, preferencias ──

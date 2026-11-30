@@ -107,6 +107,8 @@ function MenuBloques({ bloques, actual, alElegir, pendientes }: { bloques: Bloqu
           </details>
         );
       })}
+      {/* VD-63: el centro de ayuda, para todos los roles (no depende de ninguna sección). */}
+      <div className="space-y-0.5"><Item s={{ ruta: "/panel/ayuda", emoji: "ayuda", titulo: "Ayuda" }} actual={actual} alElegir={alElegir} /></div>
       <Link href="/panel/manejo" onClick={alElegir} aria-current={actual === "/panel/manejo" ? "page" : undefined} data-boton-manejo
         className={`sticky bottom-0 flex items-center gap-3 rounded-[var(--radio)] px-3 min-h-12 font-semibold border border-[var(--borde)] bg-[var(--fondo)] ${actual === "/panel/manejo" ? "text-[var(--acento)]" : ""}`}>
         <span className="text-xl w-7 text-center" aria-hidden><Icono nombre="grilla" sistema /></span> Manejo

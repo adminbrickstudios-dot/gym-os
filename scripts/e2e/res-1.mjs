@@ -10,7 +10,8 @@ const b = await navegador();
 try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}/panel`);
+  // Ítem 2 (vuelta grande): lo que no es principal está en Manejo (ahí el lateral se despliega entero).
+  await d.goto(`${G}/panel/manejo`);
   await d.locator("nav a", { hasText: "Resultado" }).first().click();
   await d.waitForURL(/\/panel\/resultado/, { timeout: 30000 });
   const cobrado = d.locator("[data-resultado-cobrado]");

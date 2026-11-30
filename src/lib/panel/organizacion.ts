@@ -86,7 +86,8 @@ export function bloquesPara(secciones: Pick<Seccion, "clave">[]): (Bloque & { vi
 /** La barra de abajo del celular con la llave: Inicio · Entrada · Hoy · Socios · Más (DISENO.md). Solo los que el rol ve. */
 // ── Vuelta grande 29/11 · ítem 2 · Navegación: lateral con lo principal + "Manejo" ───────────────────────────────────────────
 /** Lo principal por defecto (si el gimnasio no eligió para ese rol): Entrada, Para hacer hoy, Socios y Caja. Inicio va siempre. */
-export const LATERAL_POR_DEFECTO = ["entrada", "hoy", "socios", "caja"];
+// Clases va también (solo aparece si el gimnasio tiene clases y el rol las ve): un box o un estudio de yoga la usa todo el día, y el profe la tiene a mano.
+export const LATERAL_POR_DEFECTO = ["entrada", "hoy", "socios", "caja", "clases"];
 /** Los grupos de Manejo (grupos-manejo.ts): los de siempre más "Equipo" (Equipo y sueldos sale de Plata). */
 export const grupoManejo = (b: Pick<Bloque, "clave" | "grupo">): GrupoManejo => (b.clave === "sueldos" ? "Equipo" : b.grupo);
 /** Los bloques principales de esta persona, en el orden elegido; solo los que su rol ve (lo que no ve no aparece en ningún lado). */
@@ -108,8 +109,10 @@ export type BloqueMenu = { clave: string; grupo: Grupo; emoji: string; titulo: s
   /** Vuelta grande · ítem 2: va en el lateral (lo principal); el resto se ve en Manejo. */ principal: boolean; grupoManejo: GrupoManejo };
 export function menuBloques(secciones: Pick<Seccion, "clave">[], lateral?: string[] | null): BloqueMenu[] {
   const bloques = bloquesPara(secciones);
-  const principales = new Set(principalesDe(bloques, lateral).map((b) => b.clave));
-  return bloques.map((b) => ({ principal: principales.has(b.clave), grupoManejo: grupoManejo(b),
+  // Lo principal va primero y en el orden elegido; el resto, en el orden de siempre.
+  const elegidos = principalesDe(bloques, lateral);
+  const principales = new Set(elegidos.map((b) => b.clave));
+  return [...elegidos, ...bloques.filter((b) => !principales.has(b.clave))].map((b) => ({ principal: principales.has(b.clave), grupoManejo: grupoManejo(b),
     clave: b.clave, grupo: b.grupo, emoji: b.emoji, titulo: b.titulo, corto: b.corto, linea: b.linea, ruta: rutaBloquePara(b),
     secciones: b.visibles.map((p) => p.seccion), rutas: [`/panel/bloque/${b.clave}`, ...b.visibles.map((p) => DESTINO[p.seccion])],
   }));

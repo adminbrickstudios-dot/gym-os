@@ -85,9 +85,11 @@ describe("Pase 2.0 · organización: el menú en bloques", () => {
   });
 
   // Vuelta grande 29/11 · ítem 2: el lateral sale de datos (por gimnasio y rol); lo que el rol no ve no aparece en ningún lado.
-  it("lateral: por defecto Entrada, Para hacer hoy, Socios y Caja; lo elegido manda, en su orden; nunca algo que el rol no ve", () => {
+  it("lateral: por defecto Entrada, Para hacer hoy, Socios, Caja y Clases; lo elegido manda, en su orden; nunca algo que el rol no ve", () => {
     const dueno = seccionesPara("dueno", []);
-    expect(menuBloques(dueno).filter((b) => b.principal).map((b) => b.clave)).toEqual(["entrada", "hoy", "socios", "caja"]);
+    expect(menuBloques(dueno).filter((b) => b.principal).map((b) => b.clave)).toEqual(["entrada", "hoy", "socios", "caja", "clases"]);
+    expect(menuBloques(seccionesPara("dueno", ["clases"])).filter((b) => b.principal).map((b) => b.clave)).toEqual(["entrada", "hoy", "socios", "caja"]);
+    expect(menuBloques(seccionesPara("profe", [])).filter((b) => b.principal).map((b) => b.clave)).toContain("clases");
     expect(principalesDe(bloquesPara(dueno), ["resultado", "clases"]).map((b) => b.clave)).toEqual(["resultado", "clases"]);
     const profe = seccionesPara("profe", []);
     expect(principalesDe(bloquesPara(profe), ["caja", "resultado", "clases"]).map((b) => b.clave)).toEqual(["clases"]);
