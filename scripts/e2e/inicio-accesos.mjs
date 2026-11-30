@@ -38,10 +38,15 @@ try {
         chequear(new Set(Object.values(colores)).size === Object.keys(colores).length && Object.keys(colores).length >= 4,
           `Manejo: cada grupo con su color (${Object.keys(colores).join(", ")})`, `Manejo: colores por grupo ${JSON.stringify(colores)}`);
         const razon = await p.evaluate(() => {
-          const lum = (c) => { const [r, g, b] = c.match(/d+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          // Cualquier forma de color (rgb, oklab, color(srgb …)) pasa por un canvas de 1 px y sale en RGB.
+          const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+          const rgbDe = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+          const lum = (c) => { const [r, g, b] = rgbDe(c).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           const boton = document.querySelector("[data-manejo] a.boton-acceso:not(.boton-acceso-chico)");
           const linea = boton.querySelector(".texto-suave");
-          const [a, b] = [lum(getComputedStyle(linea).color), lum(getComputedStyle(boton).backgroundColor)].sort((x, y) => y - x);
+          let fondo = boton, bg = getComputedStyle(boton).backgroundColor;
+          while (fondo && /rgba(.*, 0)|transparent/.test(bg)) { fondo = fondo.parentElement; bg = fondo ? getComputedStyle(fondo).backgroundColor : "rgb(0, 0, 0)"; }
+          const [a, b] = [lum(getComputedStyle(linea).color), lum(bg)].sort((x, y) => y - x);
           return (a + 0.05) / (b + 0.05);
         });
         chequear(razon >= 4.5, `Manejo: la línea de cada botón se lee (${razon.toFixed(1)}:1)`, `Manejo: la línea tiene ${razon.toFixed(1)}:1`);
