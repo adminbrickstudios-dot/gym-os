@@ -7,7 +7,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { MemoriaLista } from "./MemoriaLista";
 import { LISTAS, dentroDe, guardarOrigen, leerLista, leerOrigen, tomarAviso } from "@/lib/panel/origen";
-import { rutaDeSiempre } from "@/lib/panel/rutas";
+import { rutaDeSiempre } from "@/lib/panel/ruta-de-siempre";
 
 export function OrigenPanel() {
   const real = usePathname();

@@ -59,16 +59,5 @@ export const REDIRECCIONES: Record<string, string> = {};
 /** A dónde lleva hoy una ruta (la nueva si se mudó, la misma si no). */
 export const rutaActual = (ruta: string): string => REDIRECCIONES[ruta] ?? ruta;
 
-/** Vuelta grande 29/11 · ítem 1: la primera pestaña de cada bloque (/panel/bloque/<x> sin ?pestana=). Igual a BLOQUES en organizacion.ts
- *  (lo controla organizacion.test.ts); acá para no llevar BLOQUES al navegador. */
-export const PRIMERA_PESTANA: Record<string, keyof typeof DESTINO> = {
-  hoy: "hoy", socios: "socios", extras: "pt", caja: "caja", resultado: "resultado", sueldos: "horas", sala: "rutinas", ajustes: "configuracion",
-};
-
-/** La dirección de siempre de una pantalla: dentro de un bloque, la de su pestaña (para las ayudas y lo que se guarda por pantalla). */
-export function rutaDeSiempre(pathname: string, pestana: string | null): string {
-  const b = /^\/panel\/bloque\/([a-z]+)$/.exec(pathname)?.[1];
-  if (!b) return pathname;
-  const s = (pestana && pestana in DESTINO ? pestana : PRIMERA_PESTANA[b]) as keyof typeof DESTINO | undefined;
-  return s === "prospectos" ? DESTINO.socios : s ? DESTINO[s] : pathname;
-}
+// rutaDeSiempre y PRIMERA_PESTANA viven en ./ruta-de-siempre (módulo chico para el navegador).
+export { PRIMERA_PESTANA, rutaDeSiempre } from "./ruta-de-siempre";

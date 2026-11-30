@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { marcarAyuda } from "@/app/ayuda-acciones";
 import { claveDeRuta, textoAyuda } from "@/lib/ayuda";
 import type { Rol } from "@/lib/panel/secciones";
-import { rutaDeSiempre } from "@/lib/panel/rutas";
+import { rutaDeSiempre } from "@/lib/panel/ruta-de-siempre";
 
 export type EstadoAyudas = { vistas: string[]; apagadas: boolean };
 /** Mi cuenta avisa por acá cuando la persona apaga las ayudas o pide verlas de nuevo. */

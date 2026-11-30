@@ -80,6 +80,8 @@ describe("Pase 2.0 · organización: el menú en bloques", () => {
     expect(rutaDeSiempre("/panel/bloque/socios", "retencion")).toBe("/panel/retencion");
     expect(rutaDeSiempre("/panel/bloque/resultado", null)).toBe("/panel/resultado");
     expect(rutaDeSiempre("/panel/socios", null)).toBe("/panel/socios");
+    // La dirección de cada sección de un bloque es /panel/<clave con guiones> (así ruta-de-siempre.ts no lleva DESTINO al navegador).
+    for (const b of BLOQUES) for (const p of b.pestanas) if (p.seccion !== "prospectos" && p.seccion !== "hoy") expect(rutaDeSiempre(`/panel/bloque/${b.clave}`, p.seccion), p.seccion).toBe(DESTINO[p.seccion]);
   });
 
   // Vuelta grande 29/11 · ítem 2: el lateral sale de datos (por gimnasio y rol); lo que el rol no ve no aparece en ningún lado.
