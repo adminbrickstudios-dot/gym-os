@@ -131,7 +131,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantalla ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
         {children}
-        {conWhatsappAyuda && <AyudaBrik whatsapp={contactoAyuda?.whatsapp ?? null} gimnasio={panel.gimnasio.nombre} nombre={panel.yo.nombre} rol={panel.yo.rol} conFormulario={pideAyuda} />}
+        {conWhatsappAyuda && <Suspense fallback={null}><AyudaBrik whatsapp={contactoAyuda?.whatsapp ?? null} gimnasio={panel.gimnasio.nombre} nombre={panel.yo.nombre} rol={panel.yo.rol} conFormulario={pideAyuda} /></Suspense>}
       </Marco>
     </>
   );

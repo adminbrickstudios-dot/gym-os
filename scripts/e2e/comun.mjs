@@ -244,7 +244,7 @@ export async function llaveCrearCuenta(d, visible, base = GIMNASIO()) {
   const caja = d.locator("[data-crear-cuenta-llave] input[type=checkbox]");
   await caja.waitFor({ timeout: 60000 });
   if ((await caja.isChecked()) === visible) return;
-  const respuesta = d.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/panel/pagina"), { timeout: 30000 });
+  const respuesta = d.waitForResponse((r) => r.request().method() === "POST" && (r.url().includes("/panel/pagina") || /\/panel\/bloque\/ajustes\?(.*&)?pestana=pagina/.test(r.url())), { timeout: 30000 });
   await (visible ? caja.check() : caja.uncheck());
   await respuesta;
 }
