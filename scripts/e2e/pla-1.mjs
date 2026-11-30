@@ -46,7 +46,8 @@ try {
   const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
   const [{ hasta }] = (await db.query("select cubierto_hasta hasta from public.socios where id = $1", [id])).rows; await db.end();
   const ultimo = new Date(new Date(hasta).getTime() - 1);
-  const esperado = new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit" }).format(ultimo);
+  const [, mm, dd] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(ultimo).split("-");
+  const esperado = `${dd}/${mm}`;   // como lo escribe la Entrada ("27/02"; es-AR daría "27/2")
   const dias = (new Date(hasta).getTime() - Date.now()) / 864e5;
   chequear(dias > 85 && dias < 93 && (await ver.innerText()).includes(esperado), `cobrada una cuota, la Entrada dice que vence el ${esperado} (${Math.round(dias)} días)`, `${await ver.innerText()} · base: ${esperado}, ${Math.round(dias)} días`);
   ok("trimestral de punta a punta");

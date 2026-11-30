@@ -114,10 +114,13 @@ try {
   // ── Un número que no existe ──
   await r.keyboard.press("F2");
   await campo.waitFor({ timeout: 10000 });
-  await campo.fill("99999991");
+  // 29/11: un DNI que la base confirma que no existe (antes, 99999991 fijo: en la tanda otra prueba podía cargarlo).
+  let nadie = "";
+  do { nadie = "99" + String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while ((await db.query("select 1 from public.socios where dni = $1", [nadie])).rowCount);
+  await campo.fill(nadie);
   await r.keyboard.press("Enter");
   await r.locator("[data-ventana-nadie]").waitFor({ timeout: 15000 });
-  chequear((await r.locator("[data-ventana-nadie]").innerText()).includes("No hay nadie con el DNI 99.999.991"), "DNI inexistente: “No hay nadie con el DNI …” y darlo de alta", "texto de DNI inexistente");
+  chequear((await r.locator("[data-ventana-nadie]").innerText()).includes(`No hay nadie con el DNI ${nadie.slice(0, 2)}.${nadie.slice(2, 5)}.${nadie.slice(5)}`), "DNI inexistente: “No hay nadie con el DNI …” y darlo de alta", "texto de DNI inexistente");
   await r.keyboard.press("Escape");
 
   // ── Inicio: el botón grande abre la ventana ──

@@ -24,6 +24,7 @@ const totalCaja = (p) => p.locator("[data-medio]").evaluateAll((es) => es.reduce
 const cobrado = async (p) => { await p.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 }); return numero(await p.locator("[data-resultado-cobrado]").innerText()); };
 const demo = await guardarDemo();   // 29/11: L4 mira "con el cobro online apagado": se apaga acá y al final vuelve como estaba
 await demo.apagarMercadoPago();
+await demo.prenderAccesos(["qr_socio"]);   // 29/11: L3 mira el QR del socio; en la tanda otra prueba lo apagaba antes
 let abrioTurno = null;   // 29/11: la pantalla de la recepción, si esta prueba abrió su turno de caja
 try {
   if (!vencida) throw new Error("no está el socio Testigo Vencida en el demo");
