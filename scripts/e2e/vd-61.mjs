@@ -143,6 +143,14 @@ try {
         chequear(conPago.length === pasos.length + 1 && /Tu plan/.test(conPago[0]) && /Cómo pagás/.test(conPago.at(-1)), `${tam} · registro con plan: suma “Cómo pagás” al final (${conPago.join(" / ")})`, `${tam} · registro con plan sin “Cómo pagás”: ${conPago.join("|")}`);
       }
       chequear(await sinDesborde(a), `${tam} · registro sin desborde`, `${tam} · registro se desborda`);
+      // 29/11: la casilla del reglamento tiene 44 px tocables y el DNI de ejemplo se lee como ejemplo.
+      const casilla = a.locator("[data-acepto-reglamento] > span").first();
+      if (await casilla.count()) {
+        const caja = await casilla.boundingBox();
+        chequear(caja && caja.width >= 44 && caja.height >= 44, `${tam} · casilla del reglamento de ${caja?.width}×${caja?.height} px`, `${tam} · casilla del reglamento chica: ${caja?.width}×${caja?.height}`);
+      }
+      const ph = await a.locator("input[data-dni]").getAttribute("placeholder");
+      chequear(/ejemplo/i.test(ph ?? ""), `${tam} · el DNI de ejemplo dice que es un ejemplo (“${ph}”)`, `${tam} · el DNI de ejemplo parece escrito: “${ph}”`);
       if (tam === "celu") await capturar(a, "vd61-celu-registro", true);
     } else ok(`${tam} · el alta online está cerrada en el demo: se muestra “por ahora el alta se hace en el gimnasio” (sin form)`);
     await a.context().close();

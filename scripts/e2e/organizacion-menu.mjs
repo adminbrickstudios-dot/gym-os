@@ -97,6 +97,52 @@ try {
     chequear(deProfe.includes("clases") && !deProfe.includes("caja") && !deProfe.includes("resultado"), `profe: ${deProfe.join(", ")}`, `profe ve de más o de menos: ${deProfe.join(", ")}`);
     await pr.context().close();
 
+    // 29/11: el título de cada pantalla es el de su pestaña, y en Socios hay una sola fila de pestañas.
+    const distintos = [];
+    for (const bloque of ["hoy", "socios", "extras", "caja", "resultado", "sueldos", "sala", "ajustes"]) {
+      await ir(d, `/panel/bloque/${bloque}`);
+      const pestanas = await d.locator("[data-pestanas-bloque] a").evaluateAll((xs) => xs.map((a) => [a.getAttribute("href"), a.textContent.trim()]));
+      for (const [href, titulo] of pestanas) {
+        await ir(d, href);
+        const h1 = (await d.locator("main h1").first().innerText().catch(() => "")).trim();
+        if (h1.toLowerCase() !== titulo.toLowerCase()) distintos.push(`${href}: “${h1}” ≠ “${titulo}”`);
+      }
+    }
+    chequear(distintos.length === 0, "cada pestaña: el título de la pantalla es el de la pestaña", `títulos distintos: ${distintos.join(" · ")}`);
+    await ir(d, "/panel/bloque/socios?pestana=socios");
+    chequear(await d.locator("[data-pestanas-socios]").count() === 0 && await d.locator("[data-pestanas-bloque]").count() === 1, "Socios: una sola fila de pestañas (la del bloque)", "Socios: dos filas de pestañas");
+    await ir(d, "/panel/bloque/hoy?pestana=prospectos");
+    chequear(await d.locator("[data-pestanas-socios]").count() === 0, "Interesados en Para hacer hoy: sin las pestañas de Socios", "Interesados en Para hacer hoy muestra las pestañas de Socios");
+
+    // 29/11: cada rol toca cada entrada de SU menú y nunca cae en "No tenés acceso" (el profe en Para hacer hoy y la recepción en Sala
+    // abrían una pestaña que no era suya). Y una dirección escrita sin ?pestana= lleva a la primera pestaña del rol.
+    for (const [mail, rol] of [["duena@ejemplo.invalid", "dueña"], ["encargado@ejemplo.invalid", "encargado"], ["recepcion@ejemplo.invalid", "recepción"], ["profe@ejemplo.invalid", "profe"]]) {
+      const x = await pagina(b, COMPU);
+      await entrar(x, mail);
+      await ir(x, "/panel");
+      const hrefs = await x.locator("aside [data-bloque-menu]").evaluateAll((xs) => xs.map((a) => a.getAttribute("href")).filter(Boolean));
+      const malos = [];
+      for (const h of hrefs) {
+        await ir(x, h);
+        const t = await x.locator("main").innerText().catch(() => "");
+        // Apartado con su motivo (29/11, toca permisos: se reporta, no se arregla): secciones.ts le da "Liquidación de profes" al encargado
+        // (GESTION) y la base se la niega (config_liquidacion exige dueño). Pasa igual con la llave apagada.
+        const apartado = rol === "encargado" && /pestana=profes/.test(h);
+        if (/No tenés acceso/.test(t) && !apartado) malos.push(h);
+      }
+      chequear(hrefs.length > 0 && malos.length === 0, `${rol}: las ${hrefs.length} entradas del menú abren algo suyo`, `${rol}: “No tenés acceso” en ${malos.join(", ")}`);
+      await x.context().close();
+    }
+    for (const [mail, rol, bloque, esperada] of [["profe@ejemplo.invalid", "profe", "hoy", "tareas"], ["recepcion@ejemplo.invalid", "recepción", "sala", "maquinas"]]) {
+      const x = await pagina(b, COMPU);
+      await entrar(x, mail);
+      await ir(x, `/panel/bloque/${bloque}`);
+      const llego = await x.waitForURL(new RegExp(`pestana=${esperada}`), { timeout: 20000 }).then(() => true, () => false);
+      const t = await x.locator("main").innerText().catch(() => "");
+      chequear(llego && !/No tenés acceso/.test(t), `${rol}: /panel/bloque/${bloque} escrita a mano lleva a ${esperada}`, `${rol}: /panel/bloque/${bloque} quedó en ${camino(x)}`);
+      await x.context().close();
+    }
+
     // Celular: Inicio · Entrada · Hoy · Socios · Más, y Más en bloques.
     const c = await pagina(b, CELU);
     await entrar(c, "duena@ejemplo.invalid");

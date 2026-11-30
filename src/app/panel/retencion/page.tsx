@@ -104,7 +104,7 @@ export default async function Retencion({ searchParams }: { searchParams: Promis
         <Encabezado icono="tendencia-baja" titulo="Retención y números" bajada="Los que se están yendo, ordenados por urgencia, con el mensaje listo." />
         {tablero && resumen.plata_en_riesgo != null && <dl className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8 mb-10" data-tablero-retencion>
           <div className="flex flex-col-reverse">
-            <dt className="texto-suave mt-2 text-[15px]"><Icono nombre="usuarios" /> Al día <span className="block text-sm texto-tenue">{hoyAlDia === hace4 ? "igual que hace 4 semanas" : `${hoyAlDia > hace4 ? "↑" : "↓"} ${Math.abs(hoyAlDia - hace4)} contra hace 4 semanas`}</span></dt>
+            <dt className="texto-suave mt-2 text-[15px]"><Icono nombre="usuarios" /> al día <span className="text-sm texto-tenue" data-al-dia-comparado>{/* 29/11: se leía "Al día ↓ 45 contra hace 4 semanas 199". Debajo del número: "al día (45 menos que hace 4 semanas)". */}{hoyAlDia === hace4 ? "(igual que hace 4 semanas)" : `(${Math.abs(hoyAlDia - hace4)} ${hoyAlDia > hace4 ? "más" : "menos"} que hace 4 semanas)`}</span></dt>
             <dd>
               <Link href={enSocios("al_dia")} className="numero text-5xl hover:underline" data-tablero-link="al_dia">{hoyAlDia}</Link>
               <span className="flex items-end gap-[2px] h-8 mt-2" role="img" aria-label="Socios al día, últimas 12 semanas">

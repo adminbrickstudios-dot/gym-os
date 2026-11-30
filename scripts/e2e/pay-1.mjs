@@ -5,6 +5,8 @@
 // aviso otra vez no acredita dos veces; con firma inválida se rechaza.
 //   npm run e2e:pay-1            (con scripts/local/levantar.sh corriendo)
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { guardarDemo } from "./estado-demo.mjs";
+const demo = await guardarDemo();   // 29/11: MercadoPago vuelve a como estaba al terminar (flujo-cierre lo da por apagado)
 
 const G = GIMNASIO();
 const MP = `http://127.0.0.1:${process.env.PUERTO_MP ?? Number(process.env.PUERTO_SUPABASE ?? 54321) + 10}`;
@@ -56,4 +58,5 @@ try {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 }
 await b.close();
+await demo.devolverDemo();
 resultado();

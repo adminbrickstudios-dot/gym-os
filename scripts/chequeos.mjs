@@ -202,6 +202,11 @@ chequeo("Datos de prueba sin teléfonos con pinta de reales (+549000…)", telef
       const rutas = [...(fuente.match(/const PANTALLAS = \[([\s\S]*?)\];/)?.[1] ?? "").matchAll(/"(\/[^"]*)"/g)].map((m) => m[1]);
       for (const [k, v] of Object.entries(topes)) if (!Number.isInteger(v) || v < 1) problemas.push(`Tope inválido: ${k} = ${v}`);
       for (const r of rutas) if (!("duena " + r in topes)) problemas.push(`Sin tope de viajes: duena ${r}`);
+      // 29/11: las cinco que eran lentas tienen además tope de tiempo (scripts/medir/topes-tiempo.json, lo mide tiempos-lentas.mjs).
+      const tiempos = JSON.parse(readFileSync(join(raiz, "scripts/medir/topes-tiempo.json"), "utf8"));
+      for (const r of ["/panel/bloque/socios?pestana=retencion", "/panel/bloque/hoy?pestana=hoy", "/panel/bloque/hoy?pestana=vencen_hoy", "/panel/clases", "/panel/bloque/resultado?pestana=resultado"]) {
+        if (!Number.isInteger(tiempos[r]) || tiempos[r] < 1 || tiempos[r] > 1500) problemas.push(`Sin tope de tiempo (o de más de 1500 ms): ${r}`);
+      }
     } catch (e) { problemas.push(`topes-viajes.json no se puede leer: ${e.message}`); }
   }
   chequeo("Velocidad: cada pantalla tiene su tope de viajes a la base (nunca más lento que hoy)", problemas);

@@ -21,6 +21,8 @@ export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; soc
   const [quedan, setQuedan] = useState<number | null>(null);
   const renovando = useRef(false);
   const ultimoPedido = useRef(0);
+  // El código de la ventana que sigue, pedido antes de que venza el que se muestra (`de`: el vence_en del que se muestra).
+  const siguiente = useRef<{ de: string; codigo: string; vence_en: string } | null>(null);
   // Cuánto va el reloj de la base respecto del del navegador (ms). Se mide con el 'ahora' que devuelve mi_qr; sin él (base vieja) vale 0.
   const desfase = useRef(0);
   const medir = (q: { ahora?: string }) => { const a = q.ahora ? Date.parse(q.ahora) : NaN; desfase.current = Number.isNaN(a) ? 0 : a - Date.now(); };
@@ -47,8 +49,16 @@ export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; soc
       } finally { renovando.current = false; }
     };
     const vence = Date.parse(qr.vence_en);
-    // Se renueva un poco antes de vencer; si ya falló una vez, cada REINTENTO_MS.
-    const t = setTimeout(renovar, error ? REINTENTO_MS : Math.max(MINIMO_MS, vence - ahoraBase() - 1500));
+    // 29/11: 3 s antes de vencer se pide el código de la ventana SIGUIENTE (la que empieza en vence_en) y, al vencer, se cambia en el acto:
+    // ya no queda "Renovando…" hasta 5 s si la app abre al final de una ventana. Si ese pedido falla, sigue como antes (renovar al vencer).
+    const pedirSiguiente = () => codigoQR(gimnasioId, socioId, qr.vence_en).then((r) => {
+      if (vivo && r.codigo && Date.parse(r.vence_en!) > vence) siguiente.current = { codigo: r.codigo, vence_en: r.vence_en!, de: qr.vence_en };
+    }, () => {});
+    const alVencer = () => { const s = siguiente.current; if (s?.de === qr.vence_en) { setError(null); setQr(s); } else void renovar(); };
+    const resta = vence - ahoraBase();
+    const previo = setTimeout(pedirSiguiente, resta - 3000);
+    // Si ya falló una vez, cada REINTENTO_MS; si no, al vencer (con el siguiente ya pedido). Nunca antes de MINIMO_MS desde el último pedido.
+    const t = error ? setTimeout(renovar, REINTENTO_MS) : setTimeout(alVencer, Math.max(resta + 100, MINIMO_MS - Date.now() + ultimoPedido.current));
     const alVolver = () => {
       if (document.visibilityState !== "visible") return;
       if (Date.now() - ultimoPedido.current < MINIMO_MS) return;
@@ -56,10 +66,9 @@ export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; soc
     };
     document.addEventListener("visibilitychange", alVolver);
     window.addEventListener("online", alVolver);
-    window.addEventListener("focus", alVolver);
     return () => {
-      vivo = false; clearTimeout(t);
-      document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("online", alVolver); window.removeEventListener("focus", alVolver);
+      vivo = false; clearTimeout(t); clearTimeout(previo);
+      document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("online", alVolver);
     };
   }, [qr, error, fallos, gimnasioId, socioId]);
 

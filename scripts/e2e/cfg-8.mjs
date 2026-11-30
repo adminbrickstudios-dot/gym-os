@@ -88,7 +88,7 @@ try {
   await c.goto(`${G}/panel/configuracion?pestana=cambios`);
   await c.locator("[data-historial]").waitFor({ timeout: 30000 });
   const aLaVista = await c.waitForFunction(() => {
-    const f = document.querySelector(".pestanas"), el = f?.querySelector('[aria-selected="true"]');
+    const el = document.querySelector('.pestanas [aria-selected="true"]'), f = el?.closest(".pestanas");   /* 29/11: con la llave, la primera .pestanas es la del bloque */
     return f && el && el.offsetLeft - f.offsetLeft >= f.scrollLeft && el.offsetLeft - f.offsetLeft + el.offsetWidth <= f.scrollLeft + f.clientWidth;
   }, null, { timeout: 15000 }).then(() => true, () => false);
   chequear(aLaVista, "celular: la pestaña Cambios queda a la vista en la fila deslizable", "celular: la pestaña activa queda fuera de la pantalla");

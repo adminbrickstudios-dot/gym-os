@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { propsMarca } from "@/lib/marca";
 import { urlMarca } from "@/lib/url-marca";
@@ -104,7 +105,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
 
 /** Encabezado de una pantalla: ícono, título grande y una línea que explica qué es. */
 /** `volver`: el link para subir un nivel (“← Socios”), arriba de todo. `volverAlOrigen` (VD-28): si se llegó desde una lista, ese link pasa a “← Volver a <esa lista>” con su búsqueda y scroll. */
-export function Encabezado({ icono, emoji, titulo, bajada, accion, volver, volverAlOrigen = false }: { icono?: string; /** Antes: un emoji. Lo siguen pasando pantallas de otros carriles; se muestra igual. */ emoji?: string; titulo: string; bajada?: ReactNode; accion?: ReactNode; volver?: { href: string; texto: string }; volverAlOrigen?: boolean }) {
+export async function Encabezado({ icono, emoji, titulo, bajada, accion, volver, volverAlOrigen = false }: { icono?: string; /** Antes: un emoji. Lo siguen pasando pantallas de otros carriles; se muestra igual. */ emoji?: string; titulo: string; bajada?: ReactNode; accion?: ReactNode; volver?: { href: string; texto: string }; volverAlOrigen?: boolean }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6" data-encabezado>
       <div className="min-w-0 pr-14 lg:pr-0 enc-texto">
@@ -114,7 +115,7 @@ export function Encabezado({ icono, emoji, titulo, bajada, accion, volver, volve
         {/* DISENO: título de pantalla de 28 px; el ícono va al lado, del tamaño del título y en el acento (no 36 px arriba). */}
         <h1 className="titular text-[28px] flex items-center gap-2.5">
           {(icono ?? emoji) && <span className="text-[var(--acento)] flex-none enc-icono" aria-hidden><Icono nombre={icono ?? emoji} sistema /></span>}
-          <span className="min-w-0">{titulo}</span>
+          <span className="min-w-0">{await tituloDePestana(titulo)}</span>
         </h1>
         {bajada && <p className="texto-suave text-[15px] mt-1.5 enc-bajada">{bajada}</p>}
       </div>
@@ -122,6 +123,14 @@ export function Encabezado({ icono, emoji, titulo, bajada, accion, volver, volve
       {accion && <div className="min-w-0 max-w-full sm:mr-14">{accion}</div>}
     </div>
   );
+}
+
+/** Pase 2.0 · organización (29/11): dentro de un bloque, el título es el de su pestaña. Lo pone el proxy al reescribir (x-pestana-titulo,
+ *  que nunca viene de afuera: el proxy la borra de lo que llega). Sin la llave o fuera de un bloque, el de siempre. */
+async function tituloDePestana(titulo: string) {
+  const t = (await headers()).get("x-pestana-titulo");
+  if (!t) return titulo;
+  try { return decodeURIComponent(t); } catch { return titulo; }
 }
 
 /** Cuando algo falla o no hay permiso: se dice qué pasó, nunca una pantalla vacía. */

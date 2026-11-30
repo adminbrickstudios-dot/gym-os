@@ -12,7 +12,8 @@ const LLAVE = (process.env.ORGANIZACION_DEMO ?? "no") === "si";
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 const db = new pg.Client({ connectionString: url }); await db.connect();
 const [{ g, sede }] = (await db.query(`select g.id g, (select id from public.sedes where gimnasio_id = g.id and es_principal) sede from public.gimnasios g where g.slug = 'demo'`)).rows;
-const ir = async (p, ruta) => { await p.goto(`${G}${ruta}`, { waitUntil: "load", timeout: 90000 }); await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); };
+// 29/11: si una navegación del cliente que quedó en vuelo corta la carga (ERR_ABORTED), se reintenta una vez: la prueba mira la pantalla, no esa carrera.
+const ir = async (p, ruta) => { const una = () => p.goto(`${G}${ruta}`, { waitUntil: "load", timeout: 90000 }); await una().catch(async (e) => { if (!/ERR_ABORTED/.test(e.message)) throw e; await p.waitForTimeout(1500); await una(); }); await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); };
 
 const b = await navegador();
 try {
@@ -31,8 +32,8 @@ try {
     await db.query(`insert into public.prospectos (gimnasio_id, nombre, telefono, estado) values ($1, $2, '+5490000777' || $3, 'nuevo')`, [g, `Interesada ${sello}`, sello.slice(-3)]);
     const [{ socio }] = (await db.query(`select id socio from public.socios where gimnasio_id = $1 and dado_de_baja_en is null and telefono is not null order by creado_en limit 1`, [g])).rows;
     const [{ id: venta }] = (await db.query(`insert into public.ventas (gimnasio_id, sede_id, socio_id, origen, estado) values ($1,$2,$3,'app','pendiente') returning id`, [g, sede, socio])).rows;
-    await db.query(`insert into public.venta_items (gimnasio_id, venta_id, tipo, descripcion, cantidad, precio_unitario) values ($1,$2,'otro','Plan e2e',1,25000)`, [g, venta]);
-    await db.query(`insert into public.pagos (gimnasio_id, venta_id, medio, monto, estado, comprobante_path) values ($1,$2,'transferencia',20000,'pendiente', $3)`, [g, venta, `${g}/comprobantes/e2e.jpg`]);
+    await db.query(`insert into public.venta_items (gimnasio_id, venta_id, tipo, descripcion, cantidad, precio_unitario) values ($1,$2,'otro',$3,1,25000)`, [g, venta, `Plan e2e ${sello}`]);   // 29/11: con sello: una corrida anterior no la duplica
+    await db.query(`insert into public.pagos (gimnasio_id, venta_id, medio, monto, estado, comprobante_path) values ($1,$2,'transferencia',20000,'pendiente', $3)`, [g, venta, `${g}/comprobantes/e2e-${Date.now()}.jpg`]   /* 29/11: único por corrida (pagos_comprobante_unico cortaba la segunda) */);
 
     await ir(d, "/panel");
     chequear(await d.locator("[data-plata-en-juego]").count() === 1, "Inicio: Plata en juego hoy", "Inicio: falta Plata en juego hoy");
@@ -43,7 +44,7 @@ try {
     await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
     ok("Resolver ahora lleva a Para hacer hoy");
     chequear(await d.locator("[data-filtros-hoy] [data-filtro-hoy]").count() >= 3, "filtros arriba con su número", "faltan los filtros");
-    const transf = d.locator('[data-fila-hoy="transferencias"]', { hasText: "Plan e2e" });
+    const transf = d.locator('[data-fila-hoy="transferencias"]', { hasText: `Plan e2e ${sello}` });
     chequear(await transf.count() === 1, "la transferencia dice Debe $X (plan)", "no aparece la transferencia con Debe");
     chequear(await transf.locator('[data-coincide="no"]').count() === 1, "el monto que no coincide se marca", "el monto que no coincide no se marca");
     await capturar(d, "org-compu-para-hacer-hoy", true);
@@ -74,6 +75,10 @@ try {
     await d.locator("[data-panel-socio-numeros]").waitFor({ timeout: 30000 }).then(() => ok("el panel lateral muestra este mes, última vez y semanas seguidas"), () => chequear(false, "", "el panel lateral sin los tres números"));
     await capturar(d, "org-compu-ver-sin-entrar", true);
     await d.keyboard.press("Escape");
+    // 29/11: cerrar el panel vuelve a la dirección de la lista; si la prueba navega antes, esa vuelta le gana al goto (terminaba en la lista).
+    await d.locator("[data-panel-socio-lateral]").waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+    await d.waitForURL(enLista, { timeout: 10000 }).catch(() => {});
+    await d.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
     // Socios: la columna "Este mes"; la ficha completa: los números, Cuándo viene y Su historia.
     chequear(await d.locator("[data-este-mes]").count() > 0, "Socios: cada fila con las veces que vino este mes", "Socios: falta \"Este mes\"");
     await ir(d, ficha);
@@ -86,6 +91,35 @@ try {
     chequear(/\/panel\/bloque\/hoy\?pestana=hoy/.test(d.url()), "/panel/hoy lleva a la lista de Para hacer hoy", `/panel/hoy terminó en ${d.url()}`);
   }
   await d.context().close();
+  // 29/11 · En el celular: Para hacer hoy de a 10 por grupo con "Ver más", y los filtros de Socios en una hoja.
+  if (LLAVE) {
+    const c = await pagina(b, CELU);
+    await entrar(c, "duena@ejemplo.invalid");
+    await ir(c, "/panel/bloque/hoy?pestana=hoy");
+    await c.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
+    const alto = async (sel) => (await c.locator(sel).first().boundingBox())?.height ?? 999;
+    const desborda = await c.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    chequear(await alto("[data-pestanas-bloque]") < 70 && await alto("[data-filtros-hoy]") < 70 && !desborda, "celular: pestañas y filtros en una línea cada uno, sin desborde", `celular: pestañas ${await alto("[data-pestanas-bloque]")} px, filtros ${await alto("[data-filtros-hoy]")} px, desborde ${desborda}`);
+    const porGrupo = await c.locator("[data-fila-hoy]:visible").evaluateAll((xs) => xs.reduce((m, x) => ({ ...m, [x.dataset.filaHoy]: (m[x.dataset.filaHoy] ?? 0) + 1 }), {}));
+    const total = await c.locator("[data-fila-hoy]").count();
+    chequear(Object.values(porGrupo).every((n) => n <= 10), `celular: Para hacer hoy muestra hasta 10 por grupo (${JSON.stringify(porGrupo)} de ${total})`, `celular: más de 10 en un grupo: ${JSON.stringify(porGrupo)}`);
+    const verMas = c.locator("[data-ver-mas-grupo]").first();
+    if (await verMas.count()) {
+      const grupo = await verMas.getAttribute("data-ver-mas-grupo");
+      const antes = await c.locator(`[data-fila-hoy="${grupo}"]:visible`).count();
+      await verMas.click();
+      const despues = await c.locator(`[data-fila-hoy="${grupo}"]:visible`).count();
+      chequear(despues > antes, `celular: “Ver más” abre el resto de ${grupo} (${antes} → ${despues})`, `celular: “Ver más” no abrió nada (${antes} → ${despues})`);
+    } else ok("celular: ningún grupo pasa de 10 hoy (no hay “Ver más”)");
+    await ir(c, "/panel/bloque/socios?pestana=socios");
+    const filtrosVisibles = await c.locator("[data-filtro-estados]:visible").count();
+    chequear(filtrosVisibles === 0 && await c.locator("[data-abrir-filtros]").isVisible(), "celular: los filtros de Socios no ocupan renglones; hay un botón Filtrar", "celular: los filtros de Socios siguen arriba de la lista");
+    await c.locator("[data-abrir-filtros]").click();
+    await c.locator('[data-hoja-filtros] [data-filtro-estados]:visible').waitFor({ timeout: 5000 }).then(() => ok("celular: Filtrar abre la hoja con los filtros"), () => chequear(false, "", "celular: Filtrar no abrió la hoja"));
+    await c.locator('[data-hoja-filtros] [data-filtro-estados] a[data-estado]:visible').first().click();
+    await c.waitForURL(/estado=/, { timeout: 30000 }).then(() => ok("celular: tocar un filtro en la hoja filtra la lista"), () => chequear(false, "", `celular: el filtro de la hoja no filtró (${c.url()})`));
+    await c.context().close();
+  }
   // App del socio: "¿Hay mucha gente?" solo con la llave.
   const so = await pagina(b, CELU);
   await entrarSocio(so, "+5490000100002");
@@ -94,6 +128,17 @@ try {
   const hay = await so.locator("[data-hay-mucha-gente]").count();
   chequear(LLAVE ? hay === 1 : hay === 0, LLAVE ? "app: ¿Hay mucha gente? con la hora de ahora marcada" : "llave apagada: la app sin ¿Hay mucha gente?", LLAVE ? "app: falta ¿Hay mucha gente?" : "llave apagada: apareció ¿Hay mucha gente?");
   if (LLAVE) await capturar(so, "org-celu-app-socio", true);
+  // 29/11 · Mi plan: su precio y cuándo le toca pagar (de la base), solo con la llave.
+  await so.goto(`${G}/app/plan`, { waitUntil: "load", timeout: 90000 });
+  await so.locator("[data-plan-socio]").waitFor({ timeout: 30000 });
+  const ahora = await so.locator("[data-mi-plan-ahora]").count();
+  const tienePlan = /Ahora estás en/.test(await so.locator("[data-plan-socio]").innerText());
+  if (LLAVE && !tienePlan) ok("Mi plan: este socio no tiene plan mensual (no hay precio que mostrar)");
+  else if (LLAVE) {
+    const precio = await so.locator("[data-mi-plan-precio]").innerText().catch(() => "");
+    const paga = await so.locator("[data-mi-plan-paga]").innerText().catch(() => "");
+    chequear(ahora === 1 && /\$/.test(precio) && paga.length > 0, `Mi plan: ${precio} · ${paga}`, `Mi plan sin precio o sin cuándo paga (${precio} | ${paga})`);
+  } else chequear(ahora === 0, "llave apagada: Mi plan como siempre", "llave apagada: Mi plan muestra lo nuevo");
   await so.context().close();
 } finally {
   await b.close();

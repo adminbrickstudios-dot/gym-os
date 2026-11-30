@@ -17,7 +17,7 @@ const BAJA = { width: 1440, height: 520 };   // una ventana baja: hasta una list
 /** Un link a una ficha que se vea en pantalla ahora (el último visible: lejos del tope si la lista está scrolleada). */
 async function ultimaFichaVisible(p) {
   const hrefs = await p.evaluate(() => [...document.querySelectorAll("[data-lista] a[href^='/panel/socios/']")]
-    .filter((a) => { const r = a.getBoundingClientRect(); return r.top > 120 && r.bottom < window.innerHeight - 20; })
+    .filter((a) => { const r = a.getBoundingClientRect(); return r.height > 0 && r.top > 60 && r.top + r.height / 2 < window.innerHeight - 20; })   /* 29/11: el link a la vista (antes pedía la fila entera y en la ventana chica a veces no había ninguna) */
     .map((a) => a.getAttribute("href")));
   return hrefs.at(-1) ?? null;
 }
@@ -60,11 +60,13 @@ try {
   await capturar(d, "vd28-compu-volvio");
 
   // ── 2 · Cobrar desde la ficha vuelve al origen ──
-  await d.goto(`${G}/panel/socios?estado=vencidos`);
-  await d.locator("[data-lista] a[href^='/panel/socios/']").first().waitFor({ timeout: 30000 });
+  // 29/11: se busca al moroso de ESTA prueba dentro de Vencidos. Antes, si no estaba entre los 60 primeros (hay ~95 y va por nombre), se
+  // cobraba al primero de la lista, que en la tanda podía estar recién cobrado por otra prueba: el freno de cobro doble (correcto) dejaba
+  // Confirmar apagado esperando un motivo, y la prueba se cortaba.
+  await d.goto(`${G}/panel/socios?q=${encodeURIComponent(`Origen${s5}`)}&estado=vencidos`);
   const linkMoroso = d.locator(`[data-lista] a[href="/panel/socios/${idMoroso}"]`);
-  if (await linkMoroso.count()) await linkMoroso.first().click();
-  else await d.locator("[data-lista] a[href^='/panel/socios/']").first().click();
+  await linkMoroso.first().waitFor({ timeout: 30000 });
+  await linkMoroso.first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   await d.locator('main a:has-text("Cobrar"), main button:has-text("Cobrar")').first().click();
   await d.locator("[data-cobrar-confirmar]").waitFor({ timeout: 30000 });

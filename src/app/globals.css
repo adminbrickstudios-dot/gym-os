@@ -277,6 +277,9 @@ html { accent-color: var(--acento); }
     flex: none; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.4rem;
     font-weight: 650; color: var(--texto-suave); background: transparent; border: 1px solid var(--borde); cursor: pointer;
   }
+  /* 29/11: la casilla del reglamento (/hacete-socio), 44 px tocables; y el DNI de ejemplo, que se lea como ejemplo y no como escrito. */
+  .casilla-44 { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -0.625rem 0 -0.625rem -0.625rem; }
+  .dni-ejemplo::placeholder { font-size: 1rem; font-weight: 400; opacity: 0.6; }
   .pestana[aria-selected="true"], .pestana[aria-current="page"] { background: var(--texto); color: var(--fondo); border-color: transparent; }
   /* El texto apagado (un contador) dentro de la pestaña activa hereda el color de la pestaña: sobre el fondo invertido el gris no se lee. */
   .pestana[aria-selected="true"] .texto-tenue, .pestana[aria-current="page"] .texto-tenue, .pestana[aria-pressed="true"] .texto-tenue, .boton-principal .texto-tenue { color: inherit; }

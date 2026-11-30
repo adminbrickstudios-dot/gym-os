@@ -4,7 +4,8 @@ import { Encabezado } from "@/components/panel/Marco";
 import { MEDIO } from "@/lib/caja";
 import { formatearNumero, formatearPesos } from "@/lib/formato";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, rpc } from "@/lib/panel/servidor";
+import { headers } from "next/headers";
+import { contextoPanel, exigirRol, fijo, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
 import { TasaCobro, type TasaDeCobro } from "./TasaCobro";
 import { Gastos, type GastosMes } from "./Gastos";
 import { NumerosDeRetencion, type NumerosRetencion } from "@/components/panel/NumerosRetencion";
@@ -12,7 +13,6 @@ import { LinkPanel } from "@/components/panel/LinkPanel";
 import { DeudaSocios, type DeudaConSocios } from "./DeudaSocios";
 import { PorSede, type ResultadoPorSede } from "./PorSede";
 import { Icono } from "@/components/ui/Icono";
-import { funcionesNuevasDe } from "@/lib/panel/funciones-nuevas";
 import { HorariosPico, type IngresosPorHoraYDia } from "./HorariosPico";
 import { ValorSocio, type ValorDelSocio } from "./ValorSocio";
 
@@ -38,34 +38,39 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado"]);
     const pedido = sp.mes && /^\d{4}-\d{2}$/.test(sp.mes) ? `${sp.mes}-01` : null;
-    const [r, gastos, motivos, numeros, cupones, encuestas, deuda, porSede] = await Promise.all([
-      rpc<Resultado>("resultado_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }),
+    const g = { p_gimnasio_id: panel.gimnasio.id };
+    const conLlave = (await headers()).get("x-gimnasio-organizacion") === "si";
+    // 29/11: las 12 lecturas de Resultado en UN viaje (lote_lecturas). Antes eran 11 viajes sueltos (13 con el marco), uno detrás del otro.
+    // Las de funciones nuevas van tolerantes (si la función está apagada la base dice que no y vale null); si está prendida y falla, abajo
+    // se pide de nuevo sin tolerancia para que se vea el error (nunca un hueco silencioso).
+    const [r, gastos, motivos, numeros, cupones, encuestas, deuda, porSede, tasa, nuevas, pico7Lote, valorLote, falta] = await rpcLote(
+      lectura<Resultado>("resultado_mes", { ...g, p_mes: pedido }),
       // RES-3: los gastos (hay sueldos) los ve solo el dueño.
-      panel.yo.rol === "dueno" && !panel.secciones_apagadas.includes("gastos") ? rpc<GastosMes>("ganancia_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }) : null,
+      panel.yo.rol === "dueno" && !panel.secciones_apagadas.includes("gastos") ? lectura<GastosMes>("ganancia_mes", { ...g, p_mes: pedido }) : fijo<GastosMes | null>(null),
       // RET-3: por qué se fue la gente este mes.
-      rpc<{ motivo: string; cantidad: number }[]>("motivos_baja_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }),
+      lectura<{ motivo: string; cantidad: number }[]>("motivos_baja_mes", { ...g, p_mes: pedido }),
       // COM-5: la retención en números (es de hoy: solo se muestra en el mes en curso).
-      pedido ? Promise.resolve(null) : rpc<NumerosRetencion>("retencion_numeros", { p_gimnasio_id: panel.gimnasio.id }),
+      pedido ? fijo<NumerosRetencion | null>(null) : lectura<NumerosRetencion>("retencion_numeros", g),
       // COM-9: cuántos socios trajo cada cupón.
-      rpc<{ codigo: string; usos: number; socios: number }[]>("cupones_panel", { p_gimnasio_id: panel.gimnasio.id }),
+      lectura<{ codigo: string; usos: number; socios: number }[]>("cupones_panel", g),
       // COM-10: la pregunta del 0 al 10 (últimos 90 días).
-      rpc<{ respuestas: number; nps: number | null; promotores: { socio_id: string; nombre: string; telefono: string | null; puntaje: number }[]; detractores: { socio_id: string; nombre: string; puntaje: number }[] }>("encuestas_panel", { p_gimnasio_id: panel.gimnasio.id }),
+      lectura<{ respuestas: number; nps: number | null; promotores: { socio_id: string; nombre: string; telefono: string | null; puntaje: number }[]; detractores: { socio_id: string; nombre: string; puntaje: number }[] }>("encuestas_panel", g),
       // VD-46L: lo cobrado por un servicio que todavía no se dio (es una foto de hoy: solo se muestra en el mes en curso).
-      rpc<DeudaConSocios>("deuda_con_socios", { p_gimnasio_id: panel.gimnasio.id }),
+      lectura<DeudaConSocios>("deuda_con_socios", g),
       // VD-46P: por sede, dónde se cobró y dónde se usó (solo se muestra si el gimnasio tiene más de una).
-      rpc<ResultadoPorSede>("resultado_por_sede", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }),
-    ]);
-    const tasa = await rpc<TasaDeCobro>("tasa_de_cobro", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido });   // FA-10
-    // Detalle 68: horarios pico por día (función nueva, apagada por defecto).
-    const nuevas = await funcionesNuevasDe(panel.gimnasio.id);
+      lectura<ResultadoPorSede>("resultado_por_sede", { ...g, p_mes: pedido }),
+      lectura<TasaDeCobro>("tasa_de_cobro", { ...g, p_mes: pedido }),   // FA-10
+      lectura<string[]>("funciones_nuevas_activas", g),
+      // Detalle 68: horarios pico por día · N10: cuánto deja un socio (funciones nuevas, apagadas por defecto).
+      lectura<IngresosPorHoraYDia | null>("ingresos_por_hora_y_dia", { ...g, p_semanas: 8 }, true),
+      lectura<ValorDelSocio | null>("valor_del_socio", g, true),
+      // Pase 2.0 · organización (resultado-del-mes.png): "Si cobrás lo que falta", proyección de solo lectura, solo en el mes en curso.
+      conLlave ? lectura<SiCobras | null>("si_cobras_lo_que_falta", g, true) : fijo<SiCobras | null>(null),
+    );
     const pico7 = nuevas.includes("horarios_pico")
-      ? await rpc<IngresosPorHoraYDia>("ingresos_por_hora_y_dia", { p_gimnasio_id: panel.gimnasio.id, p_semanas: 8 }) : null;
-    // N10: cuánto deja un socio y cuánto dura (función nueva, apagada por defecto).
+      ? pico7Lote ?? await rpc<IngresosPorHoraYDia>("ingresos_por_hora_y_dia", { ...g, p_semanas: 8 }) : null;
     const valorSocio = nuevas.includes("valor_socio")
-      ? await rpc<ValorDelSocio>("valor_del_socio", { p_gimnasio_id: panel.gimnasio.id }) : null;
-    // Pase 2.0 · organización (resultado-del-mes.png): "Si cobrás lo que falta", proyección de solo lectura, solo en el mes en curso.
-    const falta = nuevas.includes("pase_2_organizacion") && r.en_curso
-      ? await rpc<SiCobras>("si_cobras_lo_que_falta", { p_gimnasio_id: panel.gimnasio.id }).catch(() => null) : null;
+      ? valorLote ?? await rpc<ValorDelSocio>("valor_del_socio", g) : null;
     const anterior = moverMes(r.mes, -1);
     const base = Number(r.anterior_mismo_periodo);
     const cambio = base ? Math.round(((Number(r.cobrado) - base) / base) * 100) : null;
@@ -111,7 +116,7 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
         <p className="text-sm texto-tenue -mt-6">Recurrente: lo que entra por mes si todos los que hoy tienen la membresía al día la renuevan, al precio de hoy.</p>
 
         <TasaCobro t={tasa} />
-        {falta && Number(falta.total) > 0 && (
+        {r.en_curso && falta && Number(falta.total) > 0 && (
           <section aria-labelledby="si-cobras" className="tarjeta p-5 space-y-2" data-si-cobras={String(falta.total)}>
             <h2 id="si-cobras" className="titulo text-2xl">Si cobrás lo que falta</h2>
             <p className="numero text-4xl" style={{ color: "var(--ok)" }}>+{formatearPesos(falta.total)}</p>

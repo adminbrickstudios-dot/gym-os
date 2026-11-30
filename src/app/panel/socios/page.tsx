@@ -11,6 +11,7 @@ import { Pestanas } from "@/components/ui/Pestanas";
 import { cargarInteresados } from "../prospectos/Interesados";
 import { Prospectos } from "../prospectos/Prospectos";
 import { MemoriaSocios } from "./MemoriaSocios";
+import { HojaFiltros } from "@/components/panel/HojaFiltros";
 import { ListaSocios } from "./ListaSocios";
 import { InvitadosPorSeguir } from "../prospectos/InvitadosPorSeguir";
 import { OrigenAltas } from "../prospectos/OrigenAltas";
@@ -46,6 +47,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     const panel = await contextoPanel();
     exigirSeccion(panel, "socios");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
+    // 29/11: con la llave, las pestañas del bloque ya están arriba: la pantalla no dibuja las suyas (eran dos filas).
+    const conBloque = (await headers()).get("x-gimnasio-organizacion") === "si";
     // VD-15 (D22): Socios · Interesados. Los Interesados (ex-Prospectos) viven en la segunda pestaña.
     if (interesados) {
       const { lista, pagina, invitados, activas } = await cargarInteresados(panel);
@@ -54,7 +57,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       return (
         <>
           <Encabezado icono="usuarios" titulo="Socios" bajada="Los que ya son socios y los que preguntaron y todavía no." />
-          <PestanasSocios activa="interesados" nuevos={nuevos} />
+          {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas />
           {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
@@ -112,7 +115,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
               </div>
             );
           })()} />
-        <PestanasSocios activa="socios" nuevos={nuevosInteresados} />
+        {!conBloque && <PestanasSocios activa="socios" nuevos={nuevosInteresados} />}
         <Atenuable>
         <form className="mb-4" role="search" data-transicion>
           <input name="q" defaultValue={q} placeholder="Buscar socio" className="campo !min-h-14 !text-lg" aria-label="Buscar socio" autoComplete="off" />
@@ -121,6 +124,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           {plan && <input type="hidden" name="plan" value={plan} />}
           {web && <input type="hidden" name="web" value="1" />}
         </form>
+        {(() => {
+          const filtrosLista = <>
         {filtros.todos + filtros.bajas > 0 && (
           <nav className="pestanas mb-3" aria-label="Filtrar por estado" data-filtro-estados>
             {/* Filtros: links comunes (recargan la lista). Con la app compilada, la navegación de <Link> a la misma
@@ -150,6 +155,11 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
             ))}
           </nav>
         )}
+          </>;
+          // 29/11 (con la llave): en el celular, los filtros en una hoja que se abre con "Filtrar".
+          const activo = [estado && ESTADOS.find(([k]) => k === estado)?.[1], plan && filtros.planes.find((p) => p.plan_id === plan)?.nombre, etiqueta && etiquetas.find((e) => e.id === etiqueta)?.nombre, web && "por la web"].filter(Boolean).join(" · ") || null;
+          return conBloque ? <HojaFiltros activo={activo}>{filtrosLista}</HojaFiltros> : filtrosLista;
+        })()}
         <div data-lista>
         {filas.length === 0 ? (
           filtrado && !q

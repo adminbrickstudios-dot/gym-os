@@ -132,7 +132,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
         <label className="block space-y-1"><span className="etiqueta">Apellido</span><input name="apellido" required maxLength={80} autoComplete="family-name" className="campo" defaultValue={v("apellido")} /></label>
         <label className="block space-y-1 sm:col-span-2">
           <span className="etiqueta">DNI</span>
-          <input name="dni" required inputMode="numeric" pattern="[0-9]{7,8}" minLength={7} maxLength={8} autoComplete="off" className="campo !text-2xl numero" placeholder="12345678" defaultValue={v("dni")} data-dni
+          <input name="dni" required inputMode="numeric" pattern="[0-9]{7,8}" minLength={7} maxLength={8} autoComplete="off" className="campo !text-2xl numero dni-ejemplo" placeholder="Ejemplo: 30123456" defaultValue={v("dni")} data-dni
             onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 8); }} {...invalido("dni")} />
           <span className="block text-lg font-semibold" data-aviso-dni>Anotalo bien: con este DNI vas a entrar al gimnasio todos los días.</span>
           <span className="block text-sm texto-tenue">Solo números, sin puntos.</span>
@@ -169,7 +169,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
           <legend className="titulo text-2xl mb-3">{n("reglamento")}. Reglamento</legend>
           <div className="tarjeta p-5 max-h-64 overflow-auto whitespace-pre-line texto-suave" data-reglamento>{datos.reglamento!.texto}</div>
           <input type="hidden" name="version" value={datos.reglamento!.version} />
-          <label className="flex items-start gap-3 cursor-pointer"><input type="checkbox" name="acepto" value="si" required defaultChecked={v("acepto") === "si"} className="mt-1 size-5" />
+          <label className="flex items-start gap-2 cursor-pointer" data-acepto-reglamento>{/* 29/11: la casilla, 44 px tocables (antes 20). */}<span className="casilla-44"><input type="checkbox" name="acepto" value="si" required defaultChecked={v("acepto") === "si"} className="size-6" /></span>
             <span>Leí y acepto el reglamento de {datos.marca.nombre}, y que use mis datos para anotarme y cobrarme (<a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline" data-politica-acepto>política de privacidad</a>).</span></label>
         </fieldset>
       )}

@@ -36,7 +36,8 @@ export default async function ParaHacerHoy() {
       const aviso = mensajeDe.get(s.socio_id);
       filas.push({
         clave: `${s.que}:${s.socio_id}`, tipo: s.que === "vence" ? "vencen" : "cobrar", socioId: s.socio_id, monto: Number(s.monto),
-        titulo: s.que === "vence" ? `${s.nombre} vence hoy` : `${s.nombre} debe${s.plan ? ` ${s.plan}` : ""}`,
+        // 29/11: el plan va solo en la línea de abajo (antes salía dos veces: "debe Plan Full" y "Plan Full").
+        titulo: s.que === "vence" ? `${s.nombre} vence hoy` : `${s.nombre} debe`,
         linea: s.plan ?? "", telefono: s.telefono, mensaje: aviso?.mensaje ?? null, avisoClave: aviso?.clave ?? (s.que === "vence" ? "por_vencer" : "vencido"),
         avisoReferencia: aviso?.referencia ?? null, cobrar: ve("/panel/vender"),
       });

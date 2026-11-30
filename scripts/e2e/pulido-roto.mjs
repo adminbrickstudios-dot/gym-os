@@ -75,6 +75,18 @@ try {
   // (MINIMO_MS, a propósito: d9f3cdbb). Se espera esa condición en vez de leer en el instante (fallaba según el segundo en que abría).
   const vigente = await s.waitForFunction(() => document.querySelector("[data-mi-qr]")?.getAttribute("data-vencido") === "no" && /se renueva en/.test(document.querySelector("[data-mi-qr]")?.textContent ?? ""), null, { timeout: 10000 }).then(() => true, () => false);
   chequear(vigente, "Mi QR: recién abierto está vigente (o se renueva solo en segundos)", "arrancó vencido y no se renovó");
+  // 29/11: con señal, el cambio de ventana no se ve: el código siguiente se pide antes de que venza. Se mira más de una ventana entera (35 s).
+  const vistos = await s.evaluate(() => new Promise((ok) => {
+    const marcas = []; const t0 = Date.now();
+    const i = setInterval(() => {
+      const e = document.querySelector("[data-mi-qr]");
+      marcas.push({ v: e?.getAttribute("data-vencido"), c: e?.getAttribute("data-codigo") });
+      if (Date.now() - t0 > 35000) { clearInterval(i); ok(marcas); }
+    }, 200);
+  }));
+  const vencidos = vistos.filter((x) => x.v === "si").length;
+  const codigos = new Set(vistos.map((x) => x.c)).size;
+  chequear(vencidos === 0 && codigos >= 2, `Mi QR: en 35 s cambió de código ${codigos - 1} vez sin “Renovando…”`, `Mi QR: ${vencidos} muestras vencido en 35 s (${codigos} códigos)`);
   await s.context().setOffline(true);
   await s.waitForFunction(() => document.querySelector("[data-mi-qr]")?.getAttribute("data-vencido") === "si", null, { timeout: 60000 });
   // Sin señal, el pedido de renovación falla y recién ahí dice "Sin señal" (si venció justo, antes dice "Renovando…" hasta el reintento).

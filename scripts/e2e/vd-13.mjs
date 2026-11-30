@@ -36,14 +36,28 @@ try {
     await d.locator('[data-cobrar][data-estado="listo"]').waitFor({ timeout: 30000 });
     await d.locator("[data-cobrar-linea=cuota]").waitFor({ timeout: 30000 });
     ok("“💵 Cobrar” de la tarea abre la hoja Cobrar con la cuota (VD-5)");
-    const transf = d.locator('[data-cobrar-medio="transferencia"]:not([disabled])');
-    if (await transf.count()) await transf.click();
+    // 29/11: un medio que se acredita en el acto (débito o crédito); si no hay, transferencia con su comprobante. Antes dependía de cómo
+    // dejaba otra prueba la transferencia y, en la tanda, el cobro no sacaba a la persona de la lista.
+    let medio = null;
+    for (const m of ["debito", "credito", "transferencia"]) if (!medio && await d.locator(`[data-cobrar-medio="${m}"]:not([disabled])`).count()) medio = m;
+    if (medio) await d.locator(`[data-cobrar-medio="${medio}"]`).click();
+    if (medio === "transferencia" && await d.locator("[data-cobrar-comprobante] input[type=file]").count()) {
+      await d.locator("[data-cobrar-comprobante] input[type=file]").setInputFiles({ name: "comprobante.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+      await d.locator("[data-cobrar-archivo]").waitFor({ timeout: 10000 }).catch(() => {});
+    }
     await d.locator("[data-cobrar-confirmar]").click();
     await d.locator("[data-cobrar-volver]").waitFor({ timeout: 30000 });
     await d.locator("[data-cobrar-volver]").click();
     await d.locator(`[data-automatica-socio="${socioId}"]`).waitFor({ state: "detached", timeout: 30000 }).then(
       () => ok("cobró: esa persona salió sola de “vencen hoy”"),
-      () => falla("después de cobrar, la persona sigue en la lista"));
+      async () => {
+        // 29/11: si vuelve a pasar en la tanda, que quede la evidencia: quién era, su cobertura y su último pago (estado y medio).
+        const { default: pg } = await import("pg"); const { execSync } = await import("node:child_process");
+        const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
+        const { rows } = await db.query(`select s.nombre || ' ' || s.apellido quien, s.cubierto_hasta, (select row_to_json(x) from (select p.estado, p.medio, p.monto, p.creado_en from public.pagos p join public.ventas v on v.id = p.venta_id where v.socio_id = s.id order by p.creado_en desc limit 1) x) ultimo_pago from public.socios s where s.id = $1`, [socioId]).catch((e) => ({ rows: [{ error: e.message }] }));
+        await db.end();
+        falla(`después de cobrar, la persona sigue en la lista (${medio ?? "sin medio elegido"}) · ${JSON.stringify(rows[0])}`);
+      });
   }
 
   // ── 3 · El checklist: la dueña lo arma, la recepción lo tilda ──
