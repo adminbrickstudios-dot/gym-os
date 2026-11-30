@@ -9,7 +9,9 @@
   por `abierto_en desc`) y saltea los cerrados solos sin contar. Reproducido en el demo, en una transacción que se revierte
   (`scripts/medir/caja-fondo-sugerido.mjs`): turno contado en $95.000 y después dos sin contar (se esperaban $30.000 y $25.000) →
   `{"fondo_sugerido":95000}`. Lo que debería quedar en el cajón sale del último turno, aunque no se haya contado, no del contado de hace tres turnos.
-- [ ] 0d. Socios: "Nuevos (30 días)" cuenta la fecha de alta real (la del Excel si vino; si no, no es nuevo). Se arregla la consulta
+- [x] 0d. "Nuevos (30 días)" con la fecha de alta real — migración `20261130100000_socios_nuevos_alta_real` (`privado.alta_reciente`: un importado
+  es nuevo solo si su alta vino en el Excel, `creado_en` en medianoche local, y cae en 30 días). Cambian buscar_socios, filtros_socios y
+  exportar; no se toca ningún dato. Prueba `socios-nuevos-alta-real.test.mjs` (con permisos en negativo).
 - [ ] 1. Pase 2.0 es el único: el código deja de mirar la llave; lo viejo se saca en una publicación posterior (≥7 días)
 - [ ] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual
 - [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
