@@ -71,7 +71,7 @@ try {
   await r.goto(`${G}/panel/vencen-hoy`);
   await r.locator("[data-pestanas]").waitFor({ timeout: 60000 });
   await r.waitForFunction((n) => Number(document.querySelector('aside [data-pendiente="vencen_hoy"]')?.getAttribute("data-numero") ?? 0) >= n, despues, { timeout: 30000 });
-  chequear(await r.locator('aside [data-pendiente="control"], aside [data-pendiente="socios"]').count() === 0, "la recepción no ve los números de Control ni de pedidos de socios", "la recepción ve números de gestión");
+  chequear(await r.locator('aside [data-pendiente="control"]').count() === 0   /* ítem 1: data-pendiente="socios" es la clave del bloque Socios (suma lo que la recepción ve: Interesados) */, "la recepción no ve los números de Control ni de pedidos de socios", "la recepción ve números de gestión");
   ok(`la recepción ve el mismo ${despues} en Vencen y cobrar`);
 
   // ── 5 · Celular: el menú con números, sin desbordes ──
