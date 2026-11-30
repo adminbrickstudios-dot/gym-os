@@ -1,0 +1,47 @@
+# Publicar: cada push a main le pide a Vercel que publique main, por el deploy hook del proyecto.
+# Por qué: desde el 26/11 Vercel dejó de recibir los avisos de GitHub y main quedaba mergeado sin publicar.
+# Con este paso, el merge publica aunque la integración de Git de Vercel esté cortada (si vuelve, publica dos veces: no rompe nada).
+# Para activarlo: Settings → Secrets and variables → Actions → New repository secret → VERCEL_DEPLOY_HOOK
+# (el link de Vercel → gym-os → Settings → Git → Deploy Hooks → github-main). Sin ese secreto no hace nada.
+# Después espera hasta 10 minutos a que /api/salud diga el commit nuevo (SALUD_URL, la misma variable del chequeo de salud).
+# Nunca imprime el hook.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Pedirle a Vercel que publique main
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "Sin hook: falta el secreto VERCEL_DEPLOY_HOOK (ver el comentario de arriba). No se publica."; exit 0; fi
+          codigo=$(curl -sS -o /dev/null -w "%{http_code}" -X POST --max-time 30 "$HOOK" || echo "000")
+          echo "Vercel respondió $codigo"
+          if [ "$codigo" != "200" ] && [ "$codigo" != "201" ]; then echo "::error::Vercel no aceptó el pedido de publicar ($codigo)."; exit 1; fi
+      - name: Esperar a que producción diga este commit
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          SALUD_URL: ${{ vars.SALUD_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then exit 0; fi
+          if [ -z "$SALUD_URL" ]; then echo "SALUD_URL no está cargada: no se puede confirmar la publicación."; exit 0; fi
+          corto="${GITHUB_SHA:0:7}"
+          for i in $(seq 1 40); do
+            dice=$(curl -sS --max-time 15 "$SALUD_URL" | sed -n 's/.*"commit":"\([0-9a-f]*\)".*/\1/p' || true)
+            echo "vuelta $i: producción dice ${dice:-nada}, espero $corto"
+            if [ "$dice" = "$corto" ]; then echo "Publicado: $corto."; exit 0; fi
+            sleep 15
+          done
+          echo "::error::A los 10 minutos producción no dice $corto. Mirá Vercel → Deployments."
+          exit 1
