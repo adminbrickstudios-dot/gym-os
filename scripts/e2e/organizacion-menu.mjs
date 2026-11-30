@@ -181,6 +181,7 @@ try {
     chequear(barra.join("|") === "Inicio|Entrada|Hoy|Socios|Manejo", `celular: ${barra.join(" · ")}`, `celular: la barra es ${barra.join(" · ")}`);
     await c.locator('nav[aria-label="Principales"] [data-boton-manejo]').click();
     await c.waitForURL(/\/panel\/manejo/, { timeout: 30000 });
+    await c.locator("[data-manejo] [data-manejo-bloque]").first().waitFor({ timeout: 30000 });
     const enManejo = await c.locator("[data-manejo-bloque]").count();
     chequear(enManejo === 12, "Manejo (celular): los 12, arriba los del lateral y abajo el resto", `Manejo: ${enManejo} botones`);
     await capturar(c, "org-celu-manejo", true);

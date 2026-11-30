@@ -36,7 +36,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
 
         <section aria-labelledby="en-lateral" className="space-y-2" data-manejo-lateral>
           <h2 id="en-lateral" className="titulo-grupo">En el lateral</h2>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {principales.map((b) => <BotonAcceso key={b.clave} href={rutaBloquePara(b)} emoji={b.emoji} titulo={b.titulo} chico data-manejo-bloque={b.clave} />)}
           </div>
         </section>
@@ -47,7 +47,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
           return (
             <section key={g} aria-labelledby={`manejo-${g}`} className="space-y-2" data-manejo-grupo={g}>
               <h2 id={`manejo-${g}`} className="titulo-grupo">{g}</h2>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((b) => <BotonAcceso key={b.clave} href={rutaBloquePara(b)} emoji={b.emoji} titulo={b.titulo} linea={b.linea} data-manejo-bloque={b.clave} />)}
               </div>
             </section>
@@ -65,7 +65,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
             <form action={guardarLateral} className="space-y-3">
               <input type="hidden" name="rol" value={rolElegido} />
               <p className="texto-suave">Hasta 6. Lo que no marques queda en Manejo. Inicio y Manejo están siempre.</p>
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {bloquesRol.map((b) => (
                   <label key={b.clave} className="flex items-center gap-3 min-h-11 cursor-pointer">
                     <input type="checkbox" name="bloque" value={b.clave} defaultChecked={marcados.has(b.clave)} className="size-5" />
