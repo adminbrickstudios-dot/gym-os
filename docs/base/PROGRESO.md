@@ -18,7 +18,16 @@
 - [x] 1. Pase 2.0 es el único — mergeado en `81b99134` (PR #55), **falta publicar**. Proxy y base sin llave (migración `20261130110000`,
   run 46373730308). Arreglados 4 errores de Pase 2.0 que aparecieron al prenderlo para todos (ayudas en las pestañas, Volver a Socios con
   filtros, Control sin memoria del filtro, ayuda a BRIK con la pantalla). e2e: 40 rojas → 0 (runs 46366902407 y 46382384901; barrido 248/248).
-- [ ] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual
+- [x] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual — `c7e044e1` y
+  arreglos `c8dbe192` (Ayuda y Clases en el lateral), `d49d48e3` (sale el menú de antes; "Cambiar de gimnasio" al pie de Manejo).
+  Migración `20261130120000_lateral_manejo` aplicada (prevuelo 46390768915, aplicar 46390937831; chequeos en producción 46391192103).
+  JS por ruta ~20 KB menos (la ventana de la Entrada se baja aparte): /panel 216,5 → 196,9 KB gzip. Tanda completa 46440393130.
+- [x] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo — `a41938a8`, `0b129936`;
+  prueba inicio-accesos (en la tanda). Run 46415327197 y tanda completa 46440393130.
+- [x] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple — `0c1273cf`,
+  `8fe7654d`. Claro/oscuro por persona ya existía (Mi cuenta). Run 46421521306 y tanda completa 46440393130.
+- [x] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja — `e81860a9`, `5f40cc9a`; prueba inicio-entrada (en la
+  tanda). Tanda completa 46440393130 (pulido-roto, la única roja, pasa sola: 46462938857).
 - [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
 - [ ] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple
 - [ ] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja
