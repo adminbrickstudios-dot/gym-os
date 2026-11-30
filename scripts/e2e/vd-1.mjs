@@ -5,7 +5,7 @@
 // (desde Caja); en el celular con el botón; un "lector" (teclas rápidas + Enter)
 // con un QR de socio entra por QR; Configuración → Entrada existe.
 //   node scripts/e2e/vd-1.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, esperarCobro, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, esperarCobro, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
 import { elegirPlan, hojaDeAlta, irAVender } from "./alta.mjs";
 
 // E1: la barrita del DNI es el modo "aviso" (el de fábrica); este recorrido prueba la ventana grande, que es el modo "ventana".
@@ -77,7 +77,7 @@ try {
   await r.locator("[data-ventana-hecho]").waitFor({ timeout: 30000 });
   ok("Enter otra vez: la entrada queda anotada");
   await r.locator("[data-ventana-entrada]").waitFor({ state: "detached", timeout: 15000 });
-  chequear(r.url().includes("/panel/socios") && !r.url().includes(href.split("/").pop()), "se cerró sola y sigue en Socios", `quedó en ${r.url()}`);
+  chequear(direccionDeSiempre(r.url()).includes("/panel/socios") && !r.url().includes(href.split("/").pop()), "se cerró sola y sigue en Socios", `quedó en ${r.url()}`);
   const foco = await r.evaluate(() => document.activeElement?.getAttribute("href"));
   chequear(foco === href, "el foco volvió exactamente adonde estaba", `el foco quedó en ${foco}`);
 

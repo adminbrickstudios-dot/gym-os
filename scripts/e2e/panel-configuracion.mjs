@@ -187,7 +187,7 @@ try {
   await capturar(p, "cfg1-compu-pagina");
   await ir("direccion");
   chequear(/demo\.localhost/.test(await cont.innerText()), "Dirección lista la dirección del gimnasio", "Dirección no muestra demo.localhost");
-  await p.locator('a.pestana:has-text("Equipo")').click();
+  await p.locator('a.pestana:not([data-pestana-bloque]):has-text("Equipo")').click();
   await p.waitForURL(/\/panel\/equipo/, { timeout: 30000 });
   ok("la pestaña Equipo lleva a Equipo");
   if (p.errores.length) falla(`dueña: ${p.errores.join(" | ")}`);

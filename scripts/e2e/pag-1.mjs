@@ -4,7 +4,7 @@
 // pregunta, elige foto de portada; guarda y la página pública lo muestra.
 // Errores con dónde; encargado de solo lectura; celular con "Ver cómo queda".
 //   npm run e2e:pag-1            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, enElMenu } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -14,7 +14,7 @@ try {
   await entrar(p, "duena@ejemplo.invalid");
   const abrir = async (x) => { await x.goto(`${G}/panel/pagina`); await x.locator('[data-editor-pagina][data-listo="true"]').waitFor({ timeout: 60000 }); };
   await abrir(p);
-  chequear(await p.locator('aside a[href="/panel/pagina"]').count() > 0, "“Tu página” está en el menú y abre", "“Tu página” no está en el menú");
+  chequear(await enElMenu(p, "/panel/pagina"), "“Tu página” está en el menú y abre", "“Tu página” no está en el menú");
   const pie = p.locator("[data-pie-pagina]");
   const guardar = async () => {
     const n = Number(await pie.getAttribute("data-respuestas"));

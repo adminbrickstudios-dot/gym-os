@@ -44,7 +44,7 @@ try {
   await d.locator("[data-barra-vigencia]").waitFor({ timeout: 30000 });
   const barra = (await d.locator("[data-barra-vigencia]").innerText()).replace(/\s+/g, " ");
   chequear(/d[ií]a/i.test(barra), `#22: la ficha tiene la barra de vigencia (“${barra.slice(0, 60)}”)`, `la barra no dice los días: “${barra}”`);
-  await d.locator('a.pestana:has-text("Notas")').click();
+  await d.locator('a.pestana:not([data-pestana-bloque]):has-text("Notas")').click();
   await d.locator("[data-notas]").waitFor({ timeout: 30000 });
   await d.locator("[data-notas] textarea").fill(nota);
   await d.locator('[data-notas] button:has-text("Guardar nota")').click();
@@ -55,7 +55,7 @@ try {
   await d.keyboard.press("Escape");
   // la nota se borra: el demo queda como estaba
   await d.goto(`${G}/panel/socios/${verde}`);
-  await d.locator('a.pestana:has-text("Notas")').click();
+  await d.locator('a.pestana:not([data-pestana-bloque]):has-text("Notas")').click();
   await d.locator("[data-nota]", { hasText: nota }).locator('button:has-text("Borrar")').click();
   await d.locator("[data-nota]", { hasText: nota }).waitFor({ state: "detached", timeout: 30000 });
 

@@ -17,7 +17,7 @@ const ir = async (p, ruta) => { const una = () => p.goto(`${G}${ruta}`, { waitUn
 
 const b = await navegador();
 try {
-  const d = await pagina(b, COMPU);
+  const d = await pagina(b, COMPU, { conLateral: true });   // esta prueba mira el panel lateral (ver sin entrar)
   await entrar(d, "duena@ejemplo.invalid");
   await ir(d, "/panel");
   if (!LLAVE) {

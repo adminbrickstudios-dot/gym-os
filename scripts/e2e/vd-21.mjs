@@ -13,7 +13,7 @@ try {
   await p.goto(`${G}/panel/configuracion`);
   const buscador = p.locator("[data-buscar-opcion]");
   await buscador.waitFor({ timeout: 30000 });
-  await p.locator("[data-pestana-activa]").waitFor({ timeout: 30000 });
+  await p.locator("[data-pestana-activa]:not([data-pestanas-bloque])").waitFor({ timeout: 30000 });
   await p.waitForTimeout(800); // React ya tomó la pantalla
 
   const buscar = async (texto) => { await buscador.fill(""); await buscador.fill(texto); await p.locator("[data-resultados-config], [data-sin-resultados]").first().waitFor({ timeout: 10000 }); };

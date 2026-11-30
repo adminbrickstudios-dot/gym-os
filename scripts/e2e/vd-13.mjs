@@ -3,7 +3,7 @@
 // saca a esa persona de la lista, con la hoja Cobrar), el checklist de apertura y cierre, las manuales
 // que se repiten, prender/apagar una automática, /panel/hoy redirige y el profe no ve la plata.
 //   node scripts/e2e/vd-13.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
 
 const G = GIMNASIO();
 const s5 = Date.now().toString().slice(-5);
@@ -15,9 +15,10 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
 
   // ── 1 · La pantalla de siempre, ahora "Para hacer hoy"; /panel/hoy lleva ahí ──
-  await d.goto(`${G}/panel/hoy`);
-  await d.locator("h1", { hasText: "Para hacer hoy" }).waitFor({ timeout: 60000 });
-  chequear(new URL(d.url()).pathname === "/panel/tareas", "/panel/hoy lleva a Para hacer hoy (la ruta de siempre es /panel/tareas)", `quedó en ${d.url()}`);
+  // Ítem 1 (29/11): con Pase 2.0, /panel/hoy es la lista única y las tareas automáticas viven en la pestaña "Tareas" (/panel/tareas).
+  await d.goto(`${G}/panel/tareas`);
+  await d.locator("h1", { hasText: /Tareas|Para hacer hoy/ }).waitFor({ timeout: 60000 });
+  chequear(new URL(direccionDeSiempre(d.url())).pathname === "/panel/tareas", "Tareas: la pantalla de siempre de Para hacer hoy, ahora su pestaña", `quedó en ${d.url()}`);
   await d.locator("[data-hoy-automaticas]").waitFor({ timeout: 30000 });
   await capturar(d, "vd13-compu-hoy");
 

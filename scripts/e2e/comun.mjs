@@ -59,11 +59,21 @@ export async function navegador({ camara = false, video = null } = {}) {
 export async function pagina(b, viewport = COMPU, opciones = {}) {
   // opciones: más del contexto (por ejemplo el userAgent de un iPhone).
   // conAyuda: true deja que salgan los globos de ayuda (VD-31); solo e2e/vd-31.mjs lo pide.
-  const { conAyuda = false, conMayusculas = false, ...deContexto } = opciones;
+  // conLateral: true deja que tocar un socio abra el panel lateral ("ver sin entrar", Pase 2.0). Sin eso (las pruebas de antes de Pase 2.0),
+  // tocar un socio va a su ficha, como siempre: un script de inicio marca el link con data-ficha-completa antes de que lo vea la app.
+  const { conAyuda = false, conMayusculas = false, conLateral = false, ...deContexto } = opciones;
   const ctx = await b.newContext({ viewport, deviceScaleFactor: 1, ...deContexto });
   // Pase 2.0 (Pista): los títulos salen en mayúsculas por CSS (text-transform) y el innerText de Playwright las devuelve ya transformadas. Los recorridos comprueban
   // el contenido, no el estilo: siempre leen el texto como se escribió (desde el 26/11 Pista es el único estilo). Las capturas y el inventario piden
   // conMayusculas: true para ver el diseño de verdad.
+  if (!conLateral) {
+    await ctx.addInitScript(() => {
+      document.addEventListener("click", (e) => {
+        const a = e.target?.closest?.("a[href]");
+        if (a && /^\/panel\/socios\/[0-9a-f-]{36}$/.test(new URL(a.href, location.href).pathname)) a.setAttribute("data-ficha-completa", "");
+      }, true);
+    });
+  }
   if (!conMayusculas) {
     await ctx.addInitScript(() => {
       const poner = () => { const s = document.createElement("style"); s.setAttribute("data-e2e-sin-mayusculas", ""); s.textContent = "*, *::before, *::after { text-transform: none !important; }"; document.head.appendChild(s); };
@@ -263,4 +273,11 @@ function aceptaPestana(esperado) {
     return s === esperado;
   };
   return (u) => coincide(u) || coincide(new URL(direccionDeSiempre(u.toString())));
+}
+
+/** Vuelta grande 29/11 · ítem 1: ¿la sección está en el menú? Un link directo en el lateral, o una pestaña del bloque de la pantalla actual. */
+export async function enElMenu(p, ruta) {
+  if (await p.locator(`aside a[href="${ruta}"]`).count()) return true;
+  const hrefs = await p.locator("[data-pestanas-bloque] a[href]").evaluateAll((xs) => xs.map((x) => x.href));
+  return hrefs.some((h) => new URL(direccionDeSiempre(h)).pathname === ruta);
 }

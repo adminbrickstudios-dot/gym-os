@@ -20,12 +20,12 @@ try {
   chequear(tabs.map((t) => t.replace(/\W/g, "")).join(",") === "Resumen,Pagos,Asistencia,Notas", `pestañas: ${tabs.join(" · ")}`, `pestañas: ${tabs.join(" | ")}`);
   chequear(await p.locator("main", { hasText: "Últimas entradas" }).count() > 0, "Resumen: plan, contacto y últimas entradas", "Resumen incompleto");
 
-  await p.locator('a.pestana:has-text("Pagos")').click();
+  await p.locator('a.pestana:not([data-pestana-bloque]):has-text("Pagos")').click();
   await p.waitForURL(/pestana=pagos/);
   await p.locator("main h2", { hasText: "Pagos" }).waitFor({ timeout: 30000 });
   ok(`Pagos: ${await p.locator("main li.tarjeta").count()} pagos`);
 
-  await p.locator('a.pestana:has-text("Asistencia")').click();
+  await p.locator('a.pestana:not([data-pestana-bloque]):has-text("Asistencia")').click();
   await p.waitForURL(/pestana=asistencia/);
   const asis = p.locator("[data-asistencia]");
   await asis.waitFor({ timeout: 30000 });
@@ -38,7 +38,7 @@ try {
   await p.locator("[data-asistencia]").waitFor();
   ok(`◀ mes anterior: ${await p.locator("[data-asistencia]").getAttribute("data-asistencia")} veces`);
 
-  await p.locator('a.pestana:has-text("Notas")').click();
+  await p.locator('a.pestana:not([data-pestana-bloque]):has-text("Notas")').click();
   await p.locator("[data-notas]").waitFor({ timeout: 30000 });
   chequear(await p.locator('[data-notas] button:has-text("Guardar nota")').count() === 1, "Notas: el lugar para escribir una nota (SOC-3)", "Notas sin botón");
   if (p.errores.length) falla(`dueña: ${p.errores.join(" | ")}`);
@@ -48,7 +48,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${ficha}?pestana=asistencia`);
   await r.locator("[data-asistencia]").waitFor({ timeout: 30000 });
-  chequear(await r.locator('a.pestana:has-text("Pagos")').count() === 0, "recepción: sin la pestaña Pagos", "recepción ve Pagos");
+  chequear(await r.locator('a.pestana:not([data-pestana-bloque]):has-text("Pagos")').count() === 0, "recepción: sin la pestaña Pagos", "recepción ve Pagos");
   const ancho = await r.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `celular: asistencia sin desborde (${ancho}px)`, `celular: mide ${ancho}px`);
   await capturar(r, "soc2-celu-asistencia");
