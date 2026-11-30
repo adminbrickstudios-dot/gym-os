@@ -2,7 +2,7 @@
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
-- [ ] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge (Temple tiene el menú nuevo prendido: "No tenés acceso" arreglado en 15117d7d, sin publicar)
+- [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
 - [ ] 0b. `.github/workflows/publicar.yml`: en push a main, POST a VERCEL_DEPLOY_HOOK si existe y espera /api/salud; sin hook, verde "sin hook"
 - [ ] 0c. Caja de Temple: de dónde sale "Usar $95.000" con dos turnos sin contar de $30.000 y $25.000 (reproducido en el demo; si es plata, se reporta)
 - [ ] 0d. Socios: "Nuevos (30 días)" cuenta la fecha de alta real (la del Excel si vino; si no, no es nuevo). Se arregla la consulta

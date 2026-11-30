@@ -1,0 +1,45 @@
+# Publicar (Mateo, 29/11): en cada push a main, si existe el secreto VERCEL_DEPLOY_HOOK, le hace POST (Vercel → Settings → Git → Deploy Hooks)
+# y espera a que /api/salud de producción muestre el commit nuevo. Si el secreto no existe, termina en verde diciendo "sin hook" (Vercel
+# publica solo si está conectado a GitHub). Nunca imprime el hook: va por variable de entorno y curl no lo muestra.
+name: Publicar
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Disparar el deploy y esperar /api/salud
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          SALUD: ${{ vars.PRODUCCION_URL || 'https://pasegym.com' }}/api/salud
+          COMMIT: ${{ github.sha }}
+        run: |
+          corto="${COMMIT:0:7}"
+          if [ -z "$HOOK" ]; then
+            echo "sin hook: no está el secreto VERCEL_DEPLOY_HOOK (Vercel publica solo si está conectado a GitHub)."
+            exit 0
+          fi
+          # POST al hook sin mostrar la dirección (ni en el log ni en un error de curl).
+          codigo=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$HOOK" || echo "000")
+          echo "Deploy pedido a Vercel (respuesta $codigo)."
+          if [ "$codigo" -lt 200 ] || [ "$codigo" -ge 300 ]; then echo "::error::el hook respondió $codigo"; exit 1; fi
+          for i in $(seq 1 60); do
+            visto=$(curl -s -m 15 "$SALUD" | grep -o '"commit":"[a-z0-9]*"' | cut -d'"' -f4 || true)
+            if [ "$visto" = "$corto" ]; then echo "Publicado: /api/salud muestra $corto."; exit 0; fi
+            echo "Esperando: /api/salud muestra '${visto:-nada}', falta $corto ($i/60)"
+            sleep 15
+          done
+          echo "::error::en 15 minutos /api/salud no mostró $corto"
+          exit 1
