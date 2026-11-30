@@ -67,6 +67,8 @@ try {
   await r.locator("[data-buscador-cobrar]").first().waitFor({ timeout: 30000 });
   await r.keyboard.press("Enter");
   await abierta(r);
+  // 30/11: el aviso llega con la lectura del último cobro, un momento después de abrir la hoja: se espera (antes se contaba al instante y en la tanda a veces daba 0).
+  await r.locator("[data-cobrar-doble]").first().waitFor({ timeout: 15000 }).catch(() => {});
   chequear(await r.locator("[data-cobrar-doble]").count() === 1, "Ctrl+K “cobrar …”: avisa que se cobró hace un momento", "no avisó el doble cobro");
   chequear(await r.locator("[data-cobrar-confirmar]").isDisabled(), "VD-50: el doble cobro frena (Cobrar queda apagado hasta “Cobrar igual” con motivo)", "el aviso no frena");
   await r.keyboard.press("Escape");
