@@ -4,7 +4,11 @@
 
 - [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
 - [ ] 0b. `.github/workflows/publicar.yml`: en push a main, POST a VERCEL_DEPLOY_HOOK si existe y espera /api/salud; sin hook, verde "sin hook"
-- [ ] 0c. Caja de Temple: de dónde sale "Usar $95.000" con dos turnos sin contar de $30.000 y $25.000 (reproducido en el demo; si es plata, se reporta)
+- [x] 0c. Caja "Usar $95.000": **es un error de plata, reportado, no arreglado acá** (lo resuelve el ítem 9, "saldo inicial").
+  `caja_para_cobrar` (20261107004900) sugiere `fondo_fijo` o el `monto_contado` del último turno **contado** (`monto_contado is not null`,
+  por `abierto_en desc`) y saltea los cerrados solos sin contar. Reproducido en el demo, en una transacción que se revierte
+  (`scripts/medir/caja-fondo-sugerido.mjs`): turno contado en $95.000 y después dos sin contar (se esperaban $30.000 y $25.000) →
+  `{"fondo_sugerido":95000}`. Lo que debería quedar en el cajón sale del último turno, aunque no se haya contado, no del contado de hace tres turnos.
 - [ ] 0d. Socios: "Nuevos (30 días)" cuenta la fecha de alta real (la del Excel si vino; si no, no es nuevo). Se arregla la consulta
 - [ ] 1. Pase 2.0 es el único: el código deja de mirar la llave; lo viejo se saca en una publicación posterior (≥7 días)
 - [ ] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual
