@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LINEA_GRUPO, type Acceso, type Grupo, type Seccion } from "@/lib/panel/secciones";
 import type { BloqueMenu } from "@/lib/panel/organizacion";
+import { GRUPOS_MANEJO } from "@/lib/panel/grupos-manejo";
 import { pedirVivo } from "@/lib/panel/vivo-cliente";
 import { EVENTO_PENDIENTES, ROJOS, hayAlgo, hayRojo, numeroDe, textoNumero, type Pendientes } from "@/lib/panel/pendientes";
 import { EVENTO_COBRO_HECHO } from "./cobrar/evento";
@@ -70,70 +71,52 @@ const numeroBloque = (p: Pendientes | null, b: BloqueMenu) => b.secciones.reduce
 const claveNumero = (p: Pendientes | null, b: BloqueMenu) => b.secciones.find((c) => ROJOS.has(c) && numeroDe(p, c) > 0) ?? b.clave;
 const bloqueActivo = (actual: string, b: BloqueMenu) => b.rutas.some((r) => activa(actual, r));
 
-function MenuBloques({ bloques, grupos, actual, alElegir, pendientes }: { bloques: BloqueMenu[]; grupos: Grupo[]; actual: string; alElegir?: () => void; pendientes: Pendientes | null }) {
+function BloqueItem({ b, actual, alElegir, pendientes, chico = false }: { b: BloqueMenu; actual: string; alElegir?: () => void; pendientes: Pendientes | null; chico?: boolean }) {
+  const on = bloqueActivo(actual, b);
   return (
-    <nav aria-label="Secciones" className="space-y-6" data-menu-bloques>
-      <Item s={{ ruta: "/panel", emoji: "inicio", titulo: "Inicio" }} actual={actual} alElegir={alElegir} />
-      {grupos.map((g) => {
-        const items = bloques.filter((b) => b.grupo === g);
-        if (!items.length) return null;
-        return (
-          <div key={g} data-grupo={g}>
-            <p className="titulo-grupo px-3 mb-1.5">{g}</p>
-            <div className="space-y-0.5">
-              {items.map((b) => {
-                const on = bloqueActivo(actual, b);
-                const n = numeroBloque(pendientes, b);
-                return (
-                  <Link key={b.clave} href={b.ruta} onClick={alElegir} aria-current={on ? "page" : undefined} data-bloque-menu={b.clave}
-                    className={`flex items-center gap-3 rounded-[var(--radio)] px-3 min-h-12 py-2 transition-colors ${on ? "bg-[var(--tarjeta-alta)]" : "hover:bg-[var(--tarjeta)]"}`}>
-                    <span className={`text-xl w-7 text-center ${on ? "text-[var(--acento)]" : "texto-suave"}`} aria-hidden><Icono nombre={b.emoji} sistema /></span>
-                    <span className="min-w-0">
-                      <span className={`block font-semibold leading-tight ${on ? "" : "text-[var(--texto)]"}`}>{b.titulo}</span>
-                      <span className="block text-[13px] texto-tenue leading-snug" data-linea-bloque>{b.linea}</span>
-                    </span>
-                    <Numero clave={claveNumero(pendientes, b)} n={n} />
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-      <div className="space-y-0.5"><Item s={{ ruta: "/panel/ayuda", emoji: "ayuda", titulo: "Ayuda", descripcion: "Preguntas cortas y cómo se hace" }} actual={actual} alElegir={alElegir} /></div>
-    </nav>
+    <Link href={b.ruta} onClick={alElegir} aria-current={on ? "page" : undefined} data-bloque-menu={b.clave}
+      className={`flex items-center gap-3 rounded-[var(--radio)] px-3 ${chico ? "min-h-10 py-1.5" : "min-h-12 py-2"} transition-colors ${on ? "bg-[var(--tarjeta-alta)]" : "hover:bg-[var(--tarjeta)]"}`}>
+      <span className={`${chico ? "text-lg" : "text-xl"} w-7 text-center ${on ? "text-[var(--acento)]" : "texto-suave"}`} aria-hidden><Icono nombre={b.emoji} sistema /></span>
+      <span className="min-w-0">
+        <span className={`block font-semibold leading-tight ${on ? "" : "text-[var(--texto)]"}`}>{b.titulo}</span>
+        {!chico && <span className="block text-[13px] texto-tenue leading-snug" data-linea-bloque>{b.linea}</span>}
+      </span>
+      <Numero clave={claveNumero(pendientes, b)} n={numeroBloque(pendientes, b)} />
+    </Link>
   );
 }
 
-/** Pase 2.0 · organización: "Más" en el celular, los cuatro bloques en grilla de botones grandes (organizacion/celular-mas.png). */
-function MasEnBloques({ bloques, grupos, alElegir, pendientes }: { bloques: BloqueMenu[]; grupos: Grupo[]; alElegir: () => void; pendientes: Pendientes | null }) {
+/** Vuelta grande 29/11 · ítem 2: el lateral muestra lo principal (de datos, por gimnasio y rol) y abajo "Manejo". En Manejo, o parado en una
+ *  sección que no es principal, se despliega todo agrupado por tema (Hoy, Socios, Plata, Gimnasio, Equipo), chico y con cada grupo plegable. */
+function MenuBloques({ bloques, actual, alElegir, pendientes }: { bloques: BloqueMenu[]; actual: string; alElegir?: () => void; pendientes: Pendientes | null }) {
+  const principales = bloques.filter((b) => b.principal);
+  const desplegado = actual === "/panel/manejo" || bloques.some((b) => !b.principal && bloqueActivo(actual, b));
   return (
-    <nav aria-label="Más" className="space-y-5" data-mas-bloques>
-      {grupos.map((g) => {
-        const items = bloques.filter((b) => b.grupo === g);
+    <nav aria-label="Secciones" className="space-y-5" data-menu-bloques data-menu-desplegado={desplegado ? "si" : "no"}>
+      <div className="space-y-0.5" data-lateral-principal>
+        <Item s={{ ruta: "/panel", emoji: "inicio", titulo: "Inicio" }} actual={actual} alElegir={alElegir} />
+        {principales.map((b) => <BloqueItem key={b.clave} b={b} actual={actual} alElegir={alElegir} pendientes={pendientes} />)}
+      </div>
+      {desplegado && GRUPOS_MANEJO.map((g) => {
+        const items = bloques.filter((b) => b.grupoManejo === g && !b.principal);
         if (!items.length) return null;
         return (
-          <div key={g} data-grupo={g}>
-            <p className="titulo-grupo mb-2">{g}</p>
-            <div className="grid grid-cols-3 gap-2.5">
-              {items.map((b) => (
-                <Link key={b.clave} href={b.ruta} onClick={alElegir} data-bloque-mas={b.clave}
-                  className="tarjeta relative flex flex-col items-center justify-center gap-1.5 min-h-24 px-2 py-3 text-center font-semibold leading-tight">
-                  <span className="text-3xl" aria-hidden><Icono nombre={b.emoji} sistema /></span>
-                  <span className="text-[15px]">{b.corto ?? b.titulo}</span>
-                  {numeroBloque(pendientes, b) > 0 && <span className="absolute top-2 right-2"><Numero clave={claveNumero(pendientes, b)} n={numeroBloque(pendientes, b)} /></span>}
-                </Link>
-              ))}
-            </div>
-          </div>
+          <details key={g} open data-grupo={g} className="group">
+            <summary className="titulo-grupo px-3 mb-1 cursor-pointer list-none flex items-center justify-between">{g}<span aria-hidden className="texto-tenue group-open:rotate-90 transition-transform">›</span></summary>
+            <div className="space-y-0.5">{items.map((b) => <BloqueItem key={b.clave} b={b} actual={actual} alElegir={alElegir} pendientes={pendientes} chico />)}</div>
+          </details>
         );
       })}
+      <Link href="/panel/manejo" onClick={alElegir} aria-current={actual === "/panel/manejo" ? "page" : undefined} data-boton-manejo
+        className={`sticky bottom-0 flex items-center gap-3 rounded-[var(--radio)] px-3 min-h-12 font-semibold border border-[var(--borde)] bg-[var(--fondo)] ${actual === "/panel/manejo" ? "text-[var(--acento)]" : ""}`}>
+        <span className="text-xl w-7 text-center" aria-hidden><Icono nombre="grilla" sistema /></span> Manejo
+      </Link>
     </nav>
   );
 }
 
 function Menu({ props, actual, alElegir, pendientes }: { props: Props; actual: string; alElegir?: () => void; pendientes: Pendientes | null }) {
-  if (props.bloques) return <MenuBloques bloques={props.bloques} grupos={props.grupos} actual={actual} alElegir={alElegir} pendientes={pendientes} />;
+  if (props.bloques) return <MenuBloques bloques={props.bloques} actual={actual} alElegir={alElegir} pendientes={pendientes} />;
   return (
     <nav aria-label="Secciones" className="space-y-6">
       <Item s={{ ruta: "/panel", emoji: "inicio", titulo: "Inicio" }} actual={actual} alElegir={alElegir} />
@@ -268,6 +251,17 @@ export function Navegacion(props: Props) {
               </li>
             );
           })}
+          {props.bloques ? (
+          <li className="col-start-5">
+            <Link href="/panel/manejo" aria-current={actual === "/panel/manejo" ? "page" : undefined} data-boton-manejo
+              className={`w-full flex flex-col items-center justify-center gap-0.5 h-16 text-[12px] font-semibold ${actual === "/panel/manejo" ? "" : "texto-tenue"}`}>
+              <span className="relative text-2xl" aria-hidden>
+                <Icono nombre="grilla" sistema />
+                {hayAlgo(pendientes) && <span data-menu-punto={hayRojo(pendientes) ? "rojo" : "neutro"} className="absolute -top-1 -right-2 size-2.5 rounded-full" style={{ background: hayRojo(pendientes) ? "var(--rojo)" : "var(--texto-tenue)" }} />}
+              </span>Manejo
+            </Link>
+          </li>
+          ) : (
           <li className="col-start-5">
             <button type="button" onClick={() => setAbierto(true)} className="w-full flex flex-col items-center justify-center gap-0.5 h-16 text-[12px] font-semibold texto-tenue">
               <span className="relative text-2xl" aria-hidden>
@@ -276,6 +270,7 @@ export function Navegacion(props: Props) {
               </span><span className="etq-menu">Menú</span><span className="etq-mas">Más</span>
             </button>
           </li>
+          )}
         </ul>
       </nav>
 
@@ -285,9 +280,7 @@ export function Navegacion(props: Props) {
             <p className="titulo text-2xl">{props.bloques ? "Más" : "Menú"}</p>
             <button type="button" onClick={() => setAbierto(false)} className="boton !min-h-11 !px-4" aria-label="Cerrar menú"><Icono nombre="cerrar" /></button>
           </div>
-          {props.bloques
-            ? <MasEnBloques bloques={props.bloques} grupos={props.grupos} alElegir={() => { porEnlace.current = true; setAbierto(false); }} pendientes={pendientes} />
-            : <Menu props={props} actual={actual} alElegir={() => { porEnlace.current = true; setAbierto(false); }} pendientes={pendientes} />}
+          <Menu props={props} actual={actual} alElegir={() => { porEnlace.current = true; setAbierto(false); }} pendientes={pendientes} />
           <div className="mt-8 space-y-3">
             <Link href="/panel/cuenta" onClick={() => { porEnlace.current = true; setAbierto(false); }} className="block px-3 text-sm hover:underline"><Icono nombre="persona" /> <span className="font-semibold">{props.persona}</span> <span className="texto-tenue">· {props.rol}</span></Link>
             {props.cambiarGimnasio && <Link href="/elegir" className="boton w-full !justify-start text-[15px]"><Icono nombre="repetir" /> Cambiar de gimnasio</Link>}

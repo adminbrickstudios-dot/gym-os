@@ -109,6 +109,8 @@ export async function Encabezado({ icono, emoji, titulo, bajada, accion, volver,
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6" data-encabezado>
       <div className="min-w-0 pr-14 lg:pr-0 enc-texto">
+        {/* Vuelta grande 29/11 · ítem 2: siempre se vuelve a Manejo (cada sección, salvo las que traen su propio "Volver"). */}
+        {!volver && <Link href="/panel/manejo" className="inline-flex items-center min-h-9 texto-suave hover:text-[var(--texto)] mb-2 text-[15px]" data-volver-manejo>← Manejo</Link>}
         {volver && (volverAlOrigen
           ? <VolverAlOrigen href={volver.href} texto={volver.texto} />
           : <Link href={volver.href} className="inline-block texto-suave hover:text-[var(--texto)] mb-4">← {volver.texto}</Link>)}

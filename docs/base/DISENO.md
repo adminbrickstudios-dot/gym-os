@@ -496,3 +496,14 @@ WhatsApp. El color del gimnasio solo en los botones.
   redirigen a su pestaña). La llave queda en el catálogo y en los datos.
 - **Publicación posterior (≥7 días, como el clásico)**: sacar el menú viejo del código (`Navegacion` sin bloques, `PestanasSocios`,
   la rama `organizacion !== true` del proxy) y la llave del catálogo. Anotado en PASE-1.0.md.
+
+### Ítem 2 · Navegación: lateral con lo principal + "Manejo"
+- **Lateral (compu)**: Inicio + lo principal del rol (por defecto Entrada, Para hacer hoy, Socios y Caja) y, fijo abajo, **Manejo**. Lo
+  principal sale de datos: `configuracion_gimnasio.lateral_principal` (por rol), lo elige el dueño en Manejo → "Elegir qué va en el
+  lateral" (hasta 6; `guardar_lateral`; queda en el historial de configuración). Llega en el mismo viaje del contexto (`lateral_panel`).
+- **Manejo** (`/panel/manejo`): arriba, chicas, las que están en el lateral; abajo, grandes (BotonAcceso: ícono de color, título y una
+  línea), todas las demás agrupadas por tema: Hoy, Socios, Plata, Gimnasio, **Equipo** (Equipo y sueldos). Al entrar a Manejo, o parado en
+  una sección que no es principal, el lateral se despliega con todo, chico y con cada grupo plegable (`<details>`, sin JS).
+- **Siempre se vuelve**: cada sección tiene "← Manejo" arriba (en Encabezado, desde el servidor) y Manejo está siempre en el lateral.
+- **Celular**: barra de abajo con Inicio + las tres primeras principales + Manejo (reemplaza "Más"); Mi cuenta y Cerrar sesión, al pie de Manejo.
+- Ctrl+K sigue encontrando todo. Lo que el rol no puede ver no aparece en ningún lado (principalesDe filtra por bloquesPara).

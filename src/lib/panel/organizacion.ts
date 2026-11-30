@@ -4,6 +4,8 @@
 // su dirección vieja lleva a su pestaña (el proxy, con la llave prendida) y Ctrl K la encuentra por su nombre viejo.
 // Solo con la llave pase_2_organizacion: apagada, el menú es el de siempre.
 import { DESTINO } from "./rutas";
+import { GRUPOS_MANEJO, type GrupoManejo } from "./grupos-manejo";
+export { GRUPOS_MANEJO, type GrupoManejo };
 import type { Grupo, Seccion } from "./secciones";
 
 export type Pestana = { seccion: keyof typeof DESTINO; titulo: string };
@@ -82,16 +84,32 @@ export function bloquesPara(secciones: Pick<Seccion, "clave">[]): (Bloque & { vi
 }
 
 /** La barra de abajo del celular con la llave: Inicio · Entrada · Hoy · Socios · Más (DISENO.md). Solo los que el rol ve. */
-export function barraCelular(secciones: Pick<Seccion, "clave">[]): { clave: string; ruta: string; emoji: string; titulo: string }[] {
+// ── Vuelta grande 29/11 · ítem 2 · Navegación: lateral con lo principal + "Manejo" ───────────────────────────────────────────
+/** Lo principal por defecto (si el gimnasio no eligió para ese rol): Entrada, Para hacer hoy, Socios y Caja. Inicio va siempre. */
+export const LATERAL_POR_DEFECTO = ["entrada", "hoy", "socios", "caja"];
+/** Los grupos de Manejo (grupos-manejo.ts): los de siempre más "Equipo" (Equipo y sueldos sale de Plata). */
+export const grupoManejo = (b: Pick<Bloque, "clave" | "grupo">): GrupoManejo => (b.clave === "sueldos" ? "Equipo" : b.grupo);
+/** Los bloques principales de esta persona, en el orden elegido; solo los que su rol ve (lo que no ve no aparece en ningún lado). */
+export function principalesDe<B extends Pick<Bloque, "clave">>(bloques: B[], lateral?: string[] | null): B[] {
+  const elegidos = lateral && lateral.length ? lateral : LATERAL_POR_DEFECTO;
+  return elegidos.map((c) => bloques.find((b) => b.clave === c)).filter((b): b is B => !!b);
+}
+
+export function barraCelular(secciones: Pick<Seccion, "clave">[], lateral?: string[] | null): { clave: string; ruta: string; emoji: string; titulo: string }[] {
   const bloques = bloquesPara(secciones);
-  const de = (clave: string, titulo: string) => { const b = bloques.find((x) => x.clave === clave); return b ? [{ clave, ruta: rutaBloquePara(b), emoji: b.emoji, titulo }] : []; };
-  return [{ clave: "inicio", ruta: "/panel", emoji: "inicio", titulo: "Inicio" }, ...de("entrada", "Entrada"), ...de("hoy", "Hoy"), ...de("socios", "Socios")];
+  // Vuelta grande 29/11 · ítem 2: Inicio + las tres primeras principales del lateral (de datos, por gimnasio y rol) + Manejo (en la barra).
+  const principales = principalesDe(bloques, lateral).slice(0, 3);
+  return [{ clave: "inicio", ruta: "/panel", emoji: "inicio", titulo: "Inicio" },
+    ...principales.map((b) => ({ clave: b.clave, ruta: rutaBloquePara(b), emoji: b.emoji, titulo: b.clave === "hoy" ? "Hoy" : b.corto ?? b.titulo }))];
 }
 
 /** Lo que el menú necesita de cada bloque (se arma en el servidor y viaja al menú): su dirección y las direcciones que lo marcan activo. */
-export type BloqueMenu = { clave: string; grupo: Grupo; emoji: string; titulo: string; corto?: string; linea: string; ruta: string; secciones: string[]; rutas: string[] };
-export function menuBloques(secciones: Pick<Seccion, "clave">[]): BloqueMenu[] {
-  return bloquesPara(secciones).map((b) => ({
+export type BloqueMenu = { clave: string; grupo: Grupo; emoji: string; titulo: string; corto?: string; linea: string; ruta: string; secciones: string[]; rutas: string[];
+  /** Vuelta grande · ítem 2: va en el lateral (lo principal); el resto se ve en Manejo. */ principal: boolean; grupoManejo: GrupoManejo };
+export function menuBloques(secciones: Pick<Seccion, "clave">[], lateral?: string[] | null): BloqueMenu[] {
+  const bloques = bloquesPara(secciones);
+  const principales = new Set(principalesDe(bloques, lateral).map((b) => b.clave));
+  return bloques.map((b) => ({ principal: principales.has(b.clave), grupoManejo: grupoManejo(b),
     clave: b.clave, grupo: b.grupo, emoji: b.emoji, titulo: b.titulo, corto: b.corto, linea: b.linea, ruta: rutaBloquePara(b),
     secciones: b.visibles.map((p) => p.seccion), rutas: [`/panel/bloque/${b.clave}`, ...b.visibles.map((p) => DESTINO[p.seccion])],
   }));
