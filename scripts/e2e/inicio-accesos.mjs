@@ -32,6 +32,19 @@ try {
         await p.goto(`${G}/panel/manejo`);
         await p.locator("[data-manejo]").waitFor({ timeout: 30000 });
         chequear(await p.locator("[data-manejo] a.boton-acceso").count() >= 10, "Manejo usa el mismo BotonAcceso", "Manejo sin BotonAcceso");
+        // Ítem 4: un color por grupo en el ícono (de los tokens --sec-*), y el texto secundario con 4,5:1 o más sobre su botón.
+        const colores = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-manejo] [data-grupo-acceso]")]
+          .map((e) => [e.getAttribute("data-grupo-acceso"), getComputedStyle(e.querySelector(".boton-acceso-icono")).color])));
+        chequear(new Set(Object.values(colores)).size === Object.keys(colores).length && Object.keys(colores).length >= 4,
+          `Manejo: cada grupo con su color (${Object.keys(colores).join(", ")})`, `Manejo: colores por grupo ${JSON.stringify(colores)}`);
+        const razon = await p.evaluate(() => {
+          const lum = (c) => { const [r, g, b] = c.match(/d+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const boton = document.querySelector("[data-manejo] a.boton-acceso:not(.boton-acceso-chico)");
+          const linea = boton.querySelector(".texto-suave");
+          const [a, b] = [lum(getComputedStyle(linea).color), lum(getComputedStyle(boton).backgroundColor)].sort((x, y) => y - x);
+          return (a + 0.05) / (b + 0.05);
+        });
+        chequear(razon >= 4.5, `Manejo: la línea de cada botón se lee (${razon.toFixed(1)}:1)`, `Manejo: la línea tiene ${razon.toFixed(1)}:1`);
       }
       await p.context().close();
     }
