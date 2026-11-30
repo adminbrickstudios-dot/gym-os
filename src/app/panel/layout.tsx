@@ -7,7 +7,7 @@ import { Aviso } from "@/components/panel/Marco";
 import { Marco, type DatosEntrada } from "@/components/panel/Marco";
 import { redirect } from "next/navigation";
 import { AyudaBrik } from "@/components/panel/AyudaBrik";
-import { AyudaPantalla } from "@/components/ui/AyudaPantalla";
+import { AyudaPantallaPanel } from "@/components/ui/AyudaPantallaPanel";
 import { ayudasDeUsuario } from "@/lib/ayuda-servidor";
 import { BannerSoporte } from "@/components/panel/BannerSoporte";
 import { FranjaMantenimiento } from "@/components/panel/FranjaMantenimiento";
@@ -21,10 +21,10 @@ import { barraCelular, bloquesPara, menuBloques, rutaBloquePara } from "@/lib/pa
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
-function menuOrganizacion(panel: PanelGimnasio) {
+function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined) {
   const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas);
   const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
-  return { bloques: menuBloques(secciones), barra: barraCelular(secciones), pestanas };
+  return { bloques: menuBloques(secciones, lateral), barra: barraCelular(secciones, lateral), pestanas };
 }
 
 /** 29/11: /panel/bloque/<x> sin ?pestana= abre la primera del bloque; si no es del rol ("No tenés acceso"), a la primera que sí ve. */
@@ -119,8 +119,9 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   ]);
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
-  const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" ? menuOrganizacion(panel) : null;
-  if (organizacion) irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
+  // Pase 2.0 es el único (ítem 1): el menú en bloques siempre (antes, solo con la llave que traía el proxy).
+  const organizacion = menuOrganizacion(panel, completo.lateral);
+  irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
   return (
     <>
       <RegistrarSesion />
@@ -129,7 +130,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
       <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion}>
         <FranjaMantenimiento />
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
-        {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantalla ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
+        {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantallaPanel ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
         {children}
         {conWhatsappAyuda && <Suspense fallback={null}><AyudaBrik whatsapp={contactoAyuda?.whatsapp ?? null} gimnasio={panel.gimnasio.nombre} nombre={panel.yo.nombre} rol={panel.yo.rol} conFormulario={pideAyuda} /></Suspense>}
       </Marco>

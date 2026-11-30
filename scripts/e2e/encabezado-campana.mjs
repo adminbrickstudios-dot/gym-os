@@ -7,7 +7,8 @@ const b = await navegador();
 try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
-  for (const ruta of ["/panel/caja", "/panel/entrada"]) {
+  // Ítem 5 (vuelta grande): la Entrada ya no tiene botones en el encabezado (Control de la puerta está en "Más de Entrada"): queda Caja.
+  for (const ruta of ["/panel/caja"]) {
     await p.goto(`${GIMNASIO()}${ruta}`, { waitUntil: "load" });
     await p.locator("h1").first().waitFor({ timeout: 60000 });
     await p.locator("[data-campana]").first().waitFor({ timeout: 30000 });

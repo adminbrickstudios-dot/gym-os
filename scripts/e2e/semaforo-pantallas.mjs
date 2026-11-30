@@ -151,7 +151,7 @@ try {
   await c.locator("[data-entrada-inicio]").waitFor({ timeout: 30000 });
   await lado(c, "inicio-celular");
   const barra = await c.locator("nav[aria-label='Principales'] li").allInnerTexts();
-  chequear(barra.length === 5 && /Más/.test(barra[4]), `Celular: la barra de abajo con 5 (${barra.map((x) => x.trim()).join(" · ")})`, `la barra de abajo dice: ${barra.join(" · ")}`);
+  chequear(barra.length === 5 && /Manejo/.test(barra[4]), `Celular: la barra de abajo con 5 (${barra.map((x) => x.trim()).join(" · ")})`, `la barra de abajo dice: ${barra.join(" · ")}`);
   await c.setViewportSize({ width: 360, height: 780 });
   // (también a 390, el celular de la mayoría de las pruebas: la Página se medía ahí)
   for (const ruta of ["/panel", "/panel/socios", "/panel/caja", "/panel/clases", `/panel/socios/${socio}`, "/panel/configuracion", "/panel/configuracion?pestana=reglas", "/panel/configuracion?pestana=cobros", "/panel/pagina"]) {

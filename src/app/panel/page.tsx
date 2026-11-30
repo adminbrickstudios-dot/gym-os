@@ -117,8 +117,7 @@ export default async function Inicio() {
           );
         })()}
 
-        <GrillaAccesos elegidos={elegidos} disponibles={accesosDisponibles(rol, panel.secciones_apagadas)} perdidos={perdidos}
-          conPrincipal={!(rol !== "profe" && rutaDisponible("/panel/vender", rol, panel.secciones_apagadas))} />
+        <GrillaAccesos elegidos={elegidos} disponibles={accesosDisponibles(rol, panel.secciones_apagadas)} perdidos={perdidos} />
 
         <Suspense fallback={<EsqueletoBloques />}>
           <BloquesInicio panel={panel} />
@@ -399,7 +398,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       const accesos = (
           <section aria-labelledby="accesos" className="inicio-semaforo-bloque" data-accesos-semaforo>
             <h2 id="accesos" className="titulo">Accesos rápidos</h2>
-            <GrillaAccesos elegidos={elegidos} disponibles={accesosDisponibles(rol, panel.secciones_apagadas)} perdidos={perdidos} conPrincipal={false} />
+            <GrillaAccesos elegidos={elegidos} disponibles={accesosDisponibles(rol, panel.secciones_apagadas)} perdidos={perdidos} />
           </section>
       );
       return (
@@ -422,6 +421,8 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
               )}
             </section>
           )}
+          {/* Vuelta grande 29/11 · ítem 3: la caja de Entrada arriba y, justo debajo, los accesos (BotonAcceso, los mismos de Manejo). */}
+          {accesos}
           {plata}
           <section aria-label="Números de hoy" className="inicio-semaforo-bloque" data-numeros-semaforo>
             <div className="inicio-semaforo-cabecera">
@@ -432,7 +433,6 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
             {volvieronEsteMes && <div className="max-w-xs">{volvieronEsteMes}</div>}
             {(rol === "dueno" || rol === "encargado") && <p><Link href="/panel/resumen" className="texto-suave underline"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>}
           </section>
-          {!organizacion && accesos}
           {rol !== "profe" && (
             <div className="inicio-semaforo-dos">
               <section aria-labelledby="para-hacer" data-para-hacer={hacerHoy.length} className="tarjeta inicio-semaforo-caja">
@@ -495,8 +495,6 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
           )}
           <LockersVencen items={lockersVencen} />
           {resto}
-          {/* Pase 2.0 · organización: los accesos rápidos, abajo (organizacion/inicio.png). */}
-          {organizacion && accesos}
         </>
       );
     }

@@ -496,3 +496,38 @@ WhatsApp. El color del gimnasio solo en los botones.
   redirigen a su pestaña). La llave queda en el catálogo y en los datos.
 - **Publicación posterior (≥7 días, como el clásico)**: sacar el menú viejo del código (`Navegacion` sin bloques, `PestanasSocios`,
   la rama `organizacion !== true` del proxy) y la llave del catálogo. Anotado en PASE-1.0.md.
+
+### Ítem 2 · Navegación: lateral con lo principal + "Manejo"
+- **Lateral (compu)**: Inicio + lo principal del rol (por defecto Entrada, Para hacer hoy, Socios y Caja) y, fijo abajo, **Manejo**. Lo
+  principal sale de datos: `configuracion_gimnasio.lateral_principal` (por rol), lo elige el dueño en Manejo → "Elegir qué va en el
+  lateral" (hasta 6; `guardar_lateral`; queda en el historial de configuración). Llega en el mismo viaje del contexto (`lateral_panel`).
+- **Manejo** (`/panel/manejo`): arriba, chicas, las que están en el lateral; abajo, grandes (BotonAcceso: ícono de color, título y una
+  línea), todas las demás agrupadas por tema: Hoy, Socios, Plata, Gimnasio, **Equipo** (Equipo y sueldos). Al entrar a Manejo, o parado en
+  una sección que no es principal, el lateral se despliega con todo, chico y con cada grupo plegable (`<details>`, sin JS).
+- **Siempre se vuelve**: cada sección tiene "← Manejo" arriba (en Encabezado, desde el servidor) y Manejo está siempre en el lateral.
+- **Celular**: barra de abajo con Inicio + las tres primeras principales + Manejo (reemplaza "Más"); Mi cuenta y Cerrar sesión, al pie de Manejo.
+- Ctrl+K sigue encontrando todo. Lo que el rol no puede ver no aparece en ningún lado (principalesDe filtra por bloquesPara).
+
+### Ítem 3 · Un solo botón de acceso; Inicio con la Entrada arriba y los accesos debajo
+- **BotonAcceso** (`src/components/panel/BotonAcceso.tsx`) es el único botón de acceso del panel: grande (ícono de color, título y una línea
+  de qué es) o chico (una fila). Lo usan Manejo, los accesos de Inicio y, desde el ítem 5, "Más de Entrada". Press en CSS (`:active`).
+- **Inicio**: la caja de la Entrada arriba y, justo debajo, los accesos que eligió cada persona (antes, con Pase 2.0, quedaban al final de
+  todo). Después la plata en juego, los números de hoy y el resto, como estaban. El primer acceso ya no va pintado: un solo verde por pantalla
+  (el de la Entrada). La línea de cada acceso es la descripción de su sección (la misma del buscador).
+
+### Ítem 4 · Más claro
+- **Un escalón más claro** el modo oscuro (el de los gimnasios): fondo #141D26 (antes #0E151C), tarjeta #1E2934 (antes #18222C); en Pista sin
+  semáforo, fondo #17202A y tarjeta #1F2B37. La tarjeta alta queda en #2A3845 (es la superficie contra la que se mide el acento, marca.ts).
+- **Más contraste** en el texto secundario: oscuro #B4C1CC (antes #9AAAB8, 6,8:1 → 8,5:1 sobre la tarjeta); claro #485560 (antes #55626E).
+- **Color por grupo** (tokens `--sec-hoy`, `--sec-socios`, `--sec-plata`, `--sec-gimnasio`, `--sec-equipo`, uno para oscuro y otro para claro):
+  solo el ícono de cada BotonAcceso (Manejo y accesos de Inicio). No usa el verde/amarillo/rojo del semáforo y nunca es lo único que dice
+  qué es (el título está siempre).
+- **Claro/oscuro por persona**: ya estaba (Mi cuenta → cookie `tema`, D37); manda sobre el del gimnasio. No se toca.
+
+### Ítem 5 · Entrada simple
+- A la vista: el campo grande (nombre, DNI, número, QR o llavero) y el resultado; arriba, si hay más de una sede, en qué puerta se anota.
+  El cartel de emergencia activa y el aviso sin internet siguen arriba del campo (son de la puerta, no de "más").
+- **"Más de Entrada · N entradas hoy"**: un botón que abre una hoja (`<dialog>` nativo: Esc y tocar afuera la cierran, el foco queda adentro,
+  lo de adentro no se desarma al cerrar). Adentro: Control de la puerta (BotonAcceso; no para la recepción), la caja del turno, la emergencia
+  (dueño y encargado), quién entró hoy e Invitados. En la compu es un panel a la derecha; en el celular sube desde abajo.
+- La ventana flotante (F2) no cambia: ya era un campo y el resultado.

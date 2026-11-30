@@ -2,6 +2,7 @@
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
+- **FALTA PUBLICAR `81b99134`** (PR #55, ítem 1): mergeado 05:52 ART; a los 10 minutos /api/salud seguía en `762d83a`. Se vuelve a `c128fd73` (o `762d83a6`, lo que corre). Migración `20261130110000` aplicada (run 46373730308).
 - **FALTA PUBLICAR `c128fd73`** (PR #54: 0b–0d): mergeado 23:55 ART; a los 10 minutos /api/salud seguía en `762d83a` (sin `VERCEL_DEPLOY_HOOK`, el workflow Publicar dijo "Sin hook"). Se vuelve a `762d83a6`. La migración `20261130100000` ya está aplicada y es aditiva.
 
 - [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
@@ -14,8 +15,19 @@
 - [x] 0d. "Nuevos (30 días)" con la fecha de alta real — migración `20261130100000_socios_nuevos_alta_real` (`privado.alta_reciente`: un importado
   es nuevo solo si su alta vino en el Excel, `creado_en` en medianoche local, y cae en 30 días). Cambian buscar_socios, filtros_socios y
   exportar; no se toca ningún dato. Prueba `socios-nuevos-alta-real.test.mjs` (con permisos en negativo).
-- [ ] 1. Pase 2.0 es el único: el código deja de mirar la llave; lo viejo se saca en una publicación posterior (≥7 días)
-- [ ] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual
+- [x] 1. Pase 2.0 es el único — mergeado en `81b99134` (PR #55), **falta publicar**. Proxy y base sin llave (migración `20261130110000`,
+  run 46373730308). Arreglados 4 errores de Pase 2.0 que aparecieron al prenderlo para todos (ayudas en las pestañas, Volver a Socios con
+  filtros, Control sin memoria del filtro, ayuda a BRIK con la pantalla). e2e: 40 rojas → 0 (runs 46366902407 y 46382384901; barrido 248/248).
+- [x] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual — `c7e044e1` y
+  arreglos `c8dbe192` (Ayuda y Clases en el lateral), `d49d48e3` (sale el menú de antes; "Cambiar de gimnasio" al pie de Manejo).
+  Migración `20261130120000_lateral_manejo` aplicada (prevuelo 46390768915, aplicar 46390937831; chequeos en producción 46391192103).
+  JS por ruta ~20 KB menos (la ventana de la Entrada se baja aparte): /panel 216,5 → 196,9 KB gzip. Tanda completa 46440393130.
+- [x] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo — `a41938a8`, `0b129936`;
+  prueba inicio-accesos (en la tanda). Run 46415327197 y tanda completa 46440393130.
+- [x] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple — `0c1273cf`,
+  `8fe7654d`. Claro/oscuro por persona ya existía (Mi cuenta). Run 46421521306 y tanda completa 46440393130.
+- [x] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja — `e81860a9`, `5f40cc9a`; prueba inicio-entrada (en la
+  tanda). Tanda completa 46440393130 (pulido-roto, la única roja, pasa sola: 46462938857).
 - [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
 - [ ] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple
 - [ ] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja

@@ -20,7 +20,7 @@ const b = await navegador();
 try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}/panel`);
+  await d.goto(`${G}/panel/manejo`);   // Ítem 2 (vuelta grande): lo que no es principal está en Manejo (ahí el lateral se despliega entero).
   await d.locator("aside").waitFor({ timeout: 60000 });
   await d.waitForTimeout(1500);   // los números del menú se piden después de abrir
   const antes = await numero(d);
@@ -38,7 +38,7 @@ try {
   const hiloId = new URL(s.url()).pathname.split("/").pop();
 
   // El menú de la dueña lo cuenta (al abrir cualquier pantalla del panel).
-  await d.goto(`${G}/panel`);
+  await d.goto(`${G}/panel/manejo`);   // Ítem 2 (vuelta grande): lo que no es principal está en Manejo (ahí el lateral se despliega entero).
   await d.locator(`aside [data-pendiente="mensajes"]`).first().waitFor({ timeout: 30000 });
   const despues = await numero(d);
   chequear(despues === antes + 1, `llegó un mensaje: Mensajes pasa de ${antes} a ${despues}`, `el contador no subió (${antes} → ${despues})`);

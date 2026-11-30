@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { propsMarca } from "@/lib/marca";
 import { urlMarca } from "@/lib/url-marca";
-import { GRUPOS, NOMBRE_ROL, principalesCelular, rutaDisponible, seccionesPara, type Acceso } from "@/lib/panel/secciones";
+import { NOMBRE_ROL, principalesCelular, rutaDisponible, seccionesPara, type Acceso } from "@/lib/panel/secciones";
 import type { BloqueMenu } from "@/lib/panel/organizacion";
 import { PestanasBloque, type PestanasDeBloque } from "./organizacion/PestanasBloque";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
@@ -12,7 +12,7 @@ import { Campana } from "./Campana";
 import { ProveedorSecciones } from "./LinkPanel";
 import { SinConexion } from "@/components/ui/SinConexion";
 import { VersionNueva } from "@/components/ui/VersionNueva";
-import { VentanaEntrada } from "./VentanaEntrada";
+import { VentanaEntradaDiferida as VentanaEntrada } from "./VentanaEntradaDiferida";
 import { PanelSocioLateral } from "./PanelSocioLateral";
 import { AbrirEnLateral } from "./organizacion/AbrirEnLateral";
 import { AvisosEntrada } from "./AvisosEntrada";
@@ -57,13 +57,12 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
         rolClave={rol}
         apagadas={panel.secciones_apagadas}
         secciones={secciones}
-        grupos={GRUPOS}
         principales={principales}
         buscaSocios={!panel.secciones_apagadas.includes("socios")}
         soloVerSocios={rol === "profe"}
         puedeCobrar={!!sedeCobro && !panel.secciones_apagadas.includes("socios")}
         cambiarGimnasio={enPlataforma}
-        bloques={bloques}
+        bloques={bloques ?? []}
       />
       {/* VD-28: el origen (de qué lista venís) y la memoria de scroll de las listas. */}
       <Suspense fallback={null}><OrigenPanel /></Suspense>
@@ -109,6 +108,8 @@ export async function Encabezado({ icono, emoji, titulo, bajada, accion, volver,
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6" data-encabezado>
       <div className="min-w-0 pr-14 lg:pr-0 enc-texto">
+        {/* Vuelta grande 29/11 · ítem 2: siempre se vuelve a Manejo (cada sección, salvo las que traen su propio "Volver"). */}
+        {!volver && <Link href="/panel/manejo" className="inline-flex items-center min-h-9 texto-suave hover:text-[var(--texto)] mb-2 text-[15px]" data-volver-manejo>← Manejo</Link>}
         {volver && (volverAlOrigen
           ? <VolverAlOrigen href={volver.href} texto={volver.texto} />
           : <Link href={volver.href} className="inline-block texto-suave hover:text-[var(--texto)] mb-4">← {volver.texto}</Link>)}

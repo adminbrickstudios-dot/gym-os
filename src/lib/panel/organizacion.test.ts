@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLOQUES, REDIRECCION_BLOQUE, barraCelular, bloquesPara, menuBloques } from "./organizacion";
+import { BLOQUES, REDIRECCION_BLOQUE, barraCelular, bloquesPara, menuBloques, principalesDe } from "./organizacion";
 import { DESTINO, PRIMERA_PESTANA, rutaDeSiempre } from "./rutas";
 import { GRUPOS, SECCIONES, seccionesPara } from "./secciones";
 
@@ -80,5 +80,20 @@ describe("Pase 2.0 · organización: el menú en bloques", () => {
     expect(rutaDeSiempre("/panel/bloque/socios", "retencion")).toBe("/panel/retencion");
     expect(rutaDeSiempre("/panel/bloque/resultado", null)).toBe("/panel/resultado");
     expect(rutaDeSiempre("/panel/socios", null)).toBe("/panel/socios");
+    // La dirección de cada sección de un bloque es /panel/<clave con guiones> (así ruta-de-siempre.ts no lleva DESTINO al navegador).
+    for (const b of BLOQUES) for (const p of b.pestanas) if (p.seccion !== "prospectos" && p.seccion !== "hoy") expect(rutaDeSiempre(`/panel/bloque/${b.clave}`, p.seccion), p.seccion).toBe(DESTINO[p.seccion]);
+  });
+
+  // Vuelta grande 29/11 · ítem 2: el lateral sale de datos (por gimnasio y rol); lo que el rol no ve no aparece en ningún lado.
+  it("lateral: por defecto Entrada, Para hacer hoy, Socios, Caja y Clases; lo elegido manda, en su orden; nunca algo que el rol no ve", () => {
+    const dueno = seccionesPara("dueno", []);
+    expect(menuBloques(dueno).filter((b) => b.principal).map((b) => b.clave)).toEqual(["entrada", "hoy", "socios", "caja", "clases"]);
+    expect(menuBloques(seccionesPara("dueno", ["clases"])).filter((b) => b.principal).map((b) => b.clave)).toEqual(["entrada", "hoy", "socios", "caja"]);
+    expect(menuBloques(seccionesPara("profe", [])).filter((b) => b.principal).map((b) => b.clave)).toContain("clases");
+    expect(principalesDe(bloquesPara(dueno), ["resultado", "clases"]).map((b) => b.clave)).toEqual(["resultado", "clases"]);
+    const profe = seccionesPara("profe", []);
+    expect(principalesDe(bloquesPara(profe), ["caja", "resultado", "clases"]).map((b) => b.clave)).toEqual(["clases"]);
+    expect(barraCelular(dueno, ["clases", "caja", "socios", "resultado"]).map((x) => x.clave)).toEqual(["inicio", "clases", "caja", "socios"]);
+    expect(menuBloques(dueno).find((b) => b.clave === "sueldos")?.grupoManejo).toBe("Equipo");
   });
 });

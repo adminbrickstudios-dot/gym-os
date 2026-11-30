@@ -116,7 +116,11 @@ try {
   await campo.waitFor({ timeout: 10000 });
   // 29/11: un DNI que la base confirma que no existe (antes, 99999991 fijo: en la tanda otra prueba podía cargarlo).
   let nadie = "";
-  do { nadie = "99" + String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while ((await db.query("select 1 from public.socios where dni = $1", [nadie])).rowCount);
+  do { nadie = "99" + String(Math.floor(Math.random() * 1e6)).padStart(6, "0"); } while ((await db.query(
+    // 30/11: con la misma regla que buscar_socios (DNI que empieza con esto, teléfono que lo contiene, número igual): antes miraba solo el DNI
+    // exacto y, si el número aleatorio aparecía dentro de un teléfono, la ventana abría a esa persona en vez de "No hay nadie".
+    "select 1 from public.socios where dni like $1 || '%' or regexp_replace(coalesce(telefono, ''), '\\D', '', 'g') like '%' || $1 || '%' or numero::text = $1",
+    [nadie])).rowCount);
   await campo.fill(nadie);
   await r.waitForTimeout(500);   // 30/11: que la búsqueda arranque antes del Enter (en la tanda, a veces el Enter llegaba antes y no buscaba)
   await r.keyboard.press("Enter");

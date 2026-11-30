@@ -1,6 +1,6 @@
 # Permisos por rol (sacado de la base real)
 
-Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 351 funciones piden un rol del equipo con `privado.exigir_equipo`; 433 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
+Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 353 funciones piden un rol del equipo con `privado.exigir_equipo`; 449 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
 **Un permiso denegado es un error, nunca una lista vacía.** Lo prueba `supabase/pruebas/permisos-equipo.test.mjs` y el chequeo de RLS de `npm run chequeos`.
 
 | Función | dueno | encargado | recepcion | profe |
@@ -177,6 +177,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_foto_socio_permitida` | ✓ | — | — | — |
 | `guardar_grado` | ✓ | ✓ | — | — |
 | `guardar_horarios_apertura` | ✓ | — | — | — |
+| `guardar_lateral` | ✓ | — | — | — |
 | `guardar_link_resena` | ✓ | — | — | — |
 | `guardar_matricula_plan` | ✓ | ✓ | — | — |
 | `guardar_medicion` | ✓ | — | — | — |
@@ -218,6 +219,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `invitado_a_interesado` | ✓ | ✓ | ✓ | — |
 | `invitados_de_hoy` | ✓ | ✓ | ✓ | — |
 | `invitados_sin_seguimiento` | ✓ | ✓ | ✓ | — |
+| `lateral_panel` | ✓ | ✓ | ✓ | ✓ |
 | `leer_llavero` | ✓ | ✓ | ✓ | — |
 | `leer_qr` | ✓ | ✓ | ✓ | — |
 | `lista_precios_plan` | ✓ | ✓ | — | — |
@@ -417,7 +419,9 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `admin_guardar_contacto_plataforma`
 - `admin_guardar_datos_fiscales`
 - `admin_guardar_descuento`
+- `admin_guardar_detalle_plan_brik`
 - `admin_guardar_estilo`
+- `admin_guardar_landing_venta`
 - `admin_guardar_limites_plan`
 - `admin_guardar_link_pago`
 - `admin_guardar_marca`
@@ -426,6 +430,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `admin_guardar_plantilla_texto`
 - `admin_guardar_prueba`
 - `admin_guardar_tipo_gimnasio`
+- `admin_landing_venta`
 - `admin_lanzamiento`
 - `admin_limites_gimnasios`
 - `admin_link_pago`
@@ -563,6 +568,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `dar_prueba_gratis`
 - `dejar_caja_sin_contar`
 - `descongelar`
+- `deshacer_ultimo_hecho`
 - `desmarcar_dia_rutina`
 - `deuda_con_socios`
 - `devoluciones_socio`
@@ -619,7 +625,9 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `guardar_turnos_fijos`
 - `guardar_wod`
 - `guia_entrada`
+- `hecho_hoy`
 - `hilo_mensajes`
+- `historia_socio`
 - `historial_caja`
 - `historial_maquina`
 - `historial_mensajes_socio`
@@ -633,6 +641,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `inscribirse_evento`
 - `inscribirse_evento_publico (también anónimo)`
 - `invitar`
+- `kiosco_alta (también anónimo)`
 - `kiosco_emergencia (también anónimo)`
 - `kiosco_entrar (también anónimo)`
 - `kiosco_entrar_habitual (también anónimo)`
@@ -687,7 +696,11 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `movimientos_turno`
 - `notas_y_etiquetas`
 - `novedades_socio`
+- `numeros_fila_socio`
+- `numeros_socio`
+- `numeros_socios`
 - `ocupacion_en_vivo`
+- `ocupacion_por_hora`
 - `ofertas_socio`
 - `opciones_compra_app`
 - `operador_actual`
@@ -713,6 +726,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `plan_familiar_socio`
 - `planes_brik_publicos (también anónimo)`
 - `planes_gimnasio`
+- `plata_en_juego`
 - `politica_privacidad_publica (también anónimo)`
 - `politica_reservas`
 - `poner_etiqueta`
@@ -776,13 +790,16 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `salir_por_qr_pared`
 - `series_hechas_hoy`
 - `sesiones_dictadas_pt`
+- `si_cobras_lo_que_falta`
 - `sincronizar_sin_internet`
 - `slug_actual_de (también anónimo)`
 - `suscripcion_push`
 - `suspender_socio`
 - `terminar_gasto_fijo`
 - `terminos_publicos (también anónimo)`
+- `tildar_hecho`
 - `tomar_asistencia`
+- `transferencias_a_revisar`
 - `tv_estado (también anónimo)`
 - `usa_qr_pared`
 - `vender`
@@ -790,6 +807,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `vista_cambio_plan`
 - `vista_compra_app`
 - `volver_a_dar_de_alta`
+- `volvieron_mes`
 - `wods_socio`
 
 ## Solo el servidor (`service_role`)

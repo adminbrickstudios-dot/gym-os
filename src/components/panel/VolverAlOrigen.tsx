@@ -1,5 +1,5 @@
 "use client";
-import { rutaDeSiempre } from "@/lib/panel/rutas";
+import { rutaDeSiempre } from "@/lib/panel/ruta-de-siempre";
 // VD-28 · "← Volver a Socios": lleva a donde estabas (la lista con su búsqueda, filtros y scroll), no a una ruta
 // fija. Si no hay origen (se abrió la pantalla directo), cae en el link de siempre. Con <Link>, nunca router.push.
 import Link from "next/link";

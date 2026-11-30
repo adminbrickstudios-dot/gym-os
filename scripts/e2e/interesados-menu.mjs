@@ -87,9 +87,10 @@ try {
     await c.goto(`${G}/panel`);
     const barra = c.locator('nav[aria-label="Principales"]');
     await barra.waitFor({ timeout: 30000 });
-    await barra.locator("button").last().click();
-    const hoja = c.locator('[role="dialog"]:not([data-nextjs-dialog]):visible').last();
-    await hoja.waitFor({ timeout: 10000 });
+    // Ítem 2 (vuelta grande): el quinto botón es "Manejo" (todas las secciones) en vez de la hoja "Más".
+    await barra.locator("[data-boton-manejo]").click();
+    const hoja = c.locator("[data-manejo]");
+    await hoja.waitFor({ timeout: 30000 });
     const enHoja = hoja.locator('a[href="/panel/prospectos"]');
     if (await enHoja.count()) await enHoja.first().click();
     else {

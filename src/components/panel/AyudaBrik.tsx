@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useSearchParams } from "next/navigation";
-import { rutaDeSiempre } from "@/lib/panel/rutas";
+import { rutaDeSiempre } from "@/lib/panel/ruta-de-siempre";
 import { useEffect, useRef, useState } from "react";
 import { pedirAyudaBrik } from "@/app/panel/ayuda-acciones";
 import { BotonAccion } from "@/components/ui/BotonAccion";

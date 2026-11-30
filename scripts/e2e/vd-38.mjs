@@ -56,7 +56,7 @@ try {
   // 2) La recepción no los ve mientras el dueño no lo prenda.
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
-  await r.goto(`${G}/panel`);
+  await r.goto(`${G}/panel/manejo`);   // Ítem 2 (vuelta grande): lo que no es principal está en Manejo (ahí el lateral se despliega entero).
   chequear((await r.locator('a[href="/panel/mensajes"]').count()) === 0, "sin permiso: “Mensajes” no está en el menú de la recepción", "la recepción ve Mensajes sin permiso");
   await r.goto(`${G}/panel/mensajes`);
   await r.getByText("No tenés acceso a esta pantalla").first().waitFor({ timeout: 30000 });
@@ -79,7 +79,7 @@ try {
   chequear(recepcion_ve === true, "la dueña prende que la recepción los vea", "no se guardó el permiso");
 
   // 4) La recepción ve la bandeja y contesta.
-  await r.goto(`${G}/panel`);
+  await r.goto(`${G}/panel/manejo`);   // Ítem 2 (vuelta grande): lo que no es principal está en Manejo (ahí el lateral se despliega entero).
   await r.locator('a[href="/panel/mensajes"]').first().waitFor({ timeout: 30000 });
   ok("con permiso: “Mensajes” aparece en el menú de la recepción");
   await r.goto(`${G}/panel/mensajes`);
