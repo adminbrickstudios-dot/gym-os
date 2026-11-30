@@ -1,5 +1,27 @@
 # PROGRESO de Pase (antes Base)
 
+## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
+
+- [ ] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge (Temple tiene el menú nuevo prendido: "No tenés acceso" arreglado en 15117d7d, sin publicar)
+- [ ] 0b. `.github/workflows/publicar.yml`: en push a main, POST a VERCEL_DEPLOY_HOOK si existe y espera /api/salud; sin hook, verde "sin hook"
+- [ ] 0c. Caja de Temple: de dónde sale "Usar $95.000" con dos turnos sin contar de $30.000 y $25.000 (reproducido en el demo; si es plata, se reporta)
+- [ ] 0d. Socios: "Nuevos (30 días)" cuenta la fecha de alta real (la del Excel si vino; si no, no es nuevo). Se arregla la consulta
+- [ ] 1. Pase 2.0 es el único: el código deja de mirar la llave; lo viejo se saca en una publicación posterior (≥7 días)
+- [ ] 2. Navegación: lateral con lo principal (de datos, por gimnasio y rol) + "Manejo" (/panel/manejo); celular igual
+- [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
+- [ ] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple
+- [ ] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja
+- [ ] 6. Para hacer hoy + lentitud y caídas en todo el panel: medir cada acción, < 100 ms al primer cambio, < 1 s la respuesta
+- [ ] 7. Acciones rápidas en todo nombre de socio (ver sin entrar: WhatsApp, Cobrar, Entrada, Ficha, Copiar DNI)
+- [ ] 8. Socios ordenado (buscador, estados en una fila, Filtros, menú ⋯, Nuevo socio grande); Interesados prolijo
+- [ ] 9. Caja: se abre y se cierra sola, pantalla del turno, registro de movimientos; todo en la base; pruebas a la vez
+- [ ] 10. Mensajes agrupados por socio, respuestas rápidas, un viaje
+- [ ] 11. Planes privados y "Algo especial" en la ficha (hechos con fecha, leídos por calcular_acceso y el cobro)
+- [ ] 12. Equipo y sueldos: todo editable por persona, adelantos y pagos, lo que se debe en la base
+- [ ] 13. Cada panel más flexible (editable, opcional, filtros, orden, exportar, notas)
+- [ ] 14. Instantáneo y liviano en toda la web (prefetch, optimista, loading.tsx, efectos con prefers-reduced-motion; tabla antes/después)
+- [ ] 15. Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
+
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
 
 | Publicación | Estado | Merge / migración | Se vuelve a | Lo mirado en producción |
