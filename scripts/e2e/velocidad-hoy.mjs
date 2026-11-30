@@ -91,6 +91,14 @@ try {
       await entrar(p, mail);
       await p.goto(`${G}/panel/bloque/hoy`);
       await p.locator("main h1").first().waitFor({ timeout: 30000 });
+      // La carga de Para hacer hoy por rol (la segunda vez, con la app ya caliente): dónde se va el tiempo.
+      if (vista === COMPU) {
+        await p.goto(`${G}/panel/bloque/hoy?pestana=tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
+        const t = Date.now();
+        await p.goto(`${G}/panel/bloque/hoy?pestana=tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
+        const nav = await p.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return n ? { ttfb: Math.round(n.responseStart), html: Math.round(n.responseEnd), listo: Math.round(n.domContentLoadedEventEnd) } : null; });
+        medidas.push({ nombre: `abrir Para hacer hoy (${mail.split("@")[0]}) · ttfb ${nav?.ttfb} · html ${nav?.html} · DOM ${nav?.listo}`, primero: null, respuesta: Date.now() - t });
+      }
       const pestanas = await p.locator("[data-pestanas-bloque] a[href]").evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
       const rotas = [];
       for (const h of pestanas.length ? pestanas : ["/panel/bloque/hoy"]) {
