@@ -7,7 +7,7 @@ import { Aviso } from "@/components/panel/Marco";
 import { Marco, type DatosEntrada } from "@/components/panel/Marco";
 import { redirect } from "next/navigation";
 import { AyudaBrik } from "@/components/panel/AyudaBrik";
-import { AyudaPantalla } from "@/components/ui/AyudaPantalla";
+import { AyudaPantallaPanel } from "@/components/ui/AyudaPantallaPanel";
 import { ayudasDeUsuario } from "@/lib/ayuda-servidor";
 import { BannerSoporte } from "@/components/panel/BannerSoporte";
 import { FranjaMantenimiento } from "@/components/panel/FranjaMantenimiento";
@@ -129,7 +129,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
       <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion}>
         <FranjaMantenimiento />
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
-        {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantalla ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
+        {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantallaPanel ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
         {children}
         {conWhatsappAyuda && <Suspense fallback={null}><AyudaBrik whatsapp={contactoAyuda?.whatsapp ?? null} gimnasio={panel.gimnasio.nombre} nombre={panel.yo.nombre} rol={panel.yo.rol} conFormulario={pideAyuda} /></Suspense>}
       </Marco>

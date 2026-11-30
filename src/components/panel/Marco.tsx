@@ -12,7 +12,7 @@ import { Campana } from "./Campana";
 import { ProveedorSecciones } from "./LinkPanel";
 import { SinConexion } from "@/components/ui/SinConexion";
 import { VersionNueva } from "@/components/ui/VersionNueva";
-import { VentanaEntrada } from "./VentanaEntrada";
+import { VentanaEntradaDiferida as VentanaEntrada } from "./VentanaEntradaDiferida";
 import { PanelSocioLateral } from "./PanelSocioLateral";
 import { AbrirEnLateral } from "./organizacion/AbrirEnLateral";
 import { AvisosEntrada } from "./AvisosEntrada";

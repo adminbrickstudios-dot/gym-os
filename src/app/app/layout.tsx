@@ -49,7 +49,7 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className={`mx-auto max-w-lg px-4 pt-6 ${pestanas ? "pb-28" : "pb-16"}`}><SinConexion quien="socio" /><VersionNueva /><FranjaMantenimiento />{ayudas && <Suspense fallback={null}><AyudaPantalla ambito="app" inicial={ayudas} /></Suspense>}{children}</main>
+      <main className={`mx-auto max-w-lg px-4 pt-6 ${pestanas ? "pb-28" : "pb-16"}`}><SinConexion quien="socio" /><VersionNueva /><FranjaMantenimiento />{ayudas && <AyudaPantalla ambito="app" inicial={ayudas} />}{children}</main>
       {pestanas && <Suspense fallback={null}><NavSocio clases={pestanas.clases} rutina={pestanas.rutina} /></Suspense>}
     </div>
   );
