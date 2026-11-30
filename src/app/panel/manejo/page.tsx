@@ -37,7 +37,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
         <section aria-labelledby="en-lateral" className="space-y-2" data-manejo-lateral>
           <h2 id="en-lateral" className="titulo-grupo">En el lateral</h2>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {principales.map((b) => <BotonAcceso key={b.clave} href={rutaBloquePara(b)} emoji={b.emoji} titulo={b.titulo} chico data-manejo-bloque={b.clave} />)}
+            {principales.map((b) => <BotonAcceso key={b.clave} href={rutaBloquePara(b)} emoji={b.emoji} titulo={b.titulo} grupo={grupoManejo(b)} chico data-manejo-bloque={b.clave} />)}
           </div>
         </section>
 
@@ -48,7 +48,7 @@ export default async function Manejo({ searchParams }: { searchParams: Promise<{
             <section key={g} aria-labelledby={`manejo-${g}`} className="space-y-2" data-manejo-grupo={g}>
               <h2 id={`manejo-${g}`} className="titulo-grupo">{g}</h2>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {items.map((b) => <BotonAcceso key={b.clave} href={rutaBloquePara(b)} emoji={b.emoji} titulo={b.titulo} linea={b.linea} data-manejo-bloque={b.clave} />)}
+                {items.map((b) => <BotonAcceso key={b.clave} href={rutaBloquePara(b)} emoji={b.emoji} titulo={b.titulo} linea={b.linea} grupo={grupoManejo(b)} data-manejo-bloque={b.clave} />)}
               </div>
             </section>
           );

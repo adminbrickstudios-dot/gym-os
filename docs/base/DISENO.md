@@ -514,3 +514,12 @@ WhatsApp. El color del gimnasio solo en los botones.
 - **Inicio**: la caja de la Entrada arriba y, justo debajo, los accesos que eligió cada persona (antes, con Pase 2.0, quedaban al final de
   todo). Después la plata en juego, los números de hoy y el resto, como estaban. El primer acceso ya no va pintado: un solo verde por pantalla
   (el de la Entrada). La línea de cada acceso es la descripción de su sección (la misma del buscador).
+
+### Ítem 4 · Más claro
+- **Un escalón más claro** el modo oscuro (el de los gimnasios): fondo #141D26 (antes #0E151C), tarjeta #1E2934 (antes #18222C); en Pista sin
+  semáforo, fondo #17202A y tarjeta #1F2B37. La tarjeta alta queda en #2A3845 (es la superficie contra la que se mide el acento, marca.ts).
+- **Más contraste** en el texto secundario: oscuro #B4C1CC (antes #9AAAB8, 6,8:1 → 8,5:1 sobre la tarjeta); claro #485560 (antes #55626E).
+- **Color por grupo** (tokens `--sec-hoy`, `--sec-socios`, `--sec-plata`, `--sec-gimnasio`, `--sec-equipo`, uno para oscuro y otro para claro):
+  solo el ícono de cada BotonAcceso (Manejo y accesos de Inicio). No usa el verde/amarillo/rojo del semáforo y nunca es lo único que dice
+  qué es (el título está siempre).
+- **Claro/oscuro por persona**: ya estaba (Mi cuenta → cookie `tema`, D37); manda sobre el del gimnasio. No se toca.

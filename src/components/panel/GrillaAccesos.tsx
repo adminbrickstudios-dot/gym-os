@@ -22,7 +22,7 @@ export function GrillaAccesos({ elegidos, disponibles, perdidos }: { elegidos: A
       <section aria-label="Accesos rápidos">
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3" data-grilla-accesos>
           {elegidos.map((a) => (
-            <li key={a.clave}><BotonAcceso href={a.ruta} emoji={a.emoji} titulo={a.titulo} linea={a.descripcion} data-acceso={a.clave} /></li>
+            <li key={a.clave}><BotonAcceso href={a.ruta} emoji={a.emoji} titulo={a.titulo} linea={a.descripcion} grupo={a.grupo} data-acceso={a.clave} /></li>
           ))}
         </ul>
         {perdidos.length > 0 && (

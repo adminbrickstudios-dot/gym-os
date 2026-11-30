@@ -85,10 +85,10 @@ export const LINEA_GRUPO: Record<Grupo, string> = {
 };
 
 /** Accesos rápidos del inicio: las secciones más una acción directa. */
-export type Acceso = { clave: string; ruta: string; emoji: string; titulo: string; roles: Rol[]; apagable?: string; corto?: string; descripcion?: string };
+export type Acceso = { clave: string; ruta: string; emoji: string; titulo: string; roles: Rol[]; apagable?: string; corto?: string; descripcion?: string; grupo?: string };
 export const ACCESOS: Acceso[] = [
-  ...SECCIONES.map(({ clave, ruta, emoji, titulo, roles, apagable, corto, descripcion }) => ({ clave, ruta, emoji, titulo, roles, apagable, corto, descripcion })),
-  { clave: "nuevo_socio", ruta: DESTINO.nuevo_socio, emoji: "mas", titulo: "Nuevo socio", roles: MOSTRADOR, apagable: "socios", descripcion: "Dar de alta a alguien en un minuto" },
+  ...SECCIONES.map(({ clave, ruta, emoji, titulo, roles, apagable, corto, descripcion, grupo }) => ({ clave, ruta, emoji, titulo, roles, apagable, corto, descripcion, grupo })),
+  { clave: "nuevo_socio", ruta: DESTINO.nuevo_socio, emoji: "mas", titulo: "Nuevo socio", roles: MOSTRADOR, apagable: "socios", descripcion: "Dar de alta a alguien en un minuto", grupo: "Socios" },
 ];
 
 const ACCESOS_INICIALES: Record<Rol, string[]> = {

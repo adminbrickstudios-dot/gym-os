@@ -279,7 +279,7 @@ html { accent-color: var(--acento); }
   .boton-acceso:hover { background: var(--tarjeta-alta); }
   .boton-acceso:active { transform: scale(0.98); }
   .boton-acceso-icono { flex: none; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: calc(var(--radio) * 0.8);
-    background: var(--tarjeta-alta); color: var(--acento); }
+    background: var(--tarjeta-alta); color: var(--color-acceso, var(--acento)); }
   .boton-acceso-chico { min-height: 3rem; padding: 0.4rem 0.7rem; gap: 0.6rem; }
   .boton-acceso-chico .boton-acceso-icono { width: 2rem; height: 2rem; }
   @media (prefers-reduced-motion: reduce) { .boton-acceso, .boton-acceso:active { transition: none; transform: none; } }
@@ -419,23 +419,27 @@ html { accent-color: var(--acento); }
    ═══════════════════════════════════════════════════════════════════ */
 /* Modo oscuro (el de siempre en Pista). El fondo es el del diseño: el envoltorio de cada pantalla ya no pone el color del gimnasio en línea. */
 html:root[data-modo="oscuro"] [data-tono] {
-  --fondo: #121A22;
-  --tarjeta: #1A2530; --tarjeta-alta: #22303C; --borde: #22303C;
-  --texto: #EEF2F5; --texto-suave: #BAC6D0; --texto-tenue: #9AAAB7; --texto-2: #BAC6D0;
-  --superficie: #1A2530;
+  /* Vuelta grande 29/11 · ítem 4: un escalón más claro (fondo y tarjetas) y el texto secundario con más contraste. */
+  --fondo: #17202A;
+  --tarjeta: #1F2B37; --tarjeta-alta: #2A3845; --borde: #2A3845;
+  --texto: #F2F5F8; --texto-suave: #C6D0D9; --texto-tenue: #AEBBC6; --texto-2: #C6D0D9;
+  --superficie: #1F2B37;
+  /* Ítem 4: un color por grupo de secciones (Manejo, accesos de Inicio). Solo para el ícono: el texto dice siempre qué es. */
+  --sec-hoy: #5CC8FF; --sec-socios: #B9A3FF; --sec-plata: #34D3B8; --sec-gimnasio: #F58AC2; --sec-equipo: #B5E35A;
   --ok: #3DDC84; --atencion: #FFC24D; --no: #FF5A5A; --prueba: #4DA3FF;
   --acento: var(--acento-pista-oscuro, #FF7A3D);
   --acento-texto: var(--acento-texto-pista-oscuro, #121A22);
   --sobre-acento: var(--acento-texto);
-  background: #121A22;
+  background: #17202A;
   color: var(--texto);
   color-scheme: dark;
 }
 html:root[data-modo="claro"] [data-tono] {
   --fondo: #F3F5F7;
   --tarjeta: #FFFFFF; --tarjeta-alta: #EDF0F3; --borde: #E1E6EB;
-  --texto: #121A22; --texto-suave: #55626E; --texto-tenue: #5E6B77; --texto-2: #55626E;
+  --texto: #121A22; --texto-suave: #485560; --texto-tenue: #525F6B; --texto-2: #485560;
   --superficie: #FFFFFF;
+  --sec-hoy: #0369A1; --sec-socios: #6D28D9; --sec-plata: #0F766E; --sec-gimnasio: #BE185D; --sec-equipo: #4D7C0F;
   --ok: #1E9E5A; --atencion: #D88A0B; --no: #D6383A; --prueba: #2D6FD8;
   --acento: var(--acento-pista-claro, #C2410C);
   --acento-texto: var(--acento-texto-pista-claro, #FFFFFF);
@@ -444,7 +448,7 @@ html:root[data-modo="claro"] [data-tono] {
   color: var(--texto);
   color-scheme: light;
 }
-html:root[data-modo="oscuro"], html:root[data-modo="oscuro"] body { background: #121A22; }
+html:root[data-modo="oscuro"], html:root[data-modo="oscuro"] body { background: #17202A; }
 html:root[data-modo="claro"], html:root[data-modo="claro"] body { background: #F3F5F7; }
 
 @layer components {
@@ -491,11 +495,12 @@ html:root[data-semaforo="si"] {
   --alto-fila: 40px;
 }
 html:root[data-semaforo="si"][data-modo="oscuro"] [data-tono] {
-  --fondo: #0E151C;
-  --menu: #0A1016;
-  --tarjeta: #18222C; --tarjeta-alta: #2A3845; --borde: #3A4A58; --borde-campo: #2A3845;
-  --texto: #EEF2F5; --texto-suave: #9AAAB8; --texto-tenue: #9AAAB8; --texto-2: #9AAAB8;
-  --superficie: #18222C;
+  /* Ítem 4: un escalón más claro y el texto secundario con más contraste (antes #0E151C / #18222C / #9AAAB8). */
+  --fondo: #141D26;
+  --menu: #101820;
+  --tarjeta: #1E2934; --tarjeta-alta: #2A3845; --borde: #3A4A58; --borde-campo: #2A3845;
+  --texto: #F2F5F8; --texto-suave: #B4C1CC; --texto-tenue: #A6B4C0; --texto-2: #B4C1CC;
+  --superficie: #1E2934;
   --sobre-claro: #0B1117;
   /* El semáforo de la puerta: fondo y texto de cada resultado. */
   --pasa: #16A34A; --pasa-texto: #052E14;
@@ -509,9 +514,9 @@ html:root[data-semaforo="si"][data-modo="oscuro"] [data-tono] {
   --et-congelado: #13294B; --et-congelado-texto: #93C5FD;
   --et-baja: #2A3845; --et-baja-texto: #C9D3DB;
   --et-prueba: #2E1F4D; --et-prueba-texto: #C4B5FD;
-  background: #0E151C;
+  background: #141D26;
 }
-html:root[data-semaforo="si"][data-modo="oscuro"], html:root[data-semaforo="si"][data-modo="oscuro"] body { background: #0E151C; }
+html:root[data-semaforo="si"][data-modo="oscuro"], html:root[data-semaforo="si"][data-modo="oscuro"] body { background: #141D26; }
 /* En claro: las mismas piezas (píldoras, radios, alturas) sobre los colores de Pista claro; las etiquetas, con sus tonos claros. */
 html:root[data-semaforo="si"][data-modo="claro"] [data-tono] {
   --menu: #FFFFFF; --borde-campo: #D5DCE2; --sobre-claro: #0B1117;
