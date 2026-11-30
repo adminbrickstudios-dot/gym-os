@@ -73,8 +73,13 @@ try {
   await d.reload();
   const deNuevo = d.locator("[data-tarea]", { hasText: que }).first();
   await deNuevo.waitFor({ timeout: 30000 });
-  await deNuevo.locator("[data-borrar]").click();
-  await deNuevo.locator("[data-confirmar-borrar]").click();
+  // Hecha no tiene Borrar (solo las pendientes): se reabre y se borra.
+  if (await deNuevo.getAttribute("data-tarea") === "hecha") {
+    await deNuevo.locator("button").first().click();
+    await d.locator('[data-tarea="pendiente"], [data-tarea="atrasada"]', { hasText: que }).first().locator("[data-borrar]").waitFor({ timeout: 15000 });
+  }
+  await d.locator("[data-tarea]", { hasText: que }).first().locator("[data-borrar]").click();
+  await d.locator("[data-tarea]", { hasText: que }).first().locator("[data-confirmar-borrar]").click();
   await d.locator("[data-tarea]", { hasText: que }).waitFor({ state: "detached", timeout: 30000 });
   ok("la tarea de la prueba se borró");
   await d.context().close();
