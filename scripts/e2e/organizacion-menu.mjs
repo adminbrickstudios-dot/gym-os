@@ -6,7 +6,7 @@
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
-const LLAVE = (process.env.ORGANIZACION_DEMO ?? "no") === "si";
+const LLAVE = true;   // vuelta grande 29/11 · ítem 1: Pase 2.0 es el único (la llave ya no se mira)
 const camino = (p) => new URL(p.url()).pathname + new URL(p.url()).search;
 const ir = async (p, ruta) => { await p.goto(`${G}${ruta}`, { waitUntil: "load", timeout: 90000 }); await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); };
 

@@ -182,7 +182,8 @@ async function proxyInterno(req: NextRequest) {
       cabeceras.set("x-gimnasio-host", g.host ?? host);
       cabeceras.set("x-gimnasio-modo", g.modo === "claro" ? "claro" : "oscuro");
       cabeceras.set("x-gimnasio-semaforo", g.semaforo === true ? "si" : "no");
-      cabeceras.set("x-gimnasio-organizacion", g.organizacion === true ? "si" : "no");
+      // Vuelta grande 29/11 · ítem 1: Pase 2.0 es el único: no se mira la llave (la rama "sin llave" se saca en una publicación posterior).
+      cabeceras.set("x-gimnasio-organizacion", "si");
     };
     // Si la función todavía no existe en la base (publicación a medias) o falla, es como si no hubiera slug anterior: sigue dando "no encontrado".
     const slugActualDe = (slug: string) =>
@@ -278,9 +279,9 @@ async function proxyInterno(req: NextRequest) {
         return r;
       }
       marcarGimnasio(elegido);
-      const aPestana = aSuPestana(req, elegido.organizacion);
+      const aPestana = aSuPestana(req, true);
       if (aPestana) return aPestana;
-      const pb = pestanaDelBloque(req, elegido.organizacion);
+      const pb = pestanaDelBloque(req, true);
       if (pb?.ir) return pb.ir;
       if (pb?.titulo) cabeceras.set("x-pestana-titulo", encodeURIComponent(pb.titulo));
   if (pb?.sinPestana) cabeceras.set("x-bloque-sin-pestana", pb.sinPestana);
@@ -328,10 +329,10 @@ async function proxyInterno(req: NextRequest) {
   // Pista Semáforo (24/11): la llave por gimnasio viaja con la dirección (sin un viaje más). Sin la columna (base vieja) es "no".
   cabeceras.set("x-gimnasio-semaforo", gimnasio.semaforo === true ? "si" : "no");
   // Pase 2.0 · organización (26/11): la llave también viaja con la dirección; con ella, la dirección vieja de una pestaña lleva a su pestaña.
-  cabeceras.set("x-gimnasio-organizacion", gimnasio.organizacion === true ? "si" : "no");
-  const aPestana = aSuPestana(req, gimnasio.organizacion);
+  cabeceras.set("x-gimnasio-organizacion", "si");   // ítem 1: Pase 2.0 es el único
+  const aPestana = aSuPestana(req, true);
   if (aPestana) return aPestana;
-  const pb = pestanaDelBloque(req, gimnasio.organizacion);
+  const pb = pestanaDelBloque(req, true);
   if (pb?.ir) return pb.ir;
   if (pb?.titulo) cabeceras.set("x-pestana-titulo", encodeURIComponent(pb.titulo));
   if (pb?.sinPestana) cabeceras.set("x-bloque-sin-pestana", pb.sinPestana);

@@ -2,6 +2,8 @@
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
+- **FALTA PUBLICAR `c128fd73`** (PR #54: 0b–0d): mergeado 23:55 ART; a los 10 minutos /api/salud seguía en `762d83a` (sin `VERCEL_DEPLOY_HOOK`, el workflow Publicar dijo "Sin hook"). Se vuelve a `762d83a6`. La migración `20261130100000` ya está aplicada y es aditiva.
+
 - [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
 - [x] 0b. `.github/workflows/publicar.yml` — **ya estaba en main** (PR #53, `5f4b907f`, de otra sesión): hook por secreto, espera /api/salud, "Sin hook" en verde, nunca lo imprime. Se dejó esa versión y se descartó la de esta rama.
 - [x] 0c. Caja "Usar $95.000": **es un error de plata, reportado, no arreglado acá** (lo resuelve el ítem 9, "saldo inicial").

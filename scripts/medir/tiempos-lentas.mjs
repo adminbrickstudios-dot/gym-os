@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { COMPU, GIMNASIO, entrar, navegador, pagina } from "../e2e/comun.mjs";
 
 const TOPES = JSON.parse(readFileSync("scripts/medir/topes-tiempo.json", "utf8"));
-if ((process.env.ORGANIZACION_DEMO ?? "no") !== "si") { console.log("✓ llave apagada: las pestañas no existen; nada que medir"); process.exit(0); }
 const G = GIMNASIO();
 const b = await navegador();
 const p = await pagina(b, COMPU);

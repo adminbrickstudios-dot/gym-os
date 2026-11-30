@@ -99,6 +99,9 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
   for (const metodo of ["goto", "reload", "waitForURL"]) {
     const original = p[metodo].bind(p);
     p[metodo] = async (...a) => {
+      // Vuelta grande 29/11 · ítem 1: Pase 2.0 es el único. Una pantalla que pasó a ser pestaña vive en /panel/bloque/<x>?pestana=<sección>;
+      // las pruebas que esperan la dirección de siempre (/panel/socios?estado=…) la aceptan también en su forma de pestaña.
+      if (metodo === "waitForURL" && a[0] !== undefined && typeof a[0] !== "function") a[0] = aceptaPestana(a[0]);
       // Antes de irse de una pantalla se espera a que terminen sus pedidos (una acción del servidor a medio contestar al cortar la carga deja errores de React en la página vieja).
       if (metodo === "goto" && ultimaPagina === p) await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
       if (metodo === "goto") p.irse = Date.now();
@@ -234,4 +237,30 @@ export async function llaveCrearCuenta(d, visible, base = GIMNASIO()) {
   const respuesta = d.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/panel/pagina"), { timeout: 30000 });
   await (visible ? caja.check() : caja.uncheck());
   await respuesta;
+}
+
+// Vuelta grande 29/11 · ítem 1: la dirección "de siempre" de una pestaña (/panel/bloque/socios?pestana=retencion&x=1 → /panel/retencion?x=1).
+// Las secciones salen de src/lib/panel/rutas.ts (DESTINO), sin copiarlas acá.
+const DESTINO_E2E = Object.fromEntries([...readFileSync(join(process.cwd(), "src/lib/panel/rutas.ts"), "utf8")
+  .matchAll(/^\s+([a-z_]+): "(\/panel[^"]*)"/gm)].map((m) => [m[1], m[2]]));
+export function direccionDeSiempre(url) {
+  const u = new URL(url);
+  const m = /^\/panel\/bloque\/[a-z]+$/.exec(u.pathname);
+  if (!m) return url;
+  const sec = u.searchParams.get("pestana") ?? "";
+  const ruta = sec === "hoy" ? "/panel/hoy" : sec === "prospectos" ? "/panel/socios" : DESTINO_E2E[sec];
+  if (!ruta) return url;
+  const q = new URLSearchParams(u.search); q.delete("pestana");
+  const sub = q.get("sub"); if (sub) { q.delete("sub"); q.set("pestana", sub); }
+  if (sec === "prospectos") q.set("vista", "interesados");
+  return `${u.origin}${ruta}${q.toString() ? `?${q}` : ""}`;
+}
+function aceptaPestana(esperado) {
+  const coincide = (u) => {
+    const s = u.toString();
+    if (esperado instanceof RegExp) return esperado.test(s);
+    if (esperado.includes("*")) { const re = new RegExp("^" + esperado.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*\*/g, ".*").replace(/(?<!\.)\*/g, "[^/]*") + "$"); return re.test(s); }
+    return s === esperado;
+  };
+  return (u) => coincide(u) || coincide(new URL(direccionDeSiempre(u.toString())));
 }
