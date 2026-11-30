@@ -103,7 +103,7 @@ try {
   r.setDefaultNavigationTimeout(120000);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/tareas`);
-  await r.locator("h1", { hasText: "Para hacer hoy" }).waitFor({ timeout: 60000 });
+  await r.locator("h1", { hasText: /Tareas|Para hacer hoy/ }).waitFor({ timeout: 60000 });
   const fi = r.locator("[data-checklist-item]", { hasText: item });
   chequear(await aparece(fi, 30000), "la recepción ve el checklist que armó la dueña", "la recepción no ve el ítem");
   await fi.getByRole("button", { name: /Marcar hecho/ }).click();
@@ -127,7 +127,7 @@ try {
   const pf = await pagina(b, COMPU);
   await entrar(pf, "profe@ejemplo.invalid");
   await pf.goto(`${G}/panel/tareas`);
-  await pf.locator("h1", { hasText: "Para hacer hoy" }).waitFor({ timeout: 60000 }).catch(() => {});
+  await pf.locator("h1", { hasText: /Tareas|Para hacer hoy/ }).waitFor({ timeout: 60000 }).catch(() => {});
   chequear(await pf.locator("[data-hoy-automaticas], [data-checklist]").count() === 0, "el profe no ve las automáticas ni el checklist", "el profe ve las automáticas");
 
   for (const p of [d, r, pf]) if (p.errores.length) falla(p.errores.join(" | "));

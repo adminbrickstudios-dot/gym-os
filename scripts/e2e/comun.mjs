@@ -111,7 +111,7 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
     p[metodo] = async (...a) => {
       // Vuelta grande 29/11 · ítem 1: Pase 2.0 es el único. Una pantalla que pasó a ser pestaña vive en /panel/bloque/<x>?pestana=<sección>;
       // las pruebas que esperan la dirección de siempre (/panel/socios?estado=…) la aceptan también en su forma de pestaña.
-      if (metodo === "waitForURL" && a[0] !== undefined && typeof a[0] !== "function") a[0] = aceptaPestana(a[0]);
+      if (metodo === "waitForURL" && a[0] !== undefined) a[0] = aceptaPestana(a[0]);
       // Antes de irse de una pantalla se espera a que terminen sus pedidos (una acción del servidor a medio contestar al cortar la carga deja errores de React en la página vieja).
       if (metodo === "goto" && ultimaPagina === p) await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {});
       if (metodo === "goto") p.irse = Date.now();
@@ -257,7 +257,7 @@ export function direccionDeSiempre(url) {
   const u = new URL(url);
   const m = /^\/panel\/bloque\/[a-z]+$/.exec(u.pathname);
   if (!m) return url;
-  const sec = u.searchParams.get("pestana") ?? "";
+  const sec = u.searchParams.get("pestana") ?? PRIMERA_PESTANA[u.pathname.split("/").pop()] ?? "";
   const ruta = sec === "hoy" ? "/panel/hoy" : sec === "prospectos" ? "/panel/socios" : DESTINO_E2E[sec];
   if (!ruta) return url;
   const q = new URLSearchParams(u.search); q.delete("pestana");
@@ -265,7 +265,11 @@ export function direccionDeSiempre(url) {
   if (sec === "prospectos") q.set("vista", "interesados");
   return `${u.origin}${ruta}${q.toString() ? `?${q}` : ""}`;
 }
+// La primera pestaña de cada bloque (/panel/bloque/resultado sin ?pestana= abre Resultado), de src/lib/panel/organizacion.ts.
+const PRIMERA_PESTANA = Object.fromEntries([...readFileSync(join(process.cwd(), "src/lib/panel/organizacion.ts"), "utf8")
+  .matchAll(/\{ clave: "([a-z]+)",[\s\S]*?pestanas: \[\{ seccion: "([a-z_]+)"/g)].map((m) => [m[1], m[2]]));
 function aceptaPestana(esperado) {
+  if (typeof esperado === "function") return (u) => esperado(u) || esperado(new URL(direccionDeSiempre(u.toString())));
   const coincide = (u) => {
     const s = u.toString();
     if (esperado instanceof RegExp) return esperado.test(s);
