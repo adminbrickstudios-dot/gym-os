@@ -76,10 +76,14 @@ try {
   // Hecha no tiene Borrar (solo las pendientes): se reabre y se borra.
   if (await deNuevo.getAttribute("data-tarea") === "hecha") {
     await deNuevo.locator("button").first().click();
-    await d.locator('[data-tarea="pendiente"], [data-tarea="atrasada"]', { hasText: que }).first().locator("[data-borrar]").waitFor({ timeout: 15000 });
+    // Se espera a que la base confirme (el botón vuelve a estar activo): antes, "Sí, borrar" quedaba apagado mientras terminaba de reabrir.
+    await d.waitForFunction((q) => [...document.querySelectorAll("[data-tarea]")].some((x) => x.textContent.includes(q) && x.getAttribute("data-tarea") !== "hecha"
+      && x.querySelector("[data-borrar]") && ![...x.querySelectorAll("button")].some((bt) => bt.disabled)), que, { timeout: 15000 });
   }
   await d.locator("[data-tarea]", { hasText: que }).first().locator("[data-borrar]").click();
-  await d.locator("[data-tarea]", { hasText: que }).first().locator("[data-confirmar-borrar]").click();
+  const confirmar = d.locator("[data-tarea]", { hasText: que }).first().locator("[data-confirmar-borrar]");
+  await d.waitForFunction((q) => { const x = [...document.querySelectorAll("[data-tarea]")].find((y) => y.textContent.includes(q)); const bt = x?.querySelector("[data-confirmar-borrar]"); return bt && !bt.disabled; }, que, { timeout: 15000 });
+  await confirmar.click();
   await d.locator("[data-tarea]", { hasText: que }).waitFor({ state: "detached", timeout: 30000 });
   ok("la tarea de la prueba se borró");
   await d.context().close();
