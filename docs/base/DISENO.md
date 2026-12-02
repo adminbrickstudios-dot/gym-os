@@ -531,3 +531,16 @@ WhatsApp. El color del gimnasio solo en los botones.
   lo de adentro no se desarma al cerrar). Adentro: Control de la puerta (BotonAcceso; no para la recepción), la caja del turno, la emergencia
   (dueño y encargado), quién entró hoy e Invitados. En la compu es un panel a la derecha; en el celular sube desde abajo.
 - La ventana flotante (F2) no cambia: ya era un campo y el resultado.
+
+### Ítem 6 · Para hacer hoy dividido, y lo hecho se va
+- **Qué cambia**: los filtros pasan a ser lo que hay que HACER — **Cobrar** (deben), **Avisar** (vencen hoy), **Aprobar** (transferencias),
+  **Contestar** (interesados) —, siempre los cuatro con su número aunque estén en cero; Tareas aparece solo si hay.
+- **Lo hecho se va**: al avisar, tildar o marcar hecha una tarea, la fila se corre y se cierra (220 ms, `.fila-se-va`; nada con
+  `prefers-reduced-motion`), el número de su grupo baja y abajo aparece "Aprobada: Ana · Deshacer". La acción llega a la base recién a los
+  5 s: Deshacer la cancela sin tocar nada. Si la base dice que no, la fila vuelve con el error. Al salir de la pantalla, lo pendiente se manda
+  en el momento (`pagehide`). Vibración corta en el celular.
+- **Por qué**: cada acción hacía acción + `revalidatePath` + `router.refresh` (tres viajes a una base a ~190 ms) antes de cambiar algo en
+  pantalla; ahora el primer cambio es inmediato y el refresco va por detrás.
+- **La plata nunca es optimista**: Aprobar se manda en el momento ("Aprobando…" al instante) y la fila se va con el sí de la base, sin
+  deshacer (se anula desde Caja). Cobrar no cambia: abre la hoja de cobro.
+- **Compu**: el aviso de deshacer, abajo a la derecha. **Celular**: abajo, encima de la barra.

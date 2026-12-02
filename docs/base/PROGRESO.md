@@ -2,7 +2,7 @@
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
-- **FALTA PUBLICAR `81b99134`** (PR #55, ítem 1): mergeado 05:52 ART; a los 10 minutos /api/salud seguía en `762d83a`. Se vuelve a `c128fd73` (o `762d83a6`, lo que corre). Migración `20261130110000` aplicada (run 46373730308).
+- ~~FALTA PUBLICAR `81b99134`~~ **publicado** (el 2/12 /api/salud dice `81b9913`; los PR #56 y #57 siguen sin publicar). PR #55, ítem 1: mergeado 05:52 ART; a los 10 minutos /api/salud seguía en `762d83a`. Se vuelve a `c128fd73` (o `762d83a6`, lo que corre). Migración `20261130110000` aplicada (run 46373730308).
 - **FALTA PUBLICAR `c128fd73`** (PR #54: 0b–0d): mergeado 23:55 ART; a los 10 minutos /api/salud seguía en `762d83a` (sin `VERCEL_DEPLOY_HOOK`, el workflow Publicar dijo "Sin hook"). Se vuelve a `762d83a6`. La migración `20261130100000` ya está aplicada y es aditiva.
 
 - [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
@@ -28,9 +28,6 @@
   `8fe7654d`. Claro/oscuro por persona ya existía (Mi cuenta). Run 46421521306 y tanda completa 46440393130.
 - [x] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja — `e81860a9`, `5f40cc9a`; prueba inicio-entrada (en la
   tanda). Tanda completa 46440393130 (pulido-roto, la única roja, pasa sola: 46462938857).
-- [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
-- [ ] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple
-- [ ] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja
 - [ ] 6. Para hacer hoy + lentitud y caídas en todo el panel: medir cada acción, < 100 ms al primer cambio, < 1 s la respuesta
 - [ ] 7. Acciones rápidas en todo nombre de socio (ver sin entrar: WhatsApp, Cobrar, Entrada, Ficha, Copiar DNI)
 - [ ] 8. Socios ordenado (buscador, estados en una fila, Filtros, menú ⋯, Nuevo socio grande); Interesados prolijo
@@ -40,7 +37,16 @@
 - [ ] 12. Equipo y sueldos: todo editable por persona, adelantos y pagos, lo que se debe en la base
 - [ ] 13. Cada panel más flexible (editable, opcional, filtros, orden, exportar, notas)
 - [ ] 14. Instantáneo y liviano en toda la web (prefetch, optimista, loading.tsx, efectos con prefers-reduced-motion; tabla antes/después)
-- [ ] 15. Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
+- [ ] 16. La puerta sin internet (Entrada y kiosco con la última respuesta firmada por la base, cola de entradas, "verificá a mano")
+- [ ] 17. Lista de espera que se mueve sola en Clases (plazo para confirmar, cupo en la grilla, prueba a la vez)
+- [ ] 18. Constancia: meta del mes, racha y logros; ranking opcional (apagado)
+- [ ] 19. Lo que el profe ve antes de la clase (primera vez, cumpleaños, hito, nota, vuelve)
+- [ ] 20. Opinión después de la clase (1 a 5; 5 → reseña de Google; 1 a 3 → Para hacer hoy)
+- [ ] 21. Avisos que el socio maneja (clases, vencimiento, novedades)
+- [ ] 22. Reglamento firmado (fecha, versión, dispositivo; se pide de nuevo si cambia)
+- [ ] 23. Cobro automático: diseño y preparación (Mercado Pago, webhook idempotente, llave cobro_automatico apagada)
+- [ ] 24. La pantalla del gimnasio (TV): /pantalla con token de dispositivo
+- [ ] 15. (al final) Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
 
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
 

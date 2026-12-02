@@ -57,6 +57,25 @@ try {
   const fila = d.locator("[data-tarea]", { hasText: que }).first();
   await fila.waitFor({ timeout: 15000 });
 
+  // La lista dividida (2/12): Cobrar, Avisar, Aprobar y Contestar, siempre con su número; lo resuelto se va al instante y se puede deshacer.
+  await d.goto(`${G}/panel/bloque/hoy?pestana=hoy`);
+  await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
+  const grupos = await d.locator("[data-filtros-hoy] [data-filtro-hoy]").evaluateAll((xs) => xs.map((x) => x.textContent.replace(/\d+/g, "").trim()));
+  chequear(["Cobrar", "Avisar", "Aprobar", "Contestar"].every((g) => grupos.includes(g)), `grupos: ${grupos.join(" · ")}`, `faltan grupos: ${grupos.join(" · ")}`);
+  const filaTarea = d.locator('[data-fila-hoy="tareas"]', { hasText: que }).first();
+  if (await filaTarea.count()) {
+    await medir(d, "resolver en la lista (se va)", filaTarea.locator("[data-tarea-hecha]"),
+      new Function(`return () => [...document.querySelectorAll('[data-fila-hoy="tareas"]')].every((x) => !x.textContent.includes("${que}") || x.classList.contains("fila-se-va"))`)(),
+      () => !!document.querySelector("[data-deshacer-hoy]"));
+    await d.locator("[data-deshacer-hoy] button").click();
+    await d.locator('[data-fila-hoy="tareas"]', { hasText: que }).first().waitFor({ timeout: 5000 })
+      .then(() => ok("Deshacer la trae de vuelta"), () => falla("Deshacer no la trajo"));
+  }
+  await d.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
+  await d.locator("[data-hoy-automaticas]").waitFor({ timeout: 30000 });
+  await fila.waitFor({ timeout: 15000 });
+
+
   // Tildarla: el tilde cambia al instante (optimista) y queda firme cuando responde la base.
   await medir(d, "tildar la tarea", fila.locator("button").first(),
     () => [...document.querySelectorAll('[data-tarea="hecha"]')].some((x) => /Velocidad \d{6}/.test(x.textContent)),

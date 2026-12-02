@@ -325,6 +325,8 @@ html { accent-color: var(--acento); }
   .lista-entra > *:nth-child(4) { animation-delay: 90ms; }
   .lista-entra > *:nth-child(5) { animation-delay: 120ms; }
   .lista-entra > *:nth-child(n+6) { animation-delay: 150ms; }
+  /* Ítem 6 (2/12): lo hecho se va (se corre a la derecha, se apaga y cierra su lugar) en 220 ms. */
+  .fila-se-va { animation: se-va 220ms var(--curva) forwards; pointer-events: none; overflow: hidden; }
   /* El ✓ se dibuja en 300 ms. */
   .tilde { stroke-dasharray: 24; stroke-dashoffset: 24; animation: tilde 300ms var(--curva) 60ms forwards; }
   /* Un latido del color del semáforo: el color ya está en pantalla, esto solo acompaña. */
@@ -340,6 +342,11 @@ html { accent-color: var(--acento); }
   }
 }
 
+@keyframes se-va {
+  0%, 60% { max-height: 12rem; }
+  60% { opacity: 0; transform: translateX(24px); }
+  100% { opacity: 0; transform: translateX(24px); max-height: 0; padding-top: 0; padding-bottom: 0; margin: 0; }
+}
 @keyframes subir {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
