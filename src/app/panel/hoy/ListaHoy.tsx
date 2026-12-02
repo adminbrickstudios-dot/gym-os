@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
+import { NombreSocio } from "@/components/panel/NombreSocio";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
@@ -163,7 +164,7 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
                       : <span className="size-6 flex-none" aria-hidden />}
                     <span className="text-2xl" aria-hidden><Icono nombre={ICONO[f.tipo]} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-lg">{f.titulo}</span>
+                      <span className="block font-semibold text-lg">{f.socioId ? <NombreSocio id={f.socioId} className="font-semibold text-lg hover:underline">{f.titulo}</NombreSocio> : f.titulo}</span>
                       {f.linea && <span className={`block text-sm ${f.coincide === false ? "font-semibold" : "texto-suave"}`} style={f.coincide === false ? { color: "var(--atencion)" } : undefined} data-coincide={f.coincide === undefined ? undefined : f.coincide ? "si" : "no"}>{f.linea}</span>}
                     </span>
                     {f.monto > 0 && <span className="numero text-xl">{formatearPesos(f.monto)}</span>}

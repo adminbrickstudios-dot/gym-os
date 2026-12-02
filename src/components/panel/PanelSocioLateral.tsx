@@ -14,6 +14,8 @@ import { colorVar } from "./Estado";
 import { abrirCobrar, hayHojaCobrar } from "./cobrar/evento";
 import { EVENTO_ABRIR_SOCIO } from "./AvisosEntrada";
 import { Icono } from "@/components/ui/Icono";
+import { linkWhatsappSocio } from "@/lib/whatsapp";
+import { entradaRapida } from "@/app/panel/entrada/acciones";
 
 /** Quien quiera abrir el panel lateral de un socio manda este evento (detail: { socioId }). */
 export const EVENTO_ABRIR_PANEL_SOCIO = "gymos:abrir-panel-socio";
@@ -76,7 +78,6 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
     if (hayHojaCobrar()) abrirCobrar({ socioId, origen: "otro", sedeId });
     else router.push(`/panel/vender?socio=${socioId}&cuota=1`);
   };
-  const tel = ficha?.socio.telefono?.replace(/\D/g, "");
 
   return (
     <div className="fixed inset-0 z-[60]" data-panel-socio-lateral>
@@ -93,6 +94,8 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
         {!ficha && !error && <p className="texto-suave" role="status" aria-busy="true">Cargando la ficha…</p>}
         {ficha && a && (
           <>
+            <AccionesRapidas socioId={ficha.socio.id} nombre={ficha.socio.nombre} telefono={ficha.socio.telefono} dni={ficha.socio.dni} debe={!vigente ? debe : null}
+              sedeId={sedeId} puedeCobrar={puedeCobrar} onCobrar={cobrar} onFicha={() => setSocioId(null)} />
             <p className="texto-suave" data-panel-socio-dato>#{ficha.socio.numero}{ficha.socio.dni ? ` · DNI ${ficha.socio.dni}` : ""}</p>
             <div className="tarjeta p-4" data-panel-socio-estado={a.color}>
               <p className="font-bold text-lg">{a.texto}</p>
@@ -154,13 +157,48 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
                 </ul>
               )}
             </section>
-            <div className="flex flex-wrap gap-2">
-              <Link className="boton" href={`/panel/socios/${ficha.socio.id}`} onClick={() => setSocioId(null)} data-ficha-completa>Ver la ficha completa</Link>
-              {tel && <a className="boton" href={`https://wa.me/${tel}`} target="_blank" rel="noreferrer">WhatsApp</a>}
-            </div>
+            <Link className="boton w-full" href={`/panel/socios/${ficha.socio.id}`} onClick={() => setSocioId(null)} data-ficha-completa>Ver la ficha completa</Link>
           </>
         )}
       </aside>
+    </div>
+  );
+}
+
+/**
+ * Ítem 7 (2/12): las acciones rápidas de un socio, en un solo lugar. Las abre tocar su nombre en cualquier lista (AbrirEnLateral).
+ * WhatsApp (wa.me con el mensaje armado; nunca un envío automático), Cobrar (la hoja encima), Anotar entrada (la base decide: si no está en
+ * verde, dice por qué y no anota), Ficha y Copiar DNI. El monto del mensaje es el que dio la base (para_regularizar), solo con formato.
+ */
+function AccionesRapidas({ socioId, nombre, telefono, dni, debe, sedeId, puedeCobrar, onCobrar, onFicha }: {
+  socioId: string; nombre: string; telefono: string | null; dni: string | null; debe: number | null; sedeId: string; puedeCobrar: boolean; onCobrar: () => void; onFicha: () => void;
+}) {
+  const [entrada, setEntrada] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [anotando, setAnotando] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+  const mensaje = `Hola ${nombre}, ¿cómo estás?${debe ? ` Te escribo por la cuota: quedó pendiente ${formatearPesos(debe)}.` : ""}`;
+  const wa = linkWhatsappSocio(telefono, mensaje);
+  const anotar = async () => {
+    setAnotando(true); setEntrada(null);
+    const r = await entradaRapida(socioId, sedeId, true).catch((e: Error) => ({ error: e.message }) as Awaited<ReturnType<typeof entradaRapida>>);
+    setAnotando(false);
+    if (r.error) setEntrada({ ok: false, texto: r.error });
+    else if (r.r) { setEntrada({ ok: true, texto: "Entrada anotada" }); navigator.vibrate?.(15); }
+    else setEntrada({ ok: false, texto: r.firmar ?? r.apto ?? r.v?.texto ?? "No se anotó: abrilo en la Entrada." });
+  };
+  const copiar = async () => { if (!dni) return; await navigator.clipboard?.writeText(dni).catch(() => undefined); setCopiado(true); setTimeout(() => setCopiado(false), 1500); };
+  const b = "boton flex-col !min-h-16 text-sm";
+  return (
+    <div className="space-y-2" data-acciones-rapidas>
+      <div className="grid grid-cols-3 gap-2">
+        {wa ? <a className={b} href={wa} target="_blank" rel="noopener noreferrer" data-rapida="whatsapp"><Icono nombre="mensaje" /> WhatsApp</a>
+          : <span className={`${b} opacity-50`} aria-disabled="true"><Icono nombre="mensaje" /> Sin teléfono</span>}
+        {puedeCobrar && <button type="button" className={b} onClick={onCobrar} data-rapida="cobrar"><Icono nombre="plata" /> Cobrar</button>}
+        <button type="button" className={b} disabled={anotando} onClick={() => void anotar()} data-rapida="entrada"><Icono nombre="puerta" /> {anotando ? "Anotando…" : "Anotar entrada"}</button>
+        <Link className={b} href={`/panel/socios/${socioId}`} onClick={onFicha} data-ficha-completa data-rapida="ficha"><Icono nombre="hoja" /> Ficha</Link>
+        {dni && <button type="button" className={b} onClick={() => void copiar()} data-rapida="dni"><Icono nombre="ok" /> {copiado ? "Copiado" : "Copiar DNI"}</button>}
+      </div>
+      {entrada && <p role="status" className={`pildora whitespace-normal ${entrada.ok ? "pildora-verde" : "pildora-amarillo"}`} data-rapida-entrada={entrada.ok ? "si" : "no"}>{entrada.texto}</p>}
     </div>
   );
 }

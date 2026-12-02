@@ -1,4 +1,5 @@
 "use client";
+import { NombreSocio } from "@/components/panel/NombreSocio";
 import { useEffect, useOptimistic, useState, useTransition } from "react";
 import { buscarSociosRapido, type ResultadoSocio } from "@/app/panel/acciones";
 import { PuntoEstado } from "@/components/panel/Estado";
@@ -58,7 +59,7 @@ export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, busca
                   : f.nombre.trim().split(/\s+/).map((x) => x[0]).slice(0, 2).join("").toUpperCase()}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-lg truncate">{f.nombre}</span>
+                <span className="block truncate"><NombreSocio id={f.socio_id} className="font-semibold text-lg hover:underline">{f.nombre}</NombreSocio></span>
                 {f.telefono && <a href={`https://wa.me/${f.telefono.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="block text-sm texto-suave underline" data-telefono-lista><Icono nombre="mensaje" /> {formatearCelular(f.telefono)}</a>}
                 <span className="block texto-suave text-sm">{f.estado === "espera" && f.posicion ? `${f.posicion}° en espera` : ESTADO[f.estado] ?? f.estado}</span>
               </span>

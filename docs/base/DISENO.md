@@ -544,3 +544,11 @@ WhatsApp. El color del gimnasio solo en los botones.
 - **La plata nunca es optimista**: Aprobar se manda en el momento ("Aprobando…" al instante) y la fila se va con el sí de la base, sin
   deshacer (se anula desde Caja). Cobrar no cambia: abre la hoja de cobro.
 - **Compu**: el aviso de deshacer, abajo a la derecha. **Celular**: abajo, encima de la barra.
+
+### Ítem 7 · Acciones rápidas en todo nombre de socio
+- **Un solo componente**: `NombreSocio` (el nombre como link a la ficha) + `AbrirEnLateral` (lo intercepta) + `PanelSocioLateral`, que arriba de
+  todo trae ahora **WhatsApp** (wa.me con el texto armado: saludo y, si debe, el monto que dio la base), **Cobrar** (la hoja encima),
+  **Anotar entrada** (`entradaRapida` en verde: si la base dice que no, muestra por qué y no anota), **Ficha** y **Copiar DNI**.
+- **Dónde**: Socios, Retención, Mensajes y Resultado ya tenían el nombre como link; se suman Para hacer hoy y la lista de una clase. Caja
+  muestra el nombre sin el id del socio: lo suma el ítem 9 (registro de movimientos con su socio).
+- **Compu**: el panel a la derecha, las acciones en una grilla de 3 arriba. **Celular**: el panel ocupa la pantalla, la misma grilla.
