@@ -28,7 +28,12 @@
   `8fe7654d`. Claro/oscuro por persona ya existía (Mi cuenta). Run 46421521306 y tanda completa 46440393130.
 - [x] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja — `e81860a9`, `5f40cc9a`; prueba inicio-entrada (en la
   tanda). Tanda completa 46440393130 (pulido-roto, la única roja, pasa sola: 46462938857).
-- [ ] 6. Para hacer hoy + lentitud y caídas en todo el panel: medir cada acción, < 100 ms al primer cambio, < 1 s la respuesta
+- [x] 6. Para hacer hoy + lentitud y caídas en todo el panel — `8c291e31`…`1a35e2af` (velocidad-hoy) y `6a122e49` (Cobrar · Avisar · Aprobar ·
+  Contestar con su número; lo resuelto se va en 220 ms con 5 s para deshacer; Aprobar, que es plata, con el sí de la base). Run 46996005173
+  (build de producción): primer cambio 12 ms, respuesta ≤ 95 ms, Para hacer hoy usable a los 49–66 ms con los 4 roles, ninguna pestaña de Hoy
+  se cae (compu y celular). **Por qué tardaba**: cada acción esperaba acción + revalidatePath + router.refresh contra una base a ~190 ms de
+  la app (/api/salud de producción: `base.ms` 186) antes de cambiar nada en pantalla. Sin acceso a los logs de Vercel de este proyecto
+  desde acá (no aparece en el equipo conectado): "se cae" no se pudo ver en producción; ninguna caída en las pruebas.
 - [ ] 7. Acciones rápidas en todo nombre de socio (ver sin entrar: WhatsApp, Cobrar, Entrada, Ficha, Copiar DNI)
 - [ ] 8. Socios ordenado (buscador, estados en una fila, Filtros, menú ⋯, Nuevo socio grande); Interesados prolijo
 - [ ] 9. Caja: se abre y se cierra sola, pantalla del turno, registro de movimientos; todo en la base; pruebas a la vez

@@ -112,12 +112,12 @@ try {
       chequear(despues > antes, `celular: “Ver más” abre el resto de ${grupo} (${antes} → ${despues})`, `celular: “Ver más” no abrió nada (${antes} → ${despues})`);
     } else ok("celular: ningún grupo pasa de 10 hoy (no hay “Ver más”)");
     await ir(c, "/panel/bloque/socios?pestana=socios");
-    const filtrosVisibles = await c.locator("[data-filtro-estados]:visible").count();
-    chequear(filtrosVisibles === 0 && await c.locator("[data-abrir-filtros]").isVisible(), "celular: los filtros de Socios no ocupan renglones; hay un botón Filtrar", "celular: los filtros de Socios siguen arriba de la lista");
+    // Ítem 8 (2/12): los cuatro estados en UNA fila a la vista; el resto en “Filtros”, que abre una hoja.
+    chequear(await c.locator("[data-filtro-estados] a:visible").count() >= 2 && await c.locator("[data-abrir-filtros]").isVisible(), "celular: estados en una fila y un botón Filtros", "celular: faltan los estados o Filtros");
     await c.locator("[data-abrir-filtros]").click();
-    await c.locator('[data-hoja-filtros] [data-filtro-estados]:visible').waitFor({ timeout: 5000 }).then(() => ok("celular: Filtrar abre la hoja con los filtros"), () => chequear(false, "", "celular: Filtrar no abrió la hoja"));
-    await c.locator('[data-hoja-filtros] [data-filtro-estados] a[data-estado]:visible').first().click();
-    await c.waitForURL(/estado=/, { timeout: 30000 }).then(() => ok("celular: tocar un filtro en la hoja filtra la lista"), () => chequear(false, "", `celular: el filtro de la hoja no filtró (${c.url()})`));
+    await c.locator("[data-hoja-filtros]:visible").waitFor({ timeout: 5000 }).then(() => ok("celular: Filtros abre la hoja"), () => chequear(false, "", "celular: Filtros no abrió la hoja"));
+    await c.locator("[data-hoja-filtros] a[data-estado]:visible, [data-hoja-filtros] a[data-plan]:visible").first().click();
+    await c.waitForURL(/estado=|plan=/, { timeout: 30000 }).then(() => ok("celular: tocar un filtro en la hoja filtra la lista"), () => chequear(false, "", `celular: el filtro de la hoja no filtró (${c.url()})`));
     await c.context().close();
   }
   // App del socio: "¿Hay mucha gente?" solo con la llave.

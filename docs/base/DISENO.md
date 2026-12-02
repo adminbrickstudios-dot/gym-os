@@ -552,3 +552,13 @@ WhatsApp. El color del gimnasio solo en los botones.
 - **Dónde**: Socios, Retención, Mensajes y Resultado ya tenían el nombre como link; se suman Para hacer hoy y la lista de una clase. Caja
   muestra el nombre sin el id del socio: lo suma el ítem 9 (registro de movimientos con su socio).
 - **Compu**: el panel a la derecha, las acciones en una grilla de 3 arriba. **Celular**: el panel ocupa la pantalla, la misma grilla.
+
+### Ítem 8 · Socios ordenado
+- **Arriba**: el título con **Nuevo socio** grande (verde, 56 px) y un botón **⋯** con Importar de un Excel, Duplicados y Exportar (en compu
+  y celular; antes en la compu eran tres botones más). Debajo, el **buscador grande** (64 px, letra 20).
+- **Estados en una fila**: Todos · Al día · Por vencer · Vencidos, siempre a la vista con su número (en el celular, la fila se corre de costado).
+- **Filtros**: un botón que abre el resto — en pausa, sin plan, nuevos (30 días), de baja, por la web, planes y etiquetas — con "Sacar estos
+  filtros". En la compu se despliega debajo del botón; en el celular sube como hoja desde abajo. Si hay uno elegido, abre abierto y el botón
+  dice cuál. Sin JS (`<details>`).
+- **Ficha**: las acciones (Entrada, Cobrar, Vender, WhatsApp, Editar, Cambiar plan, Dar de baja) suben junto al nombre, antes del resultado.
+- **Interesados**: los estados en una fila con su número, como Socios. Sin rediseño (viene aparte).

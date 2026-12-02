@@ -141,17 +141,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               <p className="texto-suave text-lg mt-1">Socio #{s.numero}{s.es_menor ? " · menor de edad" : ""}{s.tiene_app ? (s.es_menor ? " · el responsable usa la app" : " · usa la app") : ""}</p>
             </div>
           </div>
-          <div className="mt-6">
-            {s.dado_de_baja_en ? <span className="pildora"><Icono nombre="salir" /> Dado de baja el {fechaCorta(s.dado_de_baja_en, zona)}</span>
-              : semaforo
-                ? <ResultadoPuerta color={(["verde", "amarillo", "rojo"].includes(v.color) ? v.color : "gris") as ColorPuerta} puede={v.puede} nombre={f.membresia?.plan} detalle={v.texto} data-ficha-puerta={v.color}>
-                    {/* Cierre para vender (25/11): amarillo por vencer (lo dijo la base) → cobrarle el mes que viene desde acá. */}
-                    {v.puede && venceDe(v.color, v.texto) && <BotonCobrar socioId={s.id} origen="ficha" cuota className="boton boton-principal" data-cobrar-proximo>Cobrar el próximo mes</BotonCobrar>}
-                  </ResultadoPuerta>
-                : <PildoraEstado color={v.color}>{v.texto}</PildoraEstado>}
-            {!s.dado_de_baja_en && v.vence_en && <div className="mt-3"><BarraVigencia venceEn={v.vence_en} color={v.color} /></div>}
-          </div>
-          {/* DISENO: las acciones (Cobrar, Vender, Editar…) van arriba, abajo del estado; no después de diez bloques. */}
+          {/* Ítem 8 (2/12): las acciones de la ficha arriba de todo, junto al nombre (antes, abajo del estado). */}
           {!s.dado_de_baja_en && (
             <div className="flex flex-wrap gap-2 mt-4" data-ficha-acciones>
               {/* VD-15: Entrada y Cobrar siempre a mano en el encabezado (Entrada abre la ventana de VD-1 con este socio). */}
@@ -168,6 +158,16 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               <DarDeBaja socioId={s.id} ofrecePausa={!!f.membresia && !!pausas.suscripcion_id} />
             </div>
           )}
+          <div className="mt-6">
+            {s.dado_de_baja_en ? <span className="pildora"><Icono nombre="salir" /> Dado de baja el {fechaCorta(s.dado_de_baja_en, zona)}</span>
+              : semaforo
+                ? <ResultadoPuerta color={(["verde", "amarillo", "rojo"].includes(v.color) ? v.color : "gris") as ColorPuerta} puede={v.puede} nombre={f.membresia?.plan} detalle={v.texto} data-ficha-puerta={v.color}>
+                    {/* Cierre para vender (25/11): amarillo por vencer (lo dijo la base) → cobrarle el mes que viene desde acá. */}
+                    {v.puede && venceDe(v.color, v.texto) && <BotonCobrar socioId={s.id} origen="ficha" cuota className="boton boton-principal" data-cobrar-proximo>Cobrar el próximo mes</BotonCobrar>}
+                  </ResultadoPuerta>
+                : <PildoraEstado color={v.color}>{v.texto}</PildoraEstado>}
+            {!s.dado_de_baja_en && v.vence_en && <div className="mt-3"><BarraVigencia venceEn={v.vence_en} color={v.color} /></div>}
+          </div>
           {/* ficha-socio.png: veces este mes, semanas seguidas y el último pago, con los pagos al costado. Solo lectura, del mismo viaje de la ficha. */}
           {semaforo && f.racha && pestana === "resumen" && (
             <section className="ficha-semaforo-datos" data-ficha-semaforo-datos>

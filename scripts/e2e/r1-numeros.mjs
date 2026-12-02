@@ -19,8 +19,8 @@ const ESPERADO = {
   plata_riesgo: { ruta: "/panel/retencion?lista=riesgo" },
   no_vienen: { ruta: "/panel/retencion?lista=no_viene" },
   al_dia: { ruta: "/panel/socios?estado=al_dia", marcado: '[data-filtro-estados] [aria-current="page"]' },
-  altas_mes: { ruta: "/panel/socios?estado=nuevos", marcado: '[data-filtro-estados] [aria-current="page"]' },
-  bajas_mes: { ruta: "/panel/socios?estado=bajas", marcado: '[data-filtro-estados] [aria-current="page"]' },
+  altas_mes: { ruta: "/panel/socios?estado=nuevos", marcado: '[data-filtro-otros] [aria-current="page"]' },
+  bajas_mes: { ruta: "/panel/socios?estado=bajas", marcado: '[data-filtro-otros] [aria-current="page"]' },
 };
 const numeroDe = (t) => Number(String(t).replace(/\$|\s|%/g, "").replace(/\./g, "").replace(",", ".").match(/-?[\d.]+/)?.[0] ?? NaN);
 
