@@ -39,6 +39,7 @@ export default async function Profes({ searchParams }: { searchParams: Promise<{
           <Link href={`/panel/profes?mes=${anterior.slice(0, 7)}`} className="pestana" data-mes-anterior>← {nombreMes(anterior).split(" ")[0]}</Link>
           <span className="pestana" aria-current="page">{nombreMes(mes)}</span>
           {mes < actual && <Link href={`/panel/profes?mes=${siguiente.slice(0, 7)}`} className="pestana">{nombreMes(siguiente).split(" ")[0]} →</Link>}
+          <a href={`/panel/profes/exportar?mes=${mes.slice(0, 7)}`} className="boton boton-chico ml-auto" download data-exportar-sueldos>Exportar el mes</a>
         </nav>
         {r.profes.length === 0 && !esDueno
           ? <Mensaje tipo="info">Todavía no hay profes ni clases con profe asignado. Sumá a alguien al equipo con el rol Profe y asignale clases en la grilla.</Mensaje>

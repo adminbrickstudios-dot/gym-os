@@ -44,6 +44,11 @@ try {
   await tarjeta.getByText("Datos guardados.").waitFor({ timeout: 30000 });
   const [{ telefono }] = (await db.query(`select telefono from public.equipo where id = $1`, [rita.id])).rows;
   chequear(telefono === "+5490005551234", "contacto guardado (normalizado por la base)", `teléfono: ${telefono}`);
+  const mes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date()).slice(0, 7);
+  const csv = await (await d.request.get(`${G}/panel/profes/exportar?mes=${mes}`)).text();
+  chequear(csv.includes(rita.nombre) && csv.includes("70000,00"), "Exportar el mes: CSV con la persona y lo que falta", csv.slice(0, 200));
+  const reg = await d.request.get(`${G}/panel/caja/registro/exportar`);
+  chequear(reg.ok() && (await reg.text()).startsWith("﻿Cuándo;"), "Caja → Registro: Exportar lo filtrado (CSV)", `estado ${reg.status()}`);
   await capturar(d, "item12-sueldos");
 
   const c = await pagina(b, CELU);

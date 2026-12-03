@@ -45,6 +45,8 @@ export default async function RegistroCaja({ searchParams }: { searchParams: Pro
           <label className="space-y-1"><span className="etiqueta">Quién</span>
             <select name="quien" defaultValue={quien ?? ""} className="campo"><option value="">Todos</option>{personas.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select></label>
           <button className="boton boton-principal">Filtrar</button>
+          <a className="boton sm:col-span-5 justify-self-start" download data-exportar-registro
+            href={`/panel/caja/registro/exportar?${new URLSearchParams({ desde, hasta, ...(que ? { que } : {}), ...(quien ? { quien } : {}) })}`}>Exportar lo filtrado</a>
         </form>
         {movs.length === 0 ? <Vacio icono="buscar" titulo="Nada en esos días">Probá con otras fechas o sacá el filtro.</Vacio> : (
           <ul className="space-y-2" data-registro={movs.length}>
