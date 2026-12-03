@@ -105,7 +105,7 @@ export function SinInternet({ sedeId, zona }: { sedeId: string; zona: string }) 
         <section className="tarjeta p-5 space-y-3 !border-[var(--amarillo)]" data-sin-internet-panel>
           <p className="titulo text-2xl"><Icono nombre="prohibido" /> Sin internet</p>
           {!vigente ? (
-            <p className="texto-suave">No hay una copia de hoy en esta compu. Anotá en un papel nombre y hora de cada uno, y cargalos cuando vuelva internet.</p>
+            <p className="texto-suave">No hay una copia vigente en esta compu: <strong data-verifica-a-mano>verificá a mano</strong>. Anotá en un papel nombre y hora de cada uno, y cargalos cuando vuelva internet.</p>
           ) : (
             <>
               <p className="texto-suave">Según la copia de las {hora(copia!.generada_en)}. Se anota “entró” solo a los que pueden; cuando vuelva internet se registra todo y la base lo confirma.</p>

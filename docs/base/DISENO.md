@@ -630,3 +630,22 @@ formularios de una columna.
 **Plata:** el adelanto en efectivo sale de la caja abierta de quien lo da (retiro), como el pago. Dos adelantos a la vez con la misma clave
 (doble toque) = uno (candado por persona + clave única). Solo el dueño paga, adelanta y cambia datos; el encargado mira si el dueño lo
 permitió; recepción, profe y otro gimnasio: error.
+
+### Ítem 14 · Instantáneo y liviano
+
+**Qué:** fundido corto entre pantallas (React `<ViewTransition>`, 120–160 ms) en el panel y la app del socio; vibración corta al cobrar y al
+anotar la entrada (ya estaba en Para hacer hoy y en ver sin entrar). Ya estaban: press en `:active` con escala, hojas que suben desde abajo en
+el celular, `loading.tsx` con la forma real en cada ruta, `<Link>` con prefetch. Todo con "reducir movimiento" = sin animación.
+**Medición:** Lighthouse en modo celular (4G lento simulado y CPU 4 veces más lenta, el Android barato) antes (main) y después (esta rama),
+con sesión, en el mismo workflow (`lighthouse.yml`, `medir_ref`).
+
+### Ítem 16 · La puerta sin internet
+
+**Entrada (ya estaba, SEG-5):** copia de quién puede entrar hoy calculada por la base (`copia_entrada`, vale hasta la medianoche), cola de
+entradas, y al volver la base registra cada una en el momento en que pasó y vuelve a decidir (si no podía, queda rechazada y se ve). Nuevo:
+con la copia vencida o sin copia dice **"verificá a mano"**.
+**Kiosco (nuevo):** la tablet guarda la última respuesta de la base para cada DNI o QR (la clave hasheada: el DNI no queda escrito), válida
+hasta la medianoche. Sin red: aviso fijo "Sin conexión", el DNI conocido muestra esa respuesta con su hora y, si entraba, se encola; el
+desconocido o vencido dice "verificá a mano". Al volver la red, la cola se manda sola a `kiosco_entrar`: **la base decide de nuevo**, así que
+editar la tablet no hace entrar gratis a nadie. Por eso no hace falta firmar cada respuesta: la firma solo serviría si la tablet decidiera
+sola, y nunca decide (queda propuesto en Para Pase 2.0 si se quiere el registro en la hora real del kiosco, como la Entrada).
