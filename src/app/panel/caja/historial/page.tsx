@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
+import { PestanasCaja } from "../PestanasCaja";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { Vacio } from "@/components/ui/Vacio";
 import { linkCompartir, textoCierre } from "@/lib/caja";
@@ -38,6 +39,7 @@ export default async function HistorialCaja({ searchParams }: { searchParams: Pr
       <>
         <Encabezado icono="grilla" titulo="Turnos de caja" volver={{ href: "/panel/caja", texto: "Caja" }} volverAlOrigen
           bajada="Quién abrió y cerró, cuánto tenía que haber, cuánto se contó y qué entró o salió del cajón." />
+        <PestanasCaja activa="historial" sede={sp.sede} ve />
         {cajeros.length > 0 && (
           <section className="mb-6" aria-labelledby="por-cajero" data-diferencia-cajeros>
             <h2 id="por-cajero" className="titulo text-2xl mb-2">Diferencia por cajero (90 días)</h2>

@@ -15,8 +15,11 @@ import { rutaDisponible } from "@/lib/panel/secciones";
 import { fechaHoraHumana } from "@/lib/formato";
 import { Pendiente } from "../transferencias/Pendiente";
 
+type TurnoSolo = { turno_id: string; caja_id: string; fondo: number; fondo_sin_contar: boolean; corregido: boolean; puedo_corregir: boolean };
 type PorAprobar = { pago_id: string; socio_id: string; socio: string; monto: number; descripcion: string | null; informado_en: string };
 import { AbrirCaja, TurnoAbierto } from "./Turno";
+import { PestanasCaja } from "./PestanasCaja";
+import { CorregirSaldo } from "./CorregirSaldo";
 import { Icono } from "@/components/ui/Icono";
 import { Vacio } from "@/components/ui/Vacio";
 
@@ -38,14 +41,17 @@ export default async function PaginaCaja({ searchParams }: { searchParams: Promi
     const semaforo = await conSemaforo();
     // caja.png: "Para aprobar" al costado, con la aprobación de siempre (Transferencias). Va en el mismo viaje.
     const conAprobar = semaforo && rutaDisponible("/panel/transferencias", panel.yo.rol, panel.secciones_apagadas);
-    const [todas, olvidadas, config, mi, operador, porAprobar] = await rpcLote(
+    const [todas, olvidadas, config, mi, operador, porAprobar, solos] = await rpcLote(
       lectura<Caja[]>("cajas_sede", { p_sede_id: sede.id }),
       lectura<{ turno_id: string }[]>("cajas_olvidadas", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<ConfigCaja>("config_caja", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<MiTurno>("mi_turno_caja", { p_sede_id: sede.id }),
       lectura<OperadorActual>("operador_actual", { p_gimnasio_id: panel.gimnasio.id }),
       conAprobar ? lectura<PorAprobar[] | null>("pagos_por_aprobar", { p_gimnasio_id: panel.gimnasio.id }, true) : fijo<PorAprobar[] | null>(null),
+      // Ítem 9: los turnos que se abrieron solos (con el saldo que quedó), para corregirlo. Tolerante: contra una base sin la función, nada.
+      lectura<TurnoSolo[] | null>("turnos_abiertos_solos", { p_sede_id: sede.id }, true),
     );
+    const solo = (turnoId: string) => (solos ?? []).find((x) => x.turno_id === turnoId);
     const cajas = todas.filter((c) => c.activa);
     const sugerido = (id: string) => mi.libres.find((l) => l.caja_id === id)?.fondo_sugerido ?? 0;
     const resumenes = await Promise.all(cajas.map((c) => (c.turno_id && ve ? rpcLectura<Resumen>("resumen_caja", { p_turno_id: c.turno_id }) : Promise.resolve(null))));
@@ -67,20 +73,28 @@ export default async function PaginaCaja({ searchParams }: { searchParams: Promi
     return (
       <>
         <ActualizarSola />
-        <Encabezado icono="plata" titulo="Caja" bajada="Abrís con lo que hay, cobrás, y al cerrar contás la plata."
-          accion={<div className="flex flex-wrap gap-2"><BotonPin gimnasioId={panel.gimnasio.id} volver="/panel/caja" operador={operador} />
-            {ve && <Link href={`/panel/caja/historial${sp.sede ? `?sede=${sp.sede}` : ""}`} className="boton"><Icono nombre="grilla" /> Turnos anteriores</Link>}
-            {ve && <Link href={`/panel/caja/reporte${sp.sede ? `?sede=${sp.sede}` : ""}`} className="boton" data-reporte-dia><Icono nombre="lista" /> Cierre del día</Link>}</div>} />
+        <Encabezado icono="plata" titulo="Caja" bajada="Se abre sola con el primer cobro en efectivo o cuando entra la recepción, y se cierra sola a la hora de cierre."
+          accion={<div className="flex flex-wrap gap-2"><BotonPin gimnasioId={panel.gimnasio.id} volver="/panel/caja" operador={operador} /></div>} />
+        {/* Ítem 9 (2/12): Hoy · Turnos anteriores · Cierre del día · Registro, como pestañas (antes, dos botones arriba). */}
+        <PestanasCaja activa="hoy" sede={sp.sede} ve={ve} />
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja" />}
-        {revisar.length > 0 && <ParaRevisar cajas={revisar} zona={panel.gimnasio.zona_horaria} pedirBilletes={config.pedir_billetes} />}
         {cajas.length === 0 && <Vacio icono="caja" titulo="Esta sede no tiene cajas activas">{panel.yo.rol === "dueno" || panel.yo.rol === "encargado" ? "Sin una caja activa no se puede abrir un turno ni cobrar en efectivo." : "Pedile al dueño que active una caja en Configuración."}</Vacio>}
         <div className="space-y-4">
           {cajas.map((c, i) => c.turno_id
-            ? <TurnoAbierto key={c.caja_id} turnoId={c.turno_id} cajaId={c.caja_id} nombre={c.nombre} desde={`Desde las ${hora(c.abierta_en!)}${c.abierta_por ? ` · la abrió ${c.abierta_por}` : ""}`} resumen={resumenes[i]} cobros={cobros[i]}
+            ? <div key={c.caja_id} className="space-y-2">
+              {solo(c.turno_id)?.puedo_corregir && <CorregirSaldo turnoId={c.turno_id} fondo={Number(solo(c.turno_id)!.fondo)} sinContar={solo(c.turno_id)!.fondo_sin_contar} corregido={solo(c.turno_id)!.corregido} />}
+              <TurnoAbierto turnoId={c.turno_id} cajaId={c.caja_id} nombre={c.nombre} desde={`Desde las ${hora(c.abierta_en!)}${c.abierta_por ? ` · la abrió ${c.abierta_por}` : ""}`} resumen={resumenes[i]} cobros={cobros[i]}
                 olvidada={olvidadas.some((o) => o.turno_id === c.turno_id)} vencida={c.vencida} pedirBilletes={config.pedir_billetes} abrirCierre={sp.accion === "cerrar"} zona={panel.gimnasio.zona_horaria}
-                movimientos={movs[i]} costado={i === 0 ? paraAprobar : null} />
+                movimientos={movs[i]} costado={i === 0 ? paraAprobar : null} /></div>
             : <AbrirCaja key={c.caja_id} cajaId={c.caja_id} nombre={c.nombre} fondoSugerido={sugerido(c.caja_id)} />)}
         </div>
+        {/* Ítem 9: "Para revisar" (lo que se cerró solo sin contar) abajo del turno de hoy, plegado, con su número. */}
+        {revisar.length > 0 && (
+          <details className="mt-6 tarjeta p-4" data-para-revisar-plegado={revisar.length} open={revisar.length > 0 && cajas.every((c) => !c.turno_id)}>
+            <summary className="cursor-pointer list-none flex items-center gap-2 titulo text-xl"><Icono nombre="alerta" /> Para revisar <span className="pildora pildora-amarillo">{revisar.length}</span></summary>
+            <div className="mt-3"><ParaRevisar cajas={revisar} zona={panel.gimnasio.zona_horaria} pedirBilletes={config.pedir_billetes} /></div>
+          </details>
+        )}
         {/* La recepción no ve los movimientos con la caja abierta (arqueo ciego), pero sí aprueba transferencias: van abajo. */}
         {paraAprobar && !movs.some(Boolean) && <div className="mt-6">{paraAprobar}</div>}
       </>

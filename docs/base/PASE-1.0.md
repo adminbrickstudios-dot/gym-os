@@ -73,6 +73,24 @@ cerrar 1.0, un ➡️ cuenta como cerrado, igual que ✅ y ⛔.
 
 Ordenado por lo que más importa. Todo lo de acá cuenta como cerrado para Pase 1.0.
 
+### Vuelta grande · ítem 13 (2/12): cada panel, qué falta editar, qué podría ser opcional y qué falta (filtros, orden, exportar, notas)
+
+Hecho en esta vuelta (chico y mediano): Socios con Filtros y Exportar en el menú ⋯ (ítem 8); Caja con registro filtrable (ítem 9) y
+**Exportar lo filtrado** (CSV, `/panel/caja/registro/exportar`); Mensajes por socio (ítem 10); precio acordado y planes privados (ítem 11);
+Sueldos: forma de pago, contacto y adelantos editables por persona, cualquiera del equipo, y **Exportar el mes** (CSV, `/panel/profes/exportar`).
+
+Lo grande, con propuesta (no se empieza sin Mateo):
+- **Socios · campos del alta por gimnasio.** Hoy /hacete-socio pide sí o sí DNI y fecha de nacimiento (la fecha decide si es menor y pide
+  adulto responsable). Propuesta: `configuracion_alta (gimnasio_id, pide_dni, pide_nacimiento, pide_mail)` con los tres en `true` (como hoy);
+  sin fecha, "menor" se pregunta con un sí/no. Toca `alta_online` y el formulario; prueba de caracterización del alta de hoy primero.
+- **Clases · editar una clase ya creada de la grilla** (profe, horario, cupo) para una sola fecha sin tocar la serie. Hoy se cancela y se crea
+  otra. Propuesta: `clases.reemplaza_a` y "Cambiar solo esta"; las reservas pasan a la nueva en la misma transacción.
+- **Interesados · orden y exportar.** Ordenar por "último contacto" y exportar a CSV (hoy sale solo en el zip de todos los datos, solo dueño).
+- **Notas del equipo en todo lo que no es socio** (una clase, un turno de caja, un proveedor de gastos): una sola tabla `notas`
+  (`gimnasio_id`, `sobre` + `sobre_id`, texto, autor, fecha, anulada) con RLS por rol; la ficha del socio ya tiene las suyas.
+- **Orden elegido por la persona en las listas largas** (Socios, Vencen hoy, Retención): guardar el último orden en `equipo.preferencias`
+  (ya existe) en vez de la dirección, para que vuelva igual al día siguiente.
+
 ### 0. Lo que sigue después de Pista (orden de Mateo, 18/11; NO se empieza antes de la fecha)
 
 **(1) Borrar el estilo clásico y dejar todo super liviano. Arranca el 26/11 si Temple Gym no volvió a clásico.** Va en **dos publicaciones** (expandir y contraer):

@@ -37,8 +37,11 @@ try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
   await p.goto(`${G}/panel/socios`);
-  await p.locator('main a:visible:has-text("Importar")').waitFor({ timeout: 30000 });
-  chequear(await p.locator("[data-mas]").isHidden(), "compu: los botones a la vista, sin “Más”", "en compu aparece Más");
+  await p.locator("[data-mas] summary").waitFor({ timeout: 30000 });
+  // Ítem 8 (2/12): también en la compu Importar, Duplicados y Exportar van en “⋯”, y Nuevo socio es el botón grande.
+  chequear(!(await p.locator('main a:has-text("Importar")').first().isVisible()) && await p.locator("[data-nuevo-socio]").isVisible(), "compu: Nuevo socio grande y lo demás en “⋯”", "compu: Importar sigue a la vista");
+  await p.locator("[data-mas] summary").click();
+  chequear(await p.locator('[data-mas] a:has-text("Importar")').isVisible(), "compu: “⋯” los muestra", "compu: “⋯” no abre");
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 }

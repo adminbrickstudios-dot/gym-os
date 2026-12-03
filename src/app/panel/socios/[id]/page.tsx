@@ -26,6 +26,7 @@ import { AptoFisico, type DatosApto } from "./AptoFisico";
 import { Origen, type DatosOrigen } from "./Origen";
 import { Llavero, type DatosLlavero } from "./Llavero";
 import { Convenio, type ConvenioSocio } from "./Convenio";
+import { AlgoEspecial, type DatosAlgoEspecial } from "./AlgoEspecial";
 import { NuevaClave } from "./NuevaClave";
 import type { Ficha } from "./tipos";
 import { Firmar, type Pendiente } from "@/app/panel/documentos/Documentos";
@@ -80,7 +81,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     const pOrganizacion = conOrganizacion
       ? rpcLote(lectura<NumerosFicha | null>("numeros_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }, true), lectura<Historia | null>("historia_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }, true)).catch(() => [null, null] as const)
       : Promise.resolve([null, null] as const);
-    const [f, planes, asistencia, ne, foto, fotoEstado, familia, pausas, apto, origen, llavero, ventas, convenio, convenios, faltas, turnos, horariosTurno, pedidoBaja, riesgo, primerMes, documentos, grados] = await Promise.all([
+    const [f, planes, asistencia, ne, foto, fotoEstado, familia, pausas, apto, origen, llavero, ventas, convYEspecial, convenios, faltas, turnos, horariosTurno, pedidoBaja, riesgo, primerMes, documentos, grados] = await Promise.all([
       rpc<Ficha>("ficha_socio", { p_socio_id: id }),
       rpc<Plan[]>("planes_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       pestana === "asistencia" ? rpc<Asistencia>("asistencia_socio", { p_socio_id: id, p_mes: mes }) : Promise.resolve(null),
@@ -95,7 +96,9 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
       // VEN-6: las ventas con su estado y "Anular" (dueño y encargado).
       veVentas ? rpc<Venta[]>("ventas_socio", { p_socio_id: id }) : Promise.resolve(null),
       // VEN-3: el convenio del socio y los del gimnasio para elegir.
-      pestana === "resumen" ? rpc<ConvenioSocio>("convenio_socio", { p_socio_id: id }) : Promise.resolve(null),
+      // Ítem 11: "Algo especial" viaja junto con el convenio (un viaje; tolerante: contra una base sin la función, no se muestra).
+      pestana === "resumen" ? rpcLote(lectura<ConvenioSocio>("convenio_socio", { p_socio_id: id }), lectura<DatosAlgoEspecial | null>("algo_especial_socio", { p_socio_id: id }, true))
+        : Promise.resolve([null, null] as const),
       pestana === "resumen" ? rpc<{ convenio_id: string; nombre: string; tipo: string; valor: number; activo: boolean }[]>("convenios_gimnasio", { p_gimnasio_id: panel.gimnasio.id }) : Promise.resolve([]),
       // CLA-1: las clases que reservó y no vino (sin cancelar), últimos 60 días.
       pestana === "asistencia" && panel.modo_clases === "reserva" ? rpc<DetalleFaltas>("faltas_socio_detalle", { p_socio_id: id }) : Promise.resolve(null),   // VD-46Q: con el perdón
@@ -115,6 +118,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     ]);
     const mensajesFicha = await pMensajes;
     const [numerosOrg, historiaOrg] = await pOrganizacion;
+    const [convenio, especial] = convYEspecial;
     const planFamiliar = await pPlanFamiliar;
     const zona = panel.gimnasio.zona_horaria;
     const { socio: s, acceso: v } = f;
@@ -141,17 +145,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               <p className="texto-suave text-lg mt-1">Socio #{s.numero}{s.es_menor ? " · menor de edad" : ""}{s.tiene_app ? (s.es_menor ? " · el responsable usa la app" : " · usa la app") : ""}</p>
             </div>
           </div>
-          <div className="mt-6">
-            {s.dado_de_baja_en ? <span className="pildora"><Icono nombre="salir" /> Dado de baja el {fechaCorta(s.dado_de_baja_en, zona)}</span>
-              : semaforo
-                ? <ResultadoPuerta color={(["verde", "amarillo", "rojo"].includes(v.color) ? v.color : "gris") as ColorPuerta} puede={v.puede} nombre={f.membresia?.plan} detalle={v.texto} data-ficha-puerta={v.color}>
-                    {/* Cierre para vender (25/11): amarillo por vencer (lo dijo la base) → cobrarle el mes que viene desde acá. */}
-                    {v.puede && venceDe(v.color, v.texto) && <BotonCobrar socioId={s.id} origen="ficha" cuota className="boton boton-principal" data-cobrar-proximo>Cobrar el próximo mes</BotonCobrar>}
-                  </ResultadoPuerta>
-                : <PildoraEstado color={v.color}>{v.texto}</PildoraEstado>}
-            {!s.dado_de_baja_en && v.vence_en && <div className="mt-3"><BarraVigencia venceEn={v.vence_en} color={v.color} /></div>}
-          </div>
-          {/* DISENO: las acciones (Cobrar, Vender, Editar…) van arriba, abajo del estado; no después de diez bloques. */}
+          {/* Ítem 8 (2/12): las acciones de la ficha arriba de todo, junto al nombre (antes, abajo del estado). */}
           {!s.dado_de_baja_en && (
             <div className="flex flex-wrap gap-2 mt-4" data-ficha-acciones>
               {/* VD-15: Entrada y Cobrar siempre a mano en el encabezado (Entrada abre la ventana de VD-1 con este socio). */}
@@ -168,6 +162,16 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               <DarDeBaja socioId={s.id} ofrecePausa={!!f.membresia && !!pausas.suscripcion_id} />
             </div>
           )}
+          <div className="mt-6">
+            {s.dado_de_baja_en ? <span className="pildora"><Icono nombre="salir" /> Dado de baja el {fechaCorta(s.dado_de_baja_en, zona)}</span>
+              : semaforo
+                ? <ResultadoPuerta color={(["verde", "amarillo", "rojo"].includes(v.color) ? v.color : "gris") as ColorPuerta} puede={v.puede} nombre={f.membresia?.plan} detalle={v.texto} data-ficha-puerta={v.color}>
+                    {/* Cierre para vender (25/11): amarillo por vencer (lo dijo la base) → cobrarle el mes que viene desde acá. */}
+                    {v.puede && venceDe(v.color, v.texto) && <BotonCobrar socioId={s.id} origen="ficha" cuota className="boton boton-principal" data-cobrar-proximo>Cobrar el próximo mes</BotonCobrar>}
+                  </ResultadoPuerta>
+                : <PildoraEstado color={v.color}>{v.texto}</PildoraEstado>}
+            {!s.dado_de_baja_en && v.vence_en && <div className="mt-3"><BarraVigencia venceEn={v.vence_en} color={v.color} /></div>}
+          </div>
           {/* ficha-socio.png: veces este mes, semanas seguidas y el último pago, con los pagos al costado. Solo lectura, del mismo viaje de la ficha. */}
           {semaforo && f.racha && pestana === "resumen" && (
             <section className="ficha-semaforo-datos" data-ficha-semaforo-datos>
@@ -221,6 +225,9 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           {!s.dado_de_baja_en && pestana === "resumen" && (
             <div className="mt-3"><Convenio socioId={s.id} actual={convenio} opciones={convenios} zona={zona}
               puede={panel.yo.rol === "dueno" || panel.yo.rol === "encargado"} hoy={new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date())} /></div>
+          )}
+          {!s.dado_de_baja_en && especial && panel.yo.rol !== "profe" && (
+            <AlgoEspecial socioId={s.id} datos={especial} zona={zona} hoy={new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date())} />
           )}
           <div className="mt-4"><Etiquetas socioId={s.id} etiquetas={ne.etiquetas} todas={ne.todas} /></div>
           {s.dado_de_baja_en && (
@@ -305,7 +312,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               <ul className="space-y-2">
                 {mensajesFicha.map((m) => (
                   <li key={m.hilo_id}>
-                    <Link href={`/panel/mensajes?estado=todos&hilo=${m.hilo_id}`} className="tarjeta flex items-start gap-3 p-4">
+                    <Link href={`/panel/mensajes?estado=todos&socio=${id}`} className="tarjeta flex items-start gap-3 p-4">
                       <span aria-hidden><Icono nombre={motivoDe(m.motivo).emoji} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{motivoDe(m.motivo).titulo} · {estadoDe(m.estado).titulo}{m.sin_responder && <span className="pildora pildora-rojo ml-2 !text-xs">Sin responder</span>}</span>

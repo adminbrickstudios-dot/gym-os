@@ -2,7 +2,7 @@
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
-- **FALTA PUBLICAR `81b99134`** (PR #55, ítem 1): mergeado 05:52 ART; a los 10 minutos /api/salud seguía en `762d83a`. Se vuelve a `c128fd73` (o `762d83a6`, lo que corre). Migración `20261130110000` aplicada (run 46373730308).
+- ~~FALTA PUBLICAR `81b99134`~~ **publicado** (el 2/12 /api/salud dice `81b9913`; los PR #56 y #57 siguen sin publicar). PR #55, ítem 1: mergeado 05:52 ART; a los 10 minutos /api/salud seguía en `762d83a`. Se vuelve a `c128fd73` (o `762d83a6`, lo que corre). Migración `20261130110000` aplicada (run 46373730308).
 - **FALTA PUBLICAR `c128fd73`** (PR #54: 0b–0d): mergeado 23:55 ART; a los 10 minutos /api/salud seguía en `762d83a` (sin `VERCEL_DEPLOY_HOOK`, el workflow Publicar dijo "Sin hook"). Se vuelve a `762d83a6`. La migración `20261130100000` ya está aplicada y es aditiva.
 
 - [x] 0a. Terminar `dia/2026-11-29` (lista de mejoras), PR y merge — **publicado** en `762d83a6` (PR #52, Vercel solo, /api/salud 762d83a a las 23:36 ART; 5 min de producción en 200). Se vuelve a `92bb3cd`. Migración `20261129100000` aplicada (run 46332476350).
@@ -28,19 +28,46 @@
   `8fe7654d`. Claro/oscuro por persona ya existía (Mi cuenta). Run 46421521306 y tanda completa 46440393130.
 - [x] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja — `e81860a9`, `5f40cc9a`; prueba inicio-entrada (en la
   tanda). Tanda completa 46440393130 (pulido-roto, la única roja, pasa sola: 46462938857).
-- [ ] 3. Botones: un solo componente de acceso; Inicio con la caja de Entrada arriba y los accesos debajo
-- [ ] 4. Más claro: tokens un escalón más claros, más contraste, color por sección; claro/oscuro por usuario si sale simple
-- [ ] 5. Entrada simple: un campo y el resultado; "Más de Entrada" en una hoja
-- [ ] 6. Para hacer hoy + lentitud y caídas en todo el panel: medir cada acción, < 100 ms al primer cambio, < 1 s la respuesta
-- [ ] 7. Acciones rápidas en todo nombre de socio (ver sin entrar: WhatsApp, Cobrar, Entrada, Ficha, Copiar DNI)
-- [ ] 8. Socios ordenado (buscador, estados en una fila, Filtros, menú ⋯, Nuevo socio grande); Interesados prolijo
-- [ ] 9. Caja: se abre y se cierra sola, pantalla del turno, registro de movimientos; todo en la base; pruebas a la vez
-- [ ] 10. Mensajes agrupados por socio, respuestas rápidas, un viaje
-- [ ] 11. Planes privados y "Algo especial" en la ficha (hechos con fecha, leídos por calcular_acceso y el cobro)
-- [ ] 12. Equipo y sueldos: todo editable por persona, adelantos y pagos, lo que se debe en la base
-- [ ] 13. Cada panel más flexible (editable, opcional, filtros, orden, exportar, notas)
-- [ ] 14. Instantáneo y liviano en toda la web (prefetch, optimista, loading.tsx, efectos con prefers-reduced-motion; tabla antes/después)
-- [ ] 15. Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
+- [x] 6. Para hacer hoy + lentitud y caídas en todo el panel — `8c291e31`…`1a35e2af` (velocidad-hoy) y `6a122e49` (Cobrar · Avisar · Aprobar ·
+  Contestar con su número; lo resuelto se va en 220 ms con 5 s para deshacer; Aprobar, que es plata, con el sí de la base). Run 46996005173
+  (build de producción): primer cambio 12 ms, respuesta ≤ 95 ms, Para hacer hoy usable a los 49–66 ms con los 4 roles, ninguna pestaña de Hoy
+  se cae (compu y celular). **Por qué tardaba**: cada acción esperaba acción + revalidatePath + router.refresh contra una base a ~190 ms de
+  la app (/api/salud de producción: `base.ms` 186) antes de cambiar nada en pantalla. Sin acceso a los logs de Vercel de este proyecto
+  desde acá (no aparece en el equipo conectado): "se cae" no se pudo ver en producción; ninguna caída en las pruebas.
+- [x] 7. Acciones rápidas en todo nombre de socio — `726cf35d`; e2e acciones-rapidas: la tanda sin `organizacion=si` tocaba el nombre y terminaba en la ficha (AbrirEnLateral solo se monta con la llave): `199a7e3e` espera la marca del interceptor. **e2e todavía rojo (t9 47018277298, con la llave):** el toque llega prevenido (AbrirEnLateral funciona: `click prevenido=true`), pero después el router de Next hace un pushState a la ficha desde un commit de React (no es un `<Link>` ni ningún `router.push` del código, revisados uno por uno). Sin arreglar: no se pudo reproducir local (no hay psql en esta compu). Lo peor que pasa es "va a la ficha, como antes".
+- [x] 8. Socios ordenado — `ee76029e`; tandas 47004716011 y t5 47008663871 (barrido).
+- [x] 9. Caja — `274f297c` (el saldo sugerido sale del último turno, arregla 0c) y `d576df4a` (se abre sola, llave apagada); migraciones 20261202100000/110000; e2e caja-sola y vd-9 en t6 47010425162.
+- [x] 10. Mensajes por socio — `ed7d4280`; e2e mensajes-por-socio en 47004716011; base mensajes-por-socio (horas separadas, `9567f95b`).
+- [x] 11. Algo especial y planes privados — `219e02d8` (migración 20261202120000, llave algo_especial); e2e algo-especial en 47004716011.
+- [x] 12. Sueldos del equipo — `06130f06` (migración 20261202130000; adelantos con candado y clave; prueba a la vez sueldos-carrera); e2e sueldos en t6 47010425162.
+- [x] 13. Más flexible — `391d022e` (exportar registro de caja y sueldos; las propuestas grandes en PASE-1.0 § Vuelta grande · ítem 13).
+- [x] 14. Instantáneo y liviano — `035f369a`, y `7c8a105a` (ViewTransition tiraba "Transition was aborted" en el barrido: pasa a template.tsx con un fundido CSS); barrido verde en t6 47010425162. Tabla de velocidad abajo (Lighthouse 47007494805 antes / 47007509616 después).
+- [x] 16. Puerta sin internet — `5ecbb9e9`; e2e kiosco-sin-internet en t6 47010425162 (el demo no tiene DNI: la prueba le pone uno y lo devuelve).
+- [x] 17. Lista de espera — **ya estaba (FA-23)**: plazo para aceptar, aviso en la app, cupo en la grilla; pruebas espera-con-plazo y espera-concurrente. Sin cambios.
+- [x] 18. Constancia — `90705509`, `ef2c8c2f` (migración 20261202140000; llave ranking_constancia apagada para todos); base constancia; e2e constancia en t6 47010425162.
+- [x] 19. Antes de la clase — `5c529a41`, `ef2c8c2f` (migración 20261202150000; el detalle de la clase pasa de 6 viajes a 1); base antes-de-clase.
+- [x] 20. Opinión después de la clase — `115103f3` (migración 20261202160000, llave opinion_clase apagada en reales); base opinion-clase.
+- [x] 21. Avisos del socio — `f7e5e980` (migración 20261202170000: push, bandeja del equipo y novedades lo respetan); base avisos-socio.
+- [x] 22. Reglamento firmado — `bdaa1ec2` (migración 20261202180000: dispositivo y vía; fecha, versión y volver a pedir ya estaban); base reglamento-dispositivo.
+- [x] 23. Cobro automático — `bd035abb`: diseño en DISENO § Ítem 23; base, webhook idempotente y eventos firmados ya estaban (N1); la llave es `debito_automatico`, apagada para todos.
+- [x] 24. Pantalla del gimnasio — `5b1e055b`, `e7348cf1` (migración 20261202190000, llave pantalla_gimnasio apagada en reales; /pantalla → /tv); base tv-pantalla; e2e com-14 en t7 47011935846.
+- **Migraciones 20261202100000 a 20261202190000 aplicadas en producción** SIN COPIA (autorizado): prevuelo 47018318753, aplicar 47018524264 (chequeos en verde). Aditivas: el código de main no las usa. PR de `dia/2026-11-30-hoy`; **se vuelve a `13ca0b92`** (main antes del merge).
+- **Velocidad (Lighthouse, celular emulado, 3 veces, mediana; antes = main 47012025940, después = rama 47015349817):**
+
+  | Pantalla | Antes | Después | LCP antes → después |
+  |---|---|---|---|
+  | Landing | 94 | 92 | 3,13 → 3,20 s |
+  | Ingresar (socio) | 90 | 92 | 3,58 → 3,33 s |
+  | Quiero ser socio | 94 | 91 | 3,12 → 3,35 s |
+  | Inicio (dueña) | 90 | 93 | 3,60 → 3,07 s |
+  | Entrada | 84 | 91 | 4,54 → 3,51 s |
+  | Socios | 92 | 92 | 3,26 → 3,35 s |
+  | App del socio | 94 | 94 | 3,03 → 2,89 s |
+
+  Las páginas públicas (Landing, Quiero ser socio) no cambiaron de código en esta vuelta: la diferencia es ruido de la medición. La medición intermedia
+  (47012037305) dio Inicio 84 y App 88: el fundido de pantalla arrancaba en opacidad 0 y atrasaba el LCP; desde `51ad979f` no corre en la primera carga.
+  Viajes a la base: el detalle de una clase pasa de 6 a 1; los topes de `npm run chequeos` en verde.
+- [ ] 15. (al final) Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
 
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
 

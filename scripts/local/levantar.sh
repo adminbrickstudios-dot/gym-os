@@ -86,6 +86,12 @@ else
   psql -qc "update public.funciones_nuevas_gimnasio set activa = false where clave = 'pase_2_organizacion'" "$URL"
 fi
 echo "Llave pase_2_organizacion en los demo: ${ORGANIZACION_DEMO:-no}."
+# Vuelta grande · ítem 11: "Algo especial" (precio acordado y planes privados) prendido en los [demo], como en producción (el seed corre
+# después de la migración que la prende).
+# Ítems 20 y 24 (opinión después de la clase, pantalla del gimnasio): igual, prendidos en los [demo] como en producción.
+for clave in algo_especial opinion_clase pantalla_gimnasio; do
+  psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, '$clave', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
+done
 # F8.1: con una base recién sembrada (5.000 socios) el planificador no tiene estadísticas hasta que autovacuum pasa (a los minutos): sin esto,
 # las primeras pantallas medidas tardan segundos por un plan viejo y no por la app. En producción lo hace autovacuum solo.
 psql -qc "analyze" "$URL" >/dev/null 2>&1 || true

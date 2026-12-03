@@ -40,7 +40,7 @@ export const BLOQUES: Bloque[] = [
   { clave: "resultado", grupo: "Plata", emoji: "tendencia", titulo: "Resultado del mes", corto: "Resultado", linea: "Ingresos, gastos, ganancia",
     pestanas: [{ seccion: "resultado", titulo: "Resultado" }, { seccion: "gastos", titulo: "Gastos" }, { seccion: "resumen", titulo: "Resumen del día" }] },
   { clave: "sueldos", grupo: "Plata", emoji: "recibo", titulo: "Equipo y sueldos", corto: "Sueldos", linea: "Horas y lo que se le debe",
-    pestanas: [{ seccion: "horas", titulo: "Horas del equipo" }, { seccion: "profes", titulo: "Liquidación de profes" }] },
+    pestanas: [{ seccion: "horas", titulo: "Horas del equipo" }, { seccion: "profes", titulo: "Sueldos" }] },
   // GIMNASIO
   { clave: "planes", grupo: "Gimnasio", emoji: "etiqueta", titulo: "Planes y precios", corto: "Planes", linea: "Lo que vendés y cuánto cuesta", pestanas: [{ seccion: "planes", titulo: "Planes y precios" }] },
   { clave: "sala", grupo: "Gimnasio", emoji: "pesa", titulo: "Sala y rutinas", corto: "Sala", linea: "Rutinas, máquinas, incidentes",

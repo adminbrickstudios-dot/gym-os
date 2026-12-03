@@ -14,6 +14,7 @@ import { SinConexion } from "@/components/ui/SinConexion";
 import { VersionNueva } from "@/components/ui/VersionNueva";
 import { VentanaEntradaDiferida as VentanaEntrada } from "./VentanaEntradaDiferida";
 import { PanelSocioLateral } from "./PanelSocioLateral";
+import { AbrirCajaAlEntrar } from "./AbrirCajaAlEntrar";
 import { AbrirEnLateral } from "./organizacion/AbrirEnLateral";
 import { AvisosEntrada } from "./AvisosEntrada";
 import { OrigenPanel } from "./OrigenPanel";
@@ -67,6 +68,10 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
       {/* VD-28: el origen (de qué lista venís) y la memoria de scroll de las listas. */}
       <Suspense fallback={null}><OrigenPanel /></Suspense>
       {sedeCobro && <CobrarHost sedeId={sedeCobro} />}
+      {/* Ítem 9: la caja de la recepción se abre sola cuando entra (una vez por día; la base decide). */}
+      {rol === "recepcion" && sedeCobro && rutaDisponible("/panel/caja", rol, panel.secciones_apagadas) && (
+        <AbrirCajaAlEntrar sedeId={sedeCobro} hoy={new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date())} />
+      )}
       <AtajosAyuda atajos={ATAJOS_PANEL} />
       {entrada && <AvisosEntrada gimnasioId={panel.gimnasio.id} sedeId={entrada.sedeId} puedeCobrar={entrada.puedeCobrar ?? false} conVentana ahora={new Date().toISOString()} />}
       {entrada && <PanelSocioLateral sedeId={entrada.sedeId} zona={panel.gimnasio.zona_horaria} />}
@@ -95,6 +100,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
           )}
           {/* Pase 2.0 · organización: la fila de pestañas de una entrada que junta varias pantallas (la pantalla es la de siempre). */}
           {organizacion && <Suspense fallback={null}><PestanasBloque bloques={organizacion.pestanas} /></Suspense>}
+          {/* Ítem 14: al cambiar de pantalla, un fundido corto (View Transitions de React; con "reducir movimiento", nada). */}
           <ProveedorSecciones rol={rol} apagadas={panel.secciones_apagadas}>{children}</ProveedorSecciones>
         </main>
       </div>

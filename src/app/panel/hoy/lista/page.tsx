@@ -59,7 +59,7 @@ export default async function ParaHacerHoy() {
     filas.sort((a, b) => b.monto - a.monto);
     return (
       <>
-        <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Cobrar, avisar, aprobar y contestar, en una sola lista. Primero lo que deja plata." />
+        <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Cobrar, Avisar, Aprobar y Contestar, cada uno con su número. Primero lo que deja plata." />
         <ListaHoy filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} />
       </>
     );

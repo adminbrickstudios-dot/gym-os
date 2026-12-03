@@ -127,7 +127,9 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
   const monto = (x: string) => { const n = leerMonto(x); return Number.isNaN(n) ? 0 : n; };
   const sumaMixto = partes.reduce((s, p) => s + monto(p.monto), 0);
   const usaEfectivo = mixto ? partes.some((p) => p.medio === "efectivo" && monto(p.monto) > 0) : medioOk === "efectivo";
-  const faltaCaja = usaEfectivo && !turnoId && !otroDia && (total ?? 0) > 0;
+  // Ítem 9 (2/12): con una caja libre en la sede, el primer cobro en efectivo la abre sola (con el saldo que quedó): no frena.
+  const seAbreSola = caja.abre_sola && !caja.otra_sede && caja.libres.length > 0 ? caja.libres[0] : null;
+  const faltaCaja = usaEfectivo && !turnoId && !otroDia && (total ?? 0) > 0 && !seAbreSola;
   const sinMedios = medios.length === 0;
   const hayCuota = lineas.some((l) => l.tipo === "cuota");
   const parcial = precios.cuota?.parcial ?? null;   // VD-7: la primera cuota con día fijo, con el cálculo a la vista
@@ -188,7 +190,9 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
       return;
     }
     clave.current = null;
+    if (r.cajaSola?.turno_id) setCaja({ ...caja, turno_id: r.cajaSola.turno_id, caja: r.cajaSola.caja ?? caja.caja, vencido: false, libres: [] });
     setVenta(r.venta);
+    navigator.vibrate?.(15);   // ítem 14: un toque corto al cobrar (el celular; en la compu no hace nada)
     if (cupon && lineas.some((l) => l.descuento_motivo === `Cupón ${cupon}`)) {
       const u = await registrarUsoCupon(r.venta.venta_id, cupon);
       setUsoCupon(u.error ? `El cobro quedó, pero no se anotó el uso del cupón: ${u.error}` : `Cupón ${cupon} anotado`);
@@ -287,7 +291,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
                     )}
                     {conv > 0 && (
                       <div className="flex items-start gap-2 mt-1 texto-suave" data-convenio>
-                        <span className="flex-1"><Icono nombre="usuarios" /> Convenio {precios.convenio!.nombre}</span><span className="numero">−{formatearPesos(conv)}</span>
+                        <span className="flex-1"><Icono nombre="usuarios" /> {precios.convenio!.etiqueta ?? `Convenio ${precios.convenio!.nombre}`}</span><span className="numero">−{formatearPesos(conv)}</span>
                       </div>
                     )}
                     {l.descuento != null && l.descuento_motivo?.startsWith("Cupón ") && (
@@ -400,6 +404,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
           {d.vueltoEfectivo && !mixto && medioOk === "efectivo" && !otroDia && (total ?? 0) > 0 && <VueltoEfectivo key={total} total={total ?? 0} />}
           {usaEfectivo && turnoId && !otroDia && <p className="text-sm texto-tenue mt-2" data-cobrar-caja><Icono nombre="plata" /> El efectivo queda en tu caja{caja.caja ? ` (${caja.caja})` : ""}.</p>}
           {/* VD-49: efectivo sin turno → abrirlo acá, con el fondo, y seguir con este cobro */}
+          {usaEfectivo && !turnoId && !otroDia && seAbreSola && <p className="text-sm texto-tenue mt-2" data-cobrar-caja-sola><Icono nombre="plata" /> Al cobrar se abre la {seAbreSola.nombre} a tu nombre con {formatearPesos(seAbreSola.fondo_sugerido)}{seAbreSola.fondo_sin_contar ? " (lo que quedó, sin contar)" : ""}. El saldo se corrige en Caja.</p>}
           {faltaCaja && <div className="mt-3"><AbrirTurnoCobrar caja={caja} alAbrir={(id, nombre) => { setCaja({ ...caja, turno_id: id, caja: nombre, vencido: false, libres: [] }); setError(null); }} /></div>}
 
           {/* Transferencia: la foto del comprobante, si la trae */}

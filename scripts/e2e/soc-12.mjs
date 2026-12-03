@@ -33,6 +33,7 @@ try {
   // Plan + estado combinados
   const planes = p.locator("[data-filtro-etiquetas] a[data-plan]");
   if (await planes.count()) {
+    if (!(await planes.first().isVisible())) await p.locator("[data-filtros-mas] summary").click();   // ítem 8: los planes van en “Filtros”
     const nombre = (await planes.first().innerText()).replace(/^\s*/, "").replace(/\s*\d+$/, "").trim();
     await planes.first().click();
     await p.waitForURL(/plan=.*estado=al_dia|estado=al_dia.*plan=/);

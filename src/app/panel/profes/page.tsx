@@ -7,9 +7,9 @@ import { intentar } from "@/lib/panel/intentar";
 import { sedeActiva } from "@/lib/panel/sede";
 import { contextoPanel, exigirRol, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import type { MiTurno } from "@/app/panel/caja/tipos";
-import { Liquidacion, type FilaProfe } from "./Liquidacion";
+import { Liquidacion, type FilaProfe, type PersonaEquipo } from "./Liquidacion";
 
-export const metadata: Metadata = { title: "Liquidación de profes" };
+export const metadata: Metadata = { title: "Sueldos del equipo" };
 
 const moverMes = (d: string, n: number) => new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1)).toISOString().slice(0, 10);
 
@@ -25,23 +25,25 @@ export default async function Profes({ searchParams }: { searchParams: Promise<{
     const mes = sp.mes && /^\d{4}-\d{2}$/.test(sp.mes) && `${sp.mes}-01` <= actual ? `${sp.mes}-01` : actual;
     // Sin permiso (encargado al que el dueño no se lo dio) la base responde con error: se ve, nunca una lista vacía.
     // E8: las lecturas en UN viaje a la base (lote_lecturas).
-    const [r, config, turno] = await rpcLote(
+    const [r, config, turno, equipo] = await rpcLote(
       lectura<{ mes: string; profes: FilaProfe[] }>("liquidacion_profes", { p_gimnasio_id: panel.gimnasio.id, p_mes: mes }),
       esDueno ? lectura<{ encargado_ve: boolean } | null>("config_liquidacion", { p_gimnasio_id: panel.gimnasio.id }) : fijo<{ encargado_ve: boolean } | null>(null),
       esDueno ? lectura<MiTurno | null>("mi_turno_caja", { p_sede_id: sedeActiva(panel, undefined).sede.id }, true) : fijo<MiTurno | null>(null),
+      esDueno ? lectura<PersonaEquipo[]>("equipo_gimnasio", { p_gimnasio_id: panel.gimnasio.id }, true) : fijo<PersonaEquipo[]>([]),
     );
     const anterior = moverMes(mes, -1), siguiente = moverMes(mes, 1);
     return (
       <div className="space-y-8">
-        <Encabezado icono="persona" titulo="Liquidación de profes" bajada={`Lo que se le debe a cada profe en ${nombreMes(mes)}${mes === actual ? ", hasta hoy" : ""}. Sale de las clases que dio y de quiénes vinieron: si corregís una asistencia, se recalcula solo.`} />
+        <Encabezado icono="persona" titulo="Sueldos del equipo" bajada={`Lo que se le debe a cada profe en ${nombreMes(mes)}${mes === actual ? ", hasta hoy" : ""}. Sale de las clases que dio y de quiénes vinieron: si corregís una asistencia, se recalcula solo.`} />
         <nav className="flex flex-wrap items-center gap-2" aria-label="Mes">
           <Link href={`/panel/profes?mes=${anterior.slice(0, 7)}`} className="pestana" data-mes-anterior>← {nombreMes(anterior).split(" ")[0]}</Link>
           <span className="pestana" aria-current="page">{nombreMes(mes)}</span>
           {mes < actual && <Link href={`/panel/profes?mes=${siguiente.slice(0, 7)}`} className="pestana">{nombreMes(siguiente).split(" ")[0]} →</Link>}
+          <a href={`/panel/profes/exportar?mes=${mes.slice(0, 7)}`} className="boton boton-chico ml-auto" download data-exportar-sueldos>Exportar el mes</a>
         </nav>
-        {r.profes.length === 0
+        {r.profes.length === 0 && !esDueno
           ? <Mensaje tipo="info">Todavía no hay profes ni clases con profe asignado. Sumá a alguien al equipo con el rol Profe y asignale clases en la grilla.</Mensaje>
-          : <Liquidacion mes={mes} profes={r.profes} esDueno={esDueno} turnoId={turno?.turno?.turno_id ?? null} encargadoVe={config?.encargado_ve ?? null} hoy={hoy} />}
+          : <Liquidacion equipo={equipo ?? []} mes={mes} profes={r.profes} esDueno={esDueno} turnoId={turno?.turno?.turno_id ?? null} encargadoVe={config?.encargado_ve ?? null} hoy={hoy} />}
       </div>
     );
   });

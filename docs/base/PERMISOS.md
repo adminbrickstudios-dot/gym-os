@@ -7,11 +7,13 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 |---|:-:|:-:|:-:|:-:|
 | `actividades_por_plan` | ✓ | ✓ | — | — |
 | `actualizar_prospecto` | ✓ | ✓ | ✓ | — |
+| `adelanto_equipo` | ✓ | — | — | — |
 | `agregar_horario` | ✓ | ✓ | — | — |
 | `ajustes_planes` | ✓ | ✓ | — | — |
 | `alertas_caja` | ✓ | ✓ | — | — |
 | `alertas_patron_entradas` | ✓ | ✓ | — | — |
 | `alertas_prestamo` | ✓ | ✓ | — | — |
+| `algo_especial_socio` | ✓ | ✓ | ✓ | — |
 | `alta_socio_pasado` | ✓ | ✓ | — | — |
 | `altas_panel` | ✓ | ✓ | — | — |
 | `anular_apto` | ✓ | ✓ | ✓ | — |
@@ -150,6 +152,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_altas` | ✓ | — | — | — |
 | `guardar_autonomia_socios` | ✓ | — | — | — |
 | `guardar_avisar_sin_bloquear` | ✓ | — | — | — |
+| `guardar_caja_sola` | ✓ | — | — | — |
 | `guardar_checklist_item` | ✓ | ✓ | — | — |
 | `guardar_compras_app` | ✓ | — | — | — |
 | `guardar_config_aumento` | ✓ | — | — | — |
@@ -161,6 +164,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_config_liquidacion` | ✓ | — | — | — |
 | `guardar_config_visita` | ✓ | ✓ | — | — |
 | `guardar_configuracion` | ✓ | — | — | — |
+| `guardar_contacto_equipo` | ✓ | — | — | — |
 | `guardar_convenio` | ✓ | ✓ | — | — |
 | `guardar_crear_cuenta` | ✓ | — | — | — |
 | `guardar_cupon` | ✓ | — | — | — |
@@ -182,6 +186,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_matricula_plan` | ✓ | ✓ | — | — |
 | `guardar_medicion` | ✓ | — | — | — |
 | `guardar_mensaje` | ✓ | ✓ | — | — |
+| `guardar_meta_socio` | ✓ | ✓ | ✓ | — |
 | `guardar_meta_visitas` | ✓ | — | — | — |
 | `guardar_numeros_inicio` | ✓ | — | — | — |
 | `guardar_pagina` | ✓ | — | — | — |
@@ -206,6 +211,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_terminos` | ✓ | — | — | — |
 | `guardar_video_portada` | ✓ | — | — | — |
 | `habilitar_emergencia_puerta` | ✓ | — | — | — |
+| `hablado_opinion` | ✓ | ✓ | ✓ | — |
 | `historial_configuracion` | ✓ | ✓ | — | — |
 | `historial_emergencias_puerta` | ✓ | ✓ | — | — |
 | `horarios_apertura_panel` | ✓ | ✓ | ✓ | — |
@@ -224,6 +230,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `leer_qr` | ✓ | ✓ | ✓ | — |
 | `lista_precios_plan` | ✓ | ✓ | — | — |
 | `lockers_vencen_semana` | ✓ | ✓ | ✓ | — |
+| `logros_hoy` | ✓ | ✓ | ✓ | — |
 | `maquinas_fuera_de_servicio` | ✓ | ✓ | ✓ | ✓ |
 | `marcar_alertas_vistas` | ✓ | — | — | — |
 | `marcar_avisado` | ✓ | ✓ | ✓ | — |
@@ -250,6 +257,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `numeros_inicio` | ✓ | ✓ | ✓ | — |
 | `ocultar_primeros_pasos` | ✓ | — | — | — |
 | `ocupacion_horarios` | ✓ | ✓ | — | — |
+| `opiniones_bajas` | ✓ | ✓ | ✓ | — |
 | `ordenar_fotos` | ✓ | — | — | — |
 | `ordenar_planes` | ✓ | ✓ | — | — |
 | `origen_altas_reporte` | ✓ | ✓ | ✓ | — |
@@ -272,7 +280,9 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `permisos_equipo` | ✓ | ✓ | — | — |
 | `permisos_mensajes` | ✓ | ✓ | — | — |
 | `plan_familiar_estado` | ✓ | ✓ | — | — |
+| `plan_privado` | ✓ | ✓ | — | — |
 | `planes_para_alta` | ✓ | ✓ | ✓ | — |
+| `planes_privados` | ✓ | ✓ | — | — |
 | `politica_privacidad_propia` | ✓ | ✓ | — | — |
 | `posibles_duplicados` | ✓ | ✓ | — | — |
 | `precios_venta` | ✓ | ✓ | ✓ | — |
@@ -306,6 +316,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `quitar_respuesta_rapida` | ✓ | ✓ | — | — |
 | `quitar_rutina_socio` | ✓ | ✓ | — | ✓ |
 | `racha_socio` | ✓ | ✓ | ✓ | ✓ |
+| `ranking_constancia` | ✓ | ✓ | ✓ | ✓ |
 | `recibo_venta` | ✓ | ✓ | ✓ | — |
 | `registrar_clave_entregada` | ✓ | — | ✓ | — |
 | `registrar_uso_cupon` | ✓ | ✓ | ✓ | — |

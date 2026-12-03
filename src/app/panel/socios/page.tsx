@@ -11,7 +11,6 @@ import { Pestanas } from "@/components/ui/Pestanas";
 import { cargarInteresados } from "../prospectos/Interesados";
 import { Prospectos } from "../prospectos/Prospectos";
 import { MemoriaSocios } from "./MemoriaSocios";
-import { HojaFiltros } from "@/components/panel/HojaFiltros";
 import { ListaSocios } from "./ListaSocios";
 import { InvitadosPorSeguir } from "../prospectos/InvitadosPorSeguir";
 import { OrigenAltas } from "../prospectos/OrigenAltas";
@@ -92,24 +91,23 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
         <MemoriaSocios actual={actual} />
         <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá por nombre, DNI, teléfono o número."
           accion={(() => {
+            // Ítem 8 (2/12): "Nuevo socio" grande y lo que se usa poco (Importar, Duplicados, Exportar) en un menú "⋯", en compu y celular.
             const extra = panel.yo.rol !== "recepcion" && <>
-              <Link href="/panel/socios/importar" className="boton"><Icono nombre="subir" /> Importar</Link>
-              <Link href="/panel/socios/duplicados" className="boton"><Icono nombre="buscar" /> Duplicados</Link>
+              <Link href="/panel/socios/importar" className="boton w-full justify-start"><Icono nombre="subir" /> Importar de un Excel</Link>
+              <Link href="/panel/socios/duplicados" className="boton w-full justify-start"><Icono nombre="buscar" /> Duplicados</Link>
               {filas.length > 0 && (
                 // Descarga: un <a> común (no navegación del cliente), con el mismo filtro de la lista.
                 // Texto, etiqueta, estado, plan y origen: el archivo trae lo mismo que la lista, sin su tope de filas. Sin filtro, todos.
-                <a href={`/panel/socios/exportar${con({}).replace("/panel/socios", "")}`} className="boton" download data-exportar={filtrado || q ? "filtrado" : "todos"}><Icono nombre="descargar" /> {filtrado || q ? "Exportar lo filtrado" : "Exportar"}</a>
+                <a href={`/panel/socios/exportar${con({}).replace("/panel/socios", "")}`} className="boton w-full justify-start" download data-exportar={filtrado || q ? "filtrado" : "todos"}><Icono nombre="descargar" /> {filtrado || q ? "Exportar lo filtrado" : "Exportar"}</a>
               )}
             </>;
             return (
-              <div className="flex flex-wrap items-start gap-2">
-                <Link href="/panel/socios/nuevo" className="boton boton-principal"><Icono nombre="mas" /> Nuevo socio</Link>
-                {extra && <div className="hidden sm:flex flex-wrap gap-2">{extra}</div>}
-                {/* En el celular lo que se usa poco va en "Más", así la búsqueda queda arriba. */}
+              <div className="flex items-start gap-2">
+                <Link href="/panel/socios/nuevo" className="boton boton-principal !min-h-14 text-lg px-6" data-nuevo-socio><Icono nombre="mas" /> Nuevo socio</Link>
                 {extra && (
-                  <details className="sm:hidden" data-mas>
-                    <summary className="boton list-none cursor-pointer"><Icono nombre="menu" /> Más</summary>
-                    <div className="flex flex-wrap gap-2 mt-2">{extra}</div>
+                  <details className="relative" data-mas>
+                    <summary className="boton !min-h-14 list-none cursor-pointer" aria-label="Más: importar, duplicados, exportar">⋯</summary>
+                    <div className="hoja absolute right-0 z-30 mt-2 w-64 tarjeta p-2 space-y-1 shadow-lg">{extra}</div>
                   </details>
                 )}
               </div>
@@ -118,47 +116,63 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
         {!conBloque && <PestanasSocios activa="socios" nuevos={nuevosInteresados} />}
         <Atenuable>
         <form className="mb-4" role="search" data-transicion>
-          <input name="q" defaultValue={q} placeholder="Buscar socio" className="campo !min-h-14 !text-lg" aria-label="Buscar socio" autoComplete="off" />
+          <input name="q" defaultValue={q} placeholder="Buscar por nombre, DNI, teléfono o número" className="campo !min-h-16 !text-xl" data-buscador-socios aria-label="Buscar socio" autoComplete="off" />
           {etiqueta && <input type="hidden" name="etiqueta" value={etiqueta} />}
           {estado && <input type="hidden" name="estado" value={estado} />}
           {plan && <input type="hidden" name="plan" value={plan} />}
           {web && <input type="hidden" name="web" value="1" />}
         </form>
         {(() => {
-          const filtrosLista = <>
-        {filtros.todos + filtros.bajas > 0 && (
-          <nav className="pestanas mb-3" aria-label="Filtrar por estado" data-filtro-estados>
-            {/* Filtros: links comunes (recargan la lista). Con la app compilada, la navegación de <Link> a la misma
-                lista con otro filtro a veces se cortaba (ERR_ABORTED) y no cambiaba nada: así siempre anda. */}
-            <a href={con({ estado: null })} data-transicion className="pestana" aria-current={!estado ? "page" : undefined}>Todos <span className="texto-tenue">{filtros.todos}</span></a>
-            {ESTADOS.filter(([k]) => filtros[k] > 0 || estado === k).map(([k, t]) => (
-              <a key={k} href={con({ estado: estado === k ? null : k })} data-transicion className="pestana" aria-current={estado === k ? "page" : undefined} data-estado={k}>
-                {t} <span className="texto-tenue">{filtros[k]}</span>
-              </a>
-            ))}
-            {(autoaltas > 0 || web) && (
-              <a href={con({ web: !web })} data-transicion className="pestana" aria-current={web ? "page" : undefined} data-filtro-web>
-                <Icono nombre="web" /> Se anotaron por la web <span className="texto-tenue">{autoaltas}</span>
-              </a>
-            )}
-          </nav>
-        )}
-        {(filtros.planes.length > 1 || etiquetas.length > 0) && (
-          <nav className="pestanas mb-6" aria-label="Filtrar por plan o etiqueta" data-filtro-etiquetas>
-            {filtros.planes.length > 1 && filtros.planes.map((p) => (
-              <a key={p.plan_id} href={con({ plan: plan === p.plan_id ? null : p.plan_id })} data-transicion className="pestana" aria-current={plan === p.plan_id ? "page" : undefined} data-plan={p.plan_id}>
-                <Icono nombre="lista" /> {p.nombre} <span className="texto-tenue">{p.socios}</span>
-              </a>
-            ))}
-            {etiquetas.map((e) => (
-              <a key={e.id} href={con({ etiqueta: etiqueta === e.id ? null : e.id })} data-transicion className="pestana" aria-current={etiqueta === e.id ? "page" : undefined}><Icono nombre="etiqueta" /> {e.nombre} <span className="texto-tenue">{e.socios}</span></a>
-            ))}
-          </nav>
-        )}
-          </>;
-          // 29/11 (con la llave): en el celular, los filtros en una hoja que se abre con "Filtrar".
-          const activo = [estado && ESTADOS.find(([k]) => k === estado)?.[1], plan && filtros.planes.find((p) => p.plan_id === plan)?.nombre, etiqueta && etiquetas.find((e) => e.id === etiqueta)?.nombre, web && "por la web"].filter(Boolean).join(" · ") || null;
-          return conBloque ? <HojaFiltros activo={activo}>{filtrosLista}</HojaFiltros> : filtrosLista;
+          // Ítem 8 (2/12): los cuatro estados en una fila, siempre a la vista (compu y celular); el resto (en pausa, sin plan, nuevos, de baja,
+          // por la web, planes y etiquetas) en "Filtros", que se abre solo si hay uno de esos elegido.
+          const PRINCIPALES = ["al_dia", "por_vencer", "vencidos"] as const;
+          const otros = ESTADOS.filter(([k]) => !(PRINCIPALES as readonly string[]).includes(k) && (filtros[k] > 0 || estado === k));
+          const otroActivo = [estado && !(PRINCIPALES as readonly string[]).includes(estado) && ESTADOS.find(([k]) => k === estado)?.[1], plan && filtros.planes.find((p) => p.plan_id === plan)?.nombre, etiqueta && etiquetas.find((e) => e.id === etiqueta)?.nombre, web && "por la web"].filter(Boolean).join(" · ") || null;
+          const hayOtros = otros.length > 0 || autoaltas > 0 || web || filtros.planes.length > 1 || etiquetas.length > 0;
+          return (
+            <div className="mb-5 flex flex-wrap items-start gap-2">
+              <nav className="pestanas flex-1 min-w-0" aria-label="Filtrar por estado" data-filtro-estados>
+                {/* Filtros: links comunes (recargan la lista). Con la app compilada, la navegación de <Link> a la misma
+                    lista con otro filtro a veces se cortaba (ERR_ABORTED) y no cambiaba nada: así siempre anda. */}
+                <a href={con({ estado: null })} data-transicion className="pestana" aria-current={!estado ? "page" : undefined}>Todos <span className="numero texto-tenue">{filtros.todos}</span></a>
+                {PRINCIPALES.map((k) => (
+                  <a key={k} href={con({ estado: estado === k ? null : k })} data-transicion className="pestana" aria-current={estado === k ? "page" : undefined} data-estado={k}>
+                    {ESTADOS.find(([x]) => x === k)![1]} <span className="numero texto-tenue">{filtros[k]}</span>
+                  </a>
+                ))}
+              </nav>
+              {hayOtros && (
+                <details className="relative" open={!!otroActivo} data-filtros-mas>
+                  <summary className="boton list-none cursor-pointer" data-abrir-filtros><Icono nombre="lista" /> Filtros{otroActivo ? `: ${otroActivo}` : ""}</summary>
+                  <div className="hoja max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-50 max-sm:max-h-[80dvh] max-sm:overflow-auto max-sm:rounded-b-none sm:absolute sm:right-0 sm:z-30 sm:mt-2 sm:w-[28rem] tarjeta p-4 space-y-3 shadow-lg" data-hoja-filtros>
+                    {(otros.length > 0 || autoaltas > 0 || web) && (
+                      <nav className="flex flex-wrap gap-2" aria-label="Más estados" data-filtro-otros>
+                        {otros.map(([k, t]) => (
+                          <a key={k} href={con({ estado: estado === k ? null : k })} data-transicion className="pestana" aria-current={estado === k ? "page" : undefined} data-estado={k}>{t} <span className="texto-tenue">{filtros[k]}</span></a>
+                        ))}
+                        {(autoaltas > 0 || web) && (
+                          <a href={con({ web: !web })} data-transicion className="pestana" aria-current={web ? "page" : undefined} data-filtro-web><Icono nombre="web" /> Por la web <span className="texto-tenue">{autoaltas}</span></a>
+                        )}
+                      </nav>
+                    )}
+                    {(filtros.planes.length > 1 || etiquetas.length > 0) && (
+                      <nav className="flex flex-wrap gap-2" aria-label="Filtrar por plan o etiqueta" data-filtro-etiquetas>
+                        {filtros.planes.length > 1 && filtros.planes.map((p) => (
+                          <a key={p.plan_id} href={con({ plan: plan === p.plan_id ? null : p.plan_id })} data-transicion className="pestana" aria-current={plan === p.plan_id ? "page" : undefined} data-plan={p.plan_id}>
+                            <Icono nombre="lista" /> {p.nombre} <span className="texto-tenue">{p.socios}</span>
+                          </a>
+                        ))}
+                        {etiquetas.map((e) => (
+                          <a key={e.id} href={con({ etiqueta: etiqueta === e.id ? null : e.id })} data-transicion className="pestana" aria-current={etiqueta === e.id ? "page" : undefined}><Icono nombre="etiqueta" /> {e.nombre} <span className="texto-tenue">{e.socios}</span></a>
+                        ))}
+                      </nav>
+                    )}
+                    {otroActivo && <a href={con({ estado: (PRINCIPALES as readonly string[]).includes(estado ?? "") ? estado : null, plan: null, etiqueta: null, web: false })} className="boton w-full" data-transicion>Sacar estos filtros</a>}
+                  </div>
+                </details>
+              )}
+            </div>
+          );
         })()}
         <div data-lista>
         {filas.length === 0 ? (

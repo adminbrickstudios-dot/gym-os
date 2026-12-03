@@ -531,3 +531,191 @@ WhatsApp. El color del gimnasio solo en los botones.
   lo de adentro no se desarma al cerrar). Adentro: Control de la puerta (BotonAcceso; no para la recepción), la caja del turno, la emergencia
   (dueño y encargado), quién entró hoy e Invitados. En la compu es un panel a la derecha; en el celular sube desde abajo.
 - La ventana flotante (F2) no cambia: ya era un campo y el resultado.
+
+### Ítem 6 · Para hacer hoy dividido, y lo hecho se va
+- **Qué cambia**: los filtros pasan a ser lo que hay que HACER — **Cobrar** (deben), **Avisar** (vencen hoy), **Aprobar** (transferencias),
+  **Contestar** (interesados) —, siempre los cuatro con su número aunque estén en cero; Tareas aparece solo si hay.
+- **Lo hecho se va**: al avisar, tildar o marcar hecha una tarea, la fila se corre y se cierra (220 ms, `.fila-se-va`; nada con
+  `prefers-reduced-motion`), el número de su grupo baja y abajo aparece "Aprobada: Ana · Deshacer". La acción llega a la base recién a los
+  5 s: Deshacer la cancela sin tocar nada. Si la base dice que no, la fila vuelve con el error. Al salir de la pantalla, lo pendiente se manda
+  en el momento (`pagehide`). Vibración corta en el celular.
+- **Por qué**: cada acción hacía acción + `revalidatePath` + `router.refresh` (tres viajes a una base a ~190 ms) antes de cambiar algo en
+  pantalla; ahora el primer cambio es inmediato y el refresco va por detrás.
+- **La plata nunca es optimista**: Aprobar se manda en el momento ("Aprobando…" al instante) y la fila se va con el sí de la base, sin
+  deshacer (se anula desde Caja). Cobrar no cambia: abre la hoja de cobro.
+- **Compu**: el aviso de deshacer, abajo a la derecha. **Celular**: abajo, encima de la barra.
+
+### Ítem 7 · Acciones rápidas en todo nombre de socio
+- **Un solo componente**: `NombreSocio` (el nombre como link a la ficha) + `AbrirEnLateral` (lo intercepta) + `PanelSocioLateral`, que arriba de
+  todo trae ahora **WhatsApp** (wa.me con el texto armado: saludo y, si debe, el monto que dio la base), **Cobrar** (la hoja encima),
+  **Anotar entrada** (`entradaRapida` en verde: si la base dice que no, muestra por qué y no anota), **Ficha** y **Copiar DNI**.
+- **Dónde**: Socios, Retención, Mensajes y Resultado ya tenían el nombre como link; se suman Para hacer hoy y la lista de una clase. Caja
+  muestra el nombre sin el id del socio: lo suma el ítem 9 (registro de movimientos con su socio).
+- **Compu**: el panel a la derecha, las acciones en una grilla de 3 arriba. **Celular**: el panel ocupa la pantalla, la misma grilla.
+
+### Ítem 8 · Socios ordenado
+- **Arriba**: el título con **Nuevo socio** grande (verde, 56 px) y un botón **⋯** con Importar de un Excel, Duplicados y Exportar (en compu
+  y celular; antes en la compu eran tres botones más). Debajo, el **buscador grande** (64 px, letra 20).
+- **Estados en una fila**: Todos · Al día · Por vencer · Vencidos, siempre a la vista con su número (en el celular, la fila se corre de costado).
+- **Filtros**: un botón que abre el resto — en pausa, sin plan, nuevos (30 días), de baja, por la web, planes y etiquetas — con "Sacar estos
+  filtros". En la compu se despliega debajo del botón; en el celular sube como hoja desde abajo. Si hay uno elegido, abre abierto y el botón
+  dice cuál. Sin JS (`<details>`).
+- **Ficha**: las acciones (Entrada, Cobrar, Vender, WhatsApp, Editar, Cambiar plan, Dar de baja) suben junto al nombre, antes del resultado.
+- **Interesados**: los estados en una fila con su número, como Socios. Sin rediseño (viene aparte).
+
+### Ítem 9 · Caja que se abre y se cierra sola
+- **El saldo con que se abre** (arregla el error de plata del 0c): el del último turno cerrado, aunque se haya cerrado solo sin contar (lo
+  que el sistema dice que quedó), marcado "sin contar". El fondo fijo, si el gimnasio lo tiene, sigue mandando. Lo calcula la base
+  (`privado.fondo_sugerido`); la pantalla solo lo muestra.
+- **Se abre sola** (`configuracion_caja.abrir_sola`, Configuración → Caja, del dueño; **apagado** de entrada en todos los gimnasios): con el
+  primer cobro en efectivo del día (la hoja Cobrar dice "Al cobrar se abre la Caja X con $Y") y cuando entra la recepción (una vez por día y
+  por dispositivo, sin frenar la pantalla, con un aviso y "Corregir"). Siempre en la base (`abrir_caja_sola`, con candado: dos aperturas a
+  la vez = una caja). El saldo se corrige mientras el turno está abierto (`corregir_fondo`, quien la abrió o el dueño/encargado).
+- **Se cierra sola** a la hora de cierre (dato editable: la "hora de corte" de siempre, ahora "Hora de cierre") y queda **para revisar**.
+  Ya era así, sin cron (D20).
+- **Pantalla**: pestañas **Hoy · Turnos anteriores · Cierre del día · Registro** (antes, dos botones arriba). En Hoy, arriba, el turno (quién,
+  desde cuándo, efectivo, otros medios, cuánto tiene que haber, Cerrar y contar); abajo, **Para revisar** plegado con su número (se abre solo
+  si no hay ningún turno abierto). La recepción ve solo Hoy (arqueo ciego).
+- **Registro**: cada cobro, ingreso, retiro, apertura y cierre con quién, qué, cuánto, cuándo, en qué caja y de qué socio (el nombre abre las
+  acciones rápidas). Filtros por días, qué y quién, en la dirección (sin JS). Dueño y encargado. Hasta 3 meses por vez.
+- **Compu**: la lista del registro en filas anchas. **Celular**: cada movimiento en dos renglones; los filtros uno debajo del otro.
+
+### Ítem 10 · Mensajes: una conversación por socio
+- **Qué cambia**: la bandeja deja de ser un hilo por fila y pasa a ser **una fila por socio**: la que espera respuesta arriba, después la más
+  nueva; con el estado y el motivo de su último tema, lo último que escribió y cuántos temas tiene (si son más de uno). Las pestañas
+  (Abiertos, Nuevos, En curso, Resueltos, Todos) cuentan socios.
+- **Al abrirla**: la conversación entera del socio (todos sus temas en orden, con un separador por tema), las respuestas rápidas, Contestar
+  (va al tema abierto más nuevo) y **Seguir por WhatsApp** (wa.me con un saludo armado; nunca un envío automático).
+- **Un viaje**: la bandeja, las respuestas rápidas, el permiso de la recepción y la conversación abierta salen juntas (`lote_lecturas`).
+  Los links viejos con `?hilo=` (avisos push y campana) siguen andando: abren la conversación de ese socio.
+- **Por qué**: con el mismo socio escribiendo tres veces había tres filas y había que juntar la historia a mano.
+- **Compu**: bandeja a la izquierda, conversación a la derecha. **Celular**: la bandeja; al tocar, la conversación sola con "← Mensajes".
+- Aditivo: `bandeja_mensajes` y `hilo_mensajes` quedan (expandir y contraer).
+
+### Ítem 11 · Planes y precios: "Algo especial" y planes privados
+- **Precio acordado** (ficha → Algo especial → Acordar un precio; dueño y encargado): "este socio paga $X por cuota desde tal día hasta tal
+  día (o sin fin), por tal motivo". Es un hecho con fecha (`precios_acordados`), se anula, no se borra. El cobro lo lee solo
+  (`privado.beneficio_cuota`, que reemplaza a `convenio_vigente` en `vender` y en `precios_venta`): la cuota sale a ese precio en cualquier
+  medio. En Cobrar se ve como una línea "Precio acordado −$…", igual que un convenio. Si no hay acuerdo vigente, rige el convenio de siempre.
+- **Días extra**: las cortesías de siempre (coberturas que lee `calcular_acceso`). "Algo especial" tiene un botón que lleva a ellas.
+- **Plan a medida / plan privado**: un plan con `privado` y su lista de socios (`planes_socios`). No se ve en la página ni en la app; la base
+  no deja asignarlo ni cobrarlo a nadie fuera de la lista (triggers), y Vender no se lo ofrece a los demás. Cada medio tiene su precio, como
+  todo plan. Desde la ficha, "Plan a medida" abre Planes → Planes privados con el socio elegido: "Sumar a <nombre>" en el plan que le armaste.
+- **Llave** `algo_especial` (plata): apagada en los gimnasios reales, prendida en los `[demo]`.
+- **Compu**: "Algo especial" es una tarjeta en la ficha con sus tres botones; el formulario en una fila. **Celular**: los botones se acomodan
+  en dos renglones y el formulario va uno debajo del otro.
+- **La puerta para "elegir un socio y hacerle cosas especiales"** (diseño, para Pase 2.0): todo lo especial de un socio es un *hecho con
+  fecha y con quién* que la base lee (precio acordado, cortesía, plan privado, convenio, pausa). La puerta es una sola entrada en la ficha
+  ("Algo especial") que lista esos hechos vigentes y ofrece crearlos; lo próximo entra como un tipo más de hecho, sin pantalla nueva:
+  (1) *regalo de clase/pack* (un pack a $0 con motivo), (2) *horario permitido distinto* (un plan privado con otro horario),
+  (3) *invitados extra* (cupo por socio), (4) *elegir varios socios a la vez* desde Socios (filtro + "Hacerles algo especial": mismo hecho, uno por
+  socio, en una transacción). Cada uno: tabla con `gimnasio_id`, FK compuesta, RLS, `anulado_en` en vez de borrar, y una función de la base
+  que lo aplica (el acceso o el cobro), nunca TypeScript.
+
+### Ítem 12 · Equipo y sueldos
+
+**Qué:** la liquidación de profes (VD-52) pasa a ser **Sueldos del equipo**. Cualquiera del equipo puede tener una forma de pago: por hora,
+fijo por mes, por clase, por alumno presente, comisión (% de lo que esa persona cobró en el mes: pagos aprobados de ventas no anuladas,
+`pagos.creado_por`) o ninguna. Todo opcional: sin regla no suma. **Adelantos** con fecha (`pagos_profe.tipo = 'adelanto'`): no piden que el
+mes ya deba algo y cuentan como pagado. **Lo que se le debe sale de la base** (`liquidacion_calculo`): `total`, `pagado`, `adelantos`,
+`saldo` (puede quedar negativo: se adelantó de más, queda a cuenta) y `pendiente` (≥ 0). Contacto opcional (teléfono y mail); el horario ya
+estaba (perfil de Equipo) y el PIN lo elige cada uno en Mi cuenta (nadie ve el PIN de otro: solo "tiene PIN").
+
+**Por qué:** el dueño le paga a la recepción y al encargado igual que a los profes, y los adelantos se anotaban en un papel.
+
+**Compu:** en Sueldos, "Sumar a alguien del equipo" (lista de los que no figuran) abre su tarjeta; botones Pagar · Adelanto · Cómo se le
+paga · Cargar horas · Datos · Ver el detalle. En el detalle, cada pago dice si fue adelanto. **Celular:** las mismas tarjetas apiladas,
+formularios de una columna.
+
+**Plata:** el adelanto en efectivo sale de la caja abierta de quien lo da (retiro), como el pago. Dos adelantos a la vez con la misma clave
+(doble toque) = uno (candado por persona + clave única). Solo el dueño paga, adelanta y cambia datos; el encargado mira si el dueño lo
+permitió; recepción, profe y otro gimnasio: error.
+
+### Ítem 14 · Instantáneo y liviano
+
+**Qué:** fundido corto entre pantallas (React `<ViewTransition>`, 120–160 ms) en el panel y la app del socio; vibración corta al cobrar y al
+anotar la entrada (ya estaba en Para hacer hoy y en ver sin entrar). Ya estaban: press en `:active` con escala, hojas que suben desde abajo en
+el celular, `loading.tsx` con la forma real en cada ruta, `<Link>` con prefetch. Todo con "reducir movimiento" = sin animación.
+**Medición:** Lighthouse en modo celular (4G lento simulado y CPU 4 veces más lenta, el Android barato) antes (main) y después (esta rama),
+con sesión, en el mismo workflow (`lighthouse.yml`, `medir_ref`).
+
+### Ítem 16 · La puerta sin internet
+
+**Entrada (ya estaba, SEG-5):** copia de quién puede entrar hoy calculada por la base (`copia_entrada`, vale hasta la medianoche), cola de
+entradas, y al volver la base registra cada una en el momento en que pasó y vuelve a decidir (si no podía, queda rechazada y se ve). Nuevo:
+con la copia vencida o sin copia dice **"verificá a mano"**.
+**Kiosco (nuevo):** la tablet guarda la última respuesta de la base para cada DNI o QR (la clave hasheada: el DNI no queda escrito), válida
+hasta la medianoche. Sin red: aviso fijo "Sin conexión", el DNI conocido muestra esa respuesta con su hora y, si entraba, se encola; el
+desconocido o vencido dice "verificá a mano". Al volver la red, la cola se manda sola a `kiosco_entrar`: **la base decide de nuevo**, así que
+editar la tablet no hace entrar gratis a nadie. Por eso no hace falta firmar cada respuesta: la firma solo serviría si la tablet decidiera
+sola, y nunca decide (queda propuesto en Para Pase 2.0 si se quiere el registro en la hora real del kiosco, como la Entrada).
+
+### Ítem 17 · Lista de espera que se mueve sola
+
+**Ya estaba (FA-23):** el lugar libre se ofrece al primero de la espera con un plazo para aceptarlo (Configuración → Clases, en minutos;
+sin plazo sube solo), la app le avisa (avisos pendientes y "Ofertas de lugar" en el inicio), se calcula al consultar (sin cron) y el
+cupo se ve en la grilla ("8 de 12" con su barra). Pruebas: `espera-con-plazo.test.mjs` y `espera-concurrente.test.mjs` (dos tomando el
+último lugar a la vez = uno). En esta vuelta no se tocó.
+
+### Ítem 18 · Constancia
+
+**Qué:** meta del mes **propia** (el socio la elige en "Mi año"; vacía, la del gimnasio), insignias nuevas *Primera semana* y *Cumpleaños
+en el gimnasio* junto a las de siempre (10, 50, 100 visitas, 4 semanas…), racha (ya estaba), **logros de hoy** en la Entrada ("Hoy, para
+felicitar: 🎂 Luz C. · cumple años") y **ranking del mes** opcional (llave `ranking_constancia`, apagada en todos; nombre e inicial).
+Todo calculado de los ingresos. **Celular:** "Mi año" con la meta y el ranking debajo de las insignias. **Compu:** la tarjeta de logros
+arriba de "Más de Entrada".
+
+### Ítem 19 · Lo que el profe ve antes de la clase
+
+**Qué:** en la lista de la clase, debajo de cada nombre, chips calculados por la base (`antes_de_clase`): 👋 Primera vez, 🎂 Cumple hoy,
+🏆 Llega a 10/50/100 visitas, ↩️ Vuelve después de N días (30 o más), y la última nota del equipo entre comillas. **Nunca salud:** la base
+no guarda nada de salud y la nota no se muestra si el detector de salud (`detectarSalud`) la marca. El profe ve solo sus clases.
+**Celular:** los chips bajo el nombre, chicos, sin agrandar la fila. **Compu:** igual.
+
+### Ítem 20 · Opinión después de la clase
+
+**Qué:** detrás de la llave `opinion_clase` (apagada en los reales, prendida en los demo). En el inicio de la app, si vino a una clase que
+terminó en las últimas 24 h: "¿Cómo estuvo Funcional?" con cinco botones grandes (1 a 5) y "Ahora no". Una vez por clase (la base lo
+garantiza con un único por socio y clase). Con 5, "Dejanos una reseña en Google" con el link que el dueño ya carga en Mensajes. De 1 a 3,
+en el Inicio del panel, dentro de "Para hacer hoy": "No quedaron contentos con la clase", con WhatsApp (wa.me) y "Ya hablé". Nada se envía
+solo. **Celular:** los cinco botones en una fila. **Compu:** igual, dentro de la tarjeta de Para hacer hoy.
+
+### Ítem 21 · Avisos que controla el socio
+
+**Qué:** en la app, Yo → "Mis avisos": tres llaves (Clases, Vencimiento, Novedades del gimnasio), prendidas por defecto. Lo que apaga no le
+llega, y lo hace cumplir la base: *clases* sale de los tipos de push de todos sus dispositivos (y no se puede volver a elegir mientras esté
+apagado) y la bandeja del equipo no sugiere escribirle por una clase cancelada; *vencimiento*, la bandeja no sugiere "por vencer" ni
+"vencido" (cobrarle en persona sigue igual, como con "No escribirle"); *novedades*, la app no se las muestra. Nada se envía solo.
+Pantalla aparte para no sumar viajes a Yo. **Celular:** filas grandes con interruptor. **Compu:** igual, en la columna de la app.
+
+### Ítem 22 · Reglamento firmado
+
+**Qué:** ya se guardaban la fecha y la versión, y la versión nueva se vuelve a pedir al abrir la app (Mateo 16/11). Se suma **de qué
+dispositivo** ("Android · Chrome", un resumen; nunca la huella completa) y **por dónde** (app). La ficha → Reglamento aceptado dice
+"Versión 2, aceptada el 02/12 desde iPhone · Safari". **Sin preguntas médicas:** aceptar es leer y tocar "Acepto"; la base no tiene dónde
+guardar salud. **Celular:** la tarjeta de siempre en el inicio. **Compu:** la ficha del socio.
+
+### Ítem 23 · Débito automático con Mercado Pago (diseño y preparación)
+
+**Ya estaba (N1, ver `docs/base/DEBITO-AUTOMATICO.md`):** webhook `POST /api/webhooks/mercadopago-debito?g=` firmado con la clave del
+gimnasio, idempotente por ID externo (`eventos_webhook` + `cobros_debito` único por gimnasio), el monto y el estado leídos de la API de
+MP (nunca del aviso ni del navegador), acredita la base (`acreditar_cobro_debito`, solo `service_role`); eventos firmados de prueba en
+`scripts/e2e/n-nuevas.mjs` con el simulador `scripts/local/mp-simulado.mjs`, y pruebas de base y unitarias.
+**La llave:** el pedido dice `cobro_automatico`; el catálogo ya tiene `debito_automatico` para exactamente esto, apagada para todos
+(ninguna migración ni la siembra la prende). No se crea otra llave igual: dos interruptores para lo mismo se contradicen.
+**Lo que se diseña para cuando se prenda** (no se construye en esta vuelta, toca plata):
+- *Adherir* (dueño o recepción, en la ficha → Cobrar): elige el plan, la acción del servidor crea el `preapproval` con el token del
+  gimnasio y manda el link de autorización al socio por **wa.me** (nunca un envío automático); la adhesión queda `pendiente` hasta el
+  aviso `subscription_preapproval` autorizado.
+- *En la app del socio*: "Pagás con débito automático · próximo cobro el 10/01" y "Dejar el débito" (cancela en MP; la base solo cambia
+  el estado cuando llega el aviso).
+- *Mora*: un débito rechazado no cambia la puerta; aparece en Vencen para cobrar con la marca "falló el débito".
+**Celular y compu:** la fila "Débito automático" en la ficha, debajo de Cobrar.
+
+### Ítem 24 · Pantalla del gimnasio (/tv, y /pantalla lleva ahí)
+
+**Ya estaba (COM-14):** la TV autorizada con su token (sin sesión; el dueño la crea en Clases → TV de la sala), la clase de ahora con sus
+anotados y el WOD, la que sigue, las entradas en vivo y la gente adentro. **Se suma**, detrás de la llave `pantalla_gimnasio` (apagada en
+los reales, prendida en los demo): una franja "Hoy" abajo con las clases que quedan y su cupo ("19:00 Funcional 8 de 12"), "N entraron
+en la última hora" y los logros del día ("Luz C. · cumple años"). Siempre primer nombre e inicial, nunca color, plan ni deuda. Lo calcula
+la base en el mismo viaje de siempre (`tv_estado`). **TV:** letra grande, dos columnas en pantallas anchas, una en las angostas.

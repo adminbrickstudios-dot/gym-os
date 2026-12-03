@@ -23,7 +23,8 @@ export function AbrirEnLateral() {
       window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_PANEL_SOCIO, { detail: { socioId: m[1] } }));
     };
     document.addEventListener("click", alTocar, true);
-    return () => document.removeEventListener("click", alTocar, true);
+    document.documentElement.dataset.abreEnLateral = "si";   // las pruebas esperan esta marca (sin la llave organizacion no se monta)
+    return () => { document.removeEventListener("click", alTocar, true); delete document.documentElement.dataset.abreEnLateral; };
   }, []);
   return null;
 }

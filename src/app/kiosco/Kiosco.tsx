@@ -10,6 +10,19 @@ import { Icono } from "@/components/ui/Icono";
 import { SIN_CONEXION, valorDelCampo } from "./campo";
 import { ResultadoPuerta } from "@/components/ResultadoPuerta";
 import { venceDe } from "@/lib/puerta";
+import { cola, encolar, guardarRespuesta, sacarDeCola, ultimaRespuesta } from "@/lib/kiosco/sin-internet";
+
+// La tablet está en el gimnasio: su zona es la del gimnasio (para saber hasta cuándo vale lo que contestó la base hoy).
+const zonaTablet = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
+const horaDe = (iso: string) => new Intl.DateTimeFormat("es-AR", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+
+/** Ítem 16: sin conexión, lo último que contestó la base para ese DNI o QR (con su hora), o "verificá a mano". Si entraba, se encola. */
+async function sinConexion(codigo: string): Promise<Resultado> {
+  const g = await ultimaRespuesta(codigo);
+  if (!g) return { error: "Sin conexión: verificá a mano en recepción." };
+  if (g.resultado === "entro" || g.resultado === "entro_modo_aviso") encolar(codigo);
+  return { nombre: g.nombre, resultado: g.resultado, color: g.color, texto: `${g.texto ?? ""} · Sin conexión: según la base a las ${horaDe(g.en)}`.replace(/^ · /, "") };
+}
 
 const TECLAS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "borrar", "0", "entrar"];
 
@@ -77,6 +90,16 @@ export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, a
   const [camara, setCamara] = useState(false);
   const [ocupado, empezar] = useTransition();
   const campo = useRef<HTMLInputElement>(null);
+  // Ítem 16: sin internet se avisa claro; al volver, las entradas encoladas se mandan solas (la base decide de nuevo).
+  const [sinRed, setSinRed] = useState(false);
+  useEffect(() => {
+    const vaciar = async () => { for (const x of cola()) { try { await entrarEnKiosco(x.codigo); sacarDeCola(x.codigo); } catch { return; } } };
+    const cambio = () => { setSinRed(!navigator.onLine); if (navigator.onLine) void vaciar(); };
+    cambio();
+    window.addEventListener("online", cambio); window.addEventListener("offline", cambio);
+    return () => { window.removeEventListener("online", cambio); window.removeEventListener("offline", cambio); };
+  }, []);
+  const avisoSinRed = sinRed ? <p className="fixed top-3 inset-x-3 z-50 mensaje mensaje-aviso text-xl text-center" role="status" data-kiosco-sin-red><Icono nombre="prohibido" /> Sin conexión: se usa la última respuesta de la base; las entradas se anotan cuando vuelva</p> : null;
   // VD-46M: el cartel rojo mientras la puerta está en emergencia (se pregunta cada 20 s; vence solo en la base).
   const [emergencia, setEmergencia] = useState(false);
   useEffect(() => {
@@ -100,7 +123,7 @@ export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, a
   const mandar = useCallback((codigo: string) => empezar(async () => {
     setCamara(false);
     let x: Resultado;
-    try { x = await entrarEnKiosco(codigo); } catch { x = { error: SIN_CONEXION }; }
+    try { x = await entrarEnKiosco(codigo); void guardarRespuesta(codigo, x, zonaTablet()); } catch { x = await sinConexion(codigo); }
     setR(x); setDni(""); setElegido(null);
     sonar(!x.error && (x.resultado === "entro" || x.resultado === "entro_modo_aviso"));
   }), []);
@@ -144,6 +167,7 @@ export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, a
     const enviar = () => { if (elegido) { if (dni.length === 3) conHabitual(dni); } else if (dni.length >= 6 || /^GYMOS1./.test(dni)) mandar(dni); };
     return (
       <div className="kiosco-semaforo" data-kiosco={r ? "resultado" : "listo"}>
+        {avisoSinRed}
         <div className="kiosco-izq" onClick={() => r && setR(null)}>
           {r?.salida ? (
             <ResultadoPuerta tamano="kiosco" color={r.error ? "gris" : r.registrada ? "verde" : "amarillo"} puede={!!r.registrada} arriba={arriba}
@@ -233,6 +257,7 @@ export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, a
   }
   return (
     <div className="w-full max-w-md space-y-6 text-center" data-kiosco="listo">
+      {avisoSinRed}
       {emergencia && (
         <div role="alert" data-kiosco-emergencia className="rounded-[var(--radio-grande)] p-4 border-2 text-2xl font-bold"
           style={{ background: `color-mix(in oklab, ${colorVar("rojo")}, var(--fondo) 75%)`, borderColor: colorVar("rojo") }}>

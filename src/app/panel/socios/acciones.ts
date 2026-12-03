@@ -328,3 +328,15 @@ export async function etiquetarVarios(ids: string[], nombre: string): Promise<{ 
   revalidatePath("/panel/socios");
   return { hechos };
 }
+
+/** Ítem 11: un precio acordado con el socio por un tiempo (dueño y encargado; la base lo exige y el cobro lo aplica solo). */
+export async function darPrecioAcordado(socioId: string, monto: number, desde: string, hasta: string, motivo: string): Promise<{ error?: string }> {
+  try {
+    await rpc("dar_precio_acordado", { p_socio_id: socioId, p_monto: monto, p_desde: desde, p_hasta: hasta || null, p_motivo: motivo || null });
+    revalidatePath(`/panel/socios/${socioId}`); return {};
+  } catch (e) { return { error: (e as Error).message }; }
+}
+export async function anularPrecioAcordado(socioId: string, id: string): Promise<{ error?: string }> {
+  try { await rpc("anular_precio_acordado", { p_id: id }); revalidatePath(`/panel/socios/${socioId}`); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}

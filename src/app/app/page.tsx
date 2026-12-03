@@ -26,6 +26,7 @@ import { EscanearEntrada } from "./EscanearEntrada";
 import { Invitar, type MisInvitados } from "./Invitar";
 import { Referir, type LinkReferido } from "./Referir";
 import { rpcLote, lectura } from "@/lib/panel/servidor";
+import { OpinionClase, type ClaseParaOpinar } from "./OpinionClase";
 import { HayMuchaGente, RachaSemanas, type OcupacionPorHora } from "@/components/app/HayMuchaGente";
 import { Firmar, type Pendiente } from "@/app/panel/documentos/Documentos";
 import { EventosApp, type EventoApp } from "./EventosApp";
@@ -69,7 +70,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
     // Cacería (16/11): las 14 lecturas del Inicio en UN viaje (lote_lecturas, cada una con los permisos del propio socio). Las que antes tenían
     // `.catch` van como tolerantes (si fallan, valen null y no se muestran); las demás, si fallan, rompen la pantalla como antes.
     const pg = { p_gimnasio_id: g.id }, ps = { p_socio_id: s.socio_id };
-    const [qr0, qrPared0, invitados, campana, online, progreso, novedades0, referido, rutina, documentos, eventos, encuesta, grados, dni, salida0, avisoClave, misAvisos, ocupacion, ofertas, avisosDelDia, resumen, porHora] = await rpcLote(
+    const [qr0, qrPared0, invitados, campana, online, progreso, novedades0, referido, rutina, documentos, eventos, encuesta, grados, dni, salida0, avisoClave, misAvisos, ocupacion, ofertas, avisosDelDia, resumen, porHora, paraOpinar] = await rpcLote(
       lectura<{ codigo: string; vence_en: string } | null>("mi_qr", { ...pg, ...ps }, true),   // el QR solo si el gimnasio lo usa (si no, la base dice que no y no se muestra)
       lectura<boolean | null>("usa_qr_pared", pg, true),
       lectura<MisInvitados | null>("mis_invitados", { ...pg, ...ps }, true),
@@ -94,6 +95,8 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
       lectura<ResumenApp | null>("resumen_app_socio", ps, true),
       // Pase 2.0 · organización: "¿Hay mucha gente?" y la racha (con la llave; apagada, la base da error y vale null: no se muestra).
       lectura<OcupacionPorHora | null>("ocupacion_por_hora", { ...pg, ...ps }, true),
+      // Ítem 20: la clase de la que se le pregunta cómo estuvo (null con la llave apagada o si no hay).
+      lectura<ClaseParaOpinar | null>("clase_para_opinar", ps, true),
     );
     const qr = qr0 ?? null, qrPared = qrPared0 ?? false, novedades = novedades0 ?? [];
     // VD-48: "Me voy" solo si el gimnasio registra la salida (si la pregunta falla, no se muestra).
@@ -252,6 +255,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
           <span aria-hidden className="texto-tenue">›</span>
         </Link>
         {encuesta.pendiente && <Encuesta socioId={s.socio_id} />}
+        {paraOpinar && <OpinionClase socioId={s.socio_id} clase={paraOpinar} />}
         {grados.length > 0 && (
           <section className="space-y-2" data-grados-app={grados.length}>
             <p className="titulo text-2xl"><Icono nombre="pesa" /> Tu grado</p>

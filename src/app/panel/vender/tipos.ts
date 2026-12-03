@@ -50,7 +50,8 @@ export function precioUnitario(l: Linea, medio: Medio | null): number | null {
   return (medio && medio !== "cuenta_corriente" ? l.precios[medio] : null) ?? l.precios.lista;
 }
 
-export type Convenio = { nombre: string; tipo: "porcentaje" | "monto"; valor: number };
+/** Ítem 11: tipo "precio" = precio acordado con el socio (la cuota sale a ese valor); etiqueta = cómo se muestra (si no, "Convenio …"). */
+export type Convenio = { nombre: string; tipo: "porcentaje" | "monto" | "precio"; valor: number; etiqueta?: string };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 /** Lo que descuenta el convenio en una línea de cuota: la misma cuenta que vender() en la base. */
@@ -58,7 +59,7 @@ export function descuentoConvenio(l: Linea, medio: Medio | null, c: Convenio | n
   if (!c || l.tipo !== "cuota") return 0;
   const p = precioUnitario(l, medio);
   if (p == null) return 0;
-  const unidad = c.tipo === "porcentaje" ? r2((p * Number(c.valor)) / 100) : r2(Number(c.valor));
+  const unidad = c.tipo === "precio" ? Math.max(0, r2(p - Number(c.valor))) : c.tipo === "porcentaje" ? r2((p * Number(c.valor)) / 100) : r2(Number(c.valor));
   return Math.max(0, Math.min(r2(p * l.cantidad - (l.descuento ?? 0)), r2(unidad * l.cantidad)));
 }
 

@@ -42,6 +42,9 @@ try {
   await tv.waitForURL(/\/tv$/, { timeout: 60000 });
   const ahora = tv.locator(`[data-tv-ahora="${clase}"]`);
   chequear(await aparece(ahora, 60000) && (await tv.locator("[data-tv-wod]").innerText()).includes(`WOD e2e ${s}`), "la TV abre sin sesión: la clase de ahora y su WOD en grande", await tv.locator("main").innerText());
+  // Ítem 24 (llave pantalla_gimnasio, prendida en el demo): las clases de hoy con su cupo y cuántos entraron en la última hora.
+  chequear(await aparece(tv.locator("[data-tv-hoy]"), 30000) && await tv.locator("[data-tv-entradas-hora]").count() === 1,
+    "la TV suma Hoy: las clases del día con su cupo y los que entraron en la última hora", await tv.locator("main").innerText());
   const antes = Number(await tv.locator("[data-tv-anotados]").getAttribute("data-tv-anotados"));
   await db.query(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [gim, clase, socio.id]);
   chequear(await aparece(tv.locator("[data-tv-anotados] li", { hasText: esperado }), 40000), `se anota alguien y aparece solo en la TV: “${esperado}” (sin tocar nada, en menos de 40 s)`, `seguía con ${antes} anotados`);

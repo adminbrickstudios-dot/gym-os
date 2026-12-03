@@ -1,6 +1,6 @@
 # Débito automático con MercadoPago (N1)
 
-Estado: 🔌 base y aviso listos y probados con el simulador local; **apagado** (interruptor `debito_automatico`, N5). No cobra sin las credenciales
+Estado: 🔌 base y aviso listos y probados con el simulador local; **apagado para todos** (interruptor `debito_automatico`, N5; es la llave "cobro_automatico" del ítem 23 de la vuelta grande: no se creó otra). El diseño de adherir, la app y la mora: `docs/base/DISENO.md` § Ítem 23. No cobra sin las credenciales
 reales del gimnasio. Toca plata: antes de prenderlo en un gimnasio real lo mira Mateo (ver `PREGUNTAS.md`, P-N3).
 
 ## Cómo funciona

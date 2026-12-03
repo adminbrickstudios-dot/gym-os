@@ -3,10 +3,11 @@
 // acción (Cobrar en la hoja encima, WhatsApp con el mensaje listo, Aprobar, Escribir, Ver), y "Hecho hoy" al costado con quién y a qué hora.
 // Lo que sale de un hecho (cobrado, aprobado, avisado, tarea hecha) se tilda solo cuando ese hecho existe: acá solo se tildan a mano los
 // interesados ("ya les escribí"). "Avisar a los N" abre los wa.me de a uno, con el mensaje listo: nunca un envío automático.
-import { useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
+import { NombreSocio } from "@/components/panel/NombreSocio";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
@@ -22,10 +23,15 @@ export type FilaHoy = {
 };
 export type HechoHoy = { referencia: string; texto: string; en: string; quien: string | null; manual: boolean; puedo_deshacer: boolean };
 
-const FILTROS: [FilaHoy["tipo"] | "todo", string, string][] = [
-  ["todo", "Todo", "lista"], ["cobrar", "Cobrar", "plata"], ["vencen", "Vencen hoy", "reloj-arena"], ["transferencias", "Transferencias", "banco"],
-  ["interesados", "Interesados", "hoja"], ["tareas", "Tareas", "lista"],
+// Ítem 6 (2/12): dividido en lo que hay que HACER — Cobrar (deben), Avisar (vencen hoy), Aprobar (transferencias) y Contestar (interesados),
+// cada uno con su número aunque esté en cero; Tareas aparte, solo si hay. El valor de cada filtro sigue siendo el tipo de la fila.
+const FILTROS: [FilaHoy["tipo"] | "todo", string, string, boolean][] = [
+  ["todo", "Todo", "lista", true], ["cobrar", "Cobrar", "plata", true], ["vencen", "Avisar", "mensaje", true], ["transferencias", "Aprobar", "banco", true],
+  ["interesados", "Contestar", "hoja", true], ["tareas", "Tareas", "lista", false],
 ];
+/** Cuánto queda el "Deshacer" antes de que la acción llegue a la base. */
+const PLAZO_DESHACER = 5000;
+type Pendiente = { clave: string; texto: string; fn: () => Promise<{ error?: string }>; timer: ReturnType<typeof setTimeout> };
 const POR_GRUPO = 10;
 const NOMBRE: Record<FilaHoy["tipo"], string> = { cobrar: "para cobrar", vencen: "que vencen hoy", transferencias: "transferencias", interesados: "interesados", tareas: "tareas" };
 const ICONO: Record<FilaHoy["tipo"], string> = { cobrar: "plata", vencen: "reloj-arena", transferencias: "banco", interesados: "hoja", tareas: "lista" };
@@ -39,13 +45,65 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
   // 29/11: en el celular, de a POR_GRUPO por tipo (Cobrar, Vencen hoy…) con "Ver más": la lista entera medía 13.000 px. En la compu, todo.
   const [abiertos, setAbiertos] = useState<Set<FilaHoy["tipo"]>>(new Set());
   const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
-  const cuenta = (t: FilaHoy["tipo"] | "todo") => (t === "todo" ? filas.length : filas.filter((f) => f.tipo === t).length);
-  const vistas = filtro === "todo" ? filas : filas.filter((f) => f.tipo === filtro);
+  // Ítem 6 (2/12): lo hecho se va al instante (animación corta) y queda PLAZO_DESHACER para deshacerlo; recién entonces va a la base.
+  // Si la base dice que no, la fila vuelve con el error. Al salir de la pantalla, lo pendiente se manda en el momento (no se pierde).
+  const [saliendo, setSaliendo] = useState<Set<string>>(new Set());
+  const [idas, setIdas] = useState<Set<string>>(new Set());
+  const [aviso, setAviso] = useState<{ clave: string; texto: string; firme?: boolean } | null>(null);
+  const pendientes = useRef(new Map<string, Pendiente>());
+  const sacar = (set: Set<string>, clave: string) => { const n = new Set(set); n.delete(clave); return n; };
+  const mandar = useCallback(async (p: Pendiente) => {
+    pendientes.current.delete(p.clave);
+    setAviso((a) => (a?.clave === p.clave ? null : a));
+    const r = await p.fn().catch((e: Error) => ({ error: e.message }));
+    if (r.error) { setMsj(r.error); setIdas((s) => sacar(s, p.clave)); setSaliendo((s) => sacar(s, p.clave)); }
+    else empezar(() => router.refresh());
+  }, [router]);
+  useEffect(() => {
+    const todo = () => { for (const p of [...pendientes.current.values()]) { clearTimeout(p.timer); void mandar(p); } };
+    window.addEventListener("pagehide", todo);
+    return () => { window.removeEventListener("pagehide", todo); todo(); };
+  }, [mandar]);
+  // Aprobar mueve plata: nunca optimista. Se manda en el momento, la fila dice "Aprobando…" y se va recién con el sí de la base (sin deshacer:
+  // una aprobación se anula desde Caja, como siempre).
+  const [aprobando, setAprobando] = useState<string | null>(null);
+  const aprobarYa = async (f: FilaHoy) => {
+    setMsj(null); setAprobando(f.clave);
+    const r = await aprobar(f.pagoId!).catch((e: Error) => ({ error: e.message }));
+    setAprobando(null);
+    if (r.error) { setMsj(r.error); return; }
+    setSaliendo((s) => new Set(s).add(f.clave));
+    setTimeout(() => setIdas((s) => new Set(s).add(f.clave)), 220);
+    setAviso({ clave: f.clave, texto: `Aprobada: ${f.titulo.replace(/ mandó comprobante$/, "")}`, firme: true });
+    navigator.vibrate?.(15);
+    empezar(() => router.refresh());
+  };
+  useEffect(() => { if (!aviso?.firme) return; const t = setTimeout(() => setAviso(null), 4000); return () => clearTimeout(t); }, [aviso]);
+  const resolver = (f: FilaHoy, texto: string, fn: () => Promise<{ error?: string }>) => {
+    setMsj(null);
+    setSaliendo((s) => new Set(s).add(f.clave));
+    setTimeout(() => { if (pendientes.current.has(f.clave)) setIdas((s) => new Set(s).add(f.clave)); }, 220);
+    const p: Pendiente = { clave: f.clave, texto, fn, timer: setTimeout(() => void mandar(p), PLAZO_DESHACER) };
+    pendientes.current.set(f.clave, p);
+    setAviso({ clave: f.clave, texto });
+    navigator.vibrate?.(15);
+  };
+  const deshacer = () => {
+    const p = aviso && pendientes.current.get(aviso.clave);
+    if (!p) return;
+    clearTimeout(p.timer);
+    pendientes.current.delete(p.clave);
+    setIdas((s) => sacar(s, p.clave)); setSaliendo((s) => sacar(s, p.clave));
+    setAviso(null);
+  };
+  const visibles = filas.filter((f) => !idas.has(f.clave));
+  const cuenta = (t: FilaHoy["tipo"] | "todo") => (t === "todo" ? visibles.length : visibles.filter((f) => f.tipo === t).length);
+  const vistas = filtro === "todo" ? visibles : visibles.filter((f) => f.tipo === filtro);
   const indice = new Map<string, number>();
   const enGrupo: Partial<Record<FilaHoy["tipo"], number>> = {};
   for (const f of vistas) { const n = enGrupo[f.tipo] ?? 0; indice.set(f.clave, n); enGrupo[f.tipo] = n + 1; }
   const escondidas = (Object.entries(enGrupo) as [FilaHoy["tipo"], number][]).filter(([t, n]) => n > POR_GRUPO && !abiertos.has(t));
-  const resueltas = hechos.length;
+  const resueltas = hechos.length + idas.size;
   const entraron = useMemo(() => hechos.filter((h) => h.referencia.startsWith("pago:")).length, [hechos]);
   // "Avisar a los N": los que vencen hoy con teléfono, de a uno.
   const aAvisar = filas.filter((f) => f.tipo === "vencen" && linkWhatsappSocio(f.telefono, f.mensaje));
@@ -55,7 +113,7 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
     if (!link) return;
     window.open(link, "_blank", "noopener,noreferrer");
     // El aviso queda como hecho (y se tilda solo) recién cuando la persona lo abrió: lo registra la base.
-    if (f.socioId && f.avisoReferencia) hacer(() => marcarAvisado(f.socioId!, f.avisoClave ?? "por_vencer", f.avisoReferencia!));
+    if (f.socioId && f.avisoReferencia) resolver(f, `Avisado: ${f.titulo.replace(/ vence hoy$/, "")}`, () => marcarAvisado(f.socioId!, f.avisoClave ?? "por_vencer", f.avisoReferencia!));
   };
   const deshacible = hechos.find((h) => h.puedo_deshacer);
 
@@ -75,9 +133,9 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
 
       {/* 29/11: en el celular, una sola línea que se corre de costado (eran tres renglones antes de la lista). */}
       <nav className="pestanas" aria-label="Filtrar" data-filtros-hoy>
-        {FILTROS.filter(([t]) => t === "todo" || cuenta(t) > 0).map(([t, nombre, icono]) => (
+        {FILTROS.filter(([t, , , siempre]) => siempre || cuenta(t) > 0).map(([t, nombre, icono]) => (
           <button key={t} type="button" className="pestana" aria-pressed={filtro === t} aria-current={filtro === t ? "page" : undefined} onClick={() => setFiltro(t)} data-filtro-hoy={t}>
-            <Icono nombre={icono} /> {nombre} <span className="texto-suave">{cuenta(t)}</span>
+            <Icono nombre={icono} /> {nombre} <span className="numero" data-cuenta-hoy>{cuenta(t)}</span>
           </button>
         ))}
       </nav>
@@ -100,23 +158,23 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
               {vistas.map((f) => {
                 const wa = linkWhatsappSocio(f.telefono, f.mensaje);
                 return (
-                  <li key={f.clave} className={`tarjeta fila flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]${(indice.get(f.clave) ?? 0) >= POR_GRUPO && !abiertos.has(f.tipo) ? " max-lg:hidden" : ""}`} data-fila-hoy={f.tipo}>
+                  <li key={f.clave} className={`tarjeta fila${saliendo.has(f.clave) ? " fila-se-va" : ""} flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]${(indice.get(f.clave) ?? 0) >= POR_GRUPO && !abiertos.has(f.tipo) ? " max-lg:hidden" : ""}`} data-fila-hoy={f.tipo}>
                     {f.manual
-                      ? <input type="checkbox" className="size-6 flex-none" aria-label={`Hecho: ${f.titulo}`} disabled={ocupado} onChange={() => hacer(() => tildarHecho(f.clave, `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`))} data-tildar />
+                      ? <input type="checkbox" className="size-6 flex-none" aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar />
                       : <span className="size-6 flex-none" aria-hidden />}
                     <span className="text-2xl" aria-hidden><Icono nombre={ICONO[f.tipo]} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block font-semibold text-lg">{f.titulo}</span>
+                      <span className="block font-semibold text-lg">{f.socioId ? <NombreSocio id={f.socioId} className="font-semibold text-lg hover:underline">{f.titulo}</NombreSocio> : f.titulo}</span>
                       {f.linea && <span className={`block text-sm ${f.coincide === false ? "font-semibold" : "texto-suave"}`} style={f.coincide === false ? { color: "var(--atencion)" } : undefined} data-coincide={f.coincide === undefined ? undefined : f.coincide ? "si" : "no"}>{f.linea}</span>}
                     </span>
                     {f.monto > 0 && <span className="numero text-xl">{formatearPesos(f.monto)}</span>}
                     {(f.tipo === "cobrar" || f.tipo === "vencen") && f.socioId && f.cobrar && <BotonCobrar socioId={f.socioId} origen="otro" cuota className="boton boton-principal">Cobrar</BotonCobrar>}
                     {(f.tipo === "cobrar" || f.tipo === "vencen") && wa && <button type="button" className="boton" onClick={() => avisar(f)} data-whatsapp-hoy>WhatsApp</button>}
                     {f.tipo === "transferencias" && f.pagoId && (f.coincide
-                      ? <button type="button" className="boton boton-principal" disabled={ocupado} onClick={() => hacer(() => aprobar(f.pagoId!))} data-aprobar-hoy>Aprobar</button>
+                      ? <button type="button" className="boton boton-principal" disabled={aprobando === f.clave} onClick={() => void aprobarYa(f)} data-aprobar-hoy>{aprobando === f.clave ? "Aprobando…" : "Aprobar"}</button>
                       : <Link href="/panel/bloque/hoy?pestana=transferencias" className="boton" data-revisar-hoy>Revisar</Link>)}
-                    {f.tipo === "interesados" && wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="boton boton-principal">Escribir</a>}
-                    {f.tipo === "tareas" && f.tareaId && <button type="button" className="boton" disabled={ocupado} onClick={() => hacer(() => marcarTarea(f.tareaId!, true))} data-tarea-hecha>Hecha</button>}
+                    {f.tipo === "interesados" && wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="boton boton-principal">Contestar</a>}
+                    {f.tipo === "tareas" && f.tareaId && <button type="button" className="boton" onClick={() => resolver(f, `Hecha: ${f.titulo}`, () => marcarTarea(f.tareaId!, true))} data-tarea-hecha>Hecha</button>}
                   </li>
                 );
               })}
@@ -150,10 +208,16 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
           </section>
           <section className="tarjeta p-4" aria-labelledby="como-se-arma">
             <h2 id="como-se-arma" className="titulo text-xl">Cómo se arma</h2>
-            <p className="texto-suave">Junta lo que estaba en Avisos de hoy, Vencen y cobrar, Transferencias, Interesados y tus tareas. Primero lo que deja plata. Cada uno ve lo de su rol.</p>
+            <p className="texto-suave">Cobrar es lo que se debe; Avisar, lo que vence hoy; Aprobar, las transferencias; Contestar, los interesados. Primero lo que deja plata. Lo que resolvés se va y tenés unos segundos para deshacerlo.</p>
           </section>
         </aside>
       </div>
+      {aviso && (
+        <div role="status" className="hoja fixed inset-x-3 bottom-20 lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-40 tarjeta p-3 flex items-center gap-3 shadow-lg" data-deshacer-hoy>
+          <Icono nombre="ok" /><span className="flex-1 min-w-0 truncate">{aviso.texto}</span>
+          {aviso.firme ? <button type="button" className="boton" onClick={() => setAviso(null)}>Listo</button> : <button type="button" className="boton" onClick={deshacer} data-deshacer-boton><Icono nombre="deshacer" /> Deshacer</button>}
+        </div>
+      )}
     </div>
   );
 }

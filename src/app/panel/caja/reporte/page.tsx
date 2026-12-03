@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
+import { PestanasCaja } from "../PestanasCaja";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { Vacio } from "@/components/ui/Vacio";
 import { MEDIO, linkCompartir, textoCierre, textoDia, veredictoCaja } from "@/lib/caja";
@@ -104,6 +105,7 @@ export default async function Reporte({ searchParams }: { searchParams: Promise<
     return (
       <>
         <Encabezado icono="lista" titulo="Cierre del día" volver={{ href: "/panel/caja", texto: "Caja" }} volverAlOrigen bajada={`${sede.nombre} · ${fechaLarga}`} />
+        <PestanasCaja activa="reporte" sede={sp.sede} ve />
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja/reporte" />}
         <nav className="flex flex-wrap gap-2" aria-label="Cambiar de día">
           <Link className="boton boton-chico" href={`/panel/caja/reporte?dia=${ayer}${sedeQ}`}>← Día anterior</Link>

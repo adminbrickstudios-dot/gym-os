@@ -1,7 +1,7 @@
 // VD-9 · Tipos de la caja por turno (lo que devuelven las funciones de la base).
 export type EstadoTurno = "abierto" | "sin_contar" | "sin_contar_dejada" | "contada_despues" | "cerrado";
 
-export type ConfigCaja = { modo: "por_turno" | "una_por_dia"; pedir_billetes: boolean; fondo_fijo: number; hora_corte: string; horas_max: number };
+export type ConfigCaja = { modo: "por_turno" | "una_por_dia"; pedir_billetes: boolean; fondo_fijo: number; hora_corte: string; horas_max: number; abrir_sola?: boolean };
 
 export type Billetes = Record<string, number>;
 

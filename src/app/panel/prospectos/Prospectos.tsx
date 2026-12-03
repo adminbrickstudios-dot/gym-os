@@ -33,10 +33,10 @@ export function Prospectos({ lista, zona, puedeAltas, pagina = null }: { lista: 
 
   return (
     <div className="space-y-5" data-prospectos={lista.length}>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Estado">
+      <div className="pestanas" role="tablist" aria-label="Estado">
         {ESTADOS.map(([e, t]) => (
           <button key={e} type="button" role="tab" aria-selected={filtro === e} data-filtro={e} className="pestana" onClick={() => setFiltro(e)}>
-            {t} <span className="texto-tenue">{cuenta(e)}</span>
+            {t} <span className="numero">{cuenta(e)}</span>
           </button>
         ))}
       </div>
