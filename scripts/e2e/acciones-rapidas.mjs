@@ -25,12 +25,20 @@ try {
       const listo = await p.waitForFunction(() => document.documentElement.dataset.panelSocioMontado === "si" && document.documentElement.dataset.abreEnLateral === "si", null, { timeout: 30000 }).then(() => true, () => false);
       if (!listo) { falla(`${quien} ${ruta}: la llave organizacion está apagada en este gimnasio (correr con organizacion=si)`); continue; }
       const antes = p.url();
+      // Diagnóstico: si el toque llegó prevenido (lo intercepta AbrirEnLateral) y quién navegó después (pushState / replaceState con su pila).
+      await p.evaluate(() => {
+        const w = window; w.__diag = [];
+        w.addEventListener("click", (e) => w.__diag.push(`click prevenido=${e.defaultPrevented} destino=${e.target?.closest?.("a")?.getAttribute("href")}`));
+        for (const k of ["pushState", "replaceState"]) { const o = history[k]; history[k] = function (...a) { w.__diag.push(`${k} ${a[2]} ${new Error().stack.split("
+").slice(2, 6).join(" < ")}`); return o.apply(this, a); }; }
+      });
       const t0 = Date.now();
       await link.click();
       await p.locator("[data-acciones-rapidas]").waitFor({ timeout: 15000 }).catch(() => {});
       const abre = Date.now() - t0;
       chequear(await p.locator("[data-acciones-rapidas]").count() === 1, `${quien} ${ruta}: el nombre abre las acciones rápidas (${abre} ms)`, `${quien} ${ruta}: el nombre no abrió las acciones rápidas`);
-      chequear(p.url() === antes, `${quien}: sin salir de la lista`, `${quien}: se fue a ${p.url()}`);
+      const diag = await p.evaluate(() => (window.__diag ?? ["(documento nuevo: navegación completa)"]).join(" || ")).catch(() => "(sin diagnóstico)");
+      chequear(p.url() === antes, `${quien}: sin salir de la lista`, `${quien}: se fue a ${p.url()} · ${diag.slice(0, 1500)}`);
       const hay = await p.locator("[data-acciones-rapidas] [data-rapida]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-rapida")));
       chequear(["entrada", "ficha"].every((x) => hay.includes(x)), `${quien}: acciones ${hay.join(", ")}`, `${quien}: faltan acciones (${hay.join(", ")})`);
       const wa = p.locator('[data-rapida="whatsapp"]');
