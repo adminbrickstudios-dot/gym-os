@@ -16,10 +16,10 @@ try {
       await p.goto(`${G}${ruta}`);
       await p.locator("main h1").first().waitFor({ timeout: 30000 });
       // El primer link a una ficha (/panel/socios/<id>, sin sub-pantalla: no "Nuevo socio" ni "Importar").
-      const hrefs = await p.locator('main a[href^="/panel/socios/"]').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+      const hrefs = await p.locator('main a[href^="/panel/socios/"]:not([data-ficha-completa])').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
       const ficha = hrefs.find((h) => /^\/panel\/socios\/[0-9a-f-]{36}$/.test(h ?? ""));
       if (!ficha) { ok(`${quien} ${ruta}: sin socios en la lista (nada que tocar)`); continue; }
-      const link = p.locator(`main a[href="${ficha}"]:visible`).first();
+      const link = p.locator(`main a[href="${ficha}"]:not([data-ficha-completa]):visible`).first();
       // El panel lateral se baja aparte: hasta que se monta, tocar el nombre va a la ficha (como antes). Se espera la condición, sin sleep.
       await p.waitForFunction(() => document.documentElement.dataset.panelSocioMontado === "si", null, { timeout: 30000 }).catch(() => {});
       const antes = p.url();
