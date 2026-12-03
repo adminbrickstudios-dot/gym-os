@@ -55,11 +55,12 @@ try {
   // Deja la llave como estaba (apagada en el demo: las demás pruebas abren la caja a mano).
   try { if (d && antes === false) { await d.goto(`${G}/panel/configuracion?pestana=cobros`); await d.locator("[data-config-caja]").waitFor({ timeout: 30000 }); if (await llave().isChecked()) await llave().click({ force: true }); } } catch { /* nada */ }
   await b.close();
-  // Lo que esta prueba abrió sola se cierra sin contar (queda para revisar, como en la vida real): las demás pruebas abren a mano.
+  // Lo que esta prueba abrió sola se cierra contado y cuadrado: no queda en "Para revisar" (vd-9 cuenta los suyos ahí). Las demás abren a mano.
   const db = new pg.Client({ connectionString: execSync("scripts/db/local.sh url").toString().trim() });
   await db.connect();
-  await db.query(`update public.turnos_caja t set cerrado_en = now(), sin_contar = true, sin_contar_en = now(),
-                    monto_esperado = (privado.resumen_turno(t.id) ->> 'esperado')::numeric
+  await db.query(`update public.turnos_caja t set cerrado_en = now(),
+                    monto_esperado = (privado.resumen_turno(t.id) ->> 'esperado')::numeric,
+                    monto_contado = (privado.resumen_turno(t.id) ->> 'esperado')::numeric
                   where t.abierto_solo and t.cerrado_en is null and t.abierto_en > now() - interval '1 hour'
                     and t.gimnasio_id = (select id from public.gimnasios where slug = 'demo')`);
   await db.end();
