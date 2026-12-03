@@ -664,3 +664,10 @@ en el gimnasio* junto a las de siempre (10, 50, 100 visitas, 4 semanas…), rach
 felicitar: 🎂 Luz C. · cumple años") y **ranking del mes** opcional (llave `ranking_constancia`, apagada en todos; nombre e inicial).
 Todo calculado de los ingresos. **Celular:** "Mi año" con la meta y el ranking debajo de las insignias. **Compu:** la tarjeta de logros
 arriba de "Más de Entrada".
+
+### Ítem 19 · Lo que el profe ve antes de la clase
+
+**Qué:** en la lista de la clase, debajo de cada nombre, chips calculados por la base (`antes_de_clase`): 👋 Primera vez, 🎂 Cumple hoy,
+🏆 Llega a 10/50/100 visitas, ↩️ Vuelve después de N días (30 o más), y la última nota del equipo entre comillas. **Nunca salud:** la base
+no guarda nada de salud y la nota no se muestra si el detector de salud (`detectarSalud`) la marca. El profe ve solo sus clases.
+**Celular:** los chips bajo el nombre, chicos, sin agrandar la fila. **Compu:** igual.

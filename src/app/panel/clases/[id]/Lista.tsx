@@ -15,8 +15,23 @@ type Fila = { socio_id: string; nombre: string; estado: string; posicion: number
 const ESTADO: Record<string, string> = { confirmada: "Reservó", espera: "En espera", sin_reserva: "Vino sin reservar" };
 
 export type FaltaClase = { socio_id: string; perdonada: boolean; motivo: string | null };
+/** Ítem 19: lo calcula la base (antes_de_clase). La nota no se muestra si parece de salud. */
+export type AntesDeClase = { socio_id: string; primera_vez: boolean; cumple: boolean; hito: number | null; vuelve_dias: number | null; nota: string | null };
 
-export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, buscaSocios, faltas = [], fotos = {} }: { claseId: string; filas: Fila[]; reserva: boolean; puedeCancelar: boolean; cancelada: boolean; buscaSocios: boolean; faltas?: FaltaClase[]; fotos?: Record<string, string> }) {
+function Antes({ a }: { a?: AntesDeClase }) {
+  if (!a) return null;
+  const chips = [a.primera_vez && "👋 Primera vez", a.cumple && "🎂 Cumple hoy", a.hito && `🏆 Llega a ${a.hito} visitas`, a.vuelve_dias && `↩️ Vuelve después de ${a.vuelve_dias} días`].filter(Boolean) as string[];
+  const nota = a.nota && !detectarSalud(a.nota) ? a.nota : null;
+  if (!chips.length && !nota) return null;
+  return (
+    <span className="flex flex-wrap gap-1 mt-1" data-antes-de-clase>
+      {chips.map((c) => <span key={c} className="pildora !text-xs">{c}</span>)}
+      {nota && <span className="block w-full text-sm texto-suave italic" data-nota-equipo>“{nota}”</span>}
+    </span>
+  );
+}
+
+export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, buscaSocios, faltas = [], fotos = {}, antes = {} }: { antes?: Record<string, AntesDeClase>; claseId: string; filas: Fila[]; reserva: boolean; puedeCancelar: boolean; cancelada: boolean; buscaSocios: boolean; faltas?: FaltaClase[]; fotos?: Record<string, string> }) {
   const [error, setError] = useState<string | null>(null);
   // VD-46Q: perdonar una falta desde la lista (solo llega `faltas` al dueño y al encargado, con la clase ya terminada).
   const [perdonando, setPerdonando] = useState<string | null>(null);
@@ -60,6 +75,7 @@ export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, busca
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate"><NombreSocio id={f.socio_id} className="font-semibold text-lg hover:underline">{f.nombre}</NombreSocio></span>
+                <Antes a={antes[f.socio_id]} />
                 {f.telefono && <a href={`https://wa.me/${f.telefono.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="block text-sm texto-suave underline" data-telefono-lista><Icono nombre="mensaje" /> {formatearCelular(f.telefono)}</a>}
                 <span className="block texto-suave text-sm">{f.estado === "espera" && f.posicion ? `${f.posicion}° en espera` : ESTADO[f.estado] ?? f.estado}</span>
               </span>

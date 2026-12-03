@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { VolverAlOrigen } from "@/components/panel/VolverAlOrigen";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirSeccion, rpc } from "@/lib/panel/servidor";
-import { Lista, type FaltaClase } from "./Lista";
+import { Lista, type AntesDeClase, type FaltaClase } from "./Lista";
 import { Wod } from "./Wod";
 import { Avisar } from "./Avisar";
 import { ReemplazarProfe, type Reemplazo } from "./ReemplazarProfe";
@@ -19,7 +19,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
   return intentar(async () => {
     const panel = await contextoPanel();
     exigirSeccion(panel, "clases");
-    const [filas, clase, avisos, lugares, fotosLista] = await Promise.all([
+    const [filas, clase, avisos, lugares, fotosLista, antes] = await Promise.all([
       rpc<Fila[]>("lista_clase", { p_clase_id: id }),
       rpc<Clase>("clase_detalle", { p_clase_id: id }),
       rpc<{ texto: string; por: string; creado_en: string; personas: number }[]>("avisos_clase", { p_clase_id: id }),
@@ -27,6 +27,8 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
       rpc<MapaLugares<OcupadoEquipo> | null>("lugares_clase", { p_clase_id: id }),
       // FA-11: la foto de cada anotado.
       rpc<{ socio_id: string; version: string }[]>("fotos_de_clase", { p_clase_id: id }).catch(() => []),
+      // Ítem 19: lo que el profe tiene que saber de cada anotado (primera vez, cumple, hito, vuelve, nota). Si falla, la lista sigue igual.
+      rpc<AntesDeClase[]>("antes_de_clase", { p_clase_id: id }).catch(() => [] as AntesDeClase[]),
     ]);
     const fotos = Object.fromEntries(fotosLista.map((f) => [f.socio_id, f.version]));
     const zona = panel.gimnasio.zona_horaria;
@@ -57,7 +59,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
           puedeReemplazar={gestiona && new Date(clase.fin).getTime() > new Date().getTime()} />}
         {!clase.cancelada && <Wod claseId={id} inicial={clase.wod} por={clase.wod_por} puedeEditar={panel.yo.rol !== "recepcion"} />}
         <Lista claseId={id} filas={filas} reserva={panel.modo_clases === "reserva"} cancelada={clase.cancelada}
-          puedeCancelar buscaSocios={panel.yo.rol !== "profe"} faltas={faltas} fotos={fotos} />
+          puedeCancelar buscaSocios={panel.yo.rol !== "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
         {!clase.cancelada && panel.modo_clases === "reserva" && <Lugares claseId={id} mapa={lugares} puedeNumerar={["dueno", "encargado"].includes(panel.yo.rol)} />}
         <Avisar claseId={id} anotados={filas.length} previos={avisos} zona={zona} />
       </>
