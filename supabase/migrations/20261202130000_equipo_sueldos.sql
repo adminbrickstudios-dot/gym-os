@@ -9,7 +9,7 @@
 do $g$
 begin
   if to_regprocedure('privado.liquidacion_calculo(uuid, date, uuid)') is null then raise exception 'Guarda: falta la liquidación (VD-52)'; end if;
-  if to_regprocedure('privado.fichaje_mes(uuid, uuid, date)') is null then raise exception 'Guarda: falta el fichaje'; end if;
+  if to_regprocedure('privado.fichaje_mes(uuid, uuid, date, timestamptz)') is null then raise exception 'Guarda: falta el fichaje'; end if;
   if to_regclass('public.pagos_profe') is null or to_regclass('public.reglas_pago_profe') is null then raise exception 'Guarda: faltan las tablas de la liquidación'; end if;
 end $g$;
 

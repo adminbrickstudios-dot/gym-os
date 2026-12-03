@@ -20,6 +20,8 @@ try {
       const ficha = hrefs.find((h) => /^\/panel\/socios\/[0-9a-f-]{36}$/.test(h ?? ""));
       if (!ficha) { ok(`${quien} ${ruta}: sin socios en la lista (nada que tocar)`); continue; }
       const link = p.locator(`main a[href="${ficha}"]:visible`).first();
+      // El panel lateral se baja aparte: hasta que se monta, tocar el nombre va a la ficha (como antes). Se espera la condición, sin sleep.
+      await p.waitForFunction(() => document.documentElement.dataset.panelSocioMontado === "si", null, { timeout: 30000 }).catch(() => {});
       const antes = p.url();
       const t0 = Date.now();
       await link.click();
