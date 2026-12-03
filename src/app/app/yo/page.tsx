@@ -79,6 +79,7 @@ export default async function Yo({ searchParams }: { searchParams: Promise<{ soc
         <ul className="space-y-2" aria-label="Mi cuenta">
           {compra?.habilitado && compra.planes.length > 0 && fila(`/app/plan${q}`, "repetir", "Cambiar de plan o comprar un pase", "Con lo que te queda a favor", "plan")}
           {fila(`/app/info${q}`, "info", "Info del gimnasio", "Horarios, reglamento, contacto y cómo llegar", "info")}
+          {fila(`/app/yo/avisos${q}`, "campana", "Mis avisos", "Elegí qué te avisamos: clases, vencimiento y novedades", "avisos")}
           {locker?.prendido && locker.lockers.length > 0 && fila(`/app/locker${q}`, "candado", "Mi locker", "Cuál es y hasta cuándo es tuyo", "locker")}
           {pt?.prendido && (pt.ofrece || (pt.packs?.length ?? 0) > 0 || (pt.sesiones?.length ?? 0) > 0) && fila(`/app/pt${q}`, "pesa", "Mi personal trainer", "Tus sesiones y los horarios para reservar", "pt")}
           {fila(`/app/historial${q}`, "recibo", "Mis pagos y cuándo vine", "Pagos, recibos y asistencia", "historial")}

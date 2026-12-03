@@ -679,3 +679,11 @@ terminó en las últimas 24 h: "¿Cómo estuvo Funcional?" con cinco botones gra
 garantiza con un único por socio y clase). Con 5, "Dejanos una reseña en Google" con el link que el dueño ya carga en Mensajes. De 1 a 3,
 en el Inicio del panel, dentro de "Para hacer hoy": "No quedaron contentos con la clase", con WhatsApp (wa.me) y "Ya hablé". Nada se envía
 solo. **Celular:** los cinco botones en una fila. **Compu:** igual, dentro de la tarjeta de Para hacer hoy.
+
+### Ítem 21 · Avisos que controla el socio
+
+**Qué:** en la app, Yo → "Mis avisos": tres llaves (Clases, Vencimiento, Novedades del gimnasio), prendidas por defecto. Lo que apaga no le
+llega, y lo hace cumplir la base: *clases* sale de los tipos de push de todos sus dispositivos (y no se puede volver a elegir mientras esté
+apagado) y la bandeja del equipo no sugiere escribirle por una clase cancelada; *vencimiento*, la bandeja no sugiere "por vencer" ni
+"vencido" (cobrarle en persona sigue igual, como con "No escribirle"); *novedades*, la app no se las muestra. Nada se envía solo.
+Pantalla aparte para no sumar viajes a Yo. **Celular:** filas grandes con interruptor. **Compu:** igual, en la columna de la app.
