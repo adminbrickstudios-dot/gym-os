@@ -562,3 +562,20 @@ WhatsApp. El color del gimnasio solo en los botones.
   dice cuál. Sin JS (`<details>`).
 - **Ficha**: las acciones (Entrada, Cobrar, Vender, WhatsApp, Editar, Cambiar plan, Dar de baja) suben junto al nombre, antes del resultado.
 - **Interesados**: los estados en una fila con su número, como Socios. Sin rediseño (viene aparte).
+
+### Ítem 9 · Caja que se abre y se cierra sola
+- **El saldo con que se abre** (arregla el error de plata del 0c): el del último turno cerrado, aunque se haya cerrado solo sin contar (lo
+  que el sistema dice que quedó), marcado "sin contar". El fondo fijo, si el gimnasio lo tiene, sigue mandando. Lo calcula la base
+  (`privado.fondo_sugerido`); la pantalla solo lo muestra.
+- **Se abre sola** (`configuracion_caja.abrir_sola`, Configuración → Caja, del dueño; **apagado** de entrada en todos los gimnasios): con el
+  primer cobro en efectivo del día (la hoja Cobrar dice "Al cobrar se abre la Caja X con $Y") y cuando entra la recepción (una vez por día y
+  por dispositivo, sin frenar la pantalla, con un aviso y "Corregir"). Siempre en la base (`abrir_caja_sola`, con candado: dos aperturas a
+  la vez = una caja). El saldo se corrige mientras el turno está abierto (`corregir_fondo`, quien la abrió o el dueño/encargado).
+- **Se cierra sola** a la hora de cierre (dato editable: la "hora de corte" de siempre, ahora "Hora de cierre") y queda **para revisar**.
+  Ya era así, sin cron (D20).
+- **Pantalla**: pestañas **Hoy · Turnos anteriores · Cierre del día · Registro** (antes, dos botones arriba). En Hoy, arriba, el turno (quién,
+  desde cuándo, efectivo, otros medios, cuánto tiene que haber, Cerrar y contar); abajo, **Para revisar** plegado con su número (se abre solo
+  si no hay ningún turno abierto). La recepción ve solo Hoy (arqueo ciego).
+- **Registro**: cada cobro, ingreso, retiro, apertura y cierre con quién, qué, cuánto, cuándo, en qué caja y de qué socio (el nombre abre las
+  acciones rápidas). Filtros por días, qué y quién, en la dirección (sin JS). Dueño y encargado. Hasta 3 meses por vez.
+- **Compu**: la lista del registro en filas anchas. **Celular**: cada movimiento en dos renglones; los filtros uno debajo del otro.

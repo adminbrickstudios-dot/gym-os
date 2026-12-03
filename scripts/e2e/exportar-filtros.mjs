@@ -16,7 +16,9 @@ const GIM = `(select id from public.gimnasios where slug = 'demo')`;
 
 /** Baja el archivo del botón “Exportar” de la pantalla de Socios y devuelve {lineas (sin el encabezado), nombre, texto}. */
 async function bajar(p) {
-  const boton = p.locator("main a[data-exportar]:visible");
+  // Ítem 8: Exportar vive en el menú “⋯”.
+  if (await p.locator("[data-mas]:not([open]) summary").count()) await p.locator("[data-mas] summary").click();
+  const boton = p.locator("main a[data-exportar]");
   const [descarga] = await Promise.all([p.waitForEvent("download", { timeout: 60000 }), boton.click()]);
   const texto = readFileSync(await descarga.path(), "utf8");
   const lineas = texto.trim().split(/\r\n/);
@@ -33,7 +35,7 @@ try {
   const total = await uno(`select count(*) n from public.socios where gimnasio_id = ${GIM}`);
   await p.goto(`${G}/panel/socios`);
   await p.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 60000 });
-  chequear((await p.locator("main a[data-exportar]:visible").innerText()).trim() === "Exportar", "sin filtro el botón dice “Exportar”", `dice: ${await p.locator("main a[data-exportar]:visible").innerText()}`);
+  chequear((await p.locator("main a[data-exportar]").innerText()).trim() === "Exportar", "sin filtro el botón dice “Exportar”", `dice: ${await p.locator("main a[data-exportar]").innerText()}`);
   let r = await bajar(p);
   chequear(r.encabezado.startsWith("Número;Nombre;Apellido;DNI;Celular"), "el archivo trae el encabezado de siempre", `encabezado: ${r.encabezado}`);
   chequear(total > 100 && r.lineas.length === total, `sin filtro: ${r.lineas.length} filas = todos los socios (${total}), sin el tope de 100`, `el archivo tiene ${r.lineas.length} filas y hay ${total} socios`);
@@ -43,7 +45,7 @@ try {
   const pildora = p.locator('[data-filtro-estados] [data-estado="vencidos"]');
   chequear(await aparece(pildora, 60000), "la píldora “Vencidos” está", "no hay píldora de vencidos en el demo");
   const vencidos = await cuenta(pildora);
-  chequear((await p.locator("main a[data-exportar]:visible").innerText()).includes("filtrado"), "con un filtro el botón dice “Exportar lo filtrado”", `dice: ${await p.locator("main a[data-exportar]:visible").innerText()}`);
+  chequear((await p.locator("main a[data-exportar]").innerText()).includes("filtrado"), "con un filtro el botón dice “Exportar lo filtrado”", `dice: ${await p.locator("main a[data-exportar]").innerText()}`);
   r = await bajar(p);
   chequear(vencidos > 0 && r.lineas.length === vencidos, `vencidos: ${r.lineas.length} filas = la píldora (${vencidos})`, `vencidos: el archivo tiene ${r.lineas.length} y la píldora dice ${vencidos}`);
   chequear(r.lineas.every((l) => !/;Al día;/i.test(l)), "ninguna fila de vencidos dice “Al día”", "hay filas “Al día” en el archivo de vencidos");
@@ -76,7 +78,7 @@ try {
     // Plan y estado juntos: un subconjunto del plan.
     await p.goto(`${G}/panel/socios?plan=${planId}&estado=al_dia`);
     await p.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 60000 }).catch(() => {});
-    if (await p.locator("main a[data-exportar]:visible").count()) {
+    if (await p.locator("main a[data-exportar]").count()) {
       const j = await bajar(p);
       chequear(j.lineas.length > 0 && j.lineas.length <= enPlan, `plan y estado juntos: ${j.lineas.length} filas (de las ${enPlan} del plan)`, `plan y estado: ${j.lineas.length} filas contra ${enPlan} del plan`);
     }

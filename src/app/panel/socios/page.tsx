@@ -134,10 +134,10 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
               <nav className="pestanas flex-1 min-w-0" aria-label="Filtrar por estado" data-filtro-estados>
                 {/* Filtros: links comunes (recargan la lista). Con la app compilada, la navegación de <Link> a la misma
                     lista con otro filtro a veces se cortaba (ERR_ABORTED) y no cambiaba nada: así siempre anda. */}
-                <a href={con({ estado: null })} data-transicion className="pestana" aria-current={!estado ? "page" : undefined}>Todos <span className="numero">{filtros.todos}</span></a>
+                <a href={con({ estado: null })} data-transicion className="pestana" aria-current={!estado ? "page" : undefined}>Todos <span className="numero texto-tenue">{filtros.todos}</span></a>
                 {PRINCIPALES.map((k) => (
                   <a key={k} href={con({ estado: estado === k ? null : k })} data-transicion className="pestana" aria-current={estado === k ? "page" : undefined} data-estado={k}>
-                    {ESTADOS.find(([x]) => x === k)![1]} <span className="numero">{filtros[k]}</span>
+                    {ESTADOS.find(([x]) => x === k)![1]} <span className="numero texto-tenue">{filtros[k]}</span>
                   </a>
                 ))}
               </nav>

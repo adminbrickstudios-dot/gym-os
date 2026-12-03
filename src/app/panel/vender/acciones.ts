@@ -39,20 +39,41 @@ export async function cobrar(datos: {
   comprobantePath?: string;
   /** VD-50: seguir aunque la cuota ya se cobró hace poco ("Cobrar igual"), con el motivo escrito que guarda la base. */
   confirmarDoble?: boolean; motivoDoble?: string;
-}): Promise<{ venta?: Venta; error?: string; codigo?: CodigoCobro }> {
+}): Promise<{ venta?: Venta; error?: string; codigo?: CodigoCobro; cajaSola?: CajaSola }> {
   const panel = await contextoPanel();
   try {
     const { sede } = sedeActiva(panel, datos.sedeId);
-    const venta = await rpc<Venta>("vender", {
-      p_sede_id: sede.id, p_items: datos.items, p_pagos: datos.pagos, p_socio_id: datos.socioId, p_turno_id: datos.turnoId, p_clave_operacion: datos.claveOperacion ?? null,
+    const vender = (turno: string | null) => rpc<Venta>("vender", {
+      p_sede_id: sede.id, p_items: datos.items, p_pagos: datos.pagos, p_socio_id: datos.socioId, p_turno_id: turno, p_clave_operacion: datos.claveOperacion ?? null,
       ...(datos.cobradoEn ? { p_cobrado_en: datos.cobradoEn, p_motivo_otro_dia: datos.motivoOtroDia ?? null } : {}),
       ...(datos.comprobantePath ? { p_comprobante_path: datos.comprobantePath } : {}),
       ...(datos.confirmarDoble ? { p_confirmar: true, p_motivo_doble: datos.motivoDoble ?? null } : {}),
     });
+    let venta: Venta, cajaSola: CajaSola | undefined;
+    try { venta = await vender(datos.turnoId); }
+    catch (e) {
+      // Ítem 9 (2/12): el primer cobro en efectivo del día abre la caja sola (abrir_caja_sola, con el saldo que quedó) y se cobra en ella.
+      // El primer intento no dejó nada (la base lo rechazó entero), así que reintentar una vez no cobra dos veces.
+      if (datos.turnoId || errorDeCobro(e).codigo !== "sin_caja") throw e;
+      const abierta = await rpc<CajaSola>("abrir_caja_sola", { p_sede_id: sede.id });
+      if (!abierta.turno_id) throw e;
+      cajaSola = abierta;
+      venta = await vender(abierta.turno_id);
+    }
     revalidatePath("/panel");
     if (datos.socioId) revalidatePath(`/panel/socios/${datos.socioId}`);
-    return { venta };
+    return { venta, cajaSola };
   } catch (e) { return errorDeCobro(e); }
+}
+
+/** Ítem 9: lo que devuelve abrir_caja_sola. */
+export type CajaSola = { turno_id: string | null; caja?: string; abierta?: boolean; fondo?: number; fondo_sin_contar?: boolean; motivo?: string };
+
+/** Ítem 9: abre la caja de quien cobra (la recepción, al entrar), si hay una libre. Nunca falla por no haber caja: devuelve el motivo. */
+export async function abrirCajaSola(sedeId: string): Promise<{ r?: CajaSola; error?: string }> {
+  const panel = await contextoPanel();
+  try { const { sede } = sedeActiva(panel, sedeId); return { r: await rpc<CajaSola>("abrir_caja_sola", { p_sede_id: sede.id }) }; }
+  catch (e) { return { error: (e as Error).message }; }
 }
 
 /** VEN-1: a qué celular y qué texto, armado en la base con el mensaje editable del gimnasio. */
@@ -87,8 +108,8 @@ export type ContextoCobro = {
 };
 /** VD-49: mi caja para cobrar en efectivo en esta sede (caja_para_cobrar): la base dice cuál sirve y qué cajas puedo abrir. */
 export type CajaCobro = {
-  turno_id: string | null; caja: string | null; vencido: boolean; otra_sede: string | null; modo: string;
-  libres: { caja_id: string; nombre: string; fondo_sugerido: number; dejo_anterior: number | null; con_vencida: boolean }[];
+  turno_id: string | null; caja: string | null; vencido: boolean; otra_sede: string | null; modo: string; abre_sola?: boolean;
+  libres: { caja_id: string; nombre: string; fondo_sugerido: number; fondo_sin_contar?: boolean; dejo_anterior: number | null; con_vencida: boolean }[];
 };
 /** H2c: la propuesta de lo que cubre la próxima cuota (días en la zona del gimnasio, hasta inclusive) y si esta persona puede cambiar las fechas. Lo decide la base (periodo_cuota_propuesto). */
 export type PeriodoCuota = { desde: string; hasta: string; cubierto_hasta: string; hoy: string; zona: string; puede_cambiar: boolean; parcial: boolean };

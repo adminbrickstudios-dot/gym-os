@@ -23,6 +23,8 @@ before(async () => {
   [{ id: g }] = await q(adm, `insert into public.gimnasios (slug, nombre) values ($1,'Carreras de caja') returning id`, [`prueba-carrera-caja-${s}`]);
   [{ id: sede }] = await q(adm, `select id from public.sedes where gimnasio_id = $1`, [g]);
   [{ id: caja }] = await q(adm, `insert into public.cajas (gimnasio_id, sede_id, nombre) values ($1,$2,'Única') returning id`, [g, sede]);
+  await q(adm, `update public.cajas set activa = false where gimnasio_id = $1 and id <> $2`, [g, caja]);   // el gimnasio nuevo trae su caja: queda una sola
+  await q(adm, `insert into public.configuracion_caja (gimnasio_id, abrir_sola) values ($1, true) on conflict (gimnasio_id) do update set abrir_sola = true`, [g]);
   for (const [i, rol] of [[1, "recepcion"], [2, "encargado"]]) {
     const [{ id }] = await q(adm, `insert into auth.users (email) values ($1) returning id`, [`carrera-caja-${i}-${s}@ejemplo.invalid`]);
     await q(adm, `insert into public.equipo (gimnasio_id, usuario_id, nombre, rol) values ($1,$2,$3,$4)`, [g, id, `Persona ${i}`, rol]);

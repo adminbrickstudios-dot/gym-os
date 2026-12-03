@@ -106,3 +106,22 @@ export async function guardarConfigCaja(c: ConfigCaja): Promise<{ config?: Confi
     return { config };
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+/** Ítem 9: si la caja se abre sola (con el primer cobro en efectivo y cuando entra la recepción). Solo el dueño; guarda en el momento. */
+export async function guardarCajaSola(abrir: boolean): Promise<{ config?: ConfigCaja; error?: string }> {
+  try {
+    const panel = await contextoPanel();
+    const config = await rpc<ConfigCaja>("guardar_caja_sola", { p_gimnasio_id: panel.gimnasio.id, p_abrir_sola: abrir });
+    revalidatePath("/panel", "layout");
+    return { config };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+
+/** Ítem 9: corrige el saldo de un turno que se abrió solo (la base exige que siga abierto y que lo corrija quien lo abrió o el dueño). */
+export async function corregirFondo(turnoId: string, monto: number): Promise<{ error?: string }> {
+  try {
+    await rpc("corregir_fondo", { p_turno_id: turnoId, p_monto: monto });
+    revalidatePath("/panel/caja");
+    return {};
+  } catch (e) { return { error: (e as Error).message }; }
+}

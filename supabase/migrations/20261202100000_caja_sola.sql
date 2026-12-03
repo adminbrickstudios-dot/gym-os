@@ -25,6 +25,8 @@ end $$;
 alter table public.turnos_caja add column if not exists abierto_solo boolean not null default false;
 alter table public.turnos_caja add column if not exists fondo_sin_contar boolean not null default false;   -- el saldo vino de un turno sin contar
 alter table public.turnos_caja add column if not exists fondo_corregido_en timestamptz;
+-- Si la caja se abre sola es de cada gimnasio (dato, editable en Configuración → Caja). Apagado: entra apagado para los gimnasios reales.
+alter table public.configuracion_caja add column if not exists abrir_sola boolean not null default false;
 
 -- ── El saldo con el que se abre una caja ────────────────────────────
 create or replace function privado.fondo_sugerido(p_caja_id uuid) returns jsonb
@@ -82,8 +84,9 @@ begin
     'vencido', coalesce(mio.sede_id = p_sede_id and mio.vencido, false),
     'otra_sede', otra,
     'libres', libres,
-    'modo', coalesce(k.modo, 'por_turno'));
-end $$;
+    'modo', coalesce(k.modo, 'por_turno'),
+    'abre_sola', coalesce(k.abrir_sola, false));
+end $;
 revoke all on function public.caja_para_cobrar(uuid) from public, anon, authenticated;
 grant execute on function public.caja_para_cobrar(uuid) to authenticated, service_role;
 
@@ -110,6 +113,9 @@ begin
     return jsonb_build_object('turno_id', null, 'motivo', format('Tenés abierta la %s en otra sede', mio.nombre));
   end if;
   select * into k from public.configuracion_caja where gimnasio_id = g;
+  if not coalesce(k.abrir_sola, false) then
+    return jsonb_build_object('turno_id', null, 'motivo', 'Este gimnasio abre la caja a mano');
+  end if;
   select zona_horaria into zona from public.gimnasios where id = g;
   select ca.* into c from public.cajas ca
    where ca.sede_id = p_sede_id and ca.activa
@@ -159,6 +165,24 @@ begin
 end $$;
 revoke all on function public.corregir_fondo(uuid, numeric) from public, anon, authenticated;
 grant execute on function public.corregir_fondo(uuid, numeric) to authenticated, service_role;
+
+-- ── Los turnos abiertos solos de la sede (para "Corregir saldo") ────
+create or replace function public.turnos_abiertos_solos(p_sede_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare g uuid; eid uuid; rol text; r jsonb;
+begin
+  select gimnasio_id into g from public.sedes where id = p_sede_id;
+  if g is null then raise exception 'Sin permiso o sede inexistente' using errcode = '42501'; end if;
+  eid := privado.exigir_rol(g, array['dueno', 'encargado', 'recepcion'], p_sede_id);
+  select e.rol into rol from public.equipo e where e.id = eid;
+  select coalesce(jsonb_agg(jsonb_build_object('turno_id', t.id, 'caja_id', t.caja_id, 'fondo', t.monto_inicial, 'fondo_sin_contar', t.fondo_sin_contar,
+           'corregido', t.fondo_corregido_en is not null, 'puedo_corregir', t.abierto_por = eid or rol in ('dueno', 'encargado'))), '[]'::jsonb) into r
+    from public.turnos_caja t join public.cajas ca on ca.id = t.caja_id
+   where ca.sede_id = p_sede_id and t.cerrado_en is null and t.abierto_solo;
+  return r;
+end $$;
+revoke all on function public.turnos_abiertos_solos(uuid) from public, anon, authenticated;
+grant execute on function public.turnos_abiertos_solos(uuid) to authenticated, service_role;
 
 -- ── Registro de movimientos ─────────────────────────────────────────
 -- Del día local p_desde al p_hasta (inclusive), lo más nuevo primero, hasta 1000. p_que filtra: cobro, ingreso, retiro, apertura, cierre.
@@ -217,7 +241,7 @@ do $$
 declare f text;
 begin
   foreach f in array array['public.caja_para_cobrar(uuid)', 'public.abrir_caja_sola(uuid)', 'public.corregir_fondo(uuid, numeric)',
-                           'public.registro_caja(uuid, date, date, text, uuid)', 'privado.fondo_sugerido(uuid)'] loop
+                           'public.registro_caja(uuid, date, date, text, uuid)', 'privado.fondo_sugerido(uuid)', 'public.turnos_abiertos_solos(uuid)'] loop
     if not exists (select 1 from pg_proc where oid = f::regprocedure and 'search_path=""' = any (proconfig)) then
       raise exception 'Verificación: % sin search_path vacío', f;
     end if;
@@ -231,3 +255,61 @@ begin
     raise exception 'Verificación: caja_para_cobrar no usa el sugerido nuevo';
   end if;
 end $$;
+
+-- ── Las lecturas nuevas entran a lote_lecturas (la pantalla de Caja y el registro, en un viaje) ──
+do $lote$
+declare def text;
+begin
+  def := pg_get_functiondef('public.lote_lecturas(jsonb)'::regprocedure);
+  if position('''turnos_abiertos_solos''' in def) = 0 then
+    if position('''valor_del_socio'']' in def) = 0 then raise exception 'Guarda: la lista de lote_lecturas no termina como se esperaba (falta 20261129100000)'; end if;
+    def := replace(def, '''valor_del_socio'']', '''valor_del_socio'',''turnos_abiertos_solos'',''registro_caja'']');
+    execute def;
+  end if;
+end $lote$;
+
+do $v$
+declare def text := pg_get_functiondef('public.lote_lecturas(jsonb)'::regprocedure);
+begin
+  if position('''turnos_abiertos_solos''' in def) = 0 or position('''registro_caja''' in def) = 0 then raise exception 'Verificación: faltan las lecturas de caja en lote_lecturas'; end if;
+  if (select prosecdef from pg_proc where oid = 'public.lote_lecturas(jsonb)'::regprocedure) then raise exception 'Verificación: lote_lecturas quedó security definer'; end if;
+  if not exists (select 1 from pg_proc where oid = 'public.lote_lecturas(jsonb)'::regprocedure and 'search_path=""' = any (proconfig)) then raise exception 'Verificación: lote_lecturas sin search_path vacío'; end if;
+end $v$;
+
+-- ── La llave "se abre sola", por gimnasio (dueño) ──────────────────
+create or replace function public.config_caja(p_gimnasio_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare k public.configuracion_caja;
+begin
+  perform privado.exigir_equipo(p_gimnasio_id, array['dueno', 'encargado', 'recepcion']);
+  select * into k from public.configuracion_caja where gimnasio_id = p_gimnasio_id;
+  return jsonb_build_object('modo', coalesce(k.modo, 'por_turno'), 'pedir_billetes', coalesce(k.pedir_billetes, false),
+                            'fondo_fijo', coalesce(k.fondo_fijo, 0), 'hora_corte', to_char(coalesce(k.hora_corte, time '00:00'), 'HH24:MI'),
+                            'horas_max', coalesce(k.horas_max, 14), 'abrir_sola', coalesce(k.abrir_sola, false));
+end $$;
+revoke all on function public.config_caja(uuid) from public, anon, authenticated;
+grant execute on function public.config_caja(uuid) to authenticated, service_role;
+
+create or replace function public.guardar_caja_sola(p_gimnasio_id uuid, p_abrir_sola boolean) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare e public.equipo; antes jsonb; n int;
+begin
+  e := privado.exigir_equipo(p_gimnasio_id, array['dueno']);
+  if p_abrir_sola is null then raise exception 'Elegí si la caja se abre sola' using errcode = '22023'; end if;
+  antes := public.config_caja(p_gimnasio_id);
+  insert into public.configuracion_caja (gimnasio_id) values (p_gimnasio_id) on conflict (gimnasio_id) do nothing;
+  update public.configuracion_caja set abrir_sola = p_abrir_sola, actualizado_en = now(), actualizado_por = e.id where gimnasio_id = p_gimnasio_id;
+  get diagnostics n = row_count;
+  if n <> 1 then raise exception 'No se pudo guardar'; end if;
+  perform privado.registrar_cambios(p_gimnasio_id, 'caja.', antes, public.config_caja(p_gimnasio_id), array[]::text[]);
+  return public.config_caja(p_gimnasio_id);
+end $$;
+revoke all on function public.guardar_caja_sola(uuid, boolean) from public, anon, authenticated;
+grant execute on function public.guardar_caja_sola(uuid, boolean) to authenticated, service_role;
+
+do $v$
+begin
+  if not exists (select 1 from pg_proc where oid = 'public.guardar_caja_sola(uuid, boolean)'::regprocedure and 'search_path=""' = any (proconfig)) then raise exception 'Verificación: guardar_caja_sola sin search_path'; end if;
+  if has_function_privilege('anon', 'public.guardar_caja_sola(uuid, boolean)', 'execute') then raise exception 'Verificación: anon puede guardar_caja_sola'; end if;
+  if position('abrir_sola' in pg_get_functiondef('public.config_caja(uuid)'::regprocedure)) = 0 then raise exception 'Verificación: config_caja sin abrir_sola'; end if;
+end $v$;

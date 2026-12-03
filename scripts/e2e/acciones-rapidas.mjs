@@ -15,8 +15,11 @@ try {
     for (const ruta of ["/panel/bloque/socios?pestana=socios", "/panel/bloque/hoy?pestana=hoy"]) {
       await p.goto(`${G}${ruta}`);
       await p.locator("main h1").first().waitFor({ timeout: 30000 });
-      const link = p.locator('main a[href^="/panel/socios/"]:not([data-ficha-completa])').filter({ hasNotText: /^$/ }).first();
-      if (!(await link.count())) { ok(`${quien} ${ruta}: sin socios en la lista (nada que tocar)`); continue; }
+      // El primer link a una ficha (/panel/socios/<id>, sin sub-pantalla: no "Nuevo socio" ni "Importar").
+      const hrefs = await p.locator('main a[href^="/panel/socios/"]').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+      const ficha = hrefs.find((h) => /^\/panel\/socios\/[0-9a-f-]{36}$/.test(h ?? ""));
+      if (!ficha) { ok(`${quien} ${ruta}: sin socios en la lista (nada que tocar)`); continue; }
+      const link = p.locator(`main a[href="${ficha}"]:visible`).first();
       const antes = p.url();
       const t0 = Date.now();
       await link.click();

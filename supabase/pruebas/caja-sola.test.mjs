@@ -10,6 +10,7 @@ const sello = Math.random().toString(36).slice(2, 8);
 before(async () => {
   t = await abrir(`prueba-caja-sola-${sello}`);
   [{ id: caja }] = await t.q(`insert into public.cajas (gimnasio_id, sede_id, nombre) values ($1,$2,'Mostrador') returning id`, [t.g, t.sede]);
+  await t.q(`update public.cajas set activa = false where gimnasio_id = $1 and id <> $2`, [t.g, caja]);   // el gimnasio nuevo trae su caja: queda una sola
   const persona = async (rol, nombre, g = t.g) => {
     const [{ id }] = await t.q(`insert into auth.users (email) values ($1) returning id`, [`${rol}-${sello}-${nombre}@ejemplo.invalid`]);
     const [{ id: eq }] = await t.q(`insert into public.equipo (gimnasio_id, usuario_id, nombre, rol) values ($1,$2,$3,$4) returning id`, [g, id, nombre, rol]);
@@ -20,7 +21,7 @@ before(async () => {
   [profe] = await persona("profe", "Profe");
   const [{ id: otro }] = await t.q(`insert into public.gimnasios (nombre, slug) values ('Otro', $1) returning id`, [`otro-${sello}`]);
   [ajeno] = await persona("dueno", "Ajeno", otro);
-  await t.q(`update public.configuracion_caja set fondo_fijo = 0 where gimnasio_id = $1`, [t.g]);
+  await t.q(`insert into public.configuracion_caja (gimnasio_id, fondo_fijo, abrir_sola) values ($1, 0, true) on conflict (gimnasio_id) do update set fondo_fijo = 0, abrir_sola = true`, [t.g]);
   // A: contado, dejó $95.000. B y C, después: cerrados solos sin contar (el sistema esperaba $30.000 y $25.000).
   await t.q(`insert into public.turnos_caja (gimnasio_id, caja_id, abierto_por, abierto_en, monto_inicial, cerrado_en, cerrado_por, monto_contado, monto_esperado)
              values ($1,$2,$3, now() - interval '30 hours', 50000, now() - interval '29 hours', $3, 95000, 95000)`, [t.g, caja, dueId]);
@@ -73,16 +74,27 @@ test("abrir sola: abre con $25.000 sin contar; la segunda llamada devuelve la mi
   });
 });
 
+test("con la caja a mano (abrir_sola apagado), abrir sola no abre nada y lo dice", async () => {
+  await t.q(`savepoint m`);
+  await t.q(`update public.configuracion_caja set abrir_sola = false where gimnasio_id = $1`, [t.g]);
+  await t.comoUsuario(rec, async () => {
+    const [{ r }] = await t.q(`select public.abrir_caja_sola($1) as r`, [t.sede]);
+    assert.equal(r.turno_id, null);
+    assert.match(r.motivo, /a mano/);
+  });
+  await t.q(`rollback to savepoint m`);
+});
+
 test("abrir sola sin caja libre: dice por qué, sin error", async () => {
+  // La única caja la tiene la recepción (la de la prueba anterior se revirtió: se abre acá de nuevo, como admin).
+  await t.q(`savepoint s`);
+  await t.q(`insert into public.turnos_caja (gimnasio_id, caja_id, abierto_por, monto_inicial) values ($1,$2,$3,0)`, [t.g, caja, recId]);
   await t.comoUsuario(due, async () => {
-    // La única caja la tiene la recepción (abierta en la prueba anterior se revirtió: se abre acá de nuevo).
-    await t.q(`savepoint s`);
-    await t.q(`insert into public.turnos_caja (gimnasio_id, caja_id, abierto_por, monto_inicial) values ($1,$2,$3,0)`, [t.g, caja, recId]);
     const [{ r }] = await t.q(`select public.abrir_caja_sola($1) as r`, [t.sede]);
     assert.equal(r.turno_id, null);
     assert.match(r.motivo, /caja libre/);
-    await t.q(`rollback to savepoint s`);
   });
+  await t.q(`rollback to savepoint s`);
 });
 
 test("registro de movimientos: aperturas y cierres con quién; filtro por qué", async () => {
