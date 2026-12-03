@@ -18,7 +18,6 @@ const limpiar = async () => {
 };
 const b = await navegador();
 try {
-  const [{ n: antes }] = (await db.query(`select count(*)::int n from public.hilos_socio where gimnasio_id = $1 and estado = 'resuelto'`, [gim])).rows;
   const socios = (await db.query(`select id from public.socios where gimnasio_id = $1 order by id limit 105`, [gim])).rows;
   if (socios.length < 105) throw new Error(`el demo tiene ${socios.length} socios, hacen falta 105`);
   // Hilos de hace 3 años (para limpiar con certeza sin tocar otros) y resueltos: no mueven los "abiertos" de otros recorridos.
@@ -28,8 +27,9 @@ try {
        values ($1, $2, 'otro', 'resuelto', now() - interval '3 years' - ($3 || ' minutes')::interval, now() - interval '3 years' - ($3 || ' minutes')::interval, 'equipo', now() - interval '3 years') returning id`, [gim, s.id, String(i)])).rows;
     await db.query(`insert into public.mensajes_socio (gimnasio_id, hilo_id, autor, texto, creado_en) values ($1, $2, 'socio', $3, now() - interval '3 years')`, [gim, id, `${MARCA} ${i}`]);
   }
-  const total = antes + 105;
-  ok(`sembrados 105 hilos resueltos (${total} resueltos en total)`);
+  // Ítem 10: la bandeja es una fila por socio: el total son los socios con alguna conversación resuelta.
+  const [{ n: total }] = (await db.query(`select count(distinct socio_id)::int n from public.hilos_socio where gimnasio_id = $1 and estado = 'resuelto'`, [gim])).rows;
+  ok(`sembrados 105 hilos resueltos, uno por socio (${total} socios con resueltos)`);
 
   const d = await pagina(b, COMPU);
   d.setDefaultNavigationTimeout(120000);

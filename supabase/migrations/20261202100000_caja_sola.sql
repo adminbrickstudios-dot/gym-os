@@ -86,7 +86,7 @@ begin
     'libres', libres,
     'modo', coalesce(k.modo, 'por_turno'),
     'abre_sola', coalesce(k.abrir_sola, false));
-end $;
+end $$;
 revoke all on function public.caja_para_cobrar(uuid) from public, anon, authenticated;
 grant execute on function public.caja_para_cobrar(uuid) to authenticated, service_role;
 

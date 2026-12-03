@@ -579,3 +579,15 @@ WhatsApp. El color del gimnasio solo en los botones.
 - **Registro**: cada cobro, ingreso, retiro, apertura y cierre con quién, qué, cuánto, cuándo, en qué caja y de qué socio (el nombre abre las
   acciones rápidas). Filtros por días, qué y quién, en la dirección (sin JS). Dueño y encargado. Hasta 3 meses por vez.
 - **Compu**: la lista del registro en filas anchas. **Celular**: cada movimiento en dos renglones; los filtros uno debajo del otro.
+
+### Ítem 10 · Mensajes: una conversación por socio
+- **Qué cambia**: la bandeja deja de ser un hilo por fila y pasa a ser **una fila por socio**: la que espera respuesta arriba, después la más
+  nueva; con el estado y el motivo de su último tema, lo último que escribió y cuántos temas tiene (si son más de uno). Las pestañas
+  (Abiertos, Nuevos, En curso, Resueltos, Todos) cuentan socios.
+- **Al abrirla**: la conversación entera del socio (todos sus temas en orden, con un separador por tema), las respuestas rápidas, Contestar
+  (va al tema abierto más nuevo) y **Seguir por WhatsApp** (wa.me con un saludo armado; nunca un envío automático).
+- **Un viaje**: la bandeja, las respuestas rápidas, el permiso de la recepción y la conversación abierta salen juntas (`lote_lecturas`).
+  Los links viejos con `?hilo=` (avisos push y campana) siguen andando: abren la conversación de ese socio.
+- **Por qué**: con el mismo socio escribiendo tres veces había tres filas y había que juntar la historia a mano.
+- **Compu**: bandeja a la izquierda, conversación a la derecha. **Celular**: la bandeja; al tocar, la conversación sola con "← Mensajes".
+- Aditivo: `bandeja_mensajes` y `hilo_mensajes` quedan (expandir y contraer).

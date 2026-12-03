@@ -305,7 +305,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               <ul className="space-y-2">
                 {mensajesFicha.map((m) => (
                   <li key={m.hilo_id}>
-                    <Link href={`/panel/mensajes?estado=todos&hilo=${m.hilo_id}`} className="tarjeta flex items-start gap-3 p-4">
+                    <Link href={`/panel/mensajes?estado=todos&socio=${id}`} className="tarjeta flex items-start gap-3 p-4">
                       <span aria-hidden><Icono nombre={motivoDe(m.motivo).emoji} /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{motivoDe(m.motivo).titulo} · {estadoDe(m.estado).titulo}{m.sin_responder && <span className="pildora pildora-rojo ml-2 !text-xs">Sin responder</span>}</span>
