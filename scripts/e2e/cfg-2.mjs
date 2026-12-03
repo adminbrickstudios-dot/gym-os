@@ -175,6 +175,21 @@ try {
   await capturar(c, "cfg2-celu-app-socio");
   if (c.errores.length) falla(`celular: ${c.errores.join(" | ")}`);
   await c.context().close();
+
+  // Deja la página como estaba: sin las fotos de prueba (la "2" azul tapaba la portada en el celular y los recorridos de la página pública
+  // que corren después en la tanda completa no llegaban a sus botones: pag-1, pag-3, vd-44, camino-socio, socio-flujo… en t14).
+  const l = await pagina(b, COMPU);
+  await entrar(l, "duena@ejemplo.invalid");
+  await l.goto(`${G}/panel/configuracion?pestana=pagina`);
+  const quedan = l.locator("[data-fotos]");
+  await quedan.waitFor({ timeout: 30000 });
+  while (Number(await quedan.getAttribute("data-fotos")) > 0) {
+    const n = Number(await quedan.getAttribute("data-fotos"));
+    await l.locator('button[aria-label="Quitar la foto 1"]').click();
+    await l.waitForFunction((n) => Number(document.querySelector("[data-fotos]")?.getAttribute("data-fotos")) < n, n, { timeout: 30000 });
+  }
+  ok("al final quita las fotos de prueba (la página queda como estaba)");
+  await l.context().close();
 } catch (e) {
   falla(`se cortó: ${e.message.split("\n")[0]}`);
 }
