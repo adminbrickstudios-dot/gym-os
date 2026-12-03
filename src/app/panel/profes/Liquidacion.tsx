@@ -38,7 +38,7 @@ export function Liquidacion({ mes, profes, esDueno, turnoId, encargadoVe, hoy, e
         <div><p className="texto-suave text-sm">Falta pagar</p><p className="numero text-3xl" data-pendiente>{formatearPesos(pendiente)}</p></div>
       </section>
       <ul className="space-y-4">
-        {[...profes, ...sumados].map((p) => <Tarjeta key={p.profe_id} p={p} mes={mes} esDueno={esDueno} turnoId={turnoId} hoy={hoy} />)}
+        {[...profes, ...sumados.filter((x) => !profes.some((p) => p.profe_id === x.profe_id))].map((p) => <Tarjeta key={p.profe_id} p={p} mes={mes} esDueno={esDueno} turnoId={turnoId} hoy={hoy} />)}
       </ul>
       {esDueno && faltan.length > 0 && (
         <label className="flex flex-wrap items-center gap-2" data-sumar-persona>

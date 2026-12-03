@@ -58,7 +58,7 @@ try {
   // Lo que esta prueba abrió sola se cierra contado y cuadrado: no queda en "Para revisar" (vd-9 cuenta los suyos ahí). Las demás abren a mano.
   const db = new pg.Client({ connectionString: execSync("scripts/db/local.sh url").toString().trim() });
   await db.connect();
-  await db.query(`update public.turnos_caja t set cerrado_en = now(),
+  await db.query(`update public.turnos_caja t set cerrado_en = now(), cerrado_por = t.abierto_por,
                     monto_esperado = (privado.resumen_turno(t.id) ->> 'esperado')::numeric,
                     monto_contado = (privado.resumen_turno(t.id) ->> 'esperado')::numeric
                   where t.abierto_solo and t.cerrado_en is null and t.abierto_en > now() - interval '1 hour'

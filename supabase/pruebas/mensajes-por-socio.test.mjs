@@ -38,6 +38,8 @@ before(async () => {
   await uno(u.dueno, `public.responder_mensaje($1, 'Sí, de 9 a 13')`, [viejo.hilo_id]);
   await uno(u.dueno, `public.cambiar_estado_hilo($1, 'resuelto')`, [viejo.hilo_id]);
   await t.q(`update public.hilos_socio set ultimo_en = now() - interval '2 days' where id = $1`, [viejo.hilo_id]);
+  // En una transacción now() es el mismo para todo: se separan las horas para que el orden sea el de la vida real.
+  await t.q(`update public.mensajes_socio set creado_en = now() - interval '2 days' + case autor when 'socio' then interval '0' else interval '1 minute' end where hilo_id = $1`, [viejo.hilo_id]);
   await uno(lucia.usuario, `public.escribir_al_gimnasio($1, 'objeto_perdido', 'Dejé una botella')`, [lucia.id]);
   const b = await uno(bruno.usuario, `public.escribir_al_gimnasio($1, 'queja', 'Hace calor')`, [bruno.id]);
   await uno(u.dueno, `public.responder_mensaje($1, 'Prendemos el aire')`, [b.hilo_id]);
