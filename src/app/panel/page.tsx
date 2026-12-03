@@ -15,6 +15,7 @@ import { ElegirNumeros } from "@/components/panel/ElegirNumeros";
 import { accesosDisponibles, accesosElegidos, rutaDisponible } from "@/lib/panel/secciones";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, fijo, lectura, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
+import { OpinionesBajas, type OpinionBaja } from "./OpinionesBajas";
 import { FilaVenta } from "@/components/panel/Venta";
 import { AlertasCaja, type AlertaCaja } from "@/components/panel/AlertasCaja";
 import type { Venta } from "./ventas-acciones";
@@ -152,7 +153,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
     const faltasP = hostPagina
       ? Promise.all([traerLanding(hostPagina).catch(() => null), traerAgenda(hostPagina).catch(() => null)]).then(([l, a]) => faltasDePagina(l, a))
       : Promise.resolve([] as FaltaPagina[]);
-    const [datos, numerosElegidos, pasos, cumples, pedidosPausa, dejados, invitados, anular, stock, productos, alertasCaja, olvidadas, pedidosBaja, novedadesGymOSTodas, tareas, paraHacer, entradasVivo, fichaje, maquinasFuera, lockersVencen, datosEjemplo, seguridad, extraSemaforo, plataEnJuego, volvieron] = await rpcLote(
+    const [datos, numerosElegidos, pasos, cumples, pedidosPausa, dejados, invitados, anular, stock, productos, alertasCaja, olvidadas, pedidosBaja, novedadesGymOSTodas, tareas, paraHacer, entradasVivo, fichaje, maquinasFuera, lockersVencen, datosEjemplo, seguridad, extraSemaforo, plataEnJuego, volvieron, opinionesBajas] = await rpcLote(
       lectura<Inicio>("panel_inicio", g),
       // VD-12: los 4 números elegidos, en un solo viaje (el profe conserva los suyos de panel_inicio).
       rol !== "profe" ? lectura<NumerosElegidos>("numeros_inicio", g) : fijo<NumerosElegidos | null>(null),
@@ -196,6 +197,8 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       semaforo && rol !== "profe" ? lectura<ExtraSemaforo | null>("inicio_semaforo", g, true) : fijo<ExtraSemaforo | null>(null),
       organizacion ? lectura<PlataEnJuegoDatos | null>("plata_en_juego", g, true) : fijo<PlataEnJuegoDatos | null>(null),
       organizacion ? lectura<{ cantidad: number } | null>("volvieron_mes", g, true) : fijo<{ cantidad: number } | null>(null),
+      // Ítem 20: las opiniones de 1 a 3 sin hablar (con la llave opinion_clase apagada la base da vacío; si falla, no se muestra).
+      rol !== "profe" ? lectura<OpinionBaja[] | null>("opiniones_bajas", g, true) : fijo<OpinionBaja[] | null>(null),
     );
     const faltas = await faltasP;
     const plata = <>{faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}<PlataEnJuego datos={plataEnJuego} /></>;
@@ -448,6 +451,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                     ))}
                   </ul>
                 )}
+                {opinionesBajas && opinionesBajas.length > 0 && <OpinionesBajas iniciales={opinionesBajas} />}
               </section>
               {verEntradas && (
                 <section aria-labelledby="ultimas-entradas" className="tarjeta inicio-semaforo-caja">
@@ -543,6 +547,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                   ))}
                 </ul>
               )}
+              {opinionesBajas && opinionesBajas.length > 0 && <OpinionesBajas iniciales={opinionesBajas} />}
             </section>
             {verEntradas && (
               <section aria-labelledby="ultimas-entradas">

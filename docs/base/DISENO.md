@@ -671,3 +671,11 @@ arriba de "Más de Entrada".
 🏆 Llega a 10/50/100 visitas, ↩️ Vuelve después de N días (30 o más), y la última nota del equipo entre comillas. **Nunca salud:** la base
 no guarda nada de salud y la nota no se muestra si el detector de salud (`detectarSalud`) la marca. El profe ve solo sus clases.
 **Celular:** los chips bajo el nombre, chicos, sin agrandar la fila. **Compu:** igual.
+
+### Ítem 20 · Opinión después de la clase
+
+**Qué:** detrás de la llave `opinion_clase` (apagada en los reales, prendida en los demo). En el inicio de la app, si vino a una clase que
+terminó en las últimas 24 h: "¿Cómo estuvo Funcional?" con cinco botones grandes (1 a 5) y "Ahora no". Una vez por clase (la base lo
+garantiza con un único por socio y clase). Con 5, "Dejanos una reseña en Google" con el link que el dueño ya carga en Mensajes. De 1 a 3,
+en el Inicio del panel, dentro de "Para hacer hoy": "No quedaron contentos con la clase", con WhatsApp (wa.me) y "Ya hablé". Nada se envía
+solo. **Celular:** los cinco botones en una fila. **Compu:** igual, dentro de la tarjeta de Para hacer hoy.

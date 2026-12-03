@@ -211,6 +211,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_terminos` | ✓ | — | — | — |
 | `guardar_video_portada` | ✓ | — | — | — |
 | `habilitar_emergencia_puerta` | ✓ | — | — | — |
+| `hablado_opinion` | ✓ | ✓ | ✓ | — |
 | `historial_configuracion` | ✓ | ✓ | — | — |
 | `historial_emergencias_puerta` | ✓ | ✓ | — | — |
 | `horarios_apertura_panel` | ✓ | ✓ | ✓ | — |
@@ -256,6 +257,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `numeros_inicio` | ✓ | ✓ | ✓ | — |
 | `ocultar_primeros_pasos` | ✓ | — | — | — |
 | `ocupacion_horarios` | ✓ | ✓ | — | — |
+| `opiniones_bajas` | ✓ | ✓ | ✓ | — |
 | `ordenar_fotos` | ✓ | — | — | — |
 | `ordenar_planes` | ✓ | ✓ | — | — |
 | `origen_altas_reporte` | ✓ | ✓ | ✓ | — |
