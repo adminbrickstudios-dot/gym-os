@@ -941,7 +941,9 @@ html[data-semaforo="si"] .puerta-kiosco[data-larga="si"] .puerta-palabra { font-
 
 /* Ítem 14 · Entre pantallas (panel y app del socio): lo nuevo entra subiendo apenas y lo viejo se va con un fundido. Corto, para que no
    frene: 160 ms. Con "reducir movimiento" no hay animación (arriba). */
-::view-transition-old(.pantalla) { animation: 120ms ease-out both pantalla-sale; }
-::view-transition-new(.pantalla) { animation: 160ms ease-out both pantalla-entra; }
-@keyframes pantalla-sale { to { opacity: 0; } }
-@keyframes pantalla-entra { from { opacity: 0; transform: translateY(6px); } }
+/* Ítem 14: cada pantalla entra con un fundido corto (template.tsx se vuelve a montar en cada navegación). Solo opacidad: un transform
+   cambiaría el marco de los elementos fijos (hojas, barras) mientras dura. Antes era ViewTransition de React: en Chrome sin pantalla
+   tiraba "Transition was aborted" como error de la página. */
+.pantalla-entra { animation: 160ms ease-out both pantalla-entra; }
+@keyframes pantalla-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pantalla-entra { animation: none; } }

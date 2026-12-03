@@ -12,8 +12,14 @@ const TABLET = { width: 820, height: 1180 };
 const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
 const [{ id: gim, accesos, sede }] = (await db.query(`select g.id, c.accesos_activos as accesos, (select id from public.sedes where gimnasio_id = g.id order by creado_en limit 1) sede
   from public.gimnasios g join public.configuracion_gimnasio c on c.gimnasio_id = g.id where g.slug = 'demo'`)).rows;
+// Un socio verde; si el demo no le cargó DNI, se le pone uno de prueba y al final vuelve a como estaba.
 const [socio] = (await db.query(`select s.id, s.dni from public.socios s cross join lateral privado.calcular_acceso(s.id, now(), $2) v
-  where s.gimnasio_id = $1 and s.dado_de_baja_en is null and s.dni ~ '^[0-9]{7,8}$' and v.puede and v.color = 'verde' order by s.numero limit 1`, [gim, sede])).rows;
+  where s.gimnasio_id = $1 and s.dado_de_baja_en is null and v.puede and v.color = 'verde' order by (s.dni ~ '^[0-9]{7,8}$') desc, s.numero limit 1`, [gim, sede])).rows;
+const dniAntes = socio.dni;
+if (!/^[0-9]{7,8}$/.test(socio.dni ?? "")) {
+  socio.dni = String(97000000 + Math.floor(Math.random() * 999999));
+  await db.query(`update public.socios set dni = $2 where id = $1`, [socio.id, socio.dni]);
+}
 const b = await navegador();
 const dni = async (t, n) => { await t.locator('input[aria-label="Tu DNI"]').fill(n); await t.locator('input[aria-label="Tu DNI"]').press("Enter"); };
 try {
@@ -60,6 +66,7 @@ try {
 } finally {
   await b.close();
   await db.query(`update public.configuracion_gimnasio set accesos_activos = $2 where gimnasio_id = $1`, [gim, accesos]);
+  if (dniAntes !== socio.dni) await db.query(`update public.socios set dni = $2 where id = $1`, [socio.id, dniAntes]);
   await db.end();
 }
 resultado();

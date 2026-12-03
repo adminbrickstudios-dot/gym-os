@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { Suspense, ViewTransition, type ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { propsMarca } from "@/lib/marca";
 import { urlMarca } from "@/lib/url-marca";
 import { NOMBRE_ROL, principalesCelular, rutaDisponible, seccionesPara, type Acceso } from "@/lib/panel/secciones";
@@ -101,7 +101,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
           {/* Pase 2.0 · organización: la fila de pestañas de una entrada que junta varias pantallas (la pantalla es la de siempre). */}
           {organizacion && <Suspense fallback={null}><PestanasBloque bloques={organizacion.pestanas} /></Suspense>}
           {/* Ítem 14: al cambiar de pantalla, un fundido corto (View Transitions de React; con "reducir movimiento", nada). */}
-          <ProveedorSecciones rol={rol} apagadas={panel.secciones_apagadas}><ViewTransition default="pantalla">{children}</ViewTransition></ProveedorSecciones>
+          <ProveedorSecciones rol={rol} apagadas={panel.secciones_apagadas}>{children}</ProveedorSecciones>
         </main>
       </div>
     </div>
