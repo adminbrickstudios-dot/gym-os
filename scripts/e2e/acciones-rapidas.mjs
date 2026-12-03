@@ -29,8 +29,7 @@ try {
       await p.evaluate(() => {
         const w = window; w.__diag = [];
         w.addEventListener("click", (e) => w.__diag.push(`click prevenido=${e.defaultPrevented} destino=${e.target?.closest?.("a")?.getAttribute("href")}`));
-        for (const k of ["pushState", "replaceState"]) { const o = history[k]; history[k] = function (...a) { w.__diag.push(`${k} ${a[2]} ${new Error().stack.split("
-").slice(2, 6).join(" < ")}`); return o.apply(this, a); }; }
+        for (const k of ["pushState", "replaceState"]) { const o = history[k]; history[k] = function (...a) { w.__diag.push(`${k} ${a[2]} ${new Error().stack.split(String.fromCharCode(10)).slice(2, 6).join(" < ")}`); return o.apply(this, a); }; }
       });
       const t0 = Date.now();
       await link.click();
