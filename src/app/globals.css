@@ -103,6 +103,7 @@ html { accent-color: var(--acento); }
     scroll-behavior: auto !important;
   }
   .esqueleto { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   /* VD-62: con "reducir movimiento" el video de la portada no se reproduce: queda la foto (el póster). */
   .video-portada { display: none; }
 }
@@ -937,3 +938,10 @@ html[data-semaforo="si"] .puerta-kiosco[data-larga="si"] .puerta-palabra { font-
     .hoja-dialogo { margin: auto 0 0; width: 100vw; height: 88dvh; border-left: 0; border-top: 1px solid var(--borde); border-radius: var(--radio-grande) var(--radio-grande) 0 0; }
   }
 }
+
+/* Ítem 14 · Entre pantallas (panel y app del socio): lo nuevo entra subiendo apenas y lo viejo se va con un fundido. Corto, para que no
+   frene: 160 ms. Con "reducir movimiento" no hay animación (arriba). */
+::view-transition-old(.pantalla) { animation: 120ms ease-out both pantalla-sale; }
+::view-transition-new(.pantalla) { animation: 160ms ease-out both pantalla-entra; }
+@keyframes pantalla-sale { to { opacity: 0; } }
+@keyframes pantalla-entra { from { opacity: 0; transform: translateY(6px); } }

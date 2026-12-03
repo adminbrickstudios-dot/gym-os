@@ -192,6 +192,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
     clave.current = null;
     if (r.cajaSola?.turno_id) setCaja({ ...caja, turno_id: r.cajaSola.turno_id, caja: r.cajaSola.caja ?? caja.caja, vencido: false, libres: [] });
     setVenta(r.venta);
+    navigator.vibrate?.(15);   // ítem 14: un toque corto al cobrar (el celular; en la compu no hace nada)
     if (cupon && lineas.some((l) => l.descuento_motivo === `Cupón ${cupon}`)) {
       const u = await registrarUsoCupon(r.venta.venta_id, cupon);
       setUsoCupon(u.error ? `El cobro quedó, pero no se anotó el uso del cupón: ${u.error}` : `Cupón ${cupon} anotado`);

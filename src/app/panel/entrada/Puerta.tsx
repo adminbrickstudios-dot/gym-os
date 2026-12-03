@@ -183,6 +183,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
     const antes = { elegido, v, guia, apto, firmar, texto, socios };
     if (optimista) {
       setHecho({ ingreso_id: "", repetido: false, resultado: "entro", nombre: elegido.nombre, socioId: elegido.socio_id });
+      navigator.vibrate?.(15);   // ítem 14: un toque corto al anotar la entrada
       reiniciar();
     }
     confirmarEntrada(elegido, antes, optimista, forzar, promesa);
