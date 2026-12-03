@@ -34,7 +34,7 @@
   se cae (compu y celular). **Por qué tardaba**: cada acción esperaba acción + revalidatePath + router.refresh contra una base a ~190 ms de
   la app (/api/salud de producción: `base.ms` 186) antes de cambiar nada en pantalla. Sin acceso a los logs de Vercel de este proyecto
   desde acá (no aparece en el equipo conectado): "se cae" no se pudo ver en producción; ninguna caída en las pruebas.
-- [x] 7. Acciones rápidas en todo nombre de socio — `726cf35d`; e2e acciones-rapidas: la tanda sin `organizacion=si` tocaba el nombre y terminaba en la ficha (AbrirEnLateral solo se monta con la llave): `199a7e3e` espera la marca del interceptor; tanda t7 47011935846 con la llave.
+- [x] 7. Acciones rápidas en todo nombre de socio — `726cf35d`; e2e acciones-rapidas: la tanda sin `organizacion=si` tocaba el nombre y terminaba en la ficha (AbrirEnLateral solo se monta con la llave): `199a7e3e` espera la marca del interceptor. **e2e todavía rojo (t9 47018277298, con la llave):** el toque llega prevenido (AbrirEnLateral funciona: `click prevenido=true`), pero después el router de Next hace un pushState a la ficha desde un commit de React (no es un `<Link>` ni ningún `router.push` del código, revisados uno por uno). Sin arreglar: no se pudo reproducir local (no hay psql en esta compu). Lo peor que pasa es "va a la ficha, como antes".
 - [x] 8. Socios ordenado — `ee76029e`; tandas 47004716011 y t5 47008663871 (barrido).
 - [x] 9. Caja — `274f297c` (el saldo sugerido sale del último turno, arregla 0c) y `d576df4a` (se abre sola, llave apagada); migraciones 20261202100000/110000; e2e caja-sola y vd-9 en t6 47010425162.
 - [x] 10. Mensajes por socio — `ed7d4280`; e2e mensajes-por-socio en 47004716011; base mensajes-por-socio (horas separadas, `9567f95b`).
