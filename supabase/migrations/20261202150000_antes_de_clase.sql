@@ -50,7 +50,8 @@ begin
   def := pg_get_functiondef('public.lote_lecturas(jsonb)'::regprocedure);
   if position('''antes_de_clase''' in def) = 0 then
     if position('''ranking_constancia'']' in def) = 0 then raise exception 'Guarda: la lista de lote_lecturas no termina como se esperaba (falta 20261202140000)'; end if;
-    def := replace(def, '''ranking_constancia'']', '''ranking_constancia'',''antes_de_clase'']');
+    -- El detalle de la clase pide todo en un viaje (antes eran seis).
+    def := replace(def, '''ranking_constancia'']', '''ranking_constancia'',''lista_clase'',''clase_detalle'',''avisos_clase'',''lugares_clase'',''fotos_de_clase'',''antes_de_clase'']');
     execute def;
   end if;
 end $lote$;

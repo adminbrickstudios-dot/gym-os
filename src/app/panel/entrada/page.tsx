@@ -1,3 +1,4 @@
+import { Icono } from "@/components/ui/Icono";
 import type { Metadata } from "next";
 import { Encabezado } from "@/components/panel/Marco";
 import { SelectorSede } from "@/components/panel/SelectorSede";
@@ -72,7 +73,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
           {logros && logros.length > 0 && (
             <section className="tarjeta p-4 flex flex-wrap items-center gap-2" aria-label="Logros de hoy" data-logros-hoy={logros.length}>
               <span className="font-semibold">Hoy, para felicitar:</span>
-              {logros.map((l) => <span key={l.socio_id} className="pildora">{l.logro === "cumple" ? "🎂" : "🏆"} {l.nombre} · {LOGRO[l.logro] ?? l.logro}</span>)}
+              {logros.map((l) => <span key={l.socio_id} className="pildora"><Icono nombre={l.logro === "cumple" ? "regalo" : "trofeo"} /> {l.nombre} · {LOGRO[l.logro] ?? l.logro}</span>)}
             </section>
           )}
           <MasDeEntrada resumen={resumen}>

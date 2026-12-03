@@ -20,12 +20,13 @@ export type AntesDeClase = { socio_id: string; primera_vez: boolean; cumple: boo
 
 function Antes({ a }: { a?: AntesDeClase }) {
   if (!a) return null;
-  const chips = [a.primera_vez && "👋 Primera vez", a.cumple && "🎂 Cumple hoy", a.hito && `🏆 Llega a ${a.hito} visitas`, a.vuelve_dias && `↩️ Vuelve después de ${a.vuelve_dias} días`].filter(Boolean) as string[];
+  const chips = ([a.primera_vez && ["estrella", "Primera vez"], a.cumple && ["regalo", "Cumple hoy"], a.hito && ["trofeo", `Llega a ${a.hito} visitas`],
+    a.vuelve_dias && ["deshacer", `Vuelve después de ${a.vuelve_dias} días`]].filter(Boolean) as [string, string][]);
   const nota = a.nota && !detectarSalud(a.nota) ? a.nota : null;
   if (!chips.length && !nota) return null;
   return (
     <span className="flex flex-wrap gap-1 mt-1" data-antes-de-clase>
-      {chips.map((c) => <span key={c} className="pildora !text-xs">{c}</span>)}
+      {chips.map(([i, c]) => <span key={c} className="pildora !text-xs"><Icono nombre={i} /> {c}</span>)}
       {nota && <span className="block w-full text-sm texto-suave italic" data-nota-equipo>“{nota}”</span>}
     </span>
   );
