@@ -44,6 +44,8 @@ test("acepta con el dispositivo; la ficha muestra versión, fecha y dispositivo"
 });
 
 test("si cambia, se vuelve a pedir; la versión vieja da error", async () => {
+  // En una transacción now() es uno solo: la aceptación anterior pasa a ayer para que el orden sea el de la vida real.
+  await t.q(`update public.aceptaciones_reglamento set aceptado_en = aceptado_en - interval '1 day' where socio_id = $1`, [socio]);
   await t.q(`insert into public.reglamentos (gimnasio_id, version, texto) values ($1, 2, 'Respetar los horarios, guardar las pesas y traer toalla.')`, [t.g]);
   const d = await uno(uSocio, `public.documentos_socio($1)`, [socio]);
   assert.equal(d.reglamento_nuevo.version, 2);
