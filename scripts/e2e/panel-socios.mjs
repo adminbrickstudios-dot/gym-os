@@ -77,7 +77,7 @@ try {
   chequear(await p.locator('button:has-text("Cambiar plan")').count() === 1, "con plan, el botón pasa a “Cambiar plan”", "no cambió a Cambiar plan");
   // Dar de baja y volver
   await p.locator('button:has-text("Dar de baja")').click();
-  await p.locator('button:has-text("Precio")').click();
+  await p.locator("button").filter({ hasText: /^\s*Precio\s*$/ }).click();   // ítem 11 sumó "Acordar un precio" en la ficha
   // RET-3: con plan, antes de confirmar ofrece una pausa.
   const oferta = p.locator("[data-ofrecer-pausa]");
   await oferta.waitFor({ timeout: 30000 });

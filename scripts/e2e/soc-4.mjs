@@ -14,6 +14,7 @@ try {
   const filas = p.locator('main ul a[href^="/panel/socios/"]');
   await filas.first().waitFor({ timeout: 30000 });
   const enLista = await filas.count();
+  await p.locator("[data-mas] summary").click();   // Ítem 8: Exportar está en el menú "⋯"
   const [descarga] = await Promise.all([p.waitForEvent("download", { timeout: 30000 }), p.locator('main a:visible:has-text("Exportar")').click()]);
   const texto = readFileSync(await descarga.path(), "utf8");
   const lineas = texto.trim().split(/\r\n/);
