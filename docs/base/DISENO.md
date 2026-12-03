@@ -694,3 +694,20 @@ Pantalla aparte para no sumar viajes a Yo. **Celular:** filas grandes con interr
 dispositivo** ("Android · Chrome", un resumen; nunca la huella completa) y **por dónde** (app). La ficha → Reglamento aceptado dice
 "Versión 2, aceptada el 02/12 desde iPhone · Safari". **Sin preguntas médicas:** aceptar es leer y tocar "Acepto"; la base no tiene dónde
 guardar salud. **Celular:** la tarjeta de siempre en el inicio. **Compu:** la ficha del socio.
+
+### Ítem 23 · Débito automático con Mercado Pago (diseño y preparación)
+
+**Ya estaba (N1, ver `docs/base/DEBITO-AUTOMATICO.md`):** webhook `POST /api/webhooks/mercadopago-debito?g=` firmado con la clave del
+gimnasio, idempotente por ID externo (`eventos_webhook` + `cobros_debito` único por gimnasio), el monto y el estado leídos de la API de
+MP (nunca del aviso ni del navegador), acredita la base (`acreditar_cobro_debito`, solo `service_role`); eventos firmados de prueba en
+`scripts/e2e/n-nuevas.mjs` con el simulador `scripts/local/mp-simulado.mjs`, y pruebas de base y unitarias.
+**La llave:** el pedido dice `cobro_automatico`; el catálogo ya tiene `debito_automatico` para exactamente esto, apagada para todos
+(ninguna migración ni la siembra la prende). No se crea otra llave igual: dos interruptores para lo mismo se contradicen.
+**Lo que se diseña para cuando se prenda** (no se construye en esta vuelta, toca plata):
+- *Adherir* (dueño o recepción, en la ficha → Cobrar): elige el plan, la acción del servidor crea el `preapproval` con el token del
+  gimnasio y manda el link de autorización al socio por **wa.me** (nunca un envío automático); la adhesión queda `pendiente` hasta el
+  aviso `subscription_preapproval` autorizado.
+- *En la app del socio*: "Pagás con débito automático · próximo cobro el 10/01" y "Dejar el débito" (cancela en MP; la base solo cambia
+  el estado cuando llega el aviso).
+- *Mora*: un débito rechazado no cambia la puerta; aparece en Vencen para cobrar con la marca "falló el débito".
+**Celular y compu:** la fila "Débito automático" en la ficha, debajo de Cobrar.
