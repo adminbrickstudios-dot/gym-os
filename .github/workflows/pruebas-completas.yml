@@ -168,7 +168,9 @@ jobs:
             # ("Hay muchos pedidos desde esta conexión") cortaba a los que venían después. Cada recorrido empieza en cero;
             # el límite en sí lo prueban la base (limite-codigos) y los recorridos que lo cruzan adentro.
             psql -qAtc "delete from public.pedidos_codigo" "$(scripts/db/local.sh url)" > /dev/null || true
-            if ! node "$s"; then
+            # Tope por recorrido: el 3/12 ven-5 quedó colgado 5 h sin salida y el tope del job cortó la tanda entera (t13, 47039478838).
+            # Un recorrido que pasa los 15 minutos cuenta como falla y la tanda sigue.
+            if ! timeout -k 30 900 node "$s"; then
               echo "✗ $s" >> .local/fallas.txt
               echo "::warning::falló $s; últimos 200 renglones de .local/app.log:"
               tail -n 200 .local/app.log || true
