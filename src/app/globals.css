@@ -944,6 +944,6 @@ html[data-semaforo="si"] .puerta-kiosco[data-larga="si"] .puerta-palabra { font-
 /* Ítem 14: cada pantalla entra con un fundido corto (template.tsx se vuelve a montar en cada navegación). Solo opacidad: un transform
    cambiaría el marco de los elementos fijos (hojas, barras) mientras dura. Antes era ViewTransition de React: en Chrome sin pantalla
    tiraba "Transition was aborted" como error de la página. */
-.pantalla-entra { animation: 160ms ease-out both pantalla-entra; }
+html[data-navego] .pantalla-entra { animation: 160ms ease-out both pantalla-entra; }
 @keyframes pantalla-entra { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pantalla-entra { animation: none; } }
