@@ -290,7 +290,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
                     )}
                     {conv > 0 && (
                       <div className="flex items-start gap-2 mt-1 texto-suave" data-convenio>
-                        <span className="flex-1"><Icono nombre="usuarios" /> Convenio {precios.convenio!.nombre}</span><span className="numero">−{formatearPesos(conv)}</span>
+                        <span className="flex-1"><Icono nombre="usuarios" /> {precios.convenio!.etiqueta ?? `Convenio ${precios.convenio!.nombre}`}</span><span className="numero">−{formatearPesos(conv)}</span>
                       </div>
                     )}
                     {l.descuento != null && l.descuento_motivo?.startsWith("Cupón ") && (

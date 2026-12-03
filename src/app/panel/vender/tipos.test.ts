@@ -96,3 +96,11 @@ test("armarItems: lo que recibe vender() en la base", () => {
   expect(item.descripcion).toBeUndefined();
   expect(otra).toMatchObject({ tipo: "otro", descripcion: "Candado", precio_unitario: 4000 });
 });
+
+test("precio acordado (ítem 11): la cuota sale a ese valor, en cualquier medio, igual que la base", () => {
+  const l: Linea = { clave: "c", tipo: "cuota", nombre: "Cuota", cantidad: 1, precios: { lista: 25000, efectivo: 22000, transferencia: 25000, debito: 25000, credito: 25000 } };
+  const c = { nombre: "Precio acordado", tipo: "precio", valor: 15000 } as const;
+  expect(descuentoConvenio(l, "efectivo", c)).toBe(7000);
+  expect(descuentoConvenio(l, "transferencia", c)).toBe(10000);
+  expect(descuentoConvenio(l, "transferencia", { ...c, valor: 30000 })).toBe(0);
+});

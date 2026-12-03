@@ -90,7 +90,7 @@ export default async function PaginaCaja({ searchParams }: { searchParams: Promi
         </div>
         {/* Ítem 9: "Para revisar" (lo que se cerró solo sin contar) abajo del turno de hoy, plegado, con su número. */}
         {revisar.length > 0 && (
-          <details className="mt-6 tarjeta p-4" data-caja-para-revisar={revisar.length} open={revisar.length > 0 && cajas.every((c) => !c.turno_id)}>
+          <details className="mt-6 tarjeta p-4" data-para-revisar-plegado={revisar.length} open={revisar.length > 0 && cajas.every((c) => !c.turno_id)}>
             <summary className="cursor-pointer list-none flex items-center gap-2 titulo text-xl"><Icono nombre="alerta" /> Para revisar <span className="pildora pildora-amarillo">{revisar.length}</span></summary>
             <div className="mt-3"><ParaRevisar cajas={revisar} zona={panel.gimnasio.zona_horaria} pedirBilletes={config.pedir_billetes} /></div>
           </details>

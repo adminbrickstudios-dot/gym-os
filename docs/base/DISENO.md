@@ -591,3 +591,23 @@ WhatsApp. El color del gimnasio solo en los botones.
 - **Por qué**: con el mismo socio escribiendo tres veces había tres filas y había que juntar la historia a mano.
 - **Compu**: bandeja a la izquierda, conversación a la derecha. **Celular**: la bandeja; al tocar, la conversación sola con "← Mensajes".
 - Aditivo: `bandeja_mensajes` y `hilo_mensajes` quedan (expandir y contraer).
+
+### Ítem 11 · Planes y precios: "Algo especial" y planes privados
+- **Precio acordado** (ficha → Algo especial → Acordar un precio; dueño y encargado): "este socio paga $X por cuota desde tal día hasta tal
+  día (o sin fin), por tal motivo". Es un hecho con fecha (`precios_acordados`), se anula, no se borra. El cobro lo lee solo
+  (`privado.beneficio_cuota`, que reemplaza a `convenio_vigente` en `vender` y en `precios_venta`): la cuota sale a ese precio en cualquier
+  medio. En Cobrar se ve como una línea "Precio acordado −$…", igual que un convenio. Si no hay acuerdo vigente, rige el convenio de siempre.
+- **Días extra**: las cortesías de siempre (coberturas que lee `calcular_acceso`). "Algo especial" tiene un botón que lleva a ellas.
+- **Plan a medida / plan privado**: un plan con `privado` y su lista de socios (`planes_socios`). No se ve en la página ni en la app; la base
+  no deja asignarlo ni cobrarlo a nadie fuera de la lista (triggers), y Vender no se lo ofrece a los demás. Cada medio tiene su precio, como
+  todo plan. Desde la ficha, "Plan a medida" abre Planes → Planes privados con el socio elegido: "Sumar a <nombre>" en el plan que le armaste.
+- **Llave** `algo_especial` (plata): apagada en los gimnasios reales, prendida en los `[demo]`.
+- **Compu**: "Algo especial" es una tarjeta en la ficha con sus tres botones; el formulario en una fila. **Celular**: los botones se acomodan
+  en dos renglones y el formulario va uno debajo del otro.
+- **La puerta para "elegir un socio y hacerle cosas especiales"** (diseño, para Pase 2.0): todo lo especial de un socio es un *hecho con
+  fecha y con quién* que la base lee (precio acordado, cortesía, plan privado, convenio, pausa). La puerta es una sola entrada en la ficha
+  ("Algo especial") que lista esos hechos vigentes y ofrece crearlos; lo próximo entra como un tipo más de hecho, sin pantalla nueva:
+  (1) *regalo de clase/pack* (un pack a $0 con motivo), (2) *horario permitido distinto* (un plan privado con otro horario),
+  (3) *invitados extra* (cupo por socio), (4) *elegir varios socios a la vez* desde Socios (filtro + "Hacerles algo especial": mismo hecho, uno por
+  socio, en una transacción). Cada uno: tabla con `gimnasio_id`, FK compuesta, RLS, `anulado_en` en vez de borrar, y una función de la base
+  que lo aplica (el acceso o el cobro), nunca TypeScript.

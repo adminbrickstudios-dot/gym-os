@@ -330,3 +330,12 @@ export async function asignarServicio(socioId: string, productoId: string, asign
   try { await rpc("asignar_servicio", { p_socio_id: socioId, p_producto_id: productoId, p_asignar: asignar }); revalidatePath(`/panel/socios/${socioId}`); return listo(); }
   catch (e) { return { error: (e as Error).message }; }
 }
+
+/** Ítem 11: un plan privado y para quién (la lista se reemplaza; los que salen quedan anotados, no se borran). Solo el dueño. */
+export async function guardarPlanPrivado(planId: string, privado: boolean, socios: string[]): Promise<{ error?: string }> {
+  try {
+    await rpc("guardar_plan_privado", { p_plan_id: planId, p_privado: privado, p_socios: socios });
+    revalidatePath("/panel/planes");
+    return {};
+  } catch (e) { return { error: (e as Error).message }; }
+}

@@ -63,10 +63,15 @@ test("abrir sola: abre con $25.000 sin contar; la segunda llamada devuelve la mi
     const [{ r: r2 }] = await t.q(`select public.abrir_caja_sola($1) as r`, [t.sede]);
     assert.equal(r2.turno_id, r.turno_id);
     assert.equal(r2.abierta, false);
+    // Lo que quedó en la tabla se mira como admin (la recepción no lee turnos_caja: arqueo ciego).
+    await t.q(`reset role`);
     const [{ n }] = await t.q(`select count(*)::int n from public.turnos_caja where caja_id = $1 and cerrado_en is null`, [caja]);
     assert.equal(n, 1);
+    await t.q(`set local role authenticated`);
     await t.q(`select public.corregir_fondo($1, 24000)`, [r.turno_id]);
+    await t.q(`reset role`);
     const [tu] = await t.q(`select monto_inicial, fondo_sin_contar, abierto_solo from public.turnos_caja where id = $1`, [r.turno_id]);
+    await t.q(`set local role authenticated`);
     assert.equal(Number(tu.monto_inicial), 24000);
     assert.equal(tu.fondo_sin_contar, false);
     assert.equal(tu.abierto_solo, true);

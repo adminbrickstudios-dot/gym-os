@@ -18,8 +18,8 @@ try {
   await d.locator("[data-pestanas-caja]").waitFor({ timeout: 30000 });
   const pest = await d.locator("[data-pestanas-caja] [data-pestana-caja]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-pestana-caja")));
   chequear(pest.join(",") === "hoy,historial,reporte,registro", `pestañas: ${pest.join(" · ")}`, `pestañas: ${pest.join(" · ")}`);
-  const revisar = d.locator("[data-caja-para-revisar]");
-  if (await revisar.count()) chequear(await revisar.evaluate((x) => x.tagName === "DETAILS"), `Para revisar plegado con su número (${await revisar.getAttribute("data-caja-para-revisar")})`, "Para revisar no está plegado");
+  const revisar = d.locator("[data-para-revisar-plegado]");
+  if (await revisar.count()) chequear(await revisar.evaluate((x) => x.tagName === "DETAILS"), `Para revisar plegado con su número (${await revisar.getAttribute("data-para-revisar-plegado")})`, "Para revisar no está plegado");
   else ok("nada para revisar en el demo");
 
   await d.locator('[data-pestana-caja="registro"]').click();

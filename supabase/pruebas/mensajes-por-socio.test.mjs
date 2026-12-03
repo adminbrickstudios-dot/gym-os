@@ -16,7 +16,12 @@ async function socio(nombre, tel) {
   const [{ id: sid }] = await t.q(`insert into public.socios (gimnasio_id, nombre, apellido, usuario_id, telefono) values ($1,$2,'Charla',$3,$4) returning id`, [t.g, nombre, id, tel]);
   return { usuario: id, id: sid };
 }
-const como = (usuario, fn) => t.comoUsuario(usuario, fn);
+// Como el usuario, SIN revertir lo que escribe (t.comoUsuario revierte todo al salir).
+async function como(usuario, fn) {
+  await t.db.query("set role authenticated");
+  await t.q(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: usuario, role: "authenticated" })]);
+  try { return await fn(); } finally { await t.db.query("reset role"); await t.q(`select set_config('request.jwt.claims', '', false)`); }
+}
 const uno = async (usuario, sql, args) => como(usuario, async () => (await t.q(`select ${sql} as r`, args))[0].r);
 
 before(async () => {

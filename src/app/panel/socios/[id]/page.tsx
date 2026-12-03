@@ -26,6 +26,7 @@ import { AptoFisico, type DatosApto } from "./AptoFisico";
 import { Origen, type DatosOrigen } from "./Origen";
 import { Llavero, type DatosLlavero } from "./Llavero";
 import { Convenio, type ConvenioSocio } from "./Convenio";
+import { AlgoEspecial, type DatosAlgoEspecial } from "./AlgoEspecial";
 import { NuevaClave } from "./NuevaClave";
 import type { Ficha } from "./tipos";
 import { Firmar, type Pendiente } from "@/app/panel/documentos/Documentos";
@@ -80,7 +81,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     const pOrganizacion = conOrganizacion
       ? rpcLote(lectura<NumerosFicha | null>("numeros_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }, true), lectura<Historia | null>("historia_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }, true)).catch(() => [null, null] as const)
       : Promise.resolve([null, null] as const);
-    const [f, planes, asistencia, ne, foto, fotoEstado, familia, pausas, apto, origen, llavero, ventas, convenio, convenios, faltas, turnos, horariosTurno, pedidoBaja, riesgo, primerMes, documentos, grados] = await Promise.all([
+    const [f, planes, asistencia, ne, foto, fotoEstado, familia, pausas, apto, origen, llavero, ventas, convYEspecial, convenios, faltas, turnos, horariosTurno, pedidoBaja, riesgo, primerMes, documentos, grados] = await Promise.all([
       rpc<Ficha>("ficha_socio", { p_socio_id: id }),
       rpc<Plan[]>("planes_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       pestana === "asistencia" ? rpc<Asistencia>("asistencia_socio", { p_socio_id: id, p_mes: mes }) : Promise.resolve(null),
@@ -95,7 +96,9 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
       // VEN-6: las ventas con su estado y "Anular" (dueño y encargado).
       veVentas ? rpc<Venta[]>("ventas_socio", { p_socio_id: id }) : Promise.resolve(null),
       // VEN-3: el convenio del socio y los del gimnasio para elegir.
-      pestana === "resumen" ? rpc<ConvenioSocio>("convenio_socio", { p_socio_id: id }) : Promise.resolve(null),
+      // Ítem 11: "Algo especial" viaja junto con el convenio (un viaje; tolerante: contra una base sin la función, no se muestra).
+      pestana === "resumen" ? rpcLote(lectura<ConvenioSocio>("convenio_socio", { p_socio_id: id }), lectura<DatosAlgoEspecial | null>("algo_especial_socio", { p_socio_id: id }, true))
+        : Promise.resolve([null, null] as const),
       pestana === "resumen" ? rpc<{ convenio_id: string; nombre: string; tipo: string; valor: number; activo: boolean }[]>("convenios_gimnasio", { p_gimnasio_id: panel.gimnasio.id }) : Promise.resolve([]),
       // CLA-1: las clases que reservó y no vino (sin cancelar), últimos 60 días.
       pestana === "asistencia" && panel.modo_clases === "reserva" ? rpc<DetalleFaltas>("faltas_socio_detalle", { p_socio_id: id }) : Promise.resolve(null),   // VD-46Q: con el perdón
@@ -115,6 +118,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     ]);
     const mensajesFicha = await pMensajes;
     const [numerosOrg, historiaOrg] = await pOrganizacion;
+    const [convenio, especial] = convYEspecial;
     const planFamiliar = await pPlanFamiliar;
     const zona = panel.gimnasio.zona_horaria;
     const { socio: s, acceso: v } = f;
@@ -221,6 +225,9 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           {!s.dado_de_baja_en && pestana === "resumen" && (
             <div className="mt-3"><Convenio socioId={s.id} actual={convenio} opciones={convenios} zona={zona}
               puede={panel.yo.rol === "dueno" || panel.yo.rol === "encargado"} hoy={new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date())} /></div>
+          )}
+          {!s.dado_de_baja_en && especial && panel.yo.rol !== "profe" && (
+            <AlgoEspecial socioId={s.id} datos={especial} zona={zona} hoy={new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date())} />
           )}
           <div className="mt-4"><Etiquetas socioId={s.id} etiquetas={ne.etiquetas} todas={ne.todas} /></div>
           {s.dado_de_baja_en && (

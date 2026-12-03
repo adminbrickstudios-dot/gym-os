@@ -12,6 +12,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `alertas_caja` | ✓ | ✓ | — | — |
 | `alertas_patron_entradas` | ✓ | ✓ | — | — |
 | `alertas_prestamo` | ✓ | ✓ | — | — |
+| `algo_especial_socio` | ✓ | ✓ | ✓ | — |
 | `alta_socio_pasado` | ✓ | ✓ | — | — |
 | `altas_panel` | ✓ | ✓ | — | — |
 | `anular_apto` | ✓ | ✓ | ✓ | — |
@@ -150,6 +151,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_altas` | ✓ | — | — | — |
 | `guardar_autonomia_socios` | ✓ | — | — | — |
 | `guardar_avisar_sin_bloquear` | ✓ | — | — | — |
+| `guardar_caja_sola` | ✓ | — | — | — |
 | `guardar_checklist_item` | ✓ | ✓ | — | — |
 | `guardar_compras_app` | ✓ | — | — | — |
 | `guardar_config_aumento` | ✓ | — | — | — |
@@ -272,7 +274,9 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `permisos_equipo` | ✓ | ✓ | — | — |
 | `permisos_mensajes` | ✓ | ✓ | — | — |
 | `plan_familiar_estado` | ✓ | ✓ | — | — |
+| `plan_privado` | ✓ | ✓ | — | — |
 | `planes_para_alta` | ✓ | ✓ | ✓ | — |
+| `planes_privados` | ✓ | ✓ | — | — |
 | `politica_privacidad_propia` | ✓ | ✓ | — | — |
 | `posibles_duplicados` | ✓ | ✓ | — | — |
 | `precios_venta` | ✓ | ✓ | ✓ | — |
