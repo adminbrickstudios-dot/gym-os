@@ -52,8 +52,39 @@ export function PantallaTv({ inicial }: { inicial: EstadoTv }) {
           <span className="texto-suave text-2xl">{e.proxima.anotados.length} {e.proxima.anotados.length === 1 ? "anotado" : "anotados"}</span>
         </footer>
       )}
+      {e.clases_hoy && <HoyEnElGimnasio e={e} hora={hora} />}
       {sinConexion && <p className="pildora pildora-amarillo self-start" role="status"><Icono nombre="alerta" /> Sin conexión: se muestra lo último que llegó</p>}
     </main>
+  );
+}
+
+const LOGRO: Record<string, string> = { cumple: "cumple años", cincuenta_visitas: "50 visitas", cien_visitas: "100 visitas" };
+
+/** Ítem 24: las clases de hoy con su cupo, la última hora y los logros del día. Nombre e inicial, nada de pagos. */
+function HoyEnElGimnasio({ e, hora }: { e: EstadoTv; hora: (m: string) => string }) {
+  const clases = (e.clases_hoy ?? []).filter((c) => !c.termino);
+  const logros = e.logros ?? [];
+  return (
+    <section className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]" data-tv-hoy>
+      <div className="tarjeta p-6 min-w-0">
+        <p className="titulo text-3xl mb-3"><Icono nombre="calendario" /> Hoy</p>
+        {clases.length === 0 ? <p className="texto-suave text-2xl">No quedan clases hoy.</p> : (
+          <ul className="flex flex-wrap gap-x-8 gap-y-2" data-tv-clases-hoy={clases.length}>
+            {clases.map((c) => (
+              <li key={c.clase_id} className="text-2xl lg:text-3xl"><span className="numero">{hora(c.inicio)}</span> {c.actividad} <span className="texto-suave">{c.anotados}{c.cupo != null ? ` de ${c.cupo}` : ""}</span></li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="tarjeta p-6 min-w-0 space-y-3">
+        {typeof e.entradas_hora === "number" && <p className="text-2xl lg:text-3xl" data-tv-entradas-hora={e.entradas_hora}><span className="numero text-4xl">{e.entradas_hora}</span> entraron en la última hora</p>}
+        {logros.length > 0 && (
+          <ul className="space-y-1" data-tv-logros={logros.length}>
+            {logros.map((l, i) => <li key={`${l.nombre}-${i}`} className="text-2xl lg:text-3xl font-semibold truncate"><Icono nombre={l.logro === "cumple" ? "regalo" : "trofeo"} /> {l.nombre} · {LOGRO[l.logro] ?? l.logro}</li>)}
+          </ul>
+        )}
+      </div>
+    </section>
   );
 }
 

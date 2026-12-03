@@ -711,3 +711,11 @@ MP (nunca del aviso ni del navegador), acredita la base (`acreditar_cobro_debito
   el estado cuando llega el aviso).
 - *Mora*: un débito rechazado no cambia la puerta; aparece en Vencen para cobrar con la marca "falló el débito".
 **Celular y compu:** la fila "Débito automático" en la ficha, debajo de Cobrar.
+
+### Ítem 24 · Pantalla del gimnasio (/tv, y /pantalla lleva ahí)
+
+**Ya estaba (COM-14):** la TV autorizada con su token (sin sesión; el dueño la crea en Clases → TV de la sala), la clase de ahora con sus
+anotados y el WOD, la que sigue, las entradas en vivo y la gente adentro. **Se suma**, detrás de la llave `pantalla_gimnasio` (apagada en
+los reales, prendida en los demo): una franja "Hoy" abajo con las clases que quedan y su cupo ("19:00 Funcional 8 de 12"), "N entraron
+en la última hora" y los logros del día ("Luz C. · cumple años"). Siempre primer nombre e inicial, nunca color, plan ni deuda. Lo calcula
+la base en el mismo viaje de siempre (`tv_estado`). **TV:** letra grande, dos columnas en pantallas anchas, una en las angostas.
