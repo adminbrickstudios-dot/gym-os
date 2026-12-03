@@ -48,7 +48,7 @@ export function ConfigCaja({ inicial, puedeEditar }: { inicial: Config; puedeEdi
           <span className="block text-sm texto-tenue">Lo que queda siempre en el cajón. Se sugiere al abrir un turno.</span></label>
         <label className="block space-y-1"><span className="etiqueta">Hora de cierre</span>
           <input className="campo" type="time" disabled={!puedeEditar} aria-label="Hora de corte" value={c.hora_corte} onChange={(e) => setC({ ...c, hora_corte: e.target.value })} />
-          <span className="block text-sm texto-tenue">A esta hora la caja se cierra sola y queda "para revisar" (sin contar). Un gimnasio 24 h pone la de su cambio de turno.</span></label>
+          <span className="block text-sm texto-tenue">A esta hora la caja se cierra sola y queda “para revisar” (sin contar). Un gimnasio 24 h pone la de su cambio de turno.</span></label>
         {c.modo === "por_turno" && (
           <label className="block space-y-1"><span className="etiqueta">Horas máximas de un turno</span>
             <input className="campo" type="number" inputMode="numeric" min={1} max={48} disabled={!puedeEditar} aria-label="Horas máximas de un turno" value={Number.isNaN(c.horas_max) ? "" : c.horas_max}
