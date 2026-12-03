@@ -41,6 +41,7 @@ try {
 
   // Dueña: une
   await d.goto(`${G}/panel/socios`);
+  await d.locator("[data-mas] summary").click();   // Ítem 8: Duplicados está en el menú "⋯"
   await d.locator('main a:visible:has-text("Duplicados")').click();
   const par = d.locator("[data-par]", { hasText: `Repetido${s}` });
   await par.waitFor({ timeout: 30000 });

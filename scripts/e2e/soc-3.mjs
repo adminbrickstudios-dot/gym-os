@@ -37,6 +37,7 @@ try {
 
   // Filtro en Socios
   await r.goto(`${G}/panel/socios`);
+  await r.locator("[data-abrir-filtros]").click();   // Ítem 8: las etiquetas están en "Filtros"
   await r.locator("[data-filtro-etiquetas] a", { hasText: ETQ }).click();
   await r.waitForURL(/etiqueta=/);
   const filtrados = (await filasSocios(r).allInnerTexts()).map((x) => x.replace(/\s+/g, " "));

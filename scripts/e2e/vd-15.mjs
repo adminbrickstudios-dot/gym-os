@@ -146,6 +146,7 @@ try {
   await web.goto(`${G}/panel/socios`);
   const hayWeb = await web.locator("[data-filtro-web]").count();
   if (hayWeb) {
+    await web.locator("[data-abrir-filtros]").click();   // Ítem 8: "Por la web" está en "Filtros"
     await web.locator("[data-filtro-web]").first().click();
     await web.waitForURL(/web=1/, { timeout: 30000 });
     await web.locator("[data-lista] [data-autoalta]").first().waitFor({ timeout: 30000 });
