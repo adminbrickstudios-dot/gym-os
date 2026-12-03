@@ -51,6 +51,22 @@
 - [x] 22. Reglamento firmado — `bdaa1ec2` (migración 20261202180000: dispositivo y vía; fecha, versión y volver a pedir ya estaban); base reglamento-dispositivo.
 - [x] 23. Cobro automático — `bd035abb`: diseño en DISENO § Ítem 23; base, webhook idempotente y eventos firmados ya estaban (N1); la llave es `debito_automatico`, apagada para todos.
 - [x] 24. Pantalla del gimnasio — `5b1e055b`, `e7348cf1` (migración 20261202190000, llave pantalla_gimnasio apagada en reales; /pantalla → /tv); base tv-pantalla; e2e com-14 en t7 47011935846.
+- **Migraciones 20261202100000 a 20261202190000 aplicadas en producción** SIN COPIA (autorizado): prevuelo 47018318753, aplicar 47018524264 (chequeos en verde). Aditivas: el código de main no las usa. PR de `dia/2026-11-30-hoy`; **se vuelve a `13ca0b92`** (main antes del merge).
+- **Velocidad (Lighthouse, celular emulado, 3 veces, mediana; antes = main 47012025940, después = rama 47015349817):**
+
+  | Pantalla | Antes | Después | LCP antes → después |
+  |---|---|---|---|
+  | Landing | 94 | 92 | 3,13 → 3,20 s |
+  | Ingresar (socio) | 90 | 92 | 3,58 → 3,33 s |
+  | Quiero ser socio | 94 | 91 | 3,12 → 3,35 s |
+  | Inicio (dueña) | 90 | 93 | 3,60 → 3,07 s |
+  | Entrada | 84 | 91 | 4,54 → 3,51 s |
+  | Socios | 92 | 92 | 3,26 → 3,35 s |
+  | App del socio | 94 | 94 | 3,03 → 2,89 s |
+
+  Las páginas públicas (Landing, Quiero ser socio) no cambiaron de código en esta vuelta: la diferencia es ruido de la medición. La medición intermedia
+  (47012037305) dio Inicio 84 y App 88: el fundido de pantalla arrancaba en opacidad 0 y atrasaba el LCP; desde `51ad979f` no corre en la primera carga.
+  Viajes a la base: el detalle de una clase pasa de 6 a 1; los topes de `npm run chequeos` en verde.
 - [ ] 15. (al final) Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
 
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
