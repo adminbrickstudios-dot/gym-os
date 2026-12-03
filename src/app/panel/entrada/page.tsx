@@ -23,6 +23,8 @@ import { MasDeEntrada } from "./MasDeEntrada";
 export const metadata: Metadata = { title: "Entrada" };
 
 
+const LOGRO: Record<string, string> = { cumple: "cumple años", cincuenta_visitas: "50 visitas", cien_visitas: "100 visitas" };
+
 export default async function Entrada({ searchParams }: { searchParams: Promise<{ sede?: string; socio?: string; q?: string }> }) {
   return intentar(async () => {
     const panel = await contextoPanel();
@@ -34,7 +36,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
     const equipoCompleto = panel.yo.rol !== "recepcion";
     // E8: todas las lecturas de la pantalla en UN viaje a la base (lote_lecturas), con la ficha de ?socio= (al volver de cobrar: se abre su veredicto).
     const g = { p_gimnasio_id: panel.gimnasio.id };
-    const [hoy, formas, invitados, miTurno, emergencia, historialEmergencias, ficha, prueba, visita] = await rpcLote(
+    const [hoy, formas, invitados, miTurno, emergencia, historialEmergencias, ficha, prueba, visita, logros] = await rpcLote(
       lectura<Ingreso[]>("ingresos_del_dia", { ...g, p_sede_id: sede.id }),
       lectura<string[]>("formas_de_entrada", g),
       lectura<Invitado[]>("invitados_de_hoy", g),
@@ -47,6 +49,8 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
       // Cacería (18/11): lo que la Puerta pedía sola al abrir (modo de prueba gratis y si se registra la salida) viene en el mismo viaje. Si falla, la Puerta lo vuelve a pedir.
       lectura<{ modo: "no" | "dia" | "clase" } | null>("config_prueba_gratis", g, true),
       lectura<{ registrar_salida?: RegistrarSalida } | null>("config_visita", g, true),
+      // Ítem 18: quién logró algo hoy (50 o 100 visitas, su cumple). Si falla, no se muestra.
+      lectura<{ socio_id: string; nombre: string; logro: string }[] | null>("logros_hoy", g, true),
     );
     const vuelto: ResultadoSocio | null = ficha ? { socio_id: ficha.socio.id, numero: ficha.socio.numero, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim(),
       color: ficha.acceso.color, texto: ficha.acceso.texto, puede: ficha.acceso.puede, dado_de_baja: !!ficha.socio.dado_de_baja_en } : null;
@@ -65,6 +69,12 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
           <SinInternet sedeId={sede.id} zona={panel.gimnasio.zona_horaria} />
           <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={/^[\p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "").trim() : ""} emergenciaInicial={emergencia?.activa ?? null} emergenciaLeida={emergencia !== null}
               pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null} />
+          {logros && logros.length > 0 && (
+            <section className="tarjeta p-4 flex flex-wrap items-center gap-2" aria-label="Logros de hoy" data-logros-hoy={logros.length}>
+              <span className="font-semibold">Hoy, para felicitar:</span>
+              {logros.map((l) => <span key={l.socio_id} className="pildora">{l.logro === "cumple" ? "🎂" : "🏆"} {l.nombre} · {LOGRO[l.logro] ?? l.logro}</span>)}
+            </section>
+          )}
           <MasDeEntrada resumen={resumen}>
             {panel.yo.rol !== "recepcion" && (
               <BotonAcceso href="/panel/entrada/control" emoji="buscar" titulo="Control de la puerta" linea="Quién entró, quién quedó afuera y por qué" grupo="Hoy" data-control-puerta="" />

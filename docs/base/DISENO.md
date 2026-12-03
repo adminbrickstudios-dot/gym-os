@@ -649,3 +649,18 @@ hasta la medianoche. Sin red: aviso fijo "Sin conexión", el DNI conocido muestr
 desconocido o vencido dice "verificá a mano". Al volver la red, la cola se manda sola a `kiosco_entrar`: **la base decide de nuevo**, así que
 editar la tablet no hace entrar gratis a nadie. Por eso no hace falta firmar cada respuesta: la firma solo serviría si la tablet decidiera
 sola, y nunca decide (queda propuesto en Para Pase 2.0 si se quiere el registro en la hora real del kiosco, como la Entrada).
+
+### Ítem 17 · Lista de espera que se mueve sola
+
+**Ya estaba (FA-23):** el lugar libre se ofrece al primero de la espera con un plazo para aceptarlo (Configuración → Clases, en minutos;
+sin plazo sube solo), la app le avisa (avisos pendientes y "Ofertas de lugar" en el inicio), se calcula al consultar (sin cron) y el
+cupo se ve en la grilla ("8 de 12" con su barra). Pruebas: `espera-con-plazo.test.mjs` y `espera-concurrente.test.mjs` (dos tomando el
+último lugar a la vez = uno). En esta vuelta no se tocó.
+
+### Ítem 18 · Constancia
+
+**Qué:** meta del mes **propia** (el socio la elige en "Mi año"; vacía, la del gimnasio), insignias nuevas *Primera semana* y *Cumpleaños
+en el gimnasio* junto a las de siempre (10, 50, 100 visitas, 4 semanas…), racha (ya estaba), **logros de hoy** en la Entrada ("Hoy, para
+felicitar: 🎂 Luz C. · cumple años") y **ranking del mes** opcional (llave `ranking_constancia`, apagada en todos; nombre e inicial).
+Todo calculado de los ingresos. **Celular:** "Mi año" con la meta y el ranking debajo de las insignias. **Compu:** la tarjeta de logros
+arriba de "Más de Entrada".

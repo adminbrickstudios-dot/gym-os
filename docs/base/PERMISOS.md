@@ -186,6 +186,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_matricula_plan` | ✓ | ✓ | — | — |
 | `guardar_medicion` | ✓ | — | — | — |
 | `guardar_mensaje` | ✓ | ✓ | — | — |
+| `guardar_meta_socio` | ✓ | ✓ | ✓ | — |
 | `guardar_meta_visitas` | ✓ | — | — | — |
 | `guardar_numeros_inicio` | ✓ | — | — | — |
 | `guardar_pagina` | ✓ | — | — | — |
@@ -228,6 +229,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `leer_qr` | ✓ | ✓ | ✓ | — |
 | `lista_precios_plan` | ✓ | ✓ | — | — |
 | `lockers_vencen_semana` | ✓ | ✓ | ✓ | — |
+| `logros_hoy` | ✓ | ✓ | ✓ | — |
 | `maquinas_fuera_de_servicio` | ✓ | ✓ | ✓ | ✓ |
 | `marcar_alertas_vistas` | ✓ | — | — | — |
 | `marcar_avisado` | ✓ | ✓ | ✓ | — |
@@ -312,6 +314,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `quitar_respuesta_rapida` | ✓ | ✓ | — | — |
 | `quitar_rutina_socio` | ✓ | ✓ | — | ✓ |
 | `racha_socio` | ✓ | ✓ | ✓ | ✓ |
+| `ranking_constancia` | ✓ | ✓ | ✓ | ✓ |
 | `recibo_venta` | ✓ | ✓ | ✓ | — |
 | `registrar_clave_entregada` | ✓ | — | ✓ | — |
 | `registrar_uso_cupon` | ✓ | ✓ | ✓ | — |
