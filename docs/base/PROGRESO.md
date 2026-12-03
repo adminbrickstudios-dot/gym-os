@@ -2,7 +2,8 @@
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
-- **FALTA PUBLICAR `ff4c93e9`** (PR #58, ítems 7 a 24): mergeado ~23:20 ART del 2/12; a los 10 minutos /api/salud (pasegym.com) seguía en `13ca0b9`. El workflow Publicar dijo "Sin hook" (falta el secreto `VERCEL_DEPLOY_HOOK`). Las migraciones ya están aplicadas y son aditivas: el código de producción anda igual contra la base nueva. Se vuelve a `13ca0b92`.
+- **FALTA PUBLICAR `e1dfbe28`** (PR #62, ítem 15: fundido `backwards`, pruebas): mergeado 15:15 ART del 3/12; a los 12 minutos /api/salud seguía en `975934e`. Sin migraciones. Se vuelve a `975934ec` (lo que corre hoy).
+- ~~FALTA PUBLICAR `ff4c93e9`~~ **publicado** (el 3/12 /api/salud dice `975934e`, que incluye los PR #58 a #61). PR #58, ítems 7 a 24: mergeado ~23:20 ART del 2/12. Se vuelve a `13ca0b92`.
 
 - ~~FALTA PUBLICAR `81b99134`~~ **publicado** (el 2/12 /api/salud dice `81b9913`; los PR #56 y #57 siguen sin publicar). PR #55, ítem 1: mergeado 05:52 ART; a los 10 minutos /api/salud seguía en `762d83a`. Se vuelve a `c128fd73` (o `762d83a6`, lo que corre). Migración `20261130110000` aplicada (run 46373730308).
 - **FALTA PUBLICAR `c128fd73`** (PR #54: 0b–0d): mergeado 23:55 ART; a los 10 minutos /api/salud seguía en `762d83a` (sin `VERCEL_DEPLOY_HOOK`, el workflow Publicar dijo "Sin hook"). Se vuelve a `762d83a6`. La migración `20261130100000` ya está aplicada y es aditiva.
