@@ -34,23 +34,23 @@
   se cae (compu y celular). **Por qué tardaba**: cada acción esperaba acción + revalidatePath + router.refresh contra una base a ~190 ms de
   la app (/api/salud de producción: `base.ms` 186) antes de cambiar nada en pantalla. Sin acceso a los logs de Vercel de este proyecto
   desde acá (no aparece en el equipo conectado): "se cae" no se pudo ver en producción; ninguna caída en las pruebas.
-- [ ] 7. Acciones rápidas en todo nombre de socio (ver sin entrar: WhatsApp, Cobrar, Entrada, Ficha, Copiar DNI)
-- [ ] 8. Socios ordenado (buscador, estados en una fila, Filtros, menú ⋯, Nuevo socio grande); Interesados prolijo
-- [ ] 9. Caja: se abre y se cierra sola, pantalla del turno, registro de movimientos; todo en la base; pruebas a la vez
-- [ ] 10. Mensajes agrupados por socio, respuestas rápidas, un viaje
-- [ ] 11. Planes privados y "Algo especial" en la ficha (hechos con fecha, leídos por calcular_acceso y el cobro)
-- [ ] 12. Equipo y sueldos: todo editable por persona, adelantos y pagos, lo que se debe en la base
-- [ ] 13. Cada panel más flexible (editable, opcional, filtros, orden, exportar, notas)
-- [ ] 14. Instantáneo y liviano en toda la web (prefetch, optimista, loading.tsx, efectos con prefers-reduced-motion; tabla antes/después)
-- [ ] 16. La puerta sin internet (Entrada y kiosco con la última respuesta firmada por la base, cola de entradas, "verificá a mano")
-- [ ] 17. Lista de espera que se mueve sola en Clases (plazo para confirmar, cupo en la grilla, prueba a la vez)
-- [ ] 18. Constancia: meta del mes, racha y logros; ranking opcional (apagado)
-- [ ] 19. Lo que el profe ve antes de la clase (primera vez, cumpleaños, hito, nota, vuelve)
-- [ ] 20. Opinión después de la clase (1 a 5; 5 → reseña de Google; 1 a 3 → Para hacer hoy)
-- [ ] 21. Avisos que el socio maneja (clases, vencimiento, novedades)
-- [ ] 22. Reglamento firmado (fecha, versión, dispositivo; se pide de nuevo si cambia)
-- [ ] 23. Cobro automático: diseño y preparación (Mercado Pago, webhook idempotente, llave cobro_automatico apagada)
-- [ ] 24. La pantalla del gimnasio (TV): /pantalla con token de dispositivo
+- [x] 7. Acciones rápidas en todo nombre de socio — `726cf35d`; e2e acciones-rapidas: la tanda sin `organizacion=si` tocaba el nombre y terminaba en la ficha (AbrirEnLateral solo se monta con la llave): `199a7e3e` espera la marca del interceptor; tanda t7 47011935846 con la llave.
+- [x] 8. Socios ordenado — `ee76029e`; tandas 47004716011 y t5 47008663871 (barrido).
+- [x] 9. Caja — `274f297c` (el saldo sugerido sale del último turno, arregla 0c) y `d576df4a` (se abre sola, llave apagada); migraciones 20261202100000/110000; e2e caja-sola y vd-9 en t6 47010425162.
+- [x] 10. Mensajes por socio — `ed7d4280`; e2e mensajes-por-socio en 47004716011; base mensajes-por-socio (horas separadas, `9567f95b`).
+- [x] 11. Algo especial y planes privados — `219e02d8` (migración 20261202120000, llave algo_especial); e2e algo-especial en 47004716011.
+- [x] 12. Sueldos del equipo — `06130f06` (migración 20261202130000; adelantos con candado y clave; prueba a la vez sueldos-carrera); e2e sueldos en t6 47010425162.
+- [x] 13. Más flexible — `391d022e` (exportar registro de caja y sueldos; las propuestas grandes en PASE-1.0 § Vuelta grande · ítem 13).
+- [x] 14. Instantáneo y liviano — `035f369a`, y `7c8a105a` (ViewTransition tiraba "Transition was aborted" en el barrido: pasa a template.tsx con un fundido CSS); barrido verde en t6 47010425162. Tabla de velocidad abajo (Lighthouse 47007494805 antes / 47007509616 después).
+- [x] 16. Puerta sin internet — `5ecbb9e9`; e2e kiosco-sin-internet en t6 47010425162 (el demo no tiene DNI: la prueba le pone uno y lo devuelve).
+- [x] 17. Lista de espera — **ya estaba (FA-23)**: plazo para aceptar, aviso en la app, cupo en la grilla; pruebas espera-con-plazo y espera-concurrente. Sin cambios.
+- [x] 18. Constancia — `90705509`, `ef2c8c2f` (migración 20261202140000; llave ranking_constancia apagada para todos); base constancia; e2e constancia en t6 47010425162.
+- [x] 19. Antes de la clase — `5c529a41`, `ef2c8c2f` (migración 20261202150000; el detalle de la clase pasa de 6 viajes a 1); base antes-de-clase.
+- [x] 20. Opinión después de la clase — `115103f3` (migración 20261202160000, llave opinion_clase apagada en reales); base opinion-clase.
+- [x] 21. Avisos del socio — `f7e5e980` (migración 20261202170000: push, bandeja del equipo y novedades lo respetan); base avisos-socio.
+- [x] 22. Reglamento firmado — `bdaa1ec2` (migración 20261202180000: dispositivo y vía; fecha, versión y volver a pedir ya estaban); base reglamento-dispositivo.
+- [x] 23. Cobro automático — `bd035abb`: diseño en DISENO § Ítem 23; base, webhook idempotente y eventos firmados ya estaban (N1); la llave es `debito_automatico`, apagada para todos.
+- [x] 24. Pantalla del gimnasio — `5b1e055b`, `e7348cf1` (migración 20261202190000, llave pantalla_gimnasio apagada en reales; /pantalla → /tv); base tv-pantalla; e2e com-14 en t7 47011935846.
 - [ ] 15. (al final) Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
 
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
