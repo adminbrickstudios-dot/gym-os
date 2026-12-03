@@ -687,3 +687,10 @@ llega, y lo hace cumplir la base: *clases* sale de los tipos de push de todos su
 apagado) y la bandeja del equipo no sugiere escribirle por una clase cancelada; *vencimiento*, la bandeja no sugiere "por vencer" ni
 "vencido" (cobrarle en persona sigue igual, como con "No escribirle"); *novedades*, la app no se las muestra. Nada se envía solo.
 Pantalla aparte para no sumar viajes a Yo. **Celular:** filas grandes con interruptor. **Compu:** igual, en la columna de la app.
+
+### Ítem 22 · Reglamento firmado
+
+**Qué:** ya se guardaban la fecha y la versión, y la versión nueva se vuelve a pedir al abrir la app (Mateo 16/11). Se suma **de qué
+dispositivo** ("Android · Chrome", un resumen; nunca la huella completa) y **por dónde** (app). La ficha → Reglamento aceptado dice
+"Versión 2, aceptada el 02/12 desde iPhone · Safari". **Sin preguntas médicas:** aceptar es leer y tocar "Acepto"; la base no tiene dónde
+guardar salud. **Celular:** la tarjeta de siempre en el inicio. **Compu:** la ficha del socio.
