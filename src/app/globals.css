@@ -944,6 +944,8 @@ html[data-semaforo="si"] .puerta-kiosco[data-larga="si"] .puerta-palabra { font-
 /* Ítem 14: cada pantalla entra con un fundido corto (template.tsx se vuelve a montar en cada navegación). Solo opacidad: un transform
    cambiaría el marco de los elementos fijos (hojas, barras) mientras dura. Antes era ViewTransition de React: en Chrome sin pantalla
    tiraba "Transition was aborted" como error de la página. */
-html[data-navego] .pantalla-entra { animation: 160ms ease-out both pantalla-entra; }
+/* "backwards", no "both": con la animación aplicada para siempre la envoltura queda como contexto de apilamiento y todo lo fijo de la
+   pantalla (hojas, la vista previa de Tu página con z-50) queda debajo de la barra de arriba del celular (z-30, fuera del template). */
+html[data-navego] .pantalla-entra { animation: 160ms ease-out backwards pantalla-entra; }
 @keyframes pantalla-entra { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pantalla-entra { animation: none; } }

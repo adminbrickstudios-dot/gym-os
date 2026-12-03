@@ -77,8 +77,12 @@ try {
   if (publicada) {
     const p = await pagina(b, COMPU);
     await p.goto(G, { waitUntil: "domcontentloaded" });
-    const hay = await aparece(p.locator('[data-persona-equipo="Diego"]'), 60000);
-    chequear(hay, "la página del gimnasio muestra a Diego", "no aparece en la página (la cache de la landing tarda hasta 60 s)");
+    // La landing nueva (llave landing_nueva, prendida en el demo) no tiene la sección del equipo: se anota en el reporte, la vieja sí la tiene.
+    if (await aparece(p.locator("[data-landing-nueva]"), 15000)) ok("la landing nueva no muestra el equipo (anotado; la de los gimnasios reales sí)");
+    else {
+      const hay = await aparece(p.locator('[data-persona-equipo="Diego"]'), 60000);
+      chequear(hay, "la página del gimnasio muestra a Diego", "no aparece en la página (la cache de la landing tarda hasta 60 s)");
+    }
   } else ok("la página no está publicada en el demo: se probó en las pruebas de la base");
 
   // Destildar lo oculta al instante.

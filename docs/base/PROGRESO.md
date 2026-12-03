@@ -69,7 +69,7 @@
   Las páginas públicas (Landing, Quiero ser socio) no cambiaron de código en esta vuelta: la diferencia es ruido de la medición. La medición intermedia
   (47012037305) dio Inicio 84 y App 88: el fundido de pantalla arrancaba en opacidad 0 y atrasaba el LCP; desde `51ad979f` no corre en la primera carga.
   Viajes a la base: el detalle de una clase pasa de 6 a 1; los topes de `npm run chequeos` en verde.
-- [ ] 15. (al final) Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular
+- [x] 15. (al final) Buscar dentro y fuera de la caja con los 4 roles y el socio, compu y celular — tandas completas t14 (47091096710) y t17 (47113430020): e2e de los 4 roles y el socio, barrido compu y celular en verde. Lo que apareció y se arregló: ven-5 colgado 5 h (tope de 15 min por recorrido, `6b936a7d`), cfg-2 dejaba fotos de prueba (`0a42a740`), el fundido del ítem 14 dejaba la barra de arriba del celular tapando hojas y la vista previa de Tu página (`backwards`, `e62909e0`). Sin arreglar: la landing nueva no tiene sección de equipo (VD-44); `pulido-roto` "Mi QR vencido en 35 s" falló 1 vez en t17 y pasó 2 de 2 solo (t18, 47133163402): intermitente, apartado con su motivo. Se vuelve a `13ca0b92`.
 
 ## ⏳ Pase 2.0 · organización (26/11 y 27/11): Parte 1 mergeada sin publicar, Parte 2 en la base, Partes 3 a 6 listas en el PR (sin aplicar ni mergear)
 
