@@ -59,7 +59,7 @@ try {
   const res = t.locator("[data-kiosco-resultado]");
   await res.waitFor({ timeout: 30000 });
   const textoOff = (await res.innerText()).replace(/\s+/g, " ");
-  chequear(await res.getAttribute("data-kiosco-resultado") === "error" && /Sin conexión: pasá por recepción/.test(textoOff) && !/Application error/i.test(textoOff),
+  chequear(await res.getAttribute("data-kiosco-resultado") === "error" && /Sin conexión: (pasá por|verificá a mano en) recepción/.test(textoOff)   /* ítem 16: sin copia guardada, "verificá a mano" */ && !/Application error/i.test(textoOff),
     "kiosco sin internet: dice “Sin conexión: pasá por recepción” (no la pantalla de error)", `dice: ${textoOff.slice(0, 120)}`);
   await t.context().setOffline(false);
   await t.locator('[data-kiosco="listo"]').waitFor({ timeout: 15000 });
