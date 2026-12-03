@@ -16,7 +16,7 @@ export type Detalle = {
   mes: string;
   clases: { clase_id: string; dia: string; actividad: string; minutos: number; presentes: number; modo: string | null; importe: number }[];
   horas: { id: string; fecha: string; minutos: number; nota: string | null }[];
-  pagos: { id: string; monto: number; medio: string; nota: string | null; pagado_en: string; pagado_por: string; anulado_en: string | null; anulado_motivo: string | null }[];
+  pagos: { id: string; tipo?: "pago" | "adelanto"; monto: number; medio: string; nota: string | null; pagado_en: string; pagado_por: string; anulado_en: string | null; anulado_motivo: string | null }[];
 };
 
 export async function verDetalle(profeId: string, mes: string): Promise<{ detalle?: Detalle; error?: string }> {
@@ -63,3 +63,23 @@ export const anularPago = async (id: string, motivo: string, turnoId: string | n
 
 export const guardarConfigLiquidacion = async (encargadoVe: boolean): Promise<Resp> =>
   hacer(async () => { const p = await contextoPanel(); await rpc("guardar_config_liquidacion", { p_gimnasio_id: p.gimnasio.id, p_encargado_ve: encargadoVe }); });
+
+/** Ítem 12: un adelanto con fecha (cuenta como pagado del mes; puede pasarse de lo que se le debe y el saldo queda en contra). */
+export async function adelantoEquipo(d: { personaId: string; mes: string; monto: string; medio: string; nota: string; turnoId: string | null; clave: string }): Promise<Resp> {
+  const m = leerMonto(d.monto);
+  if (Number.isNaN(m) || !(m > 0)) return { error: MAL };
+  return hacer(async () => {
+    const p = await contextoPanel();
+    await rpc("adelanto_equipo", { p_gimnasio_id: p.gimnasio.id, p_persona_id: d.personaId, p_mes: d.mes, p_monto: m, p_medio: d.medio,
+      p_nota: d.nota || null, p_turno_id: d.medio === "efectivo" ? d.turnoId : null, p_clave: d.clave });
+  });
+}
+
+export type Sueldo = { telefono: string | null; email: string | null; tiene_pin: boolean;
+  pagos: { id: string; tipo: "pago" | "adelanto"; mes: string; monto: number; medio: string; nota: string | null; pagado_en: string; anulado: boolean }[] };
+export async function verSueldo(personaId: string, mes: string): Promise<{ sueldo?: Sueldo; error?: string }> {
+  try { const p = await contextoPanel(); return { sueldo: await rpc<Sueldo>("sueldo_persona", { p_gimnasio_id: p.gimnasio.id, p_persona_id: personaId, p_mes: mes }) }; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+export const guardarContacto = async (personaId: string, telefono: string, email: string): Promise<Resp> =>
+  hacer(async () => { const p = await contextoPanel(); await rpc("guardar_contacto_equipo", { p_gimnasio_id: p.gimnasio.id, p_equipo_id: personaId, p_telefono: telefono || null, p_email: email || null }); });

@@ -7,6 +7,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 |---|:-:|:-:|:-:|:-:|
 | `actividades_por_plan` | ✓ | ✓ | — | — |
 | `actualizar_prospecto` | ✓ | ✓ | ✓ | — |
+| `adelanto_equipo` | ✓ | — | — | — |
 | `agregar_horario` | ✓ | ✓ | — | — |
 | `ajustes_planes` | ✓ | ✓ | — | — |
 | `alertas_caja` | ✓ | ✓ | — | — |
@@ -163,6 +164,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_config_liquidacion` | ✓ | — | — | — |
 | `guardar_config_visita` | ✓ | ✓ | — | — |
 | `guardar_configuracion` | ✓ | — | — | — |
+| `guardar_contacto_equipo` | ✓ | — | — | — |
 | `guardar_convenio` | ✓ | ✓ | — | — |
 | `guardar_crear_cuenta` | ✓ | — | — | — |
 | `guardar_cupon` | ✓ | — | — | — |

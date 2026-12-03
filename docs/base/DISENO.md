@@ -611,3 +611,22 @@ WhatsApp. El color del gimnasio solo en los botones.
   (3) *invitados extra* (cupo por socio), (4) *elegir varios socios a la vez* desde Socios (filtro + "Hacerles algo especial": mismo hecho, uno por
   socio, en una transacción). Cada uno: tabla con `gimnasio_id`, FK compuesta, RLS, `anulado_en` en vez de borrar, y una función de la base
   que lo aplica (el acceso o el cobro), nunca TypeScript.
+
+### Ítem 12 · Equipo y sueldos
+
+**Qué:** la liquidación de profes (VD-52) pasa a ser **Sueldos del equipo**. Cualquiera del equipo puede tener una forma de pago: por hora,
+fijo por mes, por clase, por alumno presente, comisión (% de lo que esa persona cobró en el mes: pagos aprobados de ventas no anuladas,
+`pagos.creado_por`) o ninguna. Todo opcional: sin regla no suma. **Adelantos** con fecha (`pagos_profe.tipo = 'adelanto'`): no piden que el
+mes ya deba algo y cuentan como pagado. **Lo que se le debe sale de la base** (`liquidacion_calculo`): `total`, `pagado`, `adelantos`,
+`saldo` (puede quedar negativo: se adelantó de más, queda a cuenta) y `pendiente` (≥ 0). Contacto opcional (teléfono y mail); el horario ya
+estaba (perfil de Equipo) y el PIN lo elige cada uno en Mi cuenta (nadie ve el PIN de otro: solo "tiene PIN").
+
+**Por qué:** el dueño le paga a la recepción y al encargado igual que a los profes, y los adelantos se anotaban en un papel.
+
+**Compu:** en Sueldos, "Sumar a alguien del equipo" (lista de los que no figuran) abre su tarjeta; botones Pagar · Adelanto · Cómo se le
+paga · Cargar horas · Datos · Ver el detalle. En el detalle, cada pago dice si fue adelanto. **Celular:** las mismas tarjetas apiladas,
+formularios de una columna.
+
+**Plata:** el adelanto en efectivo sale de la caja abierta de quien lo da (retiro), como el pago. Dos adelantos a la vez con la misma clave
+(doble toque) = uno (candado por persona + clave única). Solo el dueño paga, adelanta y cambia datos; el encargado mira si el dueño lo
+permitió; recepción, profe y otro gimnasio: error.
