@@ -91,7 +91,8 @@ function MenuBloques({ bloques, actual, alElegir, pendientes }: { bloques: Bloqu
   const principales = bloques.filter((b) => b.principal);
   const desplegado = actual === "/panel/manejo" || bloques.some((b) => !b.principal && bloqueActivo(actual, b));
   return (
-    <nav aria-label="Secciones" className="space-y-5" data-menu-bloques data-menu-desplegado={desplegado ? "si" : "no"}>
+    <nav aria-label="Secciones" className="flex-1 min-h-0 flex flex-col" data-menu-bloques data-menu-desplegado={desplegado ? "si" : "no"}>
+      <div className="flex-1 min-h-0 overflow-y-auto space-y-5" data-lista-lateral>
       <div className="space-y-0.5" data-lateral-principal>
         <Item s={{ ruta: "/panel", emoji: "inicio", titulo: "Inicio" }} actual={actual} alElegir={alElegir} />
         {principales.map((b) => <BloqueItem key={b.clave} b={b} actual={actual} alElegir={alElegir} pendientes={pendientes} />)}
@@ -108,8 +109,10 @@ function MenuBloques({ bloques, actual, alElegir, pendientes }: { bloques: Bloqu
       })}
       {/* VD-63: el centro de ayuda, para todos los roles (no depende de ninguna sección). */}
       <div className="space-y-0.5"><Item s={{ ruta: "/panel/ayuda", emoji: "ayuda", titulo: "Ayuda" }} actual={actual} alElegir={alElegir} /></div>
+      </div>
+      {/* Vuelta 1 (6/12): Manejo va fuera de la lista que se desliza; antes era sticky encima de ella y tapaba "Planes y precios". */}
       <Link href="/panel/manejo" onClick={alElegir} aria-current={actual === "/panel/manejo" ? "page" : undefined} data-boton-manejo
-        className={`sticky bottom-0 flex items-center gap-3 rounded-[var(--radio)] px-3 min-h-12 font-semibold border border-[var(--borde)] bg-[var(--fondo)] ${actual === "/panel/manejo" ? "text-[var(--acento)]" : ""}`}>
+        className={`flex-none mt-3 flex items-center gap-3 rounded-[var(--radio)] px-3 min-h-12 font-semibold border border-[var(--borde)] bg-[var(--fondo)] ${actual === "/panel/manejo" ? "text-[var(--acento)]" : ""}`}>
         <span className="text-xl w-7 text-center" aria-hidden><Icono nombre="grilla" sistema /></span> Manejo
       </Link>
     </nav>
@@ -159,11 +162,11 @@ export function Navegacion(props: Props) {
   return (
     <>
       {/* Compu: barra lateral fija */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-72 flex-col border-r border-[var(--borde)] px-4 py-5 overflow-y-auto">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-72 flex-col border-r border-[var(--borde)] px-4 py-5">
         <p className="titulo text-2xl px-3 flex items-center gap-3 min-w-0"><Logo url={props.logo} tam="h-10 max-w-28" /><span className="truncate">{props.gimnasio}</span></p>
         <div className="mt-5 mb-6"><Buscador secciones={props.secciones} buscaSocios={props.buscaSocios} soloVer={props.soloVerSocios} puedeCobrar={props.puedeCobrar} rol={props.rolClave ?? props.rol} /></div>
         <Menu props={props} actual={actual} pendientes={pendientes} />
-        <div className="mt-auto pt-8 space-y-3">
+        <div className="flex-none pt-4 space-y-3">
           <Link href="/panel/cuenta" className="block px-3 text-sm hover:underline"><Icono nombre="persona" /> <span className="font-semibold">{props.persona}</span> <span className="texto-tenue">· {props.rol}</span></Link>
           {props.cambiarGimnasio && <Link href="/elegir" className="boton w-full !justify-start text-[15px]"><Icono nombre="repetir" /> Cambiar de gimnasio</Link>}
           <Salir />

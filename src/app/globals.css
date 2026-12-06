@@ -275,7 +275,7 @@ html { accent-color: var(--acento); }
   /* En compu entran todas: se acomodan en dos renglones en vez de cortarse. En el celular se deslizan. */
   @media (min-width: 640px) { .pestanas { flex-wrap: wrap; overflow-x: visible; } }
   /* Vuelta grande 29/11 · ítems 2 y 3: el botón de acceso (BotonAcceso). Grande: ícono de color, título y línea; press en :active. */
-  .boton-acceso { display: flex; align-items: center; gap: 0.9rem; min-width: 0; overflow-wrap: anywhere; min-height: 5.25rem; padding: 0.9rem 1.1rem; border-radius: var(--radio);
+  .boton-acceso { display: flex; align-items: center; gap: 0.9rem; min-width: 0; overflow-wrap: break-word; min-height: 5.25rem; padding: 0.9rem 1.1rem; border-radius: var(--radio);
     background: var(--tarjeta); border: 1px solid var(--borde); color: var(--texto); transition: transform 120ms ease, background-color 120ms ease; }
   .boton-acceso:hover { background: var(--tarjeta-alta); }
   .boton-acceso:active { transform: scale(0.98); }
@@ -820,7 +820,7 @@ html[data-semaforo="si"] .inicio-semaforo-chip { min-height: 40px; padding: 0 16
 .inicio-semaforo .numero-inicio-detalle { font-size: 14px; font-weight: 500; color: var(--texto-suave); margin-top: 4px; }
 /* Accesos rápidos: 6 por fila, de 72 de alto, emoji y nombre al lado. En la capa de componentes: sus !important les ganan a los de las utilidades (!flex-col). */
 @layer components {
-  .inicio-semaforo [data-accesos-semaforo] ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .inicio-semaforo [data-accesos-semaforo] ul[data-grilla-accesos] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 12px; }
   .inicio-semaforo [data-accesos-semaforo] ul a.boton { aspect-ratio: auto !important; height: 72px; min-height: 72px; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important;
     gap: 12px; padding: 0 18px !important; border-radius: 18px !important; background: var(--tarjeta); border: 0; }
   .inicio-semaforo [data-accesos-semaforo] ul a.boton > span:first-child { font-size: 26px; }
@@ -863,7 +863,6 @@ html[data-semaforo="si"] aside .titulo-grupo { font-size: 13px; font-weight: 700
   .inicio-semaforo [data-numeros-semaforo] dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inicio-semaforo [data-numero-item] dd { font-size: clamp(30px, 10vw, 48px); }
   .inicio-semaforo [data-numero-item] { padding: 16px 18px; }
-  .inicio-semaforo [data-accesos-semaforo] ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .inicio-semaforo [data-accesos-semaforo] ul a.boton { height: 56px; min-height: 56px; border-radius: 28px !important; padding: 0 14px !important; }
   .inicio-semaforo-ahora { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

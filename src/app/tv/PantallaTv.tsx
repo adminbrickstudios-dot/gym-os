@@ -26,7 +26,7 @@ export function PantallaTv({ inicial }: { inicial: EstadoTv }) {
   const hora = (m: string | Date) => new Intl.DateTimeFormat("es-AR", { timeZone: e.zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
   const entradas = e.modo === "entradas";
   return (
-    <main className="min-h-dvh p-8 lg:p-12 flex flex-col gap-8" data-tv="lista" data-tv-modo={e.modo ?? "clases"}>
+    <main className="min-h-dvh p-8 lg:p-12 flex flex-col gap-8" data-tono="pista" data-tv="lista" data-tv-modo={e.modo ?? "clases"}>
       <header className="flex items-baseline justify-between gap-6">
         <p className="titulo text-3xl">{e.gimnasio}{e.sede ? ` · ${e.sede}` : ""}</p>
         <div className="flex items-baseline gap-8">
