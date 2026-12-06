@@ -1,5 +1,52 @@
 # PROGRESO de Pase (antes Base)
 
+## 🔁 Vuelta 1 (6/12) — pedido de Mateo el 6/12; una casilla por ítem, se tilda con su commit y su verificación
+
+Prompt original, tal cual (copiado acá para que un corte no lo pierda más). Rama `dia/2026-12-06-vuelta1`.
+Estado: A1, A2 y A3 hechos y pusheados en `11e7f9b0`, **sin verificar**: se tildan recién con captura.
+
+**Pase · VUELTA 1: pulir TODO como si fueras dueño de un gimnasio profesional, y que aguante muchos gimnasios rápido. Mateo lo pidió el 6/12.**
+
+REGLAS (además de CLAUDE.md, que manda):
+- Rama dia/2026-12-06-vuelta1. Migraciones: las escribís y las entregás; las aplica Mateo desde Actions. Nada se publica entre 16 y 22 h.
+- No se pierde nada: ningún dato, ninguna función, ninguna pantalla que alguien use. Antes de cambiar algo que funciona, prueba de caracterización.
+- Lo nuevo que cambia lo que ve un gimnasio entra detrás de una llave: prendida en los [demo] y apagada en Temple Gym.
+- Decidí solo y no frenes. Lo que sea plata o permisos NO lo arreglás: lo reportás con la reproducción.
+- No crees documentos nuevos: usá PROGRESO.md, PASE-1.0.md, ESCALA.md y VELOCIDAD.md, que ya existen.
+- Siempre: planes, límites y módulos en datos; alta de un gimnasio en UNA función; identificadores estables; datos de cada gimnasio aislados y exportables; estilo con tokens y componentes.
+- Cada vez que cambies cómo se ve o se llama algo (socio, plan, cobro, clase, caja, prospecto), buscá TODAS las pantallas, roles y mensajes donde aparece y cambialo en todas. Dejá ese mapa "concepto → pantallas y funciones" en docs/CONVENCIONES.md para que nunca quede una mitad vieja.
+
+**A · LO ROTO QUE YA SE SABE** (visto en las capturas del 4/12, build de producción local)
+- [ ] A1. TV de la sala (/panel/clases/tv → link de la TV): los títulos salen oscuros sobre fondo oscuro. — hecho en `11e7f9b0`, falta captura
+- [ ] A2. Inicio en el celular (390 px): los botones de acceso rápido cortan las palabras letra por letra. — hecho en `11e7f9b0`, falta captura
+- [ ] A3. Lateral en la compu: "Manejo" se monta encima de "Planes y precios". — hecho en `11e7f9b0`, falta captura
+- [ ] A4. Después de cobrarle a un socio con meses de historia (testigo Juan Pérez, rojo), la Entrada dice "Es su primer día: dale la bienvenida".
+- [ ] A5. Caja "Usar $95.000" (fondo sugerido del último turno contado): es plata → solo confirmá si sigue y reportalo.
+- [ ] A6. pulido-roto intermitente: arreglarla o apartarla con su motivo escrito.
+
+**B · RECORRIDO BOTÓN POR BOTÓN**
+- [ ] B. Con scripts/local/levantar.sh (APP_MODO=produccion), los 4 roles (dueño, recepción, profe, socio), en compu y en celular, en claro y en oscuro: abrí CADA pantalla del panel, de Manejo, de la app del socio, del kiosco, de la TV y de la landing.
+  Tocá cada botón y completá cada formulario con datos normales y con datos raros (nombre de 60 letras con acentos, monto de $9.999.999, campos vacíos, doble toque rápido).
+  Anotá todo lo que pase de esto: algo roto o que no hace nada · texto cortado o superpuesto · error genérico o palabra técnica · más de 1 s sin respuesta · pantalla vacía sin decir qué hacer · dos nombres para lo mismo · un paso de más · algo que un dueño de gimnasio esperaría encontrar y no está.
+  Arreglá lo chico y lo mediano. Lo grande va con su propuesta a "Para Pase 2.0". La lista completa, con su estado, va en PROGRESO.
+
+**C · MUCHOS GIMNASIOS, BASE LIVIANA, TODO RÁPIDO**
+- [ ] C1. Medí antes de tocar. Script local (nunca en producción) que crea 50 gimnasios [demo] de prueba con 500 socios cada uno y 12 meses de historia (entradas, cobros, reservas, caja).
+  Medí p50 y p95 de cada función que usa cada pantalla, cuánto pesa en la base un gimnasio por año y los viajes a la base por pantalla.
+  Metas: la puerta (Entrada, kiosco, QR) p95 < 50 ms en la base · cualquier pantalla < 150 ms en la base · primer cambio en pantalla < 100 ms.
+- [ ] C2. Arreglá con lo que se mide: índices que empiecen por gimnasio_id, políticas RLS con (select auth.uid()) y funciones auxiliares stable, listas paginadas por cursor, nada de select *, menos viajes por pantalla. NO se guarda ningún estado calculado nuevo: la única excepción sigue siendo cubierto_hasta.
+- [ ] C3. Lo que crece sin parar (registros, eventos técnicos, avisos ya mandados): proponé cuánto tiempo se guarda cada cosa. Los HECHOS (pagos, entradas, coberturas) no se tocan nunca. Las fotos se comprimen antes de subir (WebP, < 200 KB).
+- [ ] C4. 30 gimnasios abriendo la puerta a la vez a las 7 de la mañana: prueba de carga contra la base local, con concurrencia real. Que no se trabe y que la cuenta del acceso dé igual.
+- [ ] C5. Región: con el /api/salud de producción y src/lib/admin/entorno.ts, reportá cuánto tarda un viaje a la base y si eso indica otra región. Mateo confirma la región de Supabase.
+- [ ] C6. Que los topes de npm run chequeos queden al nivel nuevo, para que nada vuelva para atrás.
+
+**D · DAR DE ALTA MUCHOS GIMNASIOS EN SALTA**
+- [ ] D. Medí cuánto se tarda hoy en dejar andando un gimnasio nuevo desde el super admin: crear el gimnasio y el dueño, planes, importar su Excel de socios, la página y la tablet. Meta: menos de 15 minutos y sin que Mateo toque nada a mano fuera del super admin. Probalo con un gimnasio de prueba de punta a punta, y lo que sobre o falte, arreglalo o proponelo.
+
+**VERIFICAR (ejecutando)**
+- [ ] npm run verificar · [ ] npm run e2e · [ ] npm run e2e:barrido · [ ] mediciones de C antes y después, en una tabla en VELOCIDAD.md · [ ] capturas de los 4 arreglos de A.
+- [ ] Al terminar: PR, la línea en PROGRESO y el reporte con la estructura de siempre. En "SIN ARREGLAR", todo lo de plata o permisos con su reproducción.
+
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
 - **FALTA PUBLICAR `e1dfbe28`** (PR #62, ítem 15: fundido `backwards`, pruebas): mergeado 15:15 ART del 3/12; a los 12 minutos /api/salud seguía en `975934e`. Sin migraciones. Se vuelve a `975934ec` (lo que corre hoy).
