@@ -17,9 +17,9 @@ REGLAS (además de CLAUDE.md, que manda):
 - Cada vez que cambies cómo se ve o se llama algo (socio, plan, cobro, clase, caja, prospecto), buscá TODAS las pantallas, roles y mensajes donde aparece y cambialo en todas. Dejá ese mapa "concepto → pantallas y funciones" en docs/CONVENCIONES.md para que nunca quede una mitad vieja.
 
 **A · LO ROTO QUE YA SE SABE** (visto en las capturas del 4/12, build de producción local)
-- [ ] A1. TV de la sala (/panel/clases/tv → link de la TV): los títulos salen oscuros sobre fondo oscuro. — hecho en `11e7f9b0`, falta captura
-- [ ] A2. Inicio en el celular (390 px): los botones de acceso rápido cortan las palabras letra por letra. — hecho en `11e7f9b0`, falta captura
-- [ ] A3. Lateral en la compu: "Manejo" se monta encima de "Planes y precios". — hecho en `11e7f9b0`, falta captura
+- [x] A1. TV de la sala (/panel/clases/tv → link de la TV): los títulos salen oscuros sobre fondo oscuro. — **verificado 6/12** con captura (.local/capturas/a1-tv.jpg): título de la TV #F2F5F8 sobre fondo oscuro; faltaba que el build local se rehiciera (REHACER_BUILD=si)
+- [x] A2. Inicio en el celular (390 px): los botones de acceso rápido cortan las palabras letra por letra. — **verificado 6/12** en 390 px: sin desborde ni palabras cortadas (a2-inicio-celular.jpg)
+- [x] A3. Lateral en la compu: "Manejo" se monta encima de "Planes y precios". — **verificado 6/12** en 1440 px: Manejo fuera de la lista que se desliza, no tapa ninguna entrada (a3-lateral.jpg)
 - [ ] A4. Después de cobrarle a un socio con meses de historia (testigo Juan Pérez, rojo), la Entrada dice "Es su primer día: dale la bienvenida".
 - [ ] A5. Caja "Usar $95.000" (fondo sugerido del último turno contado): es plata → solo confirmá si sigue y reportalo.
 - [ ] A6. pulido-roto intermitente: arreglarla o apartarla con su motivo escrito.
