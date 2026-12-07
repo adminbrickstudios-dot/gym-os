@@ -21,3 +21,16 @@
 
 **Git y publicación**
 - Rama de trabajo, PR a `main` por bloque. Migraciones nuevas: Actions → Base de datos → `prevuelo` y `aplicar` con la rama, y recién después el merge (producción nunca tiene código que espera una migración que no está). Nada de claves en el repo (es público); los logs de Actions también son públicos.
+
+## Mapa "concepto → pantallas y funciones" (Vuelta 1, 7/12)
+
+Cuando cambie cómo se ve o cómo se llama algo de esta lista, se revisan **todas** sus filas (y `src/lib/ayuda-preguntas.ts` y `src/lib/guias.ts`, que lo explican con palabras). El nombre de la primera columna es el que va en pantalla.
+
+| Concepto (nombre en pantalla) | Panel | App del socio, kiosco, TV, web | Mensajes y textos | Funciones y tablas |
+|---|---|---|---|---|
+| **Socio** | `panel/socios` (lista, ficha, importar), `components/panel/PanelSocioLateral`, `panel/entrada`, Ctrl+K | `app/yo`, `app/`, `kiosco`, `hacete-socio` | plantillas de WhatsApp, Retención, Avisos | `buscar_socios`, `ficha_socio`, `calcular_acceso` / `estado_acceso` / `guia_entrada`, `socios` |
+| **Plan** (menú: "Planes y precios") | `panel/planes` (y aumento), `panel/cupones`, `panel/asistente`, `panel/pagina`, hoja Cobrar, ficha | `app/plan`, `app/` (pagá tu plan), landing, `hacete-socio` | bienvenida, vencimiento | `planes`, `precios_plan`, `precio_para`, `suscripciones` |
+| **Cobro** (botón "Cobrar") | `components/panel/cobrar`, `panel/vender`, `panel/transferencias`, Inicio, Entrada, Socios, "Para hacer hoy", `panel/recibo` | `app/Pagar`, `app/plan`, `app/historial`, `app/recibo` | comprobante, "debe $…" | `vender`, `ventas`, `venta_items`, `pagos`, `coberturas`, `cobros_pendientes` |
+| **Clase** | `panel/clases` (día, `[id]`, grilla, TV), Inicio del profe, `panel/profes` | `app/clases`, `tv`, landing | cancelación, lugar liberado, antes de clase | `clases`, `reservas`, `actividades`, `reservar_clase`, `cancelar_reserva` |
+| **Caja** | `panel/caja` (turno, registro, reporte, historial), hoja Cobrar (abrir turno), Inicio | — | alertas de diferencia | `abrir_caja`, `cerrar_caja`, `caja_para_cobrar`, `turnos_caja`, `cajas` |
+| **Interesado** (en la base: prospecto) | `panel/prospectos`, pestaña de Socios, "Para hacer hoy" | landing (probá una clase), `hacete-socio`, referidos | seguimiento | `prospectos`, `actualizar_prospecto`, `alta_online` |
