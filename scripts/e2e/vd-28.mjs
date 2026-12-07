@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // VD-28 · Navegación con memoria y Volver al origen.
-//  1) Socios filtrado (Vencidos) y con scroll → ficha → "← Volver a Socios" vuelve con el filtro y el scroll.
+//  1) Socios filtrado (Deben) y con scroll → ficha → "← Volver a Socios" vuelve con el filtro y el scroll.
 //  2) Socios filtrado → ficha → Cobrar → al terminar vuelve a Socios con el filtro, el scroll y el aviso.
 //  3) Vencen hoy → ficha → Volver vuelve a la misma pestaña; una ficha abierta directo ofrece "← Socios" de siempre.
 //  4) Celular 390 px: ficha desde Socios con "Volver a Socios", sin desbordes.
@@ -29,7 +29,7 @@ try {
   const d = await pagina(b, BAJA);
   await entrar(d, "duena@ejemplo.invalid");
 
-  // Un moroso nuevo: queda entre los Vencidos y se puede cobrar.
+  // Un moroso nuevo: queda entre los que Deben y se puede cobrar.
   await d.goto(`${G}/panel/socios/nuevo`);
   await d.locator('input[name="nombre"]').fill(`Origen${s5}`);
   await elegirPlan(d, 0);
@@ -38,7 +38,7 @@ try {
   const idMoroso = new URL(d.url()).pathname.split("/").pop();
 
   // ── 1 · Filtro + scroll → ficha → Volver ──
-  await d.goto(`${G}/panel/socios?estado=vencidos`);
+  await d.goto(`${G}/panel/socios?estado=deben`);
   await d.locator("[data-lista] a[href^='/panel/socios/']").first().waitFor({ timeout: 30000 });
   const alto = await d.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
   const y0 = Math.min(300, Math.max(0, alto - 40));
@@ -53,20 +53,20 @@ try {
   await volver.waitFor({ timeout: 30000 });
   await d.waitForFunction(() => document.querySelector("[data-volver-origen]")?.getAttribute("data-volver-origen") === "/panel/socios", null, { timeout: 10000 }).catch(() => {});
   chequear(/Volver a Socios/.test(await volver.innerText()), "la ficha ofrece “← Volver a Socios”", `dice “${await volver.innerText()}”`);
-  chequear((await volver.getAttribute("href")).includes("estado=vencidos"), "el Volver lleva a Socios con el filtro Vencidos", `lleva a ${await volver.getAttribute("href")}`);
+  chequear((await volver.getAttribute("href")).includes("estado=deben"), "el Volver lleva a Socios con el filtro Deben", `lleva a ${await volver.getAttribute("href")}`);
   await capturar(d, "vd28-compu-ficha");
   await volver.click();
-  await d.waitForURL(/\/panel\/socios\?.*estado=vencidos/, { timeout: 30000 });
+  await d.waitForURL(/\/panel\/socios\?.*estado=deben/, { timeout: 30000 });
   await d.locator('[data-filtro-estados] [data-estado="vencidos"][aria-current="page"]').waitFor({ timeout: 30000 });
   await d.waitForFunction((esperado) => Math.abs(window.scrollY - esperado) < 120, y, { timeout: 15000 })
-    .then(() => ok(`Volver deja la lista donde estaba (scroll ${y} px, filtro Vencidos)`), async () => falla(`el scroll no volvió: estaba en ${y} y quedó en ${await d.evaluate(() => Math.round(window.scrollY))}`));
+    .then(() => ok(`Volver deja la lista donde estaba (scroll ${y} px, filtro Deben)`), async () => falla(`el scroll no volvió: estaba en ${y} y quedó en ${await d.evaluate(() => Math.round(window.scrollY))}`));
   await capturar(d, "vd28-compu-volvio");
 
   // ── 2 · Cobrar desde la ficha vuelve al origen ──
   // 29/11: se busca al moroso de ESTA prueba dentro de Vencidos. Antes, si no estaba entre los 60 primeros (hay ~95 y va por nombre), se
   // cobraba al primero de la lista, que en la tanda podía estar recién cobrado por otra prueba: el freno de cobro doble (correcto) dejaba
   // Confirmar apagado esperando un motivo, y la prueba se cortaba.
-  await d.goto(`${G}/panel/socios?q=${encodeURIComponent(`Origen${s5}`)}&estado=vencidos`);
+  await d.goto(`${G}/panel/socios?q=${encodeURIComponent(`Origen${s5}`)}&estado=deben`);
   const linkMoroso = d.locator(`[data-lista] a[href="/panel/socios/${idMoroso}"]`);
   await linkMoroso.first().waitFor({ timeout: 30000 });
   await linkMoroso.first().click();
@@ -81,8 +81,8 @@ try {
   const error = d.locator('[data-cobrar] [role="alert"]');
   await Promise.race([hecho.waitFor({ timeout: 30000 }), error.waitFor({ timeout: 30000 }).then(async () => { throw new Error(`al cobrar: ${await error.innerText()}`); })]);
   await d.locator("[data-cobrar-volver]").click();
-  await d.waitForURL(/\/panel\/socios\?.*estado=vencidos/, { timeout: 30000 });
-  ok("Cobrar desde la ficha, al terminar, vuelve a Socios con el filtro Vencidos");
+  await d.waitForURL(/\/panel\/socios\?.*estado=deben/, { timeout: 30000 });
+  ok("Cobrar desde la ficha, al terminar, vuelve a Socios con el filtro Deben");
   await d.locator("[data-aviso-origen]").waitFor({ timeout: 15000 });
   chequear(/Cobro registrado/.test(await d.locator("[data-aviso-origen]").innerText()), "avisa lo que pasó (“Cobro registrado …”)", "sin aviso de cobro");
   await capturar(d, "vd28-compu-cobrado");

@@ -392,7 +392,12 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
 
           <div className="flex flex-wrap gap-2 mt-7">
             {v.puede ? (
-              <button type="button" disabled={ocupado} onClick={() => anotar()} className="boton boton-principal text-lg px-8"><Icono nombre="ok" /> Anotar entrada</button>
+              // P3: quien pasa en tolerancia (o vence hoy, o debe a cuenta) tiene Cobrar acá mismo; cuál va primero lo dice la guía. Enter sigue anotando.
+              <>
+                {guia?.boton === "cobrar" && <BotonCobrar socioId={elegido.socio_id} origen="entrada" cuota className="boton boton-principal text-lg px-8" data-cobrar-entrada><Icono nombre="plata" /> Cobrar</BotonCobrar>}
+                <button type="button" disabled={ocupado} onClick={() => anotar()} className={`boton ${guia?.boton === "cobrar" ? "" : "boton-principal"} text-lg px-8`}><Icono nombre="ok" /> Anotar entrada</button>
+                {guia?.boton !== "cobrar" && guia?.segundo === "cobrar" && <BotonCobrar socioId={elegido.socio_id} origen="entrada" cuota className="boton text-lg px-8" data-cobrar-entrada><Icono nombre="plata" /> Cobrar</BotonCobrar>}
+              </>
             ) : (
               <>
                 {/* VD-46M: puerta en emergencia: a quien no podía entrar se lo anota igual (queda marcado). Es un clic a propósito: Enter no lo hace. */}

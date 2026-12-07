@@ -41,9 +41,9 @@ try {
   chequear(total > 100 && r.lineas.length === total, `sin filtro: ${r.lineas.length} filas = todos los socios (${total}), sin el tope de 100`, `el archivo tiene ${r.lineas.length} filas y hay ${total} socios`);
 
   // ── Por estado: lo que dice la píldora ──
-  await p.goto(`${G}/panel/socios?estado=vencidos`);
-  const pildora = p.locator('[data-filtro-estados] [data-estado="vencidos"]');
-  chequear(await aparece(pildora, 60000), "la píldora “Vencidos” está", "no hay píldora de vencidos en el demo");
+  await p.goto(`${G}/panel/socios?estado=deben`);
+  const pildora = p.locator('[data-filtro-estados] [data-estado="deben"]');
+  chequear(await aparece(pildora, 60000), "la píldora “Deben” está", "no hay píldora de vencidos en el demo");
   const vencidos = await cuenta(pildora);
   chequear(((await p.locator("main a[data-exportar]").textContent()) ?? "").includes("filtrado"), "con un filtro el botón dice “Exportar lo filtrado”", `dice: ${await p.locator("main a[data-exportar]").textContent()}`);
   r = await bajar(p);
@@ -85,7 +85,7 @@ try {
   } else console.log("· el demo tiene un solo plan: el filtro por plan se prueba en la base");
 
   // ── Búsqueda de texto junto con un estado ──
-  await p.goto(`${G}/panel/socios?q=Testigo&estado=vencidos`);
+  await p.goto(`${G}/panel/socios?q=Testigo&estado=deben`);
   await p.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 60000 });
   r = await bajar(p);
   chequear(r.lineas.length > 0 && r.lineas.every((l) => /Testigo/.test(l)), `texto y estado juntos: ${r.lineas.length} filas, todas de “Testigo”`, "el archivo mezcla otras personas o está vacío");

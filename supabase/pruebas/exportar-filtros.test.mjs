@@ -95,14 +95,14 @@ test("sin filtros, trae a todos (más de 100) y las páginas juntas dan lo mismo
   assert.equal(p1.length, 50);
 });
 
-test("cada filtro da el conjunto que dice la cuenta de la puerta, en cada momento fijo", async () => {
+test("cada filtro da el conjunto que dicen la cuota y la puerta (P2), en cada momento fijo", async () => {
   for (const dia of MOMENTOS) {
     const m = await t.en(sumarDias(HOY, dia));
     const grupos = await t.q(`select s.numero, s.dado_de_baja_en is not null baja, s.creado_en, s.origen,
-        privado.grupo_estado(v.color, v.motivo) as grupo,
+        privado.grupo_socio(q.grupo, privado.grupo_estado(v.color, v.motivo)) as grupo,
         exists (select 1 from public.suscripciones su where su.socio_id = s.id and su.baja_en is null and su.plan_id = $2) as en_plan
-      from public.socios s cross join lateral privado.calcular_acceso(s.id, $3, null) v where s.gimnasio_id = $1`, [t.g, plan1, m]);
-    for (const g of ["al_dia", "por_vencer", "vencidos", "en_pausa", "sin_plan"]) {
+      from public.socios s cross join lateral privado.calcular_acceso(s.id, $3, null) v left join privado.cuota_estado($1, $3) q on q.socio_id = s.id where s.gimnasio_id = $1`, [t.g, plan1, m]);
+    for (const g of ["al_dia", "vence_hoy", "por_vencer", "deben", "vencidos", "en_pausa", "sin_plan"]) {
       const esperado = grupos.filter((x) => !x.baja && x.grupo === g).map((x) => Number(x.numero)).sort((a, b) => a - b);
       assert.deepEqual(numeros(await calc(m, { estado: g })), esperado, `día ${dia}, estado ${g}`);
     }

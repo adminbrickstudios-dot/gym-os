@@ -13,7 +13,7 @@ const b = await navegador();
 async function primero(p, estado) {
   await p.goto(`${G}/panel/socios?estado=${estado}`);
   // El vencido de "Plan Full" (24 h): uno de "Plan Mañana" a la noche sale rojo por fuera de horario y la guía propone "Dejar pasar", no Cobrar.
-  const a = p.locator('main ul a[href^="/panel/socios/"]', estado === "vencidos" ? { hasText: "Plan Full" } : {}).first();
+  const a = p.locator('main ul a[href^="/panel/socios/"]', estado === "deben" ? { hasText: "Plan Full" } : {}).first();
   await a.waitFor({ timeout: 30000 });
   return (await a.locator(".font-semibold").first().innerText()).replace(/#\d+/, "").trim();
 }
@@ -21,7 +21,7 @@ async function primero(p, estado) {
 try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
-  const verde = await primero(r, "al_dia"), amarillo = await primero(r, "por_vencer"), rojo = await primero(r, "vencidos");
+  const verde = await primero(r, "al_dia"), amarillo = await primero(r, "por_vencer"), rojo = await primero(r, "deben");
 
   const abrirCon = async (nombre) => {
     await r.goto(`${G}/panel/socios`);
