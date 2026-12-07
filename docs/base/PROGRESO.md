@@ -3,7 +3,7 @@
 ## 🔁 Vuelta 1 (6/12) — pedido de Mateo el 6/12; una casilla por ítem, se tilda con su commit y su verificación
 
 Prompt original, tal cual (copiado acá para que un corte no lo pierda más). Rama `dia/2026-12-06-vuelta1`.
-Estado: A1, A2 y A3 hechos y pusheados en `11e7f9b0`, **sin verificar**: se tildan recién con captura.
+Estado (7/12): **A, B, C y D hechos**, PR contra main. **Falta que Mateo aplique** las migraciones `20261206100000`, `20261206110000` y `20261206120000` (Actions → Base de datos, esta rama) y después mergee. No se publicó nada.
 
 **Pase · VUELTA 1: pulir TODO como si fueras dueño de un gimnasio profesional, y que aguante muchos gimnasios rápido. Mateo lo pidió el 6/12.**
 
@@ -79,8 +79,8 @@ REGLAS (además de CLAUDE.md, que manda):
   → **medido 7/12**: `e2e/alta-de-cero.mjs` 16/16: alta en el super admin (gimnasio, dueño, plantilla y marca en una función), el dueño entra, precio del plan, importa 50 socios, primer cobro y entrada, alta por QR y (sumado ahora) la tablet. **55 pasos, ~6,7 min de una persona** (meta 15). La dirección `<nombre>.pasegym.com` ya abre sola (comodín: probado contra producción), no hay que tocar Vercel. Fuera del super admin lo hace el dueño: precios, Excel, reglamento y tablet. Queda afuera de la medición juntar sus datos (Excel limpio, precios, logo). Propuesta 2.0: que el alta permita cargar precios y subir el Excel desde el mismo super admin, para dejarlo andando sin entrar como soporte.
 
 **VERIFICAR (ejecutando)**
-- [ ] npm run verificar · [ ] npm run e2e · [ ] npm run e2e:barrido · [ ] mediciones de C antes y después, en una tabla en VELOCIDAD.md · [ ] capturas de los 4 arreglos de A.
-- [ ] Al terminar: PR, la línea en PROGRESO y el reporte con la estructura de siempre. En "SIN ARREGLAR", todo lo de plata o permisos con su reproducción.
+- [x] npm run verificar (pruebas de la base en Actions, 47863208021) · [x] npm run e2e (47863208021: todo verde salvo `vd-1`, intermitente; sola en verde, 47886747202) · [x] npm run e2e:barrido (en la misma tanda) · [x] mediciones de C antes y después en VELOCIDAD.md · [x] capturas de los 4 arreglos de A.
+- [x] Al terminar: PR, la línea en PROGRESO y el reporte con la estructura de siempre. En "SIN ARREGLAR", todo lo de plata o permisos con su reproducción.
 
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 

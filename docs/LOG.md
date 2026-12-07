@@ -37,6 +37,36 @@
 - No miré producción con sesión, ni como dueña, recepción, profe o socio: la lista de mejoras es del demo local con `next start` (mismo código, otra base y otra red).
 - Los 5 minutos mirando producción después del deploy: no hubo deploy.
 
+## 2026-12-07 · Vuelta 1: pulir y aguantar muchos gimnasios (rama `dia/2026-12-06-vuelta1`)
+
+**QUÉ HICE**
+- **A.** TV, Inicio en el celular y lateral (6/12). La Entrada ya no dice "primer día" a quien trae meses de cuotas (migración `20261206100000`). Caja "Usar $95.000": ya no pasa (sugiere $25.000). `pulido-roto`: 4/4.
+- **B.** Cuatro recorridos en paralelo (dueño, recepción, profe, socio). Lista completa con su estado en `docs/base/PROGRESO.md` § B. Alta con nombre largo (migración `20261206110000`).
+- **C.** 50 gimnasios × 500 socios × 12 meses: 290 funciones medidas, la puerta entera bajo 50 ms, cuatro causas de lentitud arregladas sin cambiar resultados (migración `20261206120000`), 30 puertas a la vez sin un error ni una diferencia. Comprobantes en WebP < 200 KB. Techos en chequeos. Tablas en `docs/base/VELOCIDAD.md` y `ESCALA.md`.
+- **D.** Alta de un gimnasio de punta a punta con la tablet: 55 pasos, ~6,7 minutos de una persona.
+- Mapa "concepto → pantallas y funciones" en `docs/CONVENCIONES.md`.
+
+- **Verificado:** lint (0 errores), typecheck, 494 unitarias, chequeos, mapa y build en verde; pruebas de la base en verde en Actions (run 47863208021, reloj fijo; en esta compu fallan por la fecha). Pantallas (mismo run): todos los recorridos y el barrido en verde salvo `vd-1`, que solo pasa (run 47886747202) y 3/3 acá.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- **No hay ninguna copia de la base**: Supabase FREE no tiene backups y el workflow Copias falla todos los días porque falta `COPIA_CLAVE`.
+- **FREE tiene 500 MB** y un gimnasio de 500 socios suma ~37 MB por año.
+- "Vence hoy" de Inicio y Para hacer hoy es quien venció ayer (plata: P1 en PROGRESO).
+
+**QUÉ CORRÉS VOS**
+- Actions → Base de datos, rama `dia/2026-12-06-vuelta1`: prevuelo → aplicar (`20261206100000`, `20261206110000`, `20261206120000`) → chequeos. Después, mergear el PR. Son compatibles con el código publicado.
+
+**QUÉ CONFIGURÁS VOS**
+- Secreto `COPIA_CLAVE` en Actions (16+ caracteres al azar; pasos en `docs/base/COPIAS.md`) y correr Copias a mano una vez.
+
+**SIN ARREGLAR**
+- Lo de plata y permisos (P1–P12, R1–R6 en PROGRESO § B). Las 14 funciones de más de 150 ms (VELOCIDAD.md). Lo marcado "Para Pase 2.0".
+
+**LO QUE NO PUDE VERIFICAR**
+- `vd-1` es intermitente en la tanda larga (paso "DNI inexistente": a veces no aparece el cartel "No hay nadie"). No encontré la causa; queda anotada, no ignorada.
+- "Primer cambio en pantalla < 100 ms" no se volvió a medir: lo vigilan `velocidad-a` y `tiempos-lentas`, en verde en la tanda.
+- Producción: nada se publicó. Los tiempos son de una notebook, no de Supabase NANO.
+
 ## 2026-11-27 · Pase 2.0 · organización: Interesados, el tope de JS y el cierre de las Partes 3 a 6 (rama `dia/2026-11-26-pase2`, PR a main sin mergear)
 
 **QUÉ HICE**
