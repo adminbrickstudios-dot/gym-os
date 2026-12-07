@@ -55,7 +55,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
       return (
         <>
-          <Encabezado icono="usuarios" titulo="Socios" bajada="Los que ya son socios y los que preguntaron y todavía no." />
+          <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá, filtrá y abrí la ficha de cualquiera. En Interesados, los que preguntaron y todavía no son socios." />
           {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas />

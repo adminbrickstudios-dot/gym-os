@@ -25,10 +25,38 @@ REGLAS (además de CLAUDE.md, que manda):
 - [x] A6. pulido-roto intermitente: arreglarla o apartarla con su motivo escrito. — **verificado 7/12**: la causa (ventana del QR de 30 s) se arregló en `61f58629`; 4 corridas seguidas, 20/20 pasos. No se aparta.
 
 **B · RECORRIDO BOTÓN POR BOTÓN**
-- [ ] B. Con scripts/local/levantar.sh (APP_MODO=produccion), los 4 roles (dueño, recepción, profe, socio), en compu y en celular, en claro y en oscuro: abrí CADA pantalla del panel, de Manejo, de la app del socio, del kiosco, de la TV y de la landing.
+- [x] B. Con scripts/local/levantar.sh (APP_MODO=produccion), los 4 roles (dueño, recepción, profe, socio), en compu y en celular, en claro y en oscuro: abrí CADA pantalla del panel, de Manejo, de la app del socio, del kiosco, de la TV y de la landing.
   Tocá cada botón y completá cada formulario con datos normales y con datos raros (nombre de 60 letras con acentos, monto de $9.999.999, campos vacíos, doble toque rápido).
   Anotá todo lo que pase de esto: algo roto o que no hace nada · texto cortado o superpuesto · error genérico o palabra técnica · más de 1 s sin respuesta · pantalla vacía sin decir qué hacer · dos nombres para lo mismo · un paso de más · algo que un dueño de gimnasio esperaría encontrar y no está.
   Arreglá lo chico y lo mediano. Lo grande va con su propuesta a "Para Pase 2.0". La lista completa, con su estado, va en PROGRESO.
+
+#### B · Lo que apareció (7/12; cuatro recorridos en paralelo, build de producción local)
+
+**Arreglado**
+- Socio: estado y QR antes de "¿Hay mucha gente?" · "Pagar" desde Clases cae en el pago · cambiar de día y cancelar/reservar dicen que están trabajando · elegir plan muestra el detalle · la ayuda y la guía mandaban a un botón que no existe · textos cortados (Yo, Info, meta) · la meta cambiaba lo escrito sin avisar · "Para volver a entrar" a quien ya venía · textos de plan para quien no tiene · "1. Tus datos" repetido · error crudo en el alta · **alta con nombre y apellido largos fallaba siempre** (migración 20261206110000).
+- Profe: Tareas, ejercicios y editor en el celular · grilla de solo lectura mostraba "Agregar actividad" · "Ahora · 18:00" a las 12 · barra de abajo con un hueco · TV y PT con textos de otro rol · dirección mal escrita mostraba un error en inglés.
+- Recepción y dueño: **"Cobrar" invisible en claro** · "Dar de baja" invisible en claro · el texto modelo de privacidad decía `{NOMBRE_PRODUCTO}` · Avisos de hoy y Registro de caja rotos en el celular · campana encima de pestañas y bajadas · "← Manejo" entre la bajada y el título · nombres y estados cortados en Socios · nombre larguísimo ensanchaba ficha y kiosco · **Enter en la Entrada abría a otra persona** · el panel lateral decía "vigente hasta" un día de más · "Planes y servicios" → "Planes y precios" en todos lados · texto de "Ocultar mi página" · bajada de Socios · frase de dos pasos.
+
+**PLATA o PERMISOS — se reporta, no se tocó** (reproducción)
+- P1. **"Vence hoy" de Inicio y Para hacer hoy es quien venció ayer.** `cobros_pendientes` (20261126100000) marca "vence" cuando `cubierto_hasta` cae hoy; como es semiabierto, ese es el que venció ayer y el que vence hoy queda afuera. Inicio muestra "5 vencen hoy" y "A cobrar hoy 15"; en /panel/bloque/hoy "Agustina Ejemplo vence hoy" y su ficha dice "Venció el 06/12".
+- P2. Inicio da números distintos para lo mismo: "33 deben" y "Deben 38" (Socios: "Vencidos 81"); "34 vencen en 3 días" y "Por vencer 65".
+- P3. La Entrada no ofrece **Cobrar** a quien puede pasar pero debe pagar (tolerancia): `Puerta.tsx` decide los botones con `v.puede` e ignora `guia.boton`/`guia.segundo`. Reproducir: Entrada → "Testigo En Tolerancia".
+- P4. "Cierre del día" dice "no se abrió ninguna caja" con $125.000 cobrados hoy por débito, transferencia y MercadoPago (/panel/caja/reporte).
+- P5. Socio sin plan: la app le deja transferir sin monto y al subir el comprobante dice "No tenés una membresía activa" (crear cuenta sin plan → /app).
+- P6. La app muestra solo el precio de transferencia junto a "Pagá en la recepción" (la web dice el de efectivo).
+- P7. Al día no se puede adelantar la cuota por transferencia (solo online).
+- P8. Descuento sin validar en pantalla: 9999999 deja "Cobrar -$9.974.999" (la base lo rechaza).
+- P9. En Cobrar, Efectivo lleva la estrella pero viene elegida Transferencia.
+- P10. Caja dice "Se abre sola con el primer cobro en efectivo" con la llave apagada, y al cobrar pide abrir el turno.
+- P11. Socio al día fuera del horario de su plan sale en rojo con "Cobrar" en Socios.
+- P12. Gastos: monto 99999999999999 responde "tiene que ser mayor a cero".
+- R1. El panel lateral dice a la recepción "No tenés permiso para ver los pagos" y la ficha completa se los muestra en "Su historia".
+- R2. El profe no puede sumar a quien vino sin reservar (el buscador `buscar_socios_profe` ya existe).
+- R3. "Avisar a los anotados" del profe sale "sin celular" y queda registrado como enviado.
+- R4. "Descargar mis datos" del socio entrega un JSON con campos internos (`no_escribirle_motivo`, `actualizado_por`).
+- R5. La recepción no tiene Mensajes. · R6. Fichar apagado le dice a la dueña "Tu rol (dueno) no tiene acceso… pedíselo al dueño".
+
+**Para Pase 2.0** (mediano o de criterio): archivar rutina y sacar ejercicio sin confirmar · "Tomar presente" antes de hora · "Tomar presente" y "Anotados" abren lo mismo · tres nombres para retención y para caja/vender · "Pase diario" desde Inicio abre Vender con el pase apagado hasta elegir socio · botón verde flotante tapa botones en el celular · kiosco a 390 px y tablet vertical · ficha con números repetidos y acciones sueltas · alta que muestra un error por vez y borra la contraseña · /ingresar y "olvidé mi contraseña" recargados · el socio no edita su celular o mail · Incidentes sin "cuándo pasó" · salida única de datos (importar/descargar) en Manejo · el menú lateral puede esconder la pantalla activa.
 
 **C · MUCHOS GIMNASIOS, BASE LIVIANA, TODO RÁPIDO**
 - [ ] C1. Medí antes de tocar. Script local (nunca en producción) que crea 50 gimnasios [demo] de prueba con 500 socios cada uno y 12 meses de historia (entradas, cobros, reservas, caja).

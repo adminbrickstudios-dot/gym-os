@@ -77,7 +77,7 @@ export function DosPasos({ recomendada }: { recomendada: boolean }) {
       {estado.tipo === "sin" && (
         <>
           <p className="texto-suave">
-            {recomendada ? "Te la recomendamos: " : ""}además de tu contraseña, pide un código de 6 números de una app (Google Authenticator, Authy…) para exportar los datos del gimnasio, tocar el equipo o cambiar los cobros.
+            {recomendada ? "Te la recomendamos: además" : "Además"} de tu contraseña, pide un código de 6 números de una app (Google Authenticator, Authy…) para exportar los datos del gimnasio, tocar el equipo o cambiar los cobros.
           </p>
           <BotonAccion className="boton boton-principal" ocupadoTexto="Preparando…" data-activar-dos-pasos onClick={activar}>Activar</BotonAccion>
         </>

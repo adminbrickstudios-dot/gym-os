@@ -146,13 +146,13 @@ export function ListaSocios({ filas, etiquetas, puedeEtiquetar, semaforo = false
                     <span className="socios-semaforo-socio">
                       <span className="socios-semaforo-avatar" data-iniciales={iniciales(s.nombre)} aria-hidden />
                       <span className="min-w-0">
-                        <span className="block font-semibold truncate">{s.nombre} {ver("numero") && <span className="texto-suave font-normal">#{s.numero}</span>}</span>
+                        <span className="block font-semibold line-clamp-2 [overflow-wrap:anywhere]">{s.nombre} {ver("numero") && <span className="texto-suave font-normal">#{s.numero}</span>}</span>
                         <span className="block texto-suave text-sm truncate">{[s.dni ? `DNI ${s.dni}` : null, ver("telefono") ? s.telefono : null].filter(Boolean).join(" · ")}</span>
                       </span>
                     </span>
                     <span className="socios-semaforo-plan truncate" data-plan-fila>{s.plan ?? "—"}</span>
                     <span className="socios-semaforo-estado">
-                      <span className={`pildora ${clase} max-w-full truncate`} title={s.texto}>{texto}</span>
+                      <span className={`pildora ${clase} max-w-full !whitespace-normal`} title={s.texto}>{texto}</span>
                       {s.autoalta && <span className={`pildora ${s.puede !== false ? "" : "pildora-amarillo"}`} data-autoalta data-a-cobrar={s.puede === false ? "1" : undefined}>Web{s.puede === false && " A cobrar"}</span>}
                     </span>
                     <span className="socios-semaforo-vence numero" data-vence-fila>{s.vence && !s.dado_de_baja ? ultimoDia(s.vence, zona) : "—"}</span>

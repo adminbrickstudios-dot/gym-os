@@ -54,7 +54,7 @@ export default async function RegistroCaja({ searchParams }: { searchParams: Pro
               <li key={`${m.en}-${i}`} className="tarjeta px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-1" data-movimiento={m.que}>
                 <span className="texto-suave text-sm w-28 flex-none tabular-nums">{fechaHoraHumana(m.en, panel.gimnasio.zona_horaria)}</span>
                 <span className="pildora flex-none">{QUE[m.que] ?? m.que}{m.que === "cobro" && MEDIO[m.medio] ? ` · ${MEDIO[m.medio]}` : ""}{m.estado === "sin_contar" ? " · sin contar" : m.estado === "sola" ? " · sola" : ""}</span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">
                   {m.socio_id && m.socio ? <NombreSocio id={m.socio_id}>{m.socio}</NombreSocio> : null}
                   {m.detalle ? <span className="texto-suave">{m.socio ? " · " : ""}{m.detalle}</span> : null}
                   <span className="block text-sm texto-tenue">{m.quien ?? "El sistema"}{m.caja ? ` · ${m.caja}` : ""}</span>

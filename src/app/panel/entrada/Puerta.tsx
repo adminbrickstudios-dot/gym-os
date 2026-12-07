@@ -41,6 +41,13 @@ const CLAVE_SONIDO = "gymos.entrada.sonido";
 /** La puerta: buscar, ver si puede entrar y por qué, y anotar la entrada. */
 const ES_QR = /^GYMOS1\./;
 
+/** Vuelta 1 · B: escribir "Testigo Vencida" y apretar Enter abría a "Testigo Pack Vencido" (orden alfabético). El nombre exacto, o el que empieza así, va primero. */
+const plano = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+function exactoPrimero<T extends { nombre: string }>(socios: T[], q: string): T[] {
+  const b = plano(q), peso = (s: T) => { const n = plano(s.nombre); return n === b ? 2 : n.startsWith(b) ? 1 : 0; };
+  return [...socios].sort((x, y) => peso(y) - peso(x));
+}
+
 export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion = false, socioInicial = null, emergenciaInicial = null, emergenciaLeida = false, pruebaInicial = null, salidaInicial = null, textoInicial = "" }: {
   sedeId: string; conQr?: boolean; conLlavero?: boolean; esRecepcion?: boolean; socioInicial?: ResultadoSocio | null; emergenciaInicial?: EmergenciaActiva | null;
   /** Cacería (18/11): lo que la página ya leyó en su lote (la emergencia, el modo de prueba gratis y si se registra la salida): la pantalla no lo vuelve a pedir al abrir. */
@@ -97,7 +104,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
       let r: Awaited<ReturnType<typeof buscarSociosRapido>>;
       try { r = await leerConReintento(() => buscarSociosRapido(q)); } catch { if (textoVivo.current.trim() === q) { setError("No se pudo buscar: revisá la conexión y probá de nuevo."); setListaPara(q); } return; }
       if (textoVivo.current.trim() !== q) return;
-      setSocios(r.socios ?? []);
+      setSocios(exactoPrimero(r.socios ?? [], q));
       setListaPara(q);
       setError(r.error ?? null);
     }, 150);

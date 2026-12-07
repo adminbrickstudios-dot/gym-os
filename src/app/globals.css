@@ -527,7 +527,7 @@ html:root[data-semaforo="si"][data-modo="oscuro"] [data-tono] {
 html:root[data-semaforo="si"][data-modo="oscuro"], html:root[data-semaforo="si"][data-modo="oscuro"] body { background: #141D26; }
 /* En claro: las mismas piezas (píldoras, radios, alturas) sobre los colores de Pista claro; las etiquetas, con sus tonos claros. */
 html:root[data-semaforo="si"][data-modo="claro"] [data-tono] {
-  --menu: #FFFFFF; --borde-campo: #D5DCE2; --sobre-claro: #0B1117;
+  --menu: #FFFFFF; --borde-campo: #D5DCE2; --sobre-claro: #FFFFFF;
   --pasa: #16A34A; --pasa-texto: #052E14; --vence: #FBBF24; --vence-texto: #1F1300; --nopasa: #DC2626; --nopasa-texto: #FFFFFF; --nopasa-boton: #B91C1C;
   --et-aldia: #DCFCE7; --et-aldia-texto: #14532D; --et-vence: #FEF3C7; --et-vence-texto: #713F12; --et-debe: #FEE2E2; --et-debe-texto: #7F1D1D;
   --et-congelado: #DBEAFE; --et-congelado-texto: #1E3A8A; --et-baja: #E2E8F0; --et-baja-texto: #334155; --et-prueba: #EDE9FE; --et-prueba-texto: #4C1D95;
@@ -558,6 +558,7 @@ html:root[data-semaforo="si"][data-modo="claro"] [data-tono] {
   html[data-semaforo="si"] .boton-chico { min-height: var(--alto-fila); padding: 0 16px; font-size: 15px; border-radius: 999px; background: var(--tarjeta-alta); border-color: transparent; }
   html[data-semaforo="si"] .boton-chico.boton-principal { background: var(--acento); }
   html[data-semaforo="si"] .boton-chico.boton-claro { background: var(--texto); }
+  html[data-semaforo="si"] .boton-chico.boton-peligro { background: var(--nopasa); }
   html[data-semaforo="si"] .boton:disabled { opacity: 0.45; }
   html[data-semaforo="si"] .boton-texto { border-radius: 999px; }
 
@@ -699,6 +700,8 @@ html[data-semaforo="si"] nav[aria-label="Principales"] a, html[data-semaforo="si
 /* El encabezado de cada pantalla (socios.png, caja.png, clases-de-hoy.png): la bajada arriba, el título de 64 en mayúscula y el emoji después. */
 html[data-semaforo="si"] .enc-texto { display: flex; flex-direction: column; }
 html[data-semaforo="si"] .enc-bajada { order: -1; margin: 0 0 6px; font-size: 16px; }
+html[data-semaforo="si"] .enc-texto > a { order: -2; align-self: flex-start; }
+main h1, .kiosco-hola-titulo { overflow-wrap: anywhere; }
 html[data-semaforo="si"] [data-encabezado] h1 { font-size: 64px; line-height: 0.95; }
 html[data-semaforo="si"] .enc-icono { order: 2; color: inherit; }
 html[data-semaforo="si"] [data-encabezado] h1 > .min-w-0 { order: 1; }

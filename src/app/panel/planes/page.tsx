@@ -10,7 +10,7 @@ import { Convenios } from "./Convenios";
 import { PlanesPrivados, type DatosPlanesPrivados } from "./PlanesPrivados";
 import { Icono } from "@/components/ui/Icono";
 
-export const metadata: Metadata = { title: "Planes y servicios" };
+export const metadata: Metadata = { title: "Planes y precios" };
 
 export default async function Planes({ searchParams }: { searchParams: Promise<{ privado_para?: string }> }) {
   const sp = await searchParams;
@@ -38,7 +38,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
     const actividades = actividadesTodas.filter((a) => a.activa);
     return (
       <>
-        <Encabezado icono="etiqueta" titulo="Planes y servicios"
+        <Encabezado icono="etiqueta" titulo="Planes y precios"
           accion={<span className="flex flex-wrap gap-2">
             {planes.some((p) => p.activo && p.precio != null) && <Link href="/panel/planes/aumento" className="boton"><Icono nombre="tendencia" /> Aumento de precios</Link>}
             <Link href="/panel/cupones" className="boton" data-ir-cupones><Icono nombre="etiqueta" /> Cupones</Link>

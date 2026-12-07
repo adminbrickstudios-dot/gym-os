@@ -101,7 +101,7 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
               <p className="font-bold text-lg">{a.texto}</p>
               <p className="texto-suave mt-1">
                 {ficha.membresia ? `${ficha.membresia.plan}` : "Sin plan"}
-                {a.vence_en ? ` · vigente hasta el ${dia(a.vence_en)}` : ""}
+                {a.vence_en ? ` · vigente hasta el ${dia(new Date(new Date(a.vence_en).getTime() - 1).toISOString())}` : ""}
                 {quedan != null && quedan >= 0 ? ` · quedan ${quedan} día${quedan === 1 ? "" : "s"}` : ""}
               </p>
               {ficha.membresia && <p className="texto-tenue text-sm mt-1">Desde el {dia(ficha.membresia.inicio)}</p>}
