@@ -75,7 +75,8 @@ REGLAS (además de CLAUDE.md, que manda):
   → **7/12**: `scripts/medir/topes-funciones.json` y su chequeo en `npm run chequeos` (en verde).
 
 **D · DAR DE ALTA MUCHOS GIMNASIOS EN SALTA**
-- [ ] D. Medí cuánto se tarda hoy en dejar andando un gimnasio nuevo desde el super admin: crear el gimnasio y el dueño, planes, importar su Excel de socios, la página y la tablet. Meta: menos de 15 minutos y sin que Mateo toque nada a mano fuera del super admin. Probalo con un gimnasio de prueba de punta a punta, y lo que sobre o falte, arreglalo o proponelo.
+- [x] D. Medí cuánto se tarda hoy en dejar andando un gimnasio nuevo desde el super admin: crear el gimnasio y el dueño, planes, importar su Excel de socios, la página y la tablet. Meta: menos de 15 minutos y sin que Mateo toque nada a mano fuera del super admin. Probalo con un gimnasio de prueba de punta a punta, y lo que sobre o falte, arreglalo o proponelo.
+  → **medido 7/12**: `e2e/alta-de-cero.mjs` 16/16: alta en el super admin (gimnasio, dueño, plantilla y marca en una función), el dueño entra, precio del plan, importa 50 socios, primer cobro y entrada, alta por QR y (sumado ahora) la tablet. **55 pasos, ~6,7 min de una persona** (meta 15). La dirección `<nombre>.pasegym.com` ya abre sola (comodín: probado contra producción), no hay que tocar Vercel. Fuera del super admin lo hace el dueño: precios, Excel, reglamento y tablet. Queda afuera de la medición juntar sus datos (Excel limpio, precios, logo). Propuesta 2.0: que el alta permita cargar precios y subir el Excel desde el mismo super admin, para dejarlo andando sin entrar como soporte.
 
 **VERIFICAR (ejecutando)**
 - [ ] npm run verificar · [ ] npm run e2e · [ ] npm run e2e:barrido · [ ] mediciones de C antes y después, en una tabla en VELOCIDAD.md · [ ] capturas de los 4 arreglos de A.
