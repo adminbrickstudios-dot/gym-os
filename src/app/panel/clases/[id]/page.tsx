@@ -62,7 +62,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
           puedeReemplazar={gestiona && new Date(clase.fin).getTime() > new Date().getTime()} />}
         {!clase.cancelada && <Wod claseId={id} inicial={clase.wod} por={clase.wod_por} puedeEditar={panel.yo.rol !== "recepcion"} />}
         <Lista claseId={id} filas={filas} reserva={panel.modo_clases === "reserva"} cancelada={clase.cancelada}
-          puedeCancelar buscaSocios={panel.yo.rol !== "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
+          puedeCancelar buscaSocios soloPresente={panel.yo.rol === "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
         {!clase.cancelada && panel.modo_clases === "reserva" && <Lugares claseId={id} mapa={lugares} puedeNumerar={["dueno", "encargado"].includes(panel.yo.rol)} />}
         <Avisar claseId={id} anotados={filas.length} previos={avisos} zona={zona} />
       </>

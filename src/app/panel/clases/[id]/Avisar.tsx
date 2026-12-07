@@ -29,7 +29,9 @@ export function Avisar({ claseId, anotados, previos, zona }: { claseId: string; 
       )}
       {mensajes ? (
         <>
-          <Mensaje tipo="exito">Quedó anotado en la clase. Tocá cada uno para mandarle el WhatsApp.</Mensaje>
+          {mensajes.some((m) => m.telefono)
+            ? <Mensaje tipo="exito">Quedó anotado en la clase. Tocá cada uno para mandarle el WhatsApp.{mensajes.some((m) => !m.telefono) ? " Los que dicen “sin celular” no cuentan como avisados." : ""}</Mensaje>
+            : <Mensaje tipo="aviso">No quedó como avisado: no hay ningún celular a la vista. Pedile a la recepción que les escriba.</Mensaje>}
           <ul className="flex flex-wrap gap-2" data-mensajes-clase={mensajes.length}>
             {mensajes.map((m) => {
               const wa = linkWhatsappSocio(m.telefono, m.mensaje);

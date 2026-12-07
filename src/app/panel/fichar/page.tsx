@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Encabezado } from "@/components/panel/Marco";
+import { Aviso, Encabezado } from "@/components/panel/Marco";
 import { nombreMes } from "@/lib/gastos";
 import { ETIQUETA_ESTADO, horaLocal, textoMinutos, type HorasMes } from "@/lib/fichaje";
 import { intentar } from "@/lib/panel/intentar";
@@ -19,6 +19,15 @@ export default async function Fichar({ searchParams }: { searchParams: Promise<{
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
+    // R6: la dueña no ficha. Antes decía "Tu rol (dueno) no tiene acceso… pedíselo al dueño".
+    if (panel.yo.rol === "dueno") {
+      return (
+        <Aviso icono="reloj" titulo="El fichaje es del equipo">
+          <p>Si está apagado, prendelo en Configuración del fichaje: ahí mismo ves las horas de cada uno.</p>
+          <Link href="/panel/horas" className="boton boton-principal" data-ir-fichaje>Configuración del fichaje</Link>
+        </Aviso>
+      );
+    }
     exigirRol(panel, ["encargado", "recepcion", "profe"]);
     exigirSeccion(panel, "fichar");
     const zona = panel.gimnasio.zona_horaria;
