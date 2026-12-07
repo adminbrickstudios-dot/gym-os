@@ -23,7 +23,7 @@ export async function comprobanteLiviano(archivo: File, tope = 200 * 1024): Prom
   try {
     const bmp = await createImageBitmap(archivo, { imageOrientation: "from-image" });
     let mejor: Blob | null = null;
-    for (const [lado, calidad] of [[1600, 0.8], [1600, 0.65], [1200, 0.65], [1000, 0.55]]) {
+    for (const [lado, calidad] of [[1600, 0.8], [1600, 0.65], [1200, 0.65], [1000, 0.55], [900, 0.45], [800, 0.4]]) {
       const f = Math.min(1, lado / Math.max(bmp.width, bmp.height));
       const lienzo = document.createElement("canvas");
       lienzo.width = Math.max(1, Math.round(bmp.width * f)); lienzo.height = Math.max(1, Math.round(bmp.height * f));
