@@ -211,6 +211,21 @@ chequeo("Datos de prueba sin teléfonos con pinta de reales (+549000…)", telef
   }
   chequeo("Velocidad: cada pantalla tiene su tope de viajes a la base (nunca más lento que hoy)", problemas);
 }
+{
+  // Vuelta 1 (6/12) · C6: los techos de tiempo en la base (los mide scripts/medir/funciones.mjs con 50 gimnasios cargados). La puerta no pasa de
+  // 50 ms ni admite excepciones; las que ya pasan de 150 ms tienen su techo anotado y no se suman otras.
+  const problemas = [];
+  const ruta = join(raiz, "scripts/medir/topes-funciones.json");
+  if (!existsSync(ruta)) problemas.push("Falta scripts/medir/topes-funciones.json");
+  else {
+    const t = JSON.parse(readFileSync(ruta, "utf8"));
+    if (!(t.puerta <= 50)) problemas.push(`El tope de la puerta subió: ${t.puerta} ms`);
+    if (!(t.pantalla <= 150)) problemas.push(`El tope de pantalla subió: ${t.pantalla} ms`);
+    for (const f of ["registrar_ingreso", "estado_acceso", "guia_entrada", "buscar_socios", "kiosco_entrar", "mi_qr"]) if (f in (t.excepciones ?? {})) problemas.push(`La puerta no tiene excepciones: ${f}`);
+    if (Object.keys(t.excepciones ?? {}).length > 14) problemas.push("Hay más funciones lentas anotadas que al cerrar la Vuelta 1 (14)");
+  }
+  chequeo("Velocidad: la puerta bajo 50 ms en la base, y las lentas ni más ni más lentas", problemas);
+}
 
 // Parte 3 (24/11): el JS de la primera carga de cada pantalla clave (KB gzip) tiene su tope en scripts/medir/topes-js.json; lo compara
 // scripts/medir/modulos-pesados.mjs --topes después de next build (workflow Analizar bundle). Acá: que exista y esté completo.

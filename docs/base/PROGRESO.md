@@ -59,14 +59,20 @@ REGLAS (además de CLAUDE.md, que manda):
 **Para Pase 2.0** (mediano o de criterio): archivar rutina y sacar ejercicio sin confirmar · "Tomar presente" antes de hora · "Tomar presente" y "Anotados" abren lo mismo · tres nombres para retención y para caja/vender · "Pase diario" desde Inicio abre Vender con el pase apagado hasta elegir socio · botón verde flotante tapa botones en el celular · kiosco a 390 px y tablet vertical · ficha con números repetidos y acciones sueltas · alta que muestra un error por vez y borra la contraseña · /ingresar y "olvidé mi contraseña" recargados · el socio no edita su celular o mail · Incidentes sin "cuándo pasó" · salida única de datos (importar/descargar) en Manejo · el menú lateral puede esconder la pantalla activa.
 
 **C · MUCHOS GIMNASIOS, BASE LIVIANA, TODO RÁPIDO**
-- [ ] C1. Medí antes de tocar. Script local (nunca en producción) que crea 50 gimnasios [demo] de prueba con 500 socios cada uno y 12 meses de historia (entradas, cobros, reservas, caja).
+- [x] C1. Medí antes de tocar. Script local (nunca en producción) que crea 50 gimnasios [demo] de prueba con 500 socios cada uno y 12 meses de historia (entradas, cobros, reservas, caja).
   Medí p50 y p95 de cada función que usa cada pantalla, cuánto pesa en la base un gimnasio por año y los viajes a la base por pantalla.
   Metas: la puerta (Entrada, kiosco, QR) p95 < 50 ms en la base · cualquier pantalla < 150 ms en la base · primer cambio en pantalla < 100 ms.
-- [ ] C2. Arreglá con lo que se mide: índices que empiecen por gimnasio_id, políticas RLS con (select auth.uid()) y funciones auxiliares stable, listas paginadas por cursor, nada de select *, menos viajes por pantalla. NO se guarda ningún estado calculado nuevo: la única excepción sigue siendo cubierto_hasta.
-- [ ] C3. Lo que crece sin parar (registros, eventos técnicos, avisos ya mandados): proponé cuánto tiempo se guarda cada cosa. Los HECHOS (pagos, entradas, coberturas) no se tocan nunca. Las fotos se comprimen antes de subir (WebP, < 200 KB).
-- [ ] C4. 30 gimnasios abriendo la puerta a la vez a las 7 de la mañana: prueba de carga contra la base local, con concurrencia real. Que no se trabe y que la cuenta del acceso dé igual.
-- [ ] C5. Región: con el /api/salud de producción y src/lib/admin/entorno.ts, reportá cuánto tarda un viaje a la base y si eso indica otra región. Mateo confirma la región de Supabase.
-- [ ] C6. Que los topes de npm run chequeos queden al nivel nuevo, para que nada vuelva para atrás.
+  → **medido 7/12** (`7007eb66`): `cargar-gimnasios.mjs --historia 12` + `funciones.mjs`, 290 funciones, 37 MB por gimnasio-año. Tabla en VELOCIDAD.md.
+- [x] C2. Arreglá con lo que se mide: índices que empiecen por gimnasio_id, políticas RLS con (select auth.uid()) y funciones auxiliares stable, listas paginadas por cursor, nada de select *, menos viajes por pantalla. NO se guarda ningún estado calculado nuevo: la única excepción sigue siendo cubierto_hasta.
+  → **7/12** (`7007eb66`): migración `20261206120000_escala_vuelta1` (falta aplicar): índice de reservas por socio, `actividad_equipo` por gimnasio, `logros_hoy`, `tablero_retencion`, `posibles_duplicados`. Misma salida antes y después; pruebas 16/16. La puerta entera bajo 50 ms. **Quedan 14 de más de 150 ms** (cuentan socio por socio, varias son plata): propuesta en VELOCIDAD.md.
+- [x] C3. Lo que crece sin parar (registros, eventos técnicos, avisos ya mandados): proponé cuánto tiempo se guarda cada cosa. Los HECHOS (pagos, entradas, coberturas) no se tocan nunca. Las fotos se comprimen antes de subir (WebP, < 200 KB).
+  → **7/12** (`faba6ec1`): propuesta de retención en ESCALA.md (no se borra nada); los comprobantes suben en WebP bajo 200 KB (el resto de las fotos ya se achicaba).
+- [x] C4. 30 gimnasios abriendo la puerta a la vez a las 7 de la mañana: prueba de carga contra la base local, con concurrencia real. Que no se trabe y que la cuenta del acceso dé igual.
+  → **7/12** (`7007eb66`): `puerta-7am.mjs`: 30 gimnasios, 750 llegadas, 0 errores, cuenta igual, 0 dobles.
+- [x] C5. Región: con el /api/salud de producción y src/lib/admin/entorno.ts, reportá cuánto tarda un viaje a la base y si eso indica otra región. Mateo confirma la región de Supabase.
+  → **7/12** (`faba6ec1`): región confirmada (sa-east-1 / gru1), viaje a la base ~50 ms de mediana; FREE/NANO y **sin copias** (Copias falla por falta de `COPIA_CLAVE`). En ESCALA.md.
+- [x] C6. Que los topes de npm run chequeos queden al nivel nuevo, para que nada vuelva para atrás.
+  → **7/12**: `scripts/medir/topes-funciones.json` y su chequeo en `npm run chequeos` (en verde).
 
 **D · DAR DE ALTA MUCHOS GIMNASIOS EN SALTA**
 - [ ] D. Medí cuánto se tarda hoy en dejar andando un gimnasio nuevo desde el super admin: crear el gimnasio y el dueño, planes, importar su Excel de socios, la página y la tablet. Meta: menos de 15 minutos y sin que Mateo toque nada a mano fuera del super admin. Probalo con un gimnasio de prueba de punta a punta, y lo que sobre o falte, arreglalo o proponelo.

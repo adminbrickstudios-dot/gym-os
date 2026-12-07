@@ -98,9 +98,14 @@ for (const f of funciones) {
 await db.end();
 
 medidas.sort((a, b) => Number(b.puerta) - Number(a.puerta) || b.p95 - a.p95);
-const meta = (m) => (m.puerta ? 50 : 150);
+const topes = JSON.parse(readFileSync("scripts/medir/topes-funciones.json", "utf8"));
+const meta = (m) => (m.puerta ? topes.puerta : topes.pantalla);
+const techo = (m) => (m.puerta ? topes.puerta : topes.excepciones[m.nombre] ?? topes.pantalla);
 const filas = medidas.map((m) => `| ${m.nombre}${m.puerta ? " (puerta)" : ""} | ${m.rol} | ${m.p50.toFixed(1)} | ${m.p95.toFixed(1)} | ${m.p95 <= meta(m) ? "ok" : `PASA de ${meta(m)}`} |`);
 const salida = [`${medidas.length} funciones · ${VUELTAS} vueltas, cada una en un gimnasio distinto (ms en la base)`, "", "| función | rol | p50 | p95 | |", "|---|---|---:|---:|---|", ...filas,
   "", `Pasan de la meta: ${medidas.filter((m) => m.p95 > meta(m)).map((m) => m.nombre).join(", ") || "ninguna"}`, "", `Sin medir (${saltadas.length}): ${saltadas.join("; ")}`].join("\n");
 console.log(salida);
 if (arg("md")) writeFileSync(arg("md"), salida + "\n");
+// Nunca más lento que hoy: falla si una pasa su techo (scripts/medir/topes-funciones.json).
+const pasadas = medidas.filter((m) => m.p95 > techo(m));
+if (pasadas.length) { console.error(`Pasan su techo: ${pasadas.map((m) => `${m.nombre} ${m.p95.toFixed(0)} > ${techo(m)}`).join(", ")}`); process.exitCode = 1; }

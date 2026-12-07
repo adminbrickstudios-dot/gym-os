@@ -1,0 +1,20 @@
+{
+  "puerta": 50,
+  "pantalla": 150,
+  "excepciones": {
+    "posibles_duplicados": 1250,
+    "exportar_socios": 1150,
+    "buscar_socios_profe": 1100,
+    "bandeja_avisos": 1100,
+    "copia_entrada": 1100,
+    "si_cobras_lo_que_falta": 1000,
+    "retencion": 950,
+    "ex_socios": 900,
+    "vencen_pestanas": 900,
+    "retencion_resumen": 900,
+    "plata_en_juego": 650,
+    "numeros_inicio": 400,
+    "alertas_patron_entradas": 250,
+    "tablero_retencion": 250
+  }
+}
