@@ -146,7 +146,7 @@ export const GUIAS: Guia[] = [
       { id: "qr-tablet", titulo: "Si hay una tablet en la puerta",
         texto: "En Inicio tocá “Escanear el QR de la entrada” y apuntá la cámara al QR de la tablet. La pantalla te dice si pasás o por qué no." },
       { id: "pagar", titulo: "Pagá tu cuota", captura: "socio-pagar",
-        texto: "En Yo tocá “Pagar”: transferís al alias del gimnasio y subís el comprobante, o pagás en recepción. Cuando lo aprueban, ya estás al día." },
+        texto: "En Inicio, cuando te toque pagar, aparece cómo: transferís al alias del gimnasio y subís el comprobante, o pagás en recepción. Cuando lo aprueban, ya estás al día." },
       { id: "clases", titulo: "Reservá una clase", seccion: "clases", captura: "socio-clases",
         texto: "En Clases elegí el día y tocá “Reservar”. Si no podés ir, cancelá a tiempo para no perder el cupo." },
       { id: "rutina", titulo: "Anotá el peso que levantaste", seccion: "rutinas", captura: "socio-rutina",

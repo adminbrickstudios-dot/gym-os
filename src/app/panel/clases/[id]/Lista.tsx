@@ -63,7 +63,7 @@ export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, busca
   return (
     <div className="space-y-8">
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {filasYa.length === 0 ? <Vacio icono="persona" titulo="Todavía no se anotó nadie">Los socios se anotan desde su app; también los podés sumar desde la recepción.</Vacio> : (
+      {filasYa.length === 0 ? <Vacio icono="persona" titulo="Todavía no se anotó nadie">Los socios se anotan desde su app{buscaSocios ? "; también los podés sumar acá." : "; en la recepción también los pueden sumar."}</Vacio> : (
         <ul className="space-y-2">
           {filasYa.map((f) => (
             <li key={f.socio_id} className="tarjeta flex flex-wrap items-center gap-4 px-4 py-3 min-h-[64px]">

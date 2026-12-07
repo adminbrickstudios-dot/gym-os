@@ -71,7 +71,7 @@ export function FilaTarea({ t, hoy, mostrarPara = false, equipo }: { t: Tarea; h
       <button type="button" className="boton !min-h-11 !px-3" disabled={ocupado} onClick={cambiar} aria-label={hecha ? `Reabrir: ${t.que}` : `Marcar hecha: ${t.que}`}>
         {hecha ? <Icono nombre="deshacer" /> : <Icono nombre="ok" />}
       </button>
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-48 [overflow-wrap:anywhere]">
         <span className={`block font-semibold ${hecha ? "line-through" : ""}`}>{t.que}</span>
         <span className="block text-sm texto-suave">
           {t.dia === hoy ? "Hoy" : t.atrasada ? `Era para el ${ddmm(t.dia)}` : ddmm(t.dia)}

@@ -18,7 +18,7 @@ export function PestanasBloque({ bloques }: { bloques: PestanasDeBloque[] }) {
     ?? (sp.get("vista") === "interesados" ? bloque.pestanas.find((p) => p.seccion === "prospectos") : undefined)
     ?? bloque.pestanas[0];
   return (
-    <nav aria-label={bloque.titulo} className="pestanas mb-5" data-una-linea-celu data-pestanas-bloque data-bloque={bloque.clave} data-pestana-activa={activa.seccion}>
+    <nav aria-label={bloque.titulo} className="pestanas mb-5 mr-12 lg:mr-0" data-una-linea-celu data-pestanas-bloque data-bloque={bloque.clave} data-pestana-activa={activa.seccion}>
       {bloque.pestanas.map((p) => (
         <Link key={p.seccion} href={`/panel/bloque/${bloque.clave}?pestana=${p.seccion}`} className="pestana" data-transicion data-pestana-bloque={p.seccion}
           aria-current={p.seccion === activa.seccion ? "page" : undefined}>{p.titulo}</Link>

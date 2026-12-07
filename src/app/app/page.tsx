@@ -159,13 +159,11 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         {avisoClave && <AvisoClave socioId={s.socio_id} aviso={avisoClave} zona={zona} />}
         <AvisosInicio avisos={misAvisos} />
         <OcupacionEnVivo r={ocupacion} />
-        <RachaSemanas datos={porHora} />
-        <HayMuchaGente datos={porHora} />
         {novedades.map((n) => <p key={n.id} className="mensaje mensaje-info" data-novedad-app><Icono nombre="campana" /> {n.texto}</p>)}
 
         {faltaPagar && (
           <section id="paga-tu-plan" className="tarjeta p-6 space-y-3 border-2 scroll-mt-4" style={{ borderColor: "var(--acento)" }} data-paga-tu-plan>
-            <p className="titulo text-2xl"><Icono nombre="tarjeta" /> Para empezar a entrar, pagá tu plan</p>
+            <p className="titulo text-2xl"><Icono nombre="tarjeta" /> Para {v.motivo === "sin_plan" || v.motivo === "sin_pago" ? "empezar a entrar" : "volver a entrar"}, pagá tu plan</p>
             {yo.plan && <p className="text-xl" data-plan-a-pagar>{yo.plan.nombre}{yo.plan.precio_transferencia != null && <> · <strong className="numero">{formatearPesos(yo.plan.precio_transferencia)}</strong></>}</p>}
             <p className="text-lg" data-pagar-en-recepcion><Icono nombre="persona" /> <strong>Pagá en la recepción:</strong> decí tu DNI{dni ? <> (<span className="numero">{formatearDni(dni)}</span>)</> : ""} y te cobran.</p>
             {bloquePago}
@@ -229,6 +227,8 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
           ))}
         </nav>
 
+        <RachaSemanas datos={porHora} />
+        <HayMuchaGente datos={porHora} />
         {progreso?.entro_hoy && <Entraste momento={progreso.entro_hoy} zona={zona} delMes={progreso.entradas_mes} racha={progreso.semanas_seguidas} hito={progreso.hito} />}
         {progreso && <ProgresoInicio p={progreso} />}
         <AvisosDelDia zona={yo.zona!} ofertas={ofertas} avisos={avisosDelDia} />
@@ -251,7 +251,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         <Link href={`${raiz}?pagina=1`} className="boton w-full" data-ver-pagina-gimnasio prefetch={false}><Icono nombre="web" /> Ver la página del gimnasio</Link>
         <Link href={`/app/info${q}`} className="tarjeta flex items-center gap-3 px-5 py-4 min-h-[64px]" data-info-gimnasio-acceso>
           <span className="text-2xl" aria-hidden><Icono nombre="info" /></span>
-          <span className="flex-1 min-w-0"><span className="block font-semibold">Info del gimnasio</span><span className="block texto-suave text-sm truncate">Horarios, reglamento, contacto y cómo llegar</span></span>
+          <span className="flex-1 min-w-0"><span className="block font-semibold">Info del gimnasio</span><span className="block texto-suave text-sm">Horarios, reglamento, contacto y cómo llegar</span></span>
           <span aria-hidden className="texto-tenue">›</span>
         </Link>
         {encuesta.pendiente && <Encuesta socioId={s.socio_id} />}

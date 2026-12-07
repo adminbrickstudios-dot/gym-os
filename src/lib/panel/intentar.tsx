@@ -22,6 +22,7 @@ export async function intentar(pantalla: () => Promise<ReactNode>): Promise<Reac
     if (e.codigo === "demora") return <Aviso icono="reloj-arena" titulo="La base está tardando"><p>{e.message}</p><Reintentar /></Aviso>;
     return e.sinPermiso
       ? <Aviso icono="candado" titulo="No tenés acceso a esta pantalla"><p>{e.message}</p><SalidaError /></Aviso>
-      : <Aviso titulo="No se pudo cargar esta pantalla"><p>{e.message}</p><SalidaError /></Aviso>;
+      // Una dirección mal escrita llega hasta la base como un identificador inválido: no es algo para leer en inglés.
+      : <Aviso titulo="No se pudo cargar esta pantalla"><p>{/invalid input syntax for type uuid/.test(e.message) ? "Esa dirección no existe. Volvé y entrá de nuevo desde el menú." : e.message}</p><SalidaError /></Aviso>;
   }
 }

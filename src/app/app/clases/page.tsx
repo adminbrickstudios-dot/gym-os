@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Cargando } from "./Cargando";
 import { CancelarReserva } from "../CancelarReserva";
 import { miSocio } from "@/lib/app/socio";
 import { intentar } from "@/lib/panel/intentar";
@@ -65,7 +66,7 @@ export default async function ClasesSocio({ searchParams }: { searchParams: Prom
         <nav className="flex gap-2 overflow-x-auto -mx-4 px-4 py-4">
           {dias.map((d, i) => (
             <Link key={d} href={q(d)} className={`boton !min-h-11 whitespace-nowrap ${d === dia ? "!border-[var(--acento)]" : "opacity-70"}`}>
-              {i === 0 ? "Hoy" : i === 1 ? "Mañana" : new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`))}
+              <Cargando>{i === 0 ? "Hoy" : i === 1 ? "Mañana" : new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`))}</Cargando>
             </Link>
           ))}
         </nav>
@@ -109,7 +110,7 @@ function Accion({ m, claseId, socioId, varios }: { m: Motivo | undefined; claseI
   if (!m) return <Reservar claseId={claseId} socioId={socioId} lleno={false} />;
   const con = varios ? `?socio=${socioId}` : "";
   if (m.accion === "reservar" || m.accion === "espera") return <Reservar claseId={claseId} socioId={socioId} lleno={m.accion === "espera"} />;
-  if (m.accion === "pagar") return <Link href={`/app${con}`} className="boton boton-principal !min-h-11" data-accion-motivo="pagar">{m.etiqueta ?? "Pagar"}</Link>;
+  if (m.accion === "pagar") return <Link href={`/app${con}#paga-tu-plan`} className="boton boton-principal !min-h-11" data-accion-motivo="pagar">{m.etiqueta ?? "Pagar"}</Link>;
   if (m.accion === "cambiar_plan") return <Link href={`/app/yo${con}`} className="boton !min-h-11" data-accion-motivo="cambiar_plan">{m.etiqueta ?? "Cambiar de plan"}</Link>;
   return <span className="pildora" data-accion-motivo="ninguna">No disponible</span>;
 }

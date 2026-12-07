@@ -8,7 +8,7 @@ export function CancelarReserva({ reservaId }: { reservaId: string }) {
   const [ocupado, empezar] = useTransition();
   return (
     <>
-      <button type="button" disabled={ocupado} className="boton-texto" onClick={() => empezar(async () => { const r = await cancelarReserva(reservaId); setError(r.error ?? null); })}>Cancelar</button>
+      <button type="button" disabled={ocupado} className="boton-texto" onClick={() => empezar(async () => { const r = await cancelarReserva(reservaId); setError(r.error ?? null); })}>{ocupado ? "Cancelando…" : "Cancelar"}</button>
       {error && <p role="alert" className="pildora pildora-rojo w-full"><Icono nombre="alerta" /> {error}</p>}
     </>
   );

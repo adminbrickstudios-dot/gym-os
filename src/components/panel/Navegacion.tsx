@@ -183,7 +183,7 @@ export function Navegacion(props: Props) {
 
       {/* Celular: las cuatro principales + menú */}
       <nav aria-label="Principales" className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--borde)] bg-[var(--fondo)] pb-[env(safe-area-inset-bottom)]">
-        <ul className="grid grid-cols-5">
+        <ul className="grid" style={{ gridTemplateColumns: `repeat(${Math.min(props.principales.length + 1, 5)}, minmax(0, 1fr))` }}>
           {props.principales.map((a) => {
             const delBloque = props.bloques.find((b) => b.ruta === a.ruta);
             const on = delBloque ? bloqueActivo(actual, delBloque) : activa(actual, a.ruta);
@@ -202,7 +202,7 @@ export function Navegacion(props: Props) {
               </li>
             );
           })}
-          <li className="col-start-5">
+          <li>
             <Link href="/panel/manejo" aria-current={actual === "/panel/manejo" ? "page" : undefined} data-boton-manejo
               className={`w-full flex flex-col items-center justify-center gap-0.5 h-16 text-[12px] font-semibold ${actual === "/panel/manejo" ? "" : "texto-tenue"}`}>
               <span className="relative text-2xl" aria-hidden>

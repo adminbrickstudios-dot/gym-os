@@ -77,13 +77,13 @@ export default async function HaceteSocio({ searchParams }: { searchParams: Prom
   const { d, error: fallo } = await datos();
   const { plan, o } = await searchParams;
   if (fallo) {
+    console.error("hacete-socio: no se pudo abrir el formulario:", fallo);
     // La base no respondió: la página lo dice con su salida (Probar de nuevo), nunca una pantalla de error genérica.
     return (
       <main className="mx-auto max-w-3xl px-4 pt-16 pb-24 space-y-4" data-alta-error>
         <h1 className="titular text-4xl">Crear mi cuenta</h1>
         <div className="tarjeta p-6 space-y-4" role="alert">
           <p className="text-lg">No pudimos abrir el formulario ahora. Probá de nuevo en unos segundos.</p>
-          <p className="texto-tenue text-sm">{fallo}</p>
           <a href={plan ? `?plan=${encodeURIComponent(plan)}` : "?"} className="boton boton-principal" data-reintentar-alta><Icono nombre="repetir" /> Probar de nuevo</a>
         </div>
       </main>

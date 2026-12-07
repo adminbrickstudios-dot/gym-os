@@ -2,7 +2,7 @@
 // VD-39 · Cambiar de plan o comprar un pase / pack desde la app. Todo lo calcula la base (días a favor,
 // precios por medio); acá se elige, se mira y se paga. Cada intento de pago lleva su clave de operación:
 // un doble toque es un solo pago.
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, useEffect } from "react";
 import { formatearPesos } from "@/lib/formato";
 import { BotonAccion } from "@/components/ui/BotonAccion";
 import { Mensaje } from "@/components/ui/Mensaje";
@@ -34,6 +34,9 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
   const [copiado, setCopiado] = useState<string | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
   const claves = useRef(new Map<string, string>());
+  const detalle = useRef<HTMLElement>(null);
+  // Vuelta 1 · B: el detalle y cómo pagar aparecen abajo de la lista; sin esto, tocar un plan parecía no hacer nada.
+  useEffect(() => { if (vista) detalle.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [vista]);
   const claveDe = (plan: string, medio: string) => {
     const k = `${plan}:${medio}`;
     if (!claves.current.has(k)) claves.current.set(k, crypto.randomUUID());
@@ -118,7 +121,7 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
       ))}
 
       {elegido && (
-        <section className="tarjeta p-5 space-y-4 aparecer" aria-live="polite" data-detalle-compra>
+        <section ref={detalle} className="tarjeta p-5 space-y-4 aparecer" aria-live="polite" data-detalle-compra>
           {viendo && <p className="texto-suave">Calculando…</p>}
           {vista && (
             <>

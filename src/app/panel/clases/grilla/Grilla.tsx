@@ -53,11 +53,11 @@ export function Grilla({ actividades, horarios, sedes, profes, hoy, soloLectura 
             {!actEdit.activa && <p className="basis-full text-sm texto-tenue">Apagada: sus horarios dejan de generar clases nuevas.</p>}
           </form>
         )}
-        <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); correr(() => guardarActividad(null, nueva.nombre, nueva.emoji), () => setNueva({ nombre: "", emoji: "" })); }}>
+        {!soloLectura && <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); correr(() => guardarActividad(null, nueva.nombre, nueva.emoji), () => setNueva({ nombre: "", emoji: "" })); }}>
           <input className="campo !w-20 text-center text-xl" placeholder="" value={nueva.emoji} onChange={(e) => setNueva({ ...nueva, emoji: e.target.value })} aria-label="Emoji" />
           <input className="campo !w-auto flex-1 min-w-48" placeholder="Nombre de la actividad" value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} aria-label="Nombre de la actividad" />
           <button type="submit" disabled={!nueva.nombre.trim() || ocupado} className="boton"><Icono nombre="mas" /> Agregar actividad</button>
-        </form>
+        </form>}
       </section>
 
       <section>

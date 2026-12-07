@@ -15,7 +15,7 @@ export type EstadoTv = ExtraTv & { tv: string; modo?: "clases" | "entradas"; gim
 /** Lo que muestra la TV ahora. Sin sesión: la autoriza su token, y lo decide la base. */
 export async function estadoTv(): Promise<{ estado?: EstadoTv; error?: string }> {
   const token = (await cookies()).get(COOKIE_TV)?.value;
-  if (!token) return { error: "Esta TV no está autorizada. El dueño la autoriza desde Clases → TV de la sala." };
+  if (!token) return { error: "Esta TV no está autorizada. Se autoriza desde Clases → TV de la sala." };
   const supabase = createClient(supabaseUrl(), supabaseAnon(), { auth: { persistSession: false } });
   const { data, error } = await supabase.rpc("tv_estado", { p_token: token });
   return error ? { error: textoDeBase(error) } : { estado: data as EstadoTv };

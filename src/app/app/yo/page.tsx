@@ -44,7 +44,7 @@ export default async function Yo({ searchParams }: { searchParams: Promise<{ soc
       <li key={titulo}>
         <Link href={href} className="tarjeta flex items-center gap-3 px-5 py-4 min-h-[64px]" data-yo-fila={marca ?? titulo}>
           <span className="text-2xl" aria-hidden><Icono nombre={emoji} /></span>
-          <span className="flex-1 min-w-0"><span className="block font-semibold">{titulo}</span>{detalle && <span className="block texto-suave text-sm truncate">{detalle}</span>}</span>
+          <span className="flex-1 min-w-0"><span className="block font-semibold">{titulo}</span>{detalle && <span className="block texto-suave text-sm">{detalle}</span>}</span>
           <span aria-hidden className="texto-tenue">›</span>
         </Link>
       </li>
@@ -77,7 +77,7 @@ export default async function Yo({ searchParams }: { searchParams: Promise<{ soc
         </section>
 
         <ul className="space-y-2" aria-label="Mi cuenta">
-          {compra?.habilitado && compra.planes.length > 0 && fila(`/app/plan${q}`, "repetir", "Cambiar de plan o comprar un pase", "Con lo que te queda a favor", "plan")}
+          {compra?.habilitado && compra.planes.length > 0 && fila(`/app/plan${q}`, "repetir", "Cambiar de plan o comprar un pase", "Si cambiás, lo que te queda a favor se suma", "plan")}
           {fila(`/app/info${q}`, "info", "Info del gimnasio", "Horarios, reglamento, contacto y cómo llegar", "info")}
           {fila(`/app/yo/avisos${q}`, "campana", "Mis avisos", "Elegí qué te avisamos: clases, vencimiento y novedades", "avisos")}
           {locker?.prendido && locker.lockers.length > 0 && fila(`/app/locker${q}`, "candado", "Mi locker", "Cuál es y hasta cuándo es tuyo", "locker")}
