@@ -2,7 +2,7 @@
 // último turno CONTADO y saltea los cerrados solos sin contar. Base local, todo en una transacción que se revierte (no toca datos).
 //   node scripts/medir/caja-fondo-sugerido.mjs   → {"fondo_sugerido":95000,...}
 import pg from "pg"; import { execSync } from "node:child_process";
-const db = new pg.Client({ connectionString: execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
+const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
 await db.query("begin");
 try {
   const { rows: [g] } = await db.query("select g.id, s.id sede from public.gimnasios g join public.sedes s on s.gimnasio_id = g.id and s.es_principal where g.slug = 'demo'");
