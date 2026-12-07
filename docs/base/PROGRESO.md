@@ -20,9 +20,9 @@ REGLAS (además de CLAUDE.md, que manda):
 - [x] A1. TV de la sala (/panel/clases/tv → link de la TV): los títulos salen oscuros sobre fondo oscuro. — **verificado 6/12** con captura (.local/capturas/a1-tv.jpg): título de la TV #F2F5F8 sobre fondo oscuro; faltaba que el build local se rehiciera (REHACER_BUILD=si)
 - [x] A2. Inicio en el celular (390 px): los botones de acceso rápido cortan las palabras letra por letra. — **verificado 6/12** en 390 px: sin desborde ni palabras cortadas (a2-inicio-celular.jpg)
 - [x] A3. Lateral en la compu: "Manejo" se monta encima de "Planes y precios". — **verificado 6/12** en 1440 px: Manejo fuera de la lista que se desliza, no tapa ninguna entrada (a3-lateral.jpg)
-- [ ] A4. Después de cobrarle a un socio con meses de historia (testigo Juan Pérez, rojo), la Entrada dice "Es su primer día: dale la bienvenida".
-- [ ] A5. Caja "Usar $95.000" (fondo sugerido del último turno contado): es plata → solo confirmá si sigue y reportalo.
-- [ ] A6. pulido-roto intermitente: arreglarla o apartarla con su motivo escrito.
+- [x] A4. Después de cobrarle a un socio con meses de historia (testigo Juan Pérez, rojo), la Entrada dice "Es su primer día: dale la bienvenida". — **verificado 7/12** (`05e23804`): migración `20261206100000_guia_primer_dia` (falta aplicar), el chip ya no sale con historia de coberturas; prueba guia-entrada 26/26 y captura a4-entrada.jpg. La prueba de permisos de esa tanda dependía de la fecha de hoy (arreglada).
+- [x] A5. Caja "Usar $95.000" (fondo sugerido del último turno contado): es plata → solo confirmá si sigue y reportalo. — **confirmado 7/12: ya no sigue** (lo arregló `274f297c`): `scripts/medir/caja-fondo-sugerido.mjs` → `fondo_sugerido: 25000` (lo del último turno).
+- [x] A6. pulido-roto intermitente: arreglarla o apartarla con su motivo escrito. — **verificado 7/12**: la causa (ventana del QR de 30 s) se arregló en `61f58629`; 4 corridas seguidas, 20/20 pasos. No se aparta.
 
 **B · RECORRIDO BOTÓN POR BOTÓN**
 - [ ] B. Con scripts/local/levantar.sh (APP_MODO=produccion), los 4 roles (dueño, recepción, profe, socio), en compu y en celular, en claro y en oscuro: abrí CADA pantalla del panel, de Manejo, de la app del socio, del kiosco, de la TV y de la landing.
