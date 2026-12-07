@@ -18,7 +18,9 @@ export function Pagar({ gimnasioId, socioId, monto, datos, secundario = false }:
     catch { setEstado({ texto: "No se pudo copiar solo. Mantené apretado el texto y copialo." }); }
   };
 
-  const subir = (f: File) => empezar(async () => {
+  const subir = (original: File) => empezar(async () => {
+    const { comprobanteLiviano } = await import("@/lib/achicar-cliente");
+    const f = await comprobanteLiviano(original);
     if (f.size > 5 * 1024 * 1024) { setEstado({ texto: "El archivo pesa más de 5 MB" }); return; }
     const ext = (f.name.split(".").pop() ?? "jpg").toLowerCase();
     const path = `${gimnasioId}/${socioId}/${crypto.randomUUID()}.${ext}`;

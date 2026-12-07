@@ -57,10 +57,12 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
     if (r.error || !r.url) { setError(r.error ?? "No se pudo abrir MercadoPago"); return; }
     window.location.assign(r.url);
   };
-  const subir = (f: File) => {
+  const subir = (original: File) => {
     if (!vista) return;
     empezarSubida(async () => {
       setError(null);
+      const { comprobanteLiviano } = await import("@/lib/achicar-cliente");
+      const f = await comprobanteLiviano(original);
       if (f.size > 5 * 1024 * 1024) { setError("El archivo pesa más de 5 MB"); return; }
       const ext = (f.name.split(".").pop() ?? "jpg").toLowerCase();
       const path = `${gimnasioId}/${socioId}/${crypto.randomUUID()}.${ext}`;

@@ -161,7 +161,8 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
     let comprobantePath: string | undefined;
     if (archivo && !mixto && medioOk === "transferencia") {
       if (!rutaComprobante.current) {
-        const fd = new FormData(); fd.set("archivo", archivo);
+        const { comprobanteLiviano } = await import("@/lib/achicar-cliente");
+        const fd = new FormData(); fd.set("archivo", await comprobanteLiviano(archivo));
         const s = await subirComprobanteCobro(socio.socio_id, fd);
         if (s.error || !s.path) { setError(s.error ?? "No se pudo subir el comprobante"); return; }
         rutaComprobante.current = s.path;
@@ -412,7 +413,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
             <div className="mt-3 flex flex-wrap items-center gap-2" data-cobrar-comprobante>
               <input ref={entrada} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" aria-label="Foto del comprobante"
                 onChange={(e) => { const f = e.target.files?.[0] ?? null; rutaComprobante.current = null; setError(null);
-                  if (f && f.size > 2.5 * 1024 * 1024) { setArchivo(null); e.target.value = ""; setError("El archivo pesa más de 2,5 MB: sacale una foto más chica"); } else setArchivo(f); }} />
+                  if (f && !f.type.startsWith("image/") && f.size > 2.5 * 1024 * 1024) { setArchivo(null); e.target.value = ""; setError("El archivo pesa más de 2,5 MB: sacale una foto más chica"); } else setArchivo(f); }} />
               <button type="button" className="boton !min-h-11" onClick={() => entrada.current?.click()}><Icono nombre="camara" /> {archivo ? "Cambiar comprobante" : "Adjuntar comprobante"}</button>
               {archivo ? <span className="texto-suave text-sm truncate max-w-48" data-cobrar-archivo>{archivo.name}</span> : <span className="texto-tenue text-sm">opcional</span>}
               {archivo && <button type="button" className="boton-texto" onClick={() => { setArchivo(null); rutaComprobante.current = null; if (entrada.current) entrada.current.value = ""; }}>Quitar</button>}
