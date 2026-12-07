@@ -41,7 +41,7 @@ export type VistaCompra = {
   plan_id: string; nombre: string; tipo: "membresia" | "pase_diario" | "pack"; cambia_plan: boolean;
   plan_viejo?: string | null; dias_a_favor?: number; hasta?: string | null; congelado?: boolean;
   cantidad_clases?: number | null; validez_dias?: number | null;
-  precio_transferencia: number | null; precio_mercadopago: number | null;
+  precio_efectivo?: number | null; precio_transferencia: number | null; precio_mercadopago: number | null;
 };
 export async function vistaCompraApp(socioId: string, planId: string): Promise<{ vista?: VistaCompra; error?: string }> {
   try { return { vista: await rpc<VistaCompra>("vista_compra_app", { p_socio_id: socioId, p_plan_id: planId }, { lectura: true }) }; }

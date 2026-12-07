@@ -73,7 +73,7 @@ export default async function PaginaCaja({ searchParams }: { searchParams: Promi
     return (
       <>
         <ActualizarSola />
-        <Encabezado icono="plata" titulo="Caja" bajada="Se abre sola con el primer cobro en efectivo o cuando entra la recepción, y se cierra sola a la hora de cierre."
+        <Encabezado icono="plata" titulo="Caja" bajada={config.abrir_sola ? "Se abre sola con el primer cobro en efectivo o cuando entra la recepción, y se cierra sola a la hora de cierre." : "Se abre a mano, con el fondo, antes de cobrar en efectivo; se cierra sola a la hora de cierre."}
           accion={<div className="flex flex-wrap gap-2"><BotonPin gimnasioId={panel.gimnasio.id} volver="/panel/caja" operador={operador} /></div>} />
         {/* Ítem 9 (2/12): Hoy · Turnos anteriores · Cierre del día · Registro, como pestañas (antes, dos botones arriba). */}
         <PestanasCaja activa="hoy" sede={sp.sede} ve={ve} />

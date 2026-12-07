@@ -12,7 +12,7 @@ import { Icono } from "@/components/ui/Icono";
 export type PlanOferta = {
   plan_id: string; nombre: string; tipo: "membresia" | "pase_diario" | "pack"; descripcion: string | null;
   cantidad_clases: number | null; validez_dias: number | null; duracion_meses: number | null;
-  precio_transferencia: number | null; precio_mercadopago: number | null;
+  precio_efectivo?: number | null; precio_transferencia: number | null; precio_mercadopago: number | null;
 };
 export type OpcionesCompra = {
   habilitado: boolean; plan_actual: { plan_id: string; nombre: string } | null;
@@ -111,7 +111,8 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
                         {p.descripcion ? ` · ${p.descripcion}` : ""}
                       </span>
                     </span>
-                    {precio != null && <span className="numero text-xl flex-none">{formatearPesos(precio)}</span>}
+                    {precio != null && <span className="text-right flex-none"><span className="numero text-xl block">{formatearPesos(precio)}</span>
+                      {p.precio_efectivo != null && Number(p.precio_efectivo) !== Number(precio) && <span className="texto-suave text-sm block" data-precio-efectivo>{formatearPesos(p.precio_efectivo)} en efectivo</span>}</span>}
                   </button>
                 </li>
               );

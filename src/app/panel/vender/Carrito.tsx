@@ -7,7 +7,7 @@ import { PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
 import { formatearPesos, leerMonto } from "@/lib/formato";
 import { cajaParaCobrar, cobrar, preciosPara, registrarUsoCupon, validarCupon, type CajaCobro, type Venta } from "./acciones";
 import { AbrirTurnoCobrar } from "@/components/panel/cobrar/AbrirTurnoCobrar";
-import { aplicarCupon, armarItems, conRecargoLineas, descuentoConvenio, lineasIniciales, precioUnitario, totalCarrito, type Linea, type Medio, type PreciosVenta } from "./tipos";
+import { aplicarCupon, armarItems, conRecargoLineas, descuentoConvenio, errorDescuento, lineasIniciales, precioUnitario, totalCarrito, type Linea, type Medio, type PreciosVenta } from "./tipos";
 import { DeshacerVenta, MandarComprobante, MEDIOS, VerRecibo } from "./compartido";
 import { Tilde } from "@/components/ui/Tilde";
 import { MotivoDescuento } from "@/components/panel/cobrar/MotivoDescuento";
@@ -129,7 +129,8 @@ export function Carrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIn
   const medioOk = medio && medios.some((m) => m.medio === medio) ? medio : (medios[0]?.medio ?? null);
   const medioPrecio = mixto ? null : medioOk;
   const sinMedios = medios.length === 0;
-  const total = useMemo(() => totalCarrito(lineas, medioPrecio, precios.convenio), [lineas, medioPrecio, precios.convenio]);
+  const sumado = useMemo(() => totalCarrito(lineas, medioPrecio, precios.convenio), [lineas, medioPrecio, precios.convenio]);
+  const total = lineas.some((l) => errorDescuento(l, medioPrecio)) ? null : sumado;   // P8
   // Montos escritos a mano: "1.500" es mil quinientos, no 1,5 (AUD-6).
   const monto = (x: string) => { const n = leerMonto(x); return Number.isNaN(n) ? 0 : n; };
   const sumaMixto = partes.reduce((s, p) => s + monto(p.monto), 0);
@@ -339,6 +340,7 @@ export function Carrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIn
                       ? <button type="button" className="boton-texto ml-auto" onClick={() => cambiar(l.clave, { descuento: 0 })}><Icono nombre="etiqueta" /> Descuento</button>
                       : <button type="button" className="boton-texto ml-auto" onClick={() => cambiar(l.clave, { descuento: undefined, descuento_texto: undefined, descuento_motivo: undefined })}>Sin descuento</button>}
                   </div>
+                  {errorDescuento(l, medioPrecio) && <p className="text-sm pildora pildora-rojo mt-2 whitespace-normal" role="alert" data-descuento-mal>{errorDescuento(l, medioPrecio)}</p>}
                   {l.descuento != null && (
                     <div className="grid grid-cols-[110px_1fr] gap-2 mt-2">
                       <input className="campo" inputMode="decimal" placeholder="$" value={l.descuento_texto ?? (l.descuento || "")}

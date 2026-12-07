@@ -40,6 +40,15 @@ import { ProgresoInicio, type ProgresoSocio } from "./ProgresoInicio";
 import { textoRequisitos, type GradosSocio } from "@/lib/clases/grados";
 import { Icono } from "@/components/ui/Icono";
 
+/** P6: los dos precios, como en la web. Si son iguales (o falta uno), se muestra uno solo. */
+function PreciosPlan({ efectivo, transferencia }: { efectivo?: number | null; transferencia?: number | null }) {
+  if (efectivo != null && transferencia != null && Number(efectivo) !== Number(transferencia)) {
+    return <span className="block text-lg" data-dos-precios><strong className="numero">{formatearPesos(efectivo)}</strong> en efectivo · <strong className="numero">{formatearPesos(transferencia)}</strong> por transferencia</span>;
+  }
+  const uno = transferencia ?? efectivo;
+  return uno != null ? <> · <strong className="numero">{formatearPesos(uno)}</strong></> : null;
+}
+
 const EMOJI: Record<string, string> = { verde: "ok", amarillo: "alerta", naranja: "alerta", rojo: "prohibido", gris: "ayuda" };
 
 export default async function AppSocio({ searchParams }: { searchParams: Promise<{ socio?: string }> }) {
@@ -109,8 +118,19 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
           <p className="pildora pildora-azul !rounded-[var(--radio)] !px-4 !py-3 w-full"><Icono nombre="recibo" /> Informaste {formatearPesos(yo.pendiente.monto)}: el gimnasio lo está revisando.</p>
         )}
         {!yo.pendiente && online?.disponible && <PagarOnline socioId={s.socio_id} monto={online.monto!} descripcion={online.descripcion!} adelantar={!debePagar} />}
-        {!yo.pendiente && debePagar && yo.transferencia && (
-          <Pagar gimnasioId={g.id} socioId={s.socio_id} monto={yo.plan?.precio_transferencia ?? null} datos={yo.transferencia} secundario={!!online?.disponible} />
+        {/* P5: sin plan no se transfiere (no hay monto y el gimnasio no puede aprobarlo): primero elige uno. */}
+        {!yo.pendiente && debePagar && yo.transferencia && !yo.plan && (
+          <Link href={`/app/plan${yo.socios.length > 1 ? `?socio=${s.socio_id}` : ""}`} className="boton boton-principal w-full" data-elegi-plan><Icono nombre="etiqueta" /> Elegí tu plan para pagar</Link>
+        )}
+        {!yo.pendiente && debePagar && yo.transferencia && yo.plan && (
+          <Pagar gimnasioId={g.id} socioId={s.socio_id} monto={yo.plan.precio_transferencia ?? null} datos={yo.transferencia} secundario={!!online?.disponible} />
+        )}
+        {/* P7: al día también puede adelantar la cuota por transferencia (queda plegado). */}
+        {!yo.pendiente && !debePagar && yo.transferencia && yo.plan && (
+          <details data-adelantar-transferencia>
+            <summary className="boton w-full cursor-pointer list-none"><Icono nombre="banco" /> Adelantar la cuota por transferencia</summary>
+            <div className="mt-3"><Pagar gimnasioId={g.id} socioId={s.socio_id} monto={yo.plan.precio_transferencia ?? null} datos={yo.transferencia} secundario /></div>
+          </details>
         )}
       </>
     );
@@ -164,7 +184,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         {faltaPagar && (
           <section id="paga-tu-plan" className="tarjeta p-6 space-y-3 border-2 scroll-mt-4" style={{ borderColor: "var(--acento)" }} data-paga-tu-plan>
             <p className="titulo text-2xl"><Icono nombre="tarjeta" /> Para {v.motivo === "sin_plan" || v.motivo === "sin_pago" ? "empezar a entrar" : "volver a entrar"}, pagá tu plan</p>
-            {yo.plan && <p className="text-xl" data-plan-a-pagar>{yo.plan.nombre}{yo.plan.precio_transferencia != null && <> · <strong className="numero">{formatearPesos(yo.plan.precio_transferencia)}</strong></>}</p>}
+            {yo.plan && <p className="text-xl" data-plan-a-pagar>{yo.plan.nombre}<PreciosPlan efectivo={yo.plan.precio_efectivo} transferencia={yo.plan.precio_transferencia} /></p>}
             <p className="text-lg" data-pagar-en-recepcion><Icono nombre="persona" /> <strong>Pagá en la recepción:</strong> decí tu DNI{dni ? <> (<span className="numero">{formatearDni(dni)}</span>)</> : ""} y te cobran.</p>
             {bloquePago}
           </section>
