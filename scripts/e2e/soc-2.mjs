@@ -48,7 +48,8 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${ficha}?pestana=asistencia`);
   await r.locator("[data-asistencia]").waitFor({ timeout: 30000 });
-  chequear(await r.locator('a.pestana:not([data-pestana-bloque]):has-text("Pagos")').count() === 0, "recepción: sin la pestaña Pagos", "recepción ve Pagos");
+  // R1 (7/12): la recepción ya veía los pagos en "Su historia"; ahora también tiene la pestaña.
+  chequear(await r.locator('a.pestana:not([data-pestana-bloque]):has-text("Pagos")').count() === 1, "recepción: con la pestaña Pagos", "la recepción no ve Pagos");
   const ancho = await r.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `celular: asistencia sin desborde (${ancho}px)`, `celular: mide ${ancho}px`);
   await capturar(r, "soc2-celu-asistencia");

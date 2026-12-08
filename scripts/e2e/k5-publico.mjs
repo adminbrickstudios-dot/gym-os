@@ -31,7 +31,7 @@ try {
     chequear(!PANTALLA_ROTA.test(texto), `${tam} · /hacete-socio abre sin romperse`, `${tam} · /hacete-socio muestra un error`);
     if (await p.locator("[data-form-alta]").count()) {
       const pasos = await p.locator("[data-pasos-alta] a").allInnerTexts();
-      chequear(pasos.length >= 1 && pasos.every((x) => /\d\.\s*\S/.test(x)), `${tam} · /hacete-socio con los pasos con nombre (${pasos.join(" / ")})`, `${tam} · /hacete-socio sin pasos: ${pasos.join("|")}`);
+      chequear(pasos.length !== 1 && pasos.every((x) => /\d\.\s*\S/.test(x)), `${tam} · /hacete-socio con los pasos con nombre (${pasos.join(" / ")})`, `${tam} · /hacete-socio sin pasos: ${pasos.join("|")}`);
     } else ok(`${tam} · /hacete-socio con las altas apagadas: dice cómo anotarse (${texto.replace(/\s+/g, " ").slice(0, 80)})`);
     ancho = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
     chequear(ancho[0] <= ancho[1], `${tam} · /hacete-socio sin desborde a lo ancho`, `${tam} · /hacete-socio desborda: ${ancho[0]} > ${ancho[1]}`);

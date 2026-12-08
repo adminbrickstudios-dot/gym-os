@@ -133,7 +133,8 @@ try {
       const pasos = await a.locator("[data-pasos-alta] a").allInnerTexts();
       // D83: con las altas con plan apagadas el formulario es solo "Tus datos" (+ reglamento si hay): crear la cuenta no pide plan ni cómo pagás.
       const conPlan = await a.locator("#paso-plan").count() > 0;
-      if (!conPlan) chequear(pasos.length >= 1 && /Tus datos/.test(pasos[0]), `${tam} · crear la cuenta sin plan: pasos con nombre (${pasos.join(" / ")})`, `${tam} · crear la cuenta sin plan: pasos ${pasos.join(" / ")}`);
+      // Vuelta 1: con un solo paso no hay índice de pasos (decía "1. Tus datos" dos veces).
+      if (!conPlan) chequear(pasos.length === 0 || /Tus datos/.test(pasos[0]), `${tam} · crear la cuenta sin plan: pasos con nombre (${pasos.join(" / ")})`, `${tam} · crear la cuenta sin plan: pasos ${pasos.join(" / ")}`);
       else {
         // D83: sin plan elegido no hay "Cómo pagás" (se paga en el gimnasio); al elegir un plan aparece como último paso.
         chequear(/Tu plan/.test(pasos[0]) && !pasos.some((t) => /Cómo pagás/.test(t)), `${tam} · registro sin plan elegido: pasos con nombre, sin “Cómo pagás” (${pasos.join(" / ")})`, `${tam} · registro sin plan elegido: ${pasos.join("|")}`);

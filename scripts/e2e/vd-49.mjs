@@ -58,7 +58,9 @@ try {
   // ── 1. Efectivo sin turno: "Abrir mi turno" en la misma hoja ──
   await abrirCobrar(r, nombre1);
   chequear(await r.locator("[data-cobrar-linea=cuota]").count() === 1, "la hoja trae la cuota", "no trae la cuota");
-  chequear(await medio(r, "efectivo").getAttribute("aria-pressed") !== "true", "sin turno la hoja no arranca en efectivo (se elige y ofrece abrir el turno)", "arrancó en efectivo sin turno");
+  // P9 (7/12): viene elegido el de la estrella aunque sea efectivo; sin turno, la hoja ofrece abrirlo ahí mismo.
+  await panelTurno(r).waitFor({ timeout: 10000 }).catch(() => {});
+  chequear(await medio(r, "efectivo").getAttribute("aria-pressed") === "true" && await panelTurno(r).count() === 1, "sin turno arranca en el medio de la estrella (efectivo) y ofrece abrir el turno", "no arrancó en el medio de la estrella");
   await medio(r, "transferencia").click();
   chequear(await panelTurno(r).count() === 0 && await r.locator("[data-cobrar-confirmar]").isEnabled(), "con transferencia no pide caja y se puede cobrar", "la transferencia pide caja");
   await medio(r, "efectivo").click();

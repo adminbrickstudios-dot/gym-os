@@ -57,7 +57,7 @@ try {
   await capturar(d, "vd28-compu-ficha");
   await volver.click();
   await d.waitForURL(/\/panel\/socios\?.*estado=deben/, { timeout: 30000 });
-  await d.locator('[data-filtro-estados] [data-estado="vencidos"][aria-current="page"]').waitFor({ timeout: 30000 });
+  await d.locator('[data-filtro-estados] [data-estado="deben"][aria-current="page"]').waitFor({ timeout: 30000 });
   await d.waitForFunction((esperado) => Math.abs(window.scrollY - esperado) < 120, y, { timeout: 15000 })
     .then(() => ok(`Volver deja la lista donde estaba (scroll ${y} px, filtro Deben)`), async () => falla(`el scroll no volvió: estaba en ${y} y quedó en ${await d.evaluate(() => Math.round(window.scrollY))}`));
   await capturar(d, "vd28-compu-volvio");
