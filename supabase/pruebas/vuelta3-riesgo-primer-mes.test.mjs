@@ -66,3 +66,18 @@ test("permisos: el profe y otro gimnasio dan error", async () => {
     await t.falla(() => como(quien, `select public.riesgo_baja($1)`, [t.g]));
   }
 });
+
+test("Wellhub: la primera vez dice de quién es, después alcanza el código; una visita por día y nada de plata", async () => {
+  const s = await socio("Welly", { cubre: [-60, -30] });
+  await t.q(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: u.recepcion, role: "authenticated" })]);
+  const entrar = async (cod, quien = null) => (await t.q(`select public.registrar_pase_externo($1,'wellhub',$2,$3) r`, [t.g, cod, quien]))[0].r;
+  await t.falla(() => entrar("ab 123"), /apagada|no está prendida|prend/i);
+  await llave("pases_externos", true);
+  await t.falla(() => entrar("ab 123"), /todavía no está asignado/);
+  const plata = async () => (await t.q(`select (select count(*) from public.pagos where gimnasio_id=$1)::int + (select count(*) from public.ventas where gimnasio_id=$1)::int n`, [t.g]))[0].n;
+  const antes = await plata();
+  assert.deepEqual([(await entrar("ab 123", s)).texto, (await entrar("AB123")).ya], ["Entra por Wellhub", true]);
+  assert.equal((await t.q(`select count(*)::int n from public.ingresos where socio_id=$1 and motivo='pase_externo'`, [s]))[0].n, 1);
+  assert.equal(await plata(), antes);
+  for (const quien of [u.profe, u.ajeno]) await t.falla(() => como(quien, `select public.registrar_pase_externo($1,'wellhub','AB123')`, [t.g]));
+});

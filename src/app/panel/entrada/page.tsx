@@ -20,6 +20,7 @@ import { PanelEmergencia } from "./PanelEmergencia";
 import type { EmergenciaHistorial, EstadoEmergencia } from "./emergencia-tipos";
 import { BotonAcceso } from "@/components/panel/BotonAcceso";
 import { MasDeEntrada } from "./MasDeEntrada";
+import { PaseExterno } from "./PaseExterno";
 
 export const metadata: Metadata = { title: "Entrada" };
 
@@ -37,7 +38,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
     const equipoCompleto = panel.yo.rol !== "recepcion";
     // E8: todas las lecturas de la pantalla en UN viaje a la base (lote_lecturas), con la ficha de ?socio= (al volver de cobrar: se abre su veredicto).
     const g = { p_gimnasio_id: panel.gimnasio.id };
-    const [hoy, formas, invitados, miTurno, emergencia, historialEmergencias, ficha, prueba, visita, logros] = await rpcLote(
+    const [hoy, formas, invitados, miTurno, emergencia, historialEmergencias, ficha, prueba, visita, logros, pasesExternos] = await rpcLote(
       lectura<Ingreso[]>("ingresos_del_dia", { ...g, p_sede_id: sede.id }),
       lectura<string[]>("formas_de_entrada", g),
       lectura<Invitado[]>("invitados_de_hoy", g),
@@ -52,6 +53,8 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
       lectura<{ registrar_salida?: RegistrarSalida } | null>("config_visita", g, true),
       // Ítem 18: quién logró algo hoy (50 o 100 visitas, su cumple). Si falla, no se muestra.
       lectura<{ socio_id: string; nombre: string; logro: string }[] | null>("logros_hoy", g, true),
+      // Vuelta 3: Wellhub y TotalPass, solo con la llave (apagada: la base lo niega y queda null).
+      lectura<boolean | null>("pases_externos_prendido", g, true),
     );
     const vuelto: ResultadoSocio | null = ficha ? { socio_id: ficha.socio.id, numero: ficha.socio.numero, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim(),
       color: ficha.acceso.color, texto: ficha.acceso.texto, puede: ficha.acceso.puede, dado_de_baja: !!ficha.socio.dado_de_baja_en } : null;
@@ -70,6 +73,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
           <SinInternet sedeId={sede.id} zona={panel.gimnasio.zona_horaria} />
           <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={/^[\p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "").trim() : ""} emergenciaInicial={emergencia?.activa ?? null} emergenciaLeida={emergencia !== null}
               pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null} />
+          {pasesExternos && <PaseExterno sedeId={sede.id} />}
           {logros && logros.length > 0 && (
             <section className="tarjeta p-4 flex flex-wrap items-center gap-2" aria-label="Logros de hoy" data-logros-hoy={logros.length}>
               <span className="font-semibold">Hoy, para felicitar:</span>
