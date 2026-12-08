@@ -11,13 +11,13 @@ REGLAS: CLAUDE.md manda, salvo lo que Mateo autoriza arriba.
 - Commit y push al cerrar cada punto. Decidí solo y no frenes.
 
 **PARTE 1 · CERRAR PLATA Y PUBLICAR**
-- [ ] 1.1 git fetch && git checkout dia/2026-12-07-plata && git pull (ya contiene la vuelta 1 entera).
-- [ ] 1.2 Arreglá las 2 pruebas de la base que fallan en Actions (run 47912567606). Arreglá la causa, no la prueba: not ok 97 "la recepción avisa: un mensaje por persona…" (R3) · not ok 761 "buscar_socios: el color y el texto son los mismos que da la puerta" (P11)
-- [ ] 1.3 Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
-- [ ] 1.4 UN PR de esta rama contra main con las 7 migraciones (3 de la vuelta 1 y 4 de plata). Cerrá el #64 con un comentario de que queda incluido en este.
-- [ ] 1.5 Actions → Base de datos con esta rama: prevuelo. SOLO si sale en verde: aplicar, y después chequeos. Si el prevuelo falla, frená esta parte, arreglalo con una migración nueva y repetí.
-- [ ] 1.6 Mergeá el PR. Publicar: si existe el secreto VERCEL_DEPLOY_HOOK, el workflow Publicar lo hace solo. Si no, `npx vercel --prod` desde main limpio y sin cambios sin commitear. Si tampoco se puede, anotalo y seguí.
-- [ ] 1.7 Confirmá que /api/salud de pasegym.com y templegymsalta.com dice el commit nuevo, y abrí con sesión real la Entrada, Cobrar e Inicio del demo. Anotá en PROGRESO el commit de vuelta atrás.
+- [x] 1.1 git fetch && git checkout dia/2026-12-07-plata && git pull (ya contiene la vuelta 1 entera).
+- [x] 1.2 Arreglá las 2 pruebas de la base que fallan en Actions (run 47912567606). Arreglá la causa, no la prueba: not ok 97 "la recepción avisa: un mensaje por persona…" (R3) · not ok 761 "buscar_socios: el color y el texto son los mismos que da la puerta" (P11)
+- [x] 1.3 Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
+- [x] 1.4 UN PR de esta rama contra main con las 7 migraciones (3 de la vuelta 1 y 4 de plata). Cerrá el #64 con un comentario de que queda incluido en este.
+- [x] 1.5 Actions → Base de datos con esta rama: prevuelo. SOLO si sale en verde: aplicar, y después chequeos. Si el prevuelo falla, frená esta parte, arreglalo con una migración nueva y repetí.
+- [ ] 1.6 Mergeá el PR. Publicar: si existe el secreto VERCEL_DEPLOY_HOOK, el workflow Publicar lo hace solo. Si no, `npx vercel --prod` desde main limpio y sin cambios sin commitear. Si tampoco se puede, anotalo y seguí. → **mergeado `e7b4d26f`; SIN PUBLICAR** (no hay VERCEL_DEPLOY_HOOK y la CLI no tiene el proyecto).
+- [ ] 1.7 Confirmá que /api/salud de pasegym.com y templegymsalta.com dice el commit nuevo, y abrí con sesión real la Entrada, Cobrar e Inicio del demo. Anotá en PROGRESO el commit de vuelta atrás. → pendiente de publicar. **Se vuelve a `975934ec`** (lo que está en producción).
 
 **PARTE 2 · VUELTA 2: PROSPECTOS** (rama nueva `dia/2026-12-08-prospectos` desde main)
 Objetivo: el dueño ve en 5 segundos cuántos interesados llegaron, cuántos se contactaron, cuántos vinieron y cuántos se hicieron socios, de dónde vino cada uno, y a quién tiene que escribirle hoy.

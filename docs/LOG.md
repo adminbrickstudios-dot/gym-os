@@ -1,3 +1,29 @@
+## 2026-12-08 · Parte 1: cerrar plata (rama `dia/2026-12-07-plata`, PR #65)
+
+**QUÉ HICE**
+- Las 2 pruebas rojas del run 47912567606 se arreglaron en la causa, sin tocar las pruebas: R3 y P11 habían cambiado el significado de un dato que ya existía. Migración nueva `20261208100000_puerta_y_aviso_sin_pisar` (la octava).
+- Pantallas al día con lo aprobado (R1, P9, P2, P4, vuelta 1) y dos carreras de las pruebas (rev-4, velocidad-a). Run 48142034136 en verde.
+- PR #65 con las 8 migraciones; #64 cerrado con el comentario.
+- Prevuelo (run 48130527518) → aplicar SIN COPIA con tu autorización (run 48145462631: 8 aplicadas, chequeos en verde) → tipos (run 48145787132) → merge: `e7b4d26f`.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- Efecto de P9: la recepción sin turno abierto arranca en efectivo y no puede cobrar con C → Enter → Enter hasta abrirlo.
+- `encabezado-campana` falla sola también en main; `panel-entrada` es intermitente en "Volvió antes"; `socio-flujo` depende del orden de la tanda. No las toqué.
+
+**QUÉ CORRÉS VOS**
+1. Publicar `e7b4d26f`: Vercel (cuenta donde está Pase) → Deployments → Redeploy de main. Se vuelve a `975934ec`.
+2. Después: /api/salud en pasegym.com y templegymsalta.com, y en el demo abrir Entrada, Cobrar e Inicio.
+
+**QUÉ CONFIGURÁS VOS**
+- `VERCEL_DEPLOY_HOOK` en Actions (sin él el workflow Publicar no publica) o conectar Vercel a GitHub.
+- `COPIA_CLAVE` en Actions: hoy no hay copias de la base.
+
+**SIN ARREGLAR**
+- No se publicó: no existe el secreto y la CLI de esta compu (`bolterusr`) no tiene el proyecto de Pase.
+
+**LO QUE NO PUDE VERIFICAR**
+- /api/salud sigue diciendo `975934e`. No abrí el demo en producción con sesión: el código nuevo no está publicado.
+
 ## 2026-11-28 · Publicar Pase 2.0, arreglar lo roto y la lista de mejoras (rama `dia/2026-11-28`)
 
 **QUÉ HICE**
