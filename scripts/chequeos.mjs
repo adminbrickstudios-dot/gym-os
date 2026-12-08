@@ -326,6 +326,11 @@ if (!url) {
     select s.id::text || ' guardado ' || coalesce(s.cubierto_hasta::text, 'null') || ' recalculado ' || coalesce(privado.calcular_cubierto_hasta(s.id)::text, 'null') as p
       from public.socios s where s.cubierto_hasta is distinct from privado.calcular_cubierto_hasta(s.id) limit 20`)).map((r) => r.p));
 
+  // Vuelta 2 (8/12): prospectos.estado es un espejo de prospectos_eventos; nunca puede decir otra cosa.
+  chequeo("prospectos.estado guardado = calculado desde sus hechos", (await q(`
+    select p.id::text || ' guardado ' || p.estado || ' calculado ' || privado.prospecto_estado(p.id) as p
+      from public.prospectos p where p.estado <> privado.prospecto_estado(p.id) limit 20`)).map((r) => r.p));
+
   chequeo("Gimnasios demo sin teléfonos con pinta de reales", (await q(`
     select s.telefono from public.socios s join public.gimnasios g on g.id = s.gimnasio_id
      where g.es_demo and s.telefono is not null and s.telefono not like '+549000%' limit 20`)).map((r) => r.telefono));
