@@ -1,3 +1,4 @@
+import { formatearPesos } from "@/lib/formato";
 export type Precios = { lista: number | null; efectivo: number | null; transferencia: number | null; debito: number | null; credito: number | null };
 /** VD-7 (D18): la primera cuota con día fijo cuando es parcial. Los precios de `cuota.precios` ya vienen escalados por la base. */
 export type PrimeraCuota = {
@@ -61,6 +62,16 @@ export function descuentoConvenio(l: Linea, medio: Medio | null, c: Convenio | n
   if (p == null) return 0;
   const unidad = c.tipo === "precio" ? Math.max(0, r2(p - Number(c.valor))) : c.tipo === "porcentaje" ? r2((p * Number(c.valor)) / 100) : r2(Number(c.valor));
   return Math.max(0, Math.min(r2(p * l.cantidad - (l.descuento ?? 0)), r2(unidad * l.cantidad)));
+}
+
+/** P8: el descuento de una línea va de 0 al total de esa línea. Devuelve qué decir, o null si está bien (la base lo vuelve a exigir). */
+export function errorDescuento(l: Linea, medio: Medio | null): string | null {
+  if (l.descuento == null) return null;
+  if (l.descuento < 0 || l.descuento_texto?.trim().startsWith("-")) return "El descuento no puede ser negativo.";
+  const p = precioUnitario(l, medio);
+  if (p == null) return null;
+  const tope = r2(p * l.cantidad);
+  return l.descuento > tope ? `El descuento no puede ser más que ${formatearPesos(tope)}.` : null;
 }
 
 export function totalCarrito(lineas: Linea[], medio: Medio | null, convenio?: Convenio | null): number | null {

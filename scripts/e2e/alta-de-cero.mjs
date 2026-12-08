@@ -6,6 +6,7 @@
 //      celulares sin el 9, fechas dd/mm/aaaa).
 //   4. El primer cobro, la primera entrada en la puerta (verde) y la primera entrada de un socio que debe (rojo).
 //   5. Un socio crea su cuenta por el QR del cartel ("Anotate acá").
+//   6. Vuelta 1 · D: la tablet de la puerta: prenderla, autorizarla, abrir el link en la tablet y entrar con el DNI.
 // Cuenta los pasos que haría una persona (clics, campos, archivos) con un tiempo estimado por paso, y falla si pasan de 15 minutos.
 //   node scripts/e2e/alta-de-cero.mjs      (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
@@ -178,6 +179,31 @@ try {
   await form.locator('button[type="submit"]').click(); clic();
   chequear(await aparece(c.locator("[data-alta-lista]"), 30000), "el socio creó su cuenta por el QR", `el alta no terminó: ${(await c.locator("main").innerText()).slice(0, 200)}`);
   await capturar(c, "alta-cero-5-qr", true);
+  // ── 6. La tablet de la puerta ──
+  await d.goto(`${base}/panel/configuracion?pestana=reglas`); clic(2);
+  await d.locator('fieldset[data-pestana-activa="reglas"]').waitFor({ timeout: 60000 });
+  const sw = d.locator("[data-accesos] label", { hasText: "Tablet en la puerta" }).locator("input");
+  await sw.waitFor({ timeout: 30000 });
+  if (!(await sw.isChecked())) {
+    const pie = d.locator('[data-pie="reglas"]');
+    await sw.click(); clic();
+    const k = Number(await pie.getAttribute("data-respuestas"));
+    await pie.locator('button:has-text("Guardar")').click(); clic();
+    await d.waitForFunction((n) => Number(document.querySelector('[data-pie="reglas"]')?.getAttribute("data-respuestas")) > n, k, { timeout: 30000 });
+  }
+  await d.locator('button:has-text("Autorizar una tablet")').click(); clic();
+  const linkTablet = await d.locator("[data-link-tablet]").getAttribute("data-link-tablet", { timeout: 30000 });
+  leer(60);   // escanear el QR del link con la tablet
+  const t = await pagina(b, { width: 820, height: 1180 });
+  await t.goto(linkTablet.replace(/^https?:\/\/[^/]+/, G));
+  await t.locator('[data-kiosco="listo"]').waitFor({ timeout: 60000 });
+  for (const n of AL_DIA) await t.locator(`[aria-label="Teclado"] button:has-text("${n}")`).first().click();
+  await t.locator('button[aria-label="Entrar"]').click(); clic(2);
+  const res = t.locator("[data-kiosco-resultado]");
+  await res.waitFor({ timeout: 30000 });
+  chequear((await res.getAttribute("data-kiosco-resultado")) === "entro", "6. la tablet queda autorizada y el primer socio entra con su DNI", `la tablet dice: ${(await res.innerText()).slice(0, 120)}`);
+  await capturar(t, "alta-cero-6-tablet");
+
   if (c.errores.length) falla(`celular: ${c.errores.join(" | ")}`);
   if (d.errores.length) falla(`dueña: ${d.errores.join(" | ")}`);
 

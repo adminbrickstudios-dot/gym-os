@@ -16,16 +16,18 @@ create function pg_temp.filtros_viejo(p_gimnasio_id uuid, p_momento timestamptz,
 language plpgsql stable set search_path = '' as $f$
 declare r jsonb;
 begin
-  with activos as (
-    select s.id, s.creado_en, privado.grupo_estado(v.color, v.motivo) as grupo
+  with cuota as materialized (select * from privado.cuota_estado(p_gimnasio_id, p_momento)),
+  activos as (
+    select s.id, s.creado_en, privado.grupo_socio(q.grupo, privado.grupo_estado(v.color, v.motivo)) as grupo
       from public.socios s cross join lateral privado.calcular_acceso(s.id, p_momento, p_sede_id) v
+      left join cuota q on q.socio_id = s.id
      where s.gimnasio_id = p_gimnasio_id and s.dado_de_baja_en is null
   )
   select jsonb_build_object(
     'todos', (select count(*) from activos),
     'al_dia', count(*) filter (where grupo = 'al_dia'), 'por_vencer', count(*) filter (where grupo = 'por_vencer'),
     'vencidos', count(*) filter (where grupo = 'vencidos'), 'en_pausa', count(*) filter (where grupo = 'en_pausa'),
-    'sin_plan', count(*) filter (where grupo = 'sin_plan'), 'nuevos', count(*) filter (where creado_en > p_momento - interval '30 days'),
+    'sin_plan', count(*) filter (where grupo = 'sin_plan'), 'deben', count(*) filter (where grupo = 'deben'), 'vence_hoy', count(*) filter (where grupo = 'vence_hoy'), 'nuevos', count(*) filter (where creado_en > p_momento - interval '30 days'),
     'bajas', (select count(*) from public.socios s where s.gimnasio_id = p_gimnasio_id and s.dado_de_baja_en is not null),
     'planes', coalesce((select jsonb_agg(jsonb_build_object('plan_id', pl.id, 'nombre', pl.nombre, 'socios', x.n) order by x.n desc, pl.nombre)
                          from (select su.plan_id, count(distinct su.socio_id) n from public.suscripciones su

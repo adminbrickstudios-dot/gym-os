@@ -95,7 +95,12 @@ export default async function Reporte({ searchParams }: { searchParams: Promise<
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
     const diaPedido = dia_ok(sp.dia);
     const z = await rpc<ReporteDia>("reporte_dia", { p_sede_id: sede.id, p_dia: diaPedido ?? null });
-    const cobrosDia = await rpc<CobrosMedio[]>("cobros_de_turnos", { p_turno_ids: z.turnos.map((t) => t.turno_id) });
+    const [deTurnos, sinTurno] = await Promise.all([
+      rpc<CobrosMedio[]>("cobros_de_turnos", { p_turno_ids: z.turnos.map((t) => t.turno_id) }),
+      // P4: transferencia, tarjeta y MercadoPago cobrados sin abrir la caja.
+      rpc<CobrosMedio[]>("cobros_sin_turno", { p_sede_id: sede.id, p_dia: z.dia }),
+    ]);
+    const cobrosDia = [...deTurnos, ...sinTurno];
     const contados = z.turnos.filter((t) => t.contado != null).length;
     const v = veredictoCaja(contados > 0 ? z.diferencia : null);
     const sedeQ = sp.sede ? `&sede=${sp.sede}` : "";
@@ -111,7 +116,12 @@ export default async function Reporte({ searchParams }: { searchParams: Promise<
           <Link className="boton boton-chico" href={`/panel/caja/reporte?dia=${ayer}${sedeQ}`}>← Día anterior</Link>
           {manana <= hoyLocal && <Link className="boton boton-chico" href={`/panel/caja/reporte?dia=${manana}${sedeQ}`}>Día siguiente →</Link>}
         </nav>
-        {z.turnos.length === 0 ? <Vacio icono="lista" titulo="Ese día no se abrió ninguna caja">Cuando se abra un turno, el cierre del día aparece acá.</Vacio> : (
+        {z.turnos.length === 0 && sinTurno.length > 0 ? (
+          <section className="recibo-hoja tarjeta p-6 sm:p-8 space-y-4" data-reporte-sin-caja>
+            <p className="texto-suave">Ese día no se abrió ninguna caja. Esto se cobró igual, sin pasar por el cajón.</p>
+            <PorMedio medios={sinTurno} zona={zona} titulo="Lo cobrado en el día, por medio" />
+          </section>
+        ) : z.turnos.length === 0 ? <Vacio icono="lista" titulo="Ese día no se abrió ninguna caja">Cuando se abra un turno o se cobre algo, el cierre del día aparece acá.</Vacio> : (
           <section className="recibo-hoja tarjeta p-6 sm:p-8 space-y-6" data-reporte-dia={z.turnos.length} data-veredicto={v.clave}>
             <p className={`titular text-4xl sm:text-5xl ${v.clave === "falta" ? "text-rojo" : ""}`} data-sobra-falta>{v.clave === "sin_contar" ? "Todavía sin contar" : v.texto}</p>
             <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">

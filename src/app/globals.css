@@ -275,7 +275,7 @@ html { accent-color: var(--acento); }
   /* En compu entran todas: se acomodan en dos renglones en vez de cortarse. En el celular se deslizan. */
   @media (min-width: 640px) { .pestanas { flex-wrap: wrap; overflow-x: visible; } }
   /* Vuelta grande 29/11 · ítems 2 y 3: el botón de acceso (BotonAcceso). Grande: ícono de color, título y línea; press en :active. */
-  .boton-acceso { display: flex; align-items: center; gap: 0.9rem; min-width: 0; overflow-wrap: anywhere; min-height: 5.25rem; padding: 0.9rem 1.1rem; border-radius: var(--radio);
+  .boton-acceso { display: flex; align-items: center; gap: 0.9rem; min-width: 0; overflow-wrap: break-word; min-height: 5.25rem; padding: 0.9rem 1.1rem; border-radius: var(--radio);
     background: var(--tarjeta); border: 1px solid var(--borde); color: var(--texto); transition: transform 120ms ease, background-color 120ms ease; }
   .boton-acceso:hover { background: var(--tarjeta-alta); }
   .boton-acceso:active { transform: scale(0.98); }
@@ -527,7 +527,7 @@ html:root[data-semaforo="si"][data-modo="oscuro"] [data-tono] {
 html:root[data-semaforo="si"][data-modo="oscuro"], html:root[data-semaforo="si"][data-modo="oscuro"] body { background: #141D26; }
 /* En claro: las mismas piezas (píldoras, radios, alturas) sobre los colores de Pista claro; las etiquetas, con sus tonos claros. */
 html:root[data-semaforo="si"][data-modo="claro"] [data-tono] {
-  --menu: #FFFFFF; --borde-campo: #D5DCE2; --sobre-claro: #0B1117;
+  --menu: #FFFFFF; --borde-campo: #D5DCE2; --sobre-claro: #FFFFFF;
   --pasa: #16A34A; --pasa-texto: #052E14; --vence: #FBBF24; --vence-texto: #1F1300; --nopasa: #DC2626; --nopasa-texto: #FFFFFF; --nopasa-boton: #B91C1C;
   --et-aldia: #DCFCE7; --et-aldia-texto: #14532D; --et-vence: #FEF3C7; --et-vence-texto: #713F12; --et-debe: #FEE2E2; --et-debe-texto: #7F1D1D;
   --et-congelado: #DBEAFE; --et-congelado-texto: #1E3A8A; --et-baja: #E2E8F0; --et-baja-texto: #334155; --et-prueba: #EDE9FE; --et-prueba-texto: #4C1D95;
@@ -558,6 +558,7 @@ html:root[data-semaforo="si"][data-modo="claro"] [data-tono] {
   html[data-semaforo="si"] .boton-chico { min-height: var(--alto-fila); padding: 0 16px; font-size: 15px; border-radius: 999px; background: var(--tarjeta-alta); border-color: transparent; }
   html[data-semaforo="si"] .boton-chico.boton-principal { background: var(--acento); }
   html[data-semaforo="si"] .boton-chico.boton-claro { background: var(--texto); }
+  html[data-semaforo="si"] .boton-chico.boton-peligro { background: var(--nopasa); }
   html[data-semaforo="si"] .boton:disabled { opacity: 0.45; }
   html[data-semaforo="si"] .boton-texto { border-radius: 999px; }
 
@@ -699,6 +700,8 @@ html[data-semaforo="si"] nav[aria-label="Principales"] a, html[data-semaforo="si
 /* El encabezado de cada pantalla (socios.png, caja.png, clases-de-hoy.png): la bajada arriba, el título de 64 en mayúscula y el emoji después. */
 html[data-semaforo="si"] .enc-texto { display: flex; flex-direction: column; }
 html[data-semaforo="si"] .enc-bajada { order: -1; margin: 0 0 6px; font-size: 16px; }
+html[data-semaforo="si"] .enc-texto > a { order: -2; align-self: flex-start; }
+main h1, .kiosco-hola-titulo { overflow-wrap: anywhere; }
 html[data-semaforo="si"] [data-encabezado] h1 { font-size: 64px; line-height: 0.95; }
 html[data-semaforo="si"] .enc-icono { order: 2; color: inherit; }
 html[data-semaforo="si"] [data-encabezado] h1 > .min-w-0 { order: 1; }
@@ -820,7 +823,7 @@ html[data-semaforo="si"] .inicio-semaforo-chip { min-height: 40px; padding: 0 16
 .inicio-semaforo .numero-inicio-detalle { font-size: 14px; font-weight: 500; color: var(--texto-suave); margin-top: 4px; }
 /* Accesos rápidos: 6 por fila, de 72 de alto, emoji y nombre al lado. En la capa de componentes: sus !important les ganan a los de las utilidades (!flex-col). */
 @layer components {
-  .inicio-semaforo [data-accesos-semaforo] ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .inicio-semaforo [data-accesos-semaforo] ul[data-grilla-accesos] { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 12px; }
   .inicio-semaforo [data-accesos-semaforo] ul a.boton { aspect-ratio: auto !important; height: 72px; min-height: 72px; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important;
     gap: 12px; padding: 0 18px !important; border-radius: 18px !important; background: var(--tarjeta); border: 0; }
   .inicio-semaforo [data-accesos-semaforo] ul a.boton > span:first-child { font-size: 26px; }
@@ -863,7 +866,6 @@ html[data-semaforo="si"] aside .titulo-grupo { font-size: 13px; font-weight: 700
   .inicio-semaforo [data-numeros-semaforo] dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .inicio-semaforo [data-numero-item] dd { font-size: clamp(30px, 10vw, 48px); }
   .inicio-semaforo [data-numero-item] { padding: 16px 18px; }
-  .inicio-semaforo [data-accesos-semaforo] ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .inicio-semaforo [data-accesos-semaforo] ul a.boton { height: 56px; min-height: 56px; border-radius: 28px !important; padding: 0 14px !important; }
   .inicio-semaforo-ahora { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

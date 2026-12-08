@@ -501,12 +501,12 @@ export function Ajustes({ inicial, datos, agenda, cierres, mensajes, cambios, pu
                 {d.publicada
                   ? <button type="button" className="boton" disabled={publicando} onClick={() => cambiarPublicada(false)}>{publicando ? "Guardando…" : "Ocultar mi página"}</button>
                   : <button type="button" className="boton boton-principal" disabled={publicando} onClick={() => cambiarPublicada(true)}>{publicando ? "Guardando…" : "Mostrar mi página"}</button>}
-                <span className="text-sm texto-tenue">{d.publicada ? "Si la ocultás, la gente ve solo tu portada con tu marca y los botones “Quiero ser socio” y “Soy socio”, hasta que la vuelvas a mostrar." : "Mientras esté oculta, no se indexa en Google."}</span>
+                <span className="text-sm texto-tenue">{d.publicada ? "Si la ocultás, la gente ve solo tu portada con tu marca y los botones “Crear mi cuenta” y “Ya soy socio, entrar”, hasta que la vuelvas a mostrar." : "Mientras esté oculta, no se indexa en Google."}</span>
               </div>
             )}
             {msjPagina.error && <Mensaje tipo="error">{msjPagina.error}</Mensaje>}
             {msjPagina.ok && <Mensaje tipo="exito">{msjPagina.ok}</Mensaje>}
-            <p className="text-sm texto-tenue">El contacto y la dirección salen de la pestaña Gimnasio; los precios, de Planes y servicios.</p>
+            <p className="text-sm texto-tenue">El contacto y la dirección salen de la pestaña Gimnasio; los precios, de Planes y precios.</p>
           </Tarjeta>
           {autoservicio && (
             <Tarjeta icono="celular" titulo="Lo que hacen los socios solos" ancla="autoservicio" ayuda="Anotarse desde tu página y cambiar de plan o comprar pases desde la app.">

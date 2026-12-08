@@ -8,7 +8,7 @@ type Fila = { numero: number; nombre: string; apellido: string; dni: string | nu
 
 const TOPE_CSV = 5000;
 const POR_PAGINA = 1000;
-const ESTADOS = ["al_dia", "por_vencer", "vencidos", "en_pausa", "sin_plan", "nuevos", "bajas"];
+const ESTADOS = ["al_dia", "vence_hoy", "por_vencer", "deben", "vencidos", "en_pausa", "sin_plan", "nuevos", "bajas"];
 const fecha =(d: string | null) => (d ? d.split("-").reverse().join("/") : "");
 
 export async function GET(req: Request) {

@@ -47,6 +47,11 @@ try {
   chequear(await r.locator('[data-cobrar-medio][aria-pressed="true"]').count() === 1, "un medio de pago ya elegido (el de siempre del gimnasio)", "sin medio elegido");
   chequear(await r.locator("[data-cobrar-otro-dia]").count() === 0, "la recepción NO ve “Cobré otro día”", "la recepción ve “otro día”");
   await capturar(r, "vd5-compu-hoja-entrada");
+  // P9 (7/12): sin turno la hoja arranca en efectivo (la estrella) y Cobrar espera la caja. Acá se cobra por transferencia, que no la pide.
+  if (await r.locator('[data-cobrar-sin-caja]').count()) {
+    await r.locator('[data-cobrar-medio="transferencia"]').click();
+    await r.locator("[data-cobrar-confirmar]").focus();
+  }
   await enfocadoEnCobrar(r);
   await r.keyboard.press("Enter");                                   // cobra
   await r.locator('[data-ventana-veredicto="verde"]').waitFor({ timeout: 30000 });

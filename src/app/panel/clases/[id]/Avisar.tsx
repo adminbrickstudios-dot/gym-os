@@ -5,7 +5,7 @@ import { linkWhatsappSocio } from "@/lib/whatsapp";
 import { avisarClase, type MensajeClase } from "../acciones";
 import { Icono } from "@/components/ui/Icono";
 
-type Previo = { texto: string; por: string; creado_en: string; personas: number };
+type Previo = { texto: string; por: string; creado_en: string; personas: number; avisados?: number };
 
 /**
  * COM-3: "Avisar a los anotados". Un texto con {nombre}, {clase} y {dia} y un
@@ -24,12 +24,14 @@ export function Avisar({ claseId, anotados, previos, zona }: { claseId: string; 
       <p className="titulo text-xl"><Icono nombre="campana" /> Avisar a los anotados</p>
       {previos.length > 0 && (
         <ul className="space-y-1 text-sm texto-suave" data-avisos-previos={previos.length}>
-          {previos.map((p) => <li key={p.creado_en}>{hora(p.creado_en)} · {p.por} ({p.personas} {p.personas === 1 ? "persona" : "personas"}): “{p.texto}”</li>)}
+          {previos.map((p) => <li key={p.creado_en}>{hora(p.creado_en)} · {p.por} ({p.avisados != null && p.avisados < p.personas ? `${p.avisados} de ` : ""}{p.personas} {p.personas === 1 ? "persona" : "personas"}): “{p.texto}”</li>)}
         </ul>
       )}
       {mensajes ? (
         <>
-          <Mensaje tipo="exito">Quedó anotado en la clase. Tocá cada uno para mandarle el WhatsApp.</Mensaje>
+          {mensajes.some((m) => m.telefono)
+            ? <Mensaje tipo="exito">Quedó anotado en la clase. Tocá cada uno para mandarle el WhatsApp.{mensajes.some((m) => !m.telefono) ? " Los que dicen “sin celular” no cuentan como avisados." : ""}</Mensaje>
+            : <Mensaje tipo="aviso">No quedó como avisado: no hay ningún celular a la vista. Pedile a la recepción que les escriba.</Mensaje>}
           <ul className="flex flex-wrap gap-2" data-mensajes-clase={mensajes.length}>
             {mensajes.map((m) => {
               const wa = linkWhatsappSocio(m.telefono, m.mensaje);

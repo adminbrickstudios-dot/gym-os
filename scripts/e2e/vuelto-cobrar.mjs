@@ -49,6 +49,7 @@ try {
 
   await interruptor(d, true);
   await abrirCobrar(d, id);
+  await d.locator('[data-cobrar-medio="transferencia"]').click();   // P9 (7/12): la hoja puede arrancar en efectivo (la estrella)
   chequear(await d.locator("[data-cobrar-vuelto]").count() === 0, "con otro medio elegido no aparece el vuelto", "aparece el vuelto sin efectivo");
   await d.locator('[data-cobrar-medio="efectivo"]').click();
   // El total depende del medio (descuento o recargo por efectivo): se lee ya con efectivo elegido.

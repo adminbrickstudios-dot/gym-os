@@ -14,7 +14,9 @@ import { linkWhatsappSocio } from "@/lib/whatsapp";
 
 export type FilaSocio = { socio_id: string; numero: number; nombre: string; telefono: string | null; dni: string | null; plan: string | null; color: string; texto: string; dado_de_baja: boolean; puede?: boolean; autoalta?: boolean;
   /** Cierre para vender (25/11): socios.cubierto_hasta, la última entrada y la regla de "dejó de venir" de Retención (todo de buscar_socios). */
-  vence?: string | null; ultima_vez?: string | null; dejo_de_venir?: boolean };
+  vence?: string | null; ultima_vez?: string | null; dejo_de_venir?: boolean;
+  /** P11: está al día pero a esta hora no entra por el horario de su plan. En la lista no se pinta de rojo ni se ofrece cobrar. */
+  fuera_de_horario?: boolean };
 type Columna = "numero" | "plan" | "dni" | "telefono";
 const COLUMNAS: [Columna, string][] = [["numero", "Número"], ["plan", "Plan"], ["dni", "DNI"], ["telefono", "Teléfono"]];
 const CLAVE = "base.socios.columnas";
@@ -42,7 +44,8 @@ function accionFila(s: FilaSocio): "cobrar" | "whatsapp" | "ver" {
 }
 
 /** `esteMes`: Pase 2.0 · organización (socios.png), las veces que vino este mes cada socio (numeros_fila_socio, en el mismo viaje). Sin la llave, no viene. */
-export function ListaSocios({ filas, etiquetas, puedeEtiquetar, semaforo = false, zona, esteMes }: { filas: FilaSocio[]; etiquetas: { id: string; nombre: string }[]; puedeEtiquetar: boolean; semaforo?: boolean; zona?: string; esteMes?: Record<string, { veces_mes: number } | null> | null }) {
+export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semaforo = false, zona, esteMes }: { filas: FilaSocio[]; etiquetas: { id: string; nombre: string }[]; puedeEtiquetar: boolean; semaforo?: boolean; zona?: string; esteMes?: Record<string, { veces_mes: number } | null> | null }) {
+  const filas = useMemo(() => deLaBase.map((f) => (f.fuera_de_horario ? { ...f, color: "gris", texto: "Fuera de su horario" } : f)), [deLaBase]);
   const [varios, setVarios] = useState(false);
   const [elegidos, setElegidos] = useState<Set<string>>(new Set());
   const [columnas, setColumnas] = useState<Columna[]>(POR_DEFECTO);
@@ -146,13 +149,13 @@ export function ListaSocios({ filas, etiquetas, puedeEtiquetar, semaforo = false
                     <span className="socios-semaforo-socio">
                       <span className="socios-semaforo-avatar" data-iniciales={iniciales(s.nombre)} aria-hidden />
                       <span className="min-w-0">
-                        <span className="block font-semibold truncate">{s.nombre} {ver("numero") && <span className="texto-suave font-normal">#{s.numero}</span>}</span>
+                        <span className="block font-semibold line-clamp-2 [overflow-wrap:anywhere]">{s.nombre} {ver("numero") && <span className="texto-suave font-normal">#{s.numero}</span>}</span>
                         <span className="block texto-suave text-sm truncate">{[s.dni ? `DNI ${s.dni}` : null, ver("telefono") ? s.telefono : null].filter(Boolean).join(" · ")}</span>
                       </span>
                     </span>
                     <span className="socios-semaforo-plan truncate" data-plan-fila>{s.plan ?? "—"}</span>
                     <span className="socios-semaforo-estado">
-                      <span className={`pildora ${clase} max-w-full truncate`} title={s.texto}>{texto}</span>
+                      <span className={`pildora ${clase} max-w-full !whitespace-normal`} title={s.texto}>{texto}</span>
                       {s.autoalta && <span className={`pildora ${s.puede !== false ? "" : "pildora-amarillo"}`} data-autoalta data-a-cobrar={s.puede === false ? "1" : undefined}>Web{s.puede === false && " A cobrar"}</span>}
                     </span>
                     <span className="socios-semaforo-vence numero" data-vence-fila>{s.vence && !s.dado_de_baja ? ultimoDia(s.vence, zona) : "—"}</span>

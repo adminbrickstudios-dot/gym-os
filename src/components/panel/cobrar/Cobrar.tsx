@@ -18,7 +18,7 @@ import { AvisoDobleCobro, motivoDobleValido, textoDobleCobro, type EstadoDobleCo
 import { formatearPesos, leerMonto } from "@/lib/formato";
 import { cajaParaCobrar, cobrar, datosCobro, guardarMedioDefecto, registrarUsoCupon, subirComprobanteCobro, validarCupon, type CajaCobro, type DatosCobro, type Venta } from "@/app/panel/vender/acciones";
 import { DeshacerVenta, MandarComprobante, MEDIOS } from "@/app/panel/vender/compartido";
-import { aplicarCupon, armarItems, conRecargoLineas, descuentoConvenio, lineasIniciales, precioUnitario, totalCarrito, type Linea, type Medio } from "@/app/panel/vender/tipos";
+import { aplicarCupon, armarItems, conRecargoLineas, descuentoConvenio, errorDescuento, lineasIniciales, precioUnitario, totalCarrito, type Linea, type Medio } from "@/app/panel/vender/tipos";
 import type { OrigenCobro } from "./evento";
 import { Icono } from "@/components/ui/Icono";
 import { CubreFechas } from "@/components/panel/CubreFechas";
@@ -92,11 +92,8 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
   // VD-49 (D32): mi turno de caja en esta sede. Se abre en la misma hoja (sin perder lo cargado) y el efectivo cae ahí.
   const [caja, setCaja] = useState<CajaCobro>(d.caja);
   const turnoId = caja.turno_id;
-  // El de siempre del gimnasio; sin turno abierto no arranca en efectivo (elegirlo ofrece abrir el turno acá mismo).
-  const [medio, setMedio] = useState<Medio | null>(() => {
-    const opciones = [ctx.medio_defecto, ...medios.map((m) => m.medio)].filter((m) => medios.some((x) => x.medio === m));
-    return opciones.find((m) => m !== "efectivo" || d.caja.turno_id) ?? opciones[0] ?? null;
-  });
+  // P9: viene elegido el de la estrella (el de siempre). Si es efectivo y no hay turno, la hoja ofrece abrirlo acá mismo.
+  const [medio, setMedio] = useState<Medio | null>(() => (medios.some((m) => m.medio === ctx.medio_defecto) ? ctx.medio_defecto : medios[0]?.medio ?? null));
   const [defecto, setDefecto] = useState<Medio>(ctx.medio_defecto);
   // VD-50 (D29): la cuota ya cobrada hace poco frena y pide un motivo. Viene de contexto_cobro al abrir, o del error de la base al cobrar.
   const [doble, setDoble] = useState<EstadoDobleCobro | null>(() => (ctx.reciente ? { texto: textoDobleCobro(ctx.reciente, formatearPesos), abierto: false, motivo: "" } : null));
@@ -122,7 +119,10 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
   const permitido = (m: Medio) => !(otroDia && (m === "efectivo" || m === "cuenta_corriente"));
   const medioOk = medio && medios.some((m) => m.medio === medio) && permitido(medio) ? medio : (medios.find((m) => permitido(m.medio))?.medio ?? null);
   const medioPrecio = mixto ? null : medioOk;
-  const total = useMemo(() => totalCarrito(lineas, medioPrecio, precios.convenio), [lineas, medioPrecio, precios.convenio]);
+  const sumado = useMemo(() => totalCarrito(lineas, medioPrecio, precios.convenio), [lineas, medioPrecio, precios.convenio]);
+  // P8: con un descuento imposible no hay total (ni "Cobrar -$9.974.999").
+  const descuentoMal = lineas.map((l) => errorDescuento(l, medioPrecio)).find(Boolean) ?? null;
+  const total = descuentoMal ? null : sumado;
   // Montos escritos a mano: "1.500" es mil quinientos, no 1,5 (AUD-6).
   const monto = (x: string) => { const n = leerMonto(x); return Number.isNaN(n) ? 0 : n; };
   const sumaMixto = partes.reduce((s, p) => s + monto(p.monto), 0);
@@ -153,7 +153,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
   };
   const cobrarYa = async () => {
     setError(null);
-    if (total == null) { setError("Hay algo en el cobro sin precio cargado"); return; }
+    if (total == null) { setError(descuentoMal ?? "Hay algo en el cobro sin precio cargado"); return; }
     const pagos = total === 0 ? [] : mixto
       ? partes.filter((p) => monto(p.monto) > 0).map((p) => ({ medio: p.medio, monto: monto(p.monto) }))
       : medioOk ? [{ medio: medioOk, monto: total }] : [];
@@ -161,7 +161,8 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
     let comprobantePath: string | undefined;
     if (archivo && !mixto && medioOk === "transferencia") {
       if (!rutaComprobante.current) {
-        const fd = new FormData(); fd.set("archivo", archivo);
+        const { comprobanteLiviano } = await import("@/lib/achicar-cliente");
+        const fd = new FormData(); fd.set("archivo", await comprobanteLiviano(archivo));
         const s = await subirComprobanteCobro(socio.socio_id, fd);
         if (s.error || !s.path) { setError(s.error ?? "No se pudo subir el comprobante"); return; }
         rutaComprobante.current = s.path;
@@ -310,6 +311,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
                         ? <button type="button" className="boton-texto ml-auto" onClick={() => cambiar(l.clave, { descuento: 0 })}><Icono nombre="etiqueta" /> Descuento</button>
                         : <button type="button" className="boton-texto ml-auto" onClick={() => cambiar(l.clave, { descuento: undefined, descuento_texto: undefined, descuento_motivo: undefined })}>Sin descuento</button>}
                     </div>
+                    {errorDescuento(l, medioPrecio) && <p className="text-sm pildora pildora-rojo mt-2 whitespace-normal" role="alert" data-descuento-mal>{errorDescuento(l, medioPrecio)}</p>}
                     {l.descuento != null && (
                       <div className="grid grid-cols-[110px_1fr] gap-2 mt-2">
                         <input className="campo" inputMode="decimal" placeholder="$" value={l.descuento_texto ?? (l.descuento || "")} aria-label="Monto del descuento"
@@ -412,7 +414,7 @@ function Cuerpo({ d, origen, alCerrar, alCobrado, cobrando }: { d: DatosCobro; o
             <div className="mt-3 flex flex-wrap items-center gap-2" data-cobrar-comprobante>
               <input ref={entrada} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" aria-label="Foto del comprobante"
                 onChange={(e) => { const f = e.target.files?.[0] ?? null; rutaComprobante.current = null; setError(null);
-                  if (f && f.size > 2.5 * 1024 * 1024) { setArchivo(null); e.target.value = ""; setError("El archivo pesa más de 2,5 MB: sacale una foto más chica"); } else setArchivo(f); }} />
+                  if (f && !f.type.startsWith("image/") && f.size > 2.5 * 1024 * 1024) { setArchivo(null); e.target.value = ""; setError("El archivo pesa más de 2,5 MB: sacale una foto más chica"); } else setArchivo(f); }} />
               <button type="button" className="boton !min-h-11" onClick={() => entrada.current?.click()}><Icono nombre="camara" /> {archivo ? "Cambiar comprobante" : "Adjuntar comprobante"}</button>
               {archivo ? <span className="texto-suave text-sm truncate max-w-48" data-cobrar-archivo>{archivo.name}</span> : <span className="texto-tenue text-sm">opcional</span>}
               {archivo && <button type="button" className="boton-texto" onClick={() => { setArchivo(null); rutaComprobante.current = null; if (entrada.current) entrada.current.value = ""; }}>Quitar</button>}

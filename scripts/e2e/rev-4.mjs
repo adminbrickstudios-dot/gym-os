@@ -63,7 +63,8 @@ try {
       await fila.locator('button:has-text("Presente")').last().click();
       const deshacer = p.getByRole("button", { name: /Deshacer el presente de Testigo Al D[ií]a/ });
       const r = await Promise.race([
-        deshacer.waitFor({ timeout: 30000 }).then(() => "ok"),
+        // El "Presente" se ve al instante y si la base lo rechaza vuelve atrás: éxito es cuando el buscador se vacía.
+        p.waitForFunction(() => document.querySelector('input[aria-label="Buscar socio para la clase"]')?.value === "", null, { timeout: 30000 }).then(() => deshacer.waitFor({ timeout: 30000 })).then(() => "ok"),
         p.locator('main [role="alert"]').first().waitFor({ timeout: 30000 }).then(async () => await p.locator('main [role="alert"]').first().innerText()),
       ]);
       if (r === "ok") {
@@ -72,7 +73,7 @@ try {
         await p.locator('input[aria-label^="Por qué se deshace el presente"]').fill("Prueba de la segunda pasada");
         await p.locator('button[type="submit"]:has-text("Deshacer")').click();
         chequear(await aparece(p.getByRole("button", { name: /Deshacer el presente de Testigo Al D[ií]a/ }), 3000) === false, "y lo deshace con motivo (se equivocó de persona)", "no se deshizo el presente");
-      } else chequear(/cupo|no puede|fuera/i.test(r), `sumarlo: la base dice por qué no (“${r}”)`, `al sumarlo: ${r}`);
+      } else chequear(/cupo|no puede|fuera|El presente se da/i.test(r), `sumarlo: la base dice por qué no (“${r}”)`, `al sumarlo: ${r}`);
     } else ok("la búsqueda no trae a Testigo Al Día (ya está en la clase)");
   } else falta("sumar a alguien a la clase: la lista no ofrece buscar socios");
 

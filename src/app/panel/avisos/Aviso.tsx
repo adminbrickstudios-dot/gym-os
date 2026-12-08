@@ -20,7 +20,7 @@ export function FilaAviso({ a, hora }: { a: Aviso; hora: string | null }) {
   return (
     <li className={`tarjeta p-4 ${hecho ? "opacity-60" : ""}`} data-aviso={a.clave} data-avisado={hecho ? "si" : "no"}>
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-60">
           <LinkPanel href={`/panel/socios/${a.socio_id}`} siNoEsta="texto" className="font-semibold text-lg hover:underline" textoClassName="font-semibold text-lg">{a.nombre}</LinkPanel>
           <p className="texto-suave">{a.motivo}</p>
           <p className="text-sm texto-tenue mt-1 line-clamp-2">“{a.mensaje}”</p>

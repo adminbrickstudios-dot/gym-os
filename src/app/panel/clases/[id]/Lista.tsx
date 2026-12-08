@@ -32,7 +32,7 @@ function Antes({ a }: { a?: AntesDeClase }) {
   );
 }
 
-export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, buscaSocios, faltas = [], fotos = {}, antes = {} }: { antes?: Record<string, AntesDeClase>; claseId: string; filas: Fila[]; reserva: boolean; puedeCancelar: boolean; cancelada: boolean; buscaSocios: boolean; faltas?: FaltaClase[]; fotos?: Record<string, string> }) {
+export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, buscaSocios, soloPresente = false, faltas = [], fotos = {}, antes = {} }: { soloPresente?: boolean; antes?: Record<string, AntesDeClase>; claseId: string; filas: Fila[]; reserva: boolean; puedeCancelar: boolean; cancelada: boolean; buscaSocios: boolean; faltas?: FaltaClase[]; fotos?: Record<string, string> }) {
   const [error, setError] = useState<string | null>(null);
   // VD-46Q: perdonar una falta desde la lista (solo llega `faltas` al dueño y al encargado, con la clase ya terminada).
   const [perdonando, setPerdonando] = useState<string | null>(null);
@@ -63,7 +63,7 @@ export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, busca
   return (
     <div className="space-y-8">
       {error && <Mensaje tipo="error">{error}</Mensaje>}
-      {filasYa.length === 0 ? <Vacio icono="persona" titulo="Todavía no se anotó nadie">Los socios se anotan desde su app; también los podés sumar desde la recepción.</Vacio> : (
+      {filasYa.length === 0 ? <Vacio icono="persona" titulo="Todavía no se anotó nadie">Los socios se anotan desde su app{buscaSocios ? "; también los podés sumar acá." : "; en la recepción también los pueden sumar."}</Vacio> : (
         <ul className="space-y-2">
           {filasYa.map((f) => (
             <li key={f.socio_id} className="tarjeta flex flex-wrap items-center gap-4 px-4 py-3 min-h-[64px]">
@@ -120,7 +120,7 @@ export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, busca
               <li key={s.socio_id} className="flex items-center gap-3 px-2 py-2">
                 <PuntoEstado color={s.color} />
                 <span className="flex-1 truncate font-semibold">{s.nombre}</span>
-                {reserva && <button type="button" disabled={ocupado} className="boton boton-chico" onClick={() => correr(() => anotar(claseId, s.socio_id), { id: s.socio_id, nombre: s.nombre, estado: "reservar" })}>Reservar</button>}
+                {reserva && !soloPresente && <button type="button" disabled={ocupado} className="boton boton-chico" onClick={() => correr(() => anotar(claseId, s.socio_id), { id: s.socio_id, nombre: s.nombre, estado: "reservar" })}>Reservar</button>}
                 <button type="button" disabled={ocupado} className="boton boton-chico" onClick={() => correr(() => presente(claseId, s.socio_id), { id: s.socio_id, nombre: s.nombre, estado: "presente" })}>Presente</button>
               </li>
             ))}

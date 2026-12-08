@@ -58,7 +58,7 @@ export function Editor({ id, inicial, ejercicios }: { id: string | null; inicial
               const e = ejercicios.find((y) => y.id === x.ejercicio_id);
               return (
                 <li key={x.clave} className="grid grid-cols-[1fr_auto] sm:grid-cols-[1fr_5rem_6rem_1fr_auto] gap-2 items-center border-b border-[var(--borde)] pb-2">
-                  <span className="min-w-0"><span className="block font-semibold truncate">{e?.nombre ?? "Ejercicio"}</span><span className="block text-xs texto-tenue">{e ? nombreGrupo(e.grupo) : ""}</span></span>
+                  <span className="min-w-0"><span className="block font-semibold [overflow-wrap:anywhere]">{e?.nombre ?? "Ejercicio"}</span><span className="block text-xs texto-tenue">{e ? nombreGrupo(e.grupo) : ""}</span></span>
                   <button type="button" className="boton-texto texto-suave sm:order-last" aria-label={`Quitar ${e?.nombre ?? "ejercicio"}`} onClick={() => setItems((xs) => xs.filter((y) => y.clave !== x.clave))}><Icono nombre="cerrar" /></button>
                   <label className="text-sm"><span className="sr-only">Series</span><input className="campo !min-h-11" type="number" min={1} max={20} value={x.series} onChange={(ev) => cambiar(x.clave, { series: Number(ev.target.value) })} aria-label="Series" /></label>
                   <label className="text-sm"><span className="sr-only">Repeticiones</span><input className="campo !min-h-11" value={x.repeticiones} maxLength={20} onChange={(ev) => cambiar(x.clave, { repeticiones: ev.target.value })} aria-label="Repeticiones" placeholder="12" /></label>

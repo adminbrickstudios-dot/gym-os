@@ -12,7 +12,7 @@ export default async function PaginaTv({ searchParams }: { searchParams: Promise
   const r = errorLink ? { error: "El link para autorizar la TV está incompleto. Copialo de nuevo desde Clases → TV de la sala." } : await estadoTv();
   if (!r.estado) {
     return (
-      <main className="min-h-dvh grid place-items-center p-6">
+      <main className="min-h-dvh grid place-items-center p-6" data-tono="pista">
         <div className="max-w-lg text-center space-y-4" data-tv="sin-autorizar">
           <p className="text-6xl" aria-hidden><Icono nombre="pantalla" /></p>
           <h1 className="titular text-4xl">TV sin autorizar</h1>

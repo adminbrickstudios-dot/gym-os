@@ -102,7 +102,7 @@ test("guardar_socio: alta con número, validaciones claras, DNI único, sin dato
     assert.equal(s.f.socio.dni, "30111222");
     assert.equal(s.f.socio.telefono, "+5490005551234");
     assert.ok(s.f.socio.numero > 0);
-    assert.equal(s.f.pagos, null, "la recepción no ve el historial de pagos");
+    assert.ok(Array.isArray(s.f.pagos), "R1 (7/12): la recepción ve los pagos, como en la historia de la ficha");
     await t.falla(() => t.q(`select public.guardar_socio($1, null, $2)`, [t.g, { nombre: "Otra", dni: "30111222" }]), /Ya hay un socio con el DNI/);
     // Desde 0033 el teléfono se escribe como lo dice la gente; lo inválido sigue con error claro.
     const [{ id: x }] = await t.q(`select public.guardar_socio($1, null, $2) as id`, [t.g, { nombre: "X", telefono: "387 15 555-1239" }]);

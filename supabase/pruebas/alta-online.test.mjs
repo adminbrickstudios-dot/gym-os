@@ -111,3 +111,13 @@ test("un reglamento nuevo es otra versión; nadie de afuera lee reglamentos ni a
   await t.falla(() => anon(() => t.q(`select * from public.reglamentos`)), /permission|denied/);
   await t.falla(() => anon(() => t.q(`select * from public.aceptaciones_reglamento`)), /permission|denied/);
 });
+
+test("nombre y apellido largos: la cuenta se crea (el aviso al gimnasio recorta, la ficha no) — Vuelta 1", async () => {
+  const nombre = "Ñ".repeat(60), apellido = "Á".repeat(58);
+  const r = await anon(() => alta({ ...DATOS, nombre, apellido, dni: "33987654", telefono: "387 555 9461", email: "largo@ejemplo.invalid" }));
+  assert.equal(r.ya_socio, false);
+  const [s] = await t.q(`select nombre, apellido from public.socios where id = $1`, [r.socio_id]);
+  assert.equal(s.nombre.length + s.apellido.length, 118);
+  const [p] = await t.q(`select length(nombre) as n from public.prospectos where socio_id = $1`, [r.socio_id]);
+  assert.equal(p.n, 80);
+});

@@ -30,7 +30,7 @@ export default async function PlanSocio({ searchParams }: { searchParams: Promis
         <Link href={`/app/yo${q}`} className="texto-suave inline-flex min-h-11 items-center">← Volver</Link>
         <div>
           <h1 className="titular text-[28px]">Mi plan</h1>
-          <p className="texto-suave text-lg mt-1">{opciones.plan_actual ? <>Ahora estás en <b>{opciones.plan_actual.nombre}</b>.</> : "Todavía no tenés un plan mensual."} Elegí otro plan o un pase.</p>
+          <p className="texto-suave text-lg mt-1">{opciones.plan_actual ? <>Ahora estás en <b>{opciones.plan_actual.nombre}</b>.</> : "Todavía no tenés un plan mensual."} {opciones.plan_actual ? "Elegí otro plan o un pase." : "Elegí un plan o un pase."}</p>
         </div>
         {conLlave && opciones.plan_actual && (
           <section className="tarjeta p-5 space-y-1" aria-label="Tu plan ahora" data-mi-plan-ahora>

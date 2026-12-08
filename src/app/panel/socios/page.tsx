@@ -19,14 +19,15 @@ import { Icono } from "@/components/ui/Icono";
 
 export const metadata: Metadata = { title: "Socios" };
 
-type Fila = { socio_id: string; numero: number; nombre: string; telefono: string | null; dni: string | null; plan: string | null; color: string; texto: string; dado_de_baja: boolean; puede?: boolean; autoalta?: boolean; vence?: string | null; ultima_vez?: string | null; dejo_de_venir?: boolean };
+type Fila = { socio_id: string; numero: number; nombre: string; telefono: string | null; dni: string | null; plan: string | null; color: string; texto: string; dado_de_baja: boolean; puede?: boolean; autoalta?: boolean; vence?: string | null; ultima_vez?: string | null; dejo_de_venir?: boolean; fuera_de_horario?: boolean };
 
 type Etiqueta = { id: string; nombre: string; socios: number };
-type Filtros = Record<"todos" | "al_dia" | "por_vencer" | "vencidos" | "en_pausa" | "sin_plan" | "nuevos" | "bajas", number> & { planes: { plan_id: string; nombre: string; socios: number }[] };
+type Filtros = Record<"todos" | "al_dia" | "vence_hoy" | "por_vencer" | "deben" | "vencidos" | "en_pausa" | "sin_plan" | "nuevos" | "bajas", number> & { planes: { plan_id: string; nombre: string; socios: number }[] };
 
-// Las píldoras de estado: el grupo sale del veredicto de la puerta (la base agrupa).
+// Las píldoras de estado (la base agrupa). P2: "Deben", "Vence hoy" y "Por vencer" son los mismos de Inicio y Retención; "No entran", los que
+// no pasan por otra cosa (suspendido, dejó de pagar hace mucho, pack agotado, otra sede).
 const ESTADOS = [
-  ["al_dia", "Al día"], ["por_vencer", "Por vencer"], ["vencidos", "Vencidos"], ["en_pausa", "En pausa"],
+  ["al_dia", "Al día"], ["vence_hoy", "Vence hoy"], ["por_vencer", "Por vencer"], ["deben", "Deben"], ["vencidos", "No entran"], ["en_pausa", "En pausa"],
   ["sin_plan", "Sin plan"], ["nuevos", "Nuevos (30 días)"], ["bajas", "Dados de baja"],
 ] as const;
 type Estado = (typeof ESTADOS)[number][0];
@@ -55,7 +56,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
       return (
         <>
-          <Encabezado icono="usuarios" titulo="Socios" bajada="Los que ya son socios y los que preguntaron y todavía no." />
+          <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá, filtrá y abrí la ficha de cualquiera. En Interesados, los que preguntaron y todavía no son socios." />
           {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas />
@@ -125,7 +126,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
         {(() => {
           // Ítem 8 (2/12): los cuatro estados en una fila, siempre a la vista (compu y celular); el resto (en pausa, sin plan, nuevos, de baja,
           // por la web, planes y etiquetas) en "Filtros", que se abre solo si hay uno de esos elegido.
-          const PRINCIPALES = ["al_dia", "por_vencer", "vencidos"] as const;
+          const PRINCIPALES = ["al_dia", "por_vencer", "deben"] as const;
           const otros = ESTADOS.filter(([k]) => !(PRINCIPALES as readonly string[]).includes(k) && (filtros[k] > 0 || estado === k));
           const otroActivo = [estado && !(PRINCIPALES as readonly string[]).includes(estado) && ESTADOS.find(([k]) => k === estado)?.[1], plan && filtros.planes.find((p) => p.plan_id === plan)?.nombre, etiqueta && etiquetas.find((e) => e.id === etiqueta)?.nombre, web && "por la web"].filter(Boolean).join(" · ") || null;
           const hayOtros = otros.length > 0 || autoaltas > 0 || web || filtros.planes.length > 1 || etiquetas.length > 0;
@@ -183,7 +184,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
             : <Vacio icono="usuarios" titulo="Todavía no hay socios" acciones={<>
                 <Link href="/panel/socios/nuevo" className="boton"><Icono nombre="mas" /> Cargar el primero</Link>
                 {panel.yo.rol !== "recepcion" && <Link href="/panel/socios/importar" className="boton"><Icono nombre="subir" /> Importar de un Excel</Link>}
-              </>}>Cuando cargues socios, acá vas a ver cada uno con su estado: al día, por vencer o vencido.</Vacio>
+              </>}>Cuando cargues socios, acá vas a ver cada uno con su estado: al día, por vencer o con deuda.</Vacio>
         ) : (
           <ListaSocios filas={filas} etiquetas={etiquetas.map((e) => ({ id: e.id, nombre: e.nombre }))} puedeEtiquetar={panel.yo.rol !== "profe"} semaforo={await conSemaforo()} zona={panel.gimnasio.zona_horaria} esteMes={esteMes} />
         )}

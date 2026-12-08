@@ -468,7 +468,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                 {ahora.map((a, i) => {
                   const contenido = (
                     <>
-                      <span className="inicio-semaforo-ahora-hora">{i === 0 && a.hora ? `Ahora · ${a.hora}` : a.hora ?? ""}</span>
+                      <span className="inicio-semaforo-ahora-hora">{i === 0 && a.hora ? `${a.hora > new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date()) ? "Sigue" : "Ahora"} · ${a.hora}` : a.hora ?? ""}</span>
                       <span className="inicio-semaforo-ahora-titulo"><span aria-hidden><Icono nombre={a.emoji} sistema /></span> {a.titulo}</span>
                       {a.detalle && <span className="texto-suave inicio-semaforo-ahora-detalle">{a.detalle}</span>}
                     </>

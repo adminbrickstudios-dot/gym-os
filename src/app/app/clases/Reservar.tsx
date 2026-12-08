@@ -12,7 +12,7 @@ export function Reservar({ claseId, socioId, lleno }: { claseId: string; socioId
     <>
       <button type="button" data-reservar-boton data-reservada={vista.ok ? "si" : "no"} disabled={ocupado || vista.ok} className={`boton !min-h-11 ${lleno ? "texto-suave" : ""}`}
         onClick={() => empezar(async () => { reservarYa({ ok: true }); const r = await reservarClase(claseId, socioId); setMsj(r.error ? { texto: r.error } : { ok: true }); })}>
-        {vista.ok ? <><Icono nombre="ok" /></> : lleno ? "Anotarme en espera" : "Reservar"}
+        {vista.ok ? <><Icono nombre="ok" /> {lleno ? "Anotado" : "Reservada"}</> : lleno ? "Anotarme en espera" : "Reservar"}
       </button>
       {msj.texto && <p role="alert" className="pildora pildora-rojo w-full"><Icono nombre="alerta" /> {msj.texto}</p>}
     </>

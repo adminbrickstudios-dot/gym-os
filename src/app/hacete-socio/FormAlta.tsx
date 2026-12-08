@@ -99,9 +99,9 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
       {/* FA-17: "¿Seguimos donde dejaste?" con lo que ya escribió (solo en este dispositivo; nunca el reglamento aceptado ni la contraseña). */}
       <BorradorAutomatico clave="alta-socio" />
       {/* VD-61: pasos cortos, cada uno con su nombre; tocar uno lleva a ese paso. */}
-      <nav aria-label="Pasos para crear tu cuenta" className="flex flex-wrap gap-2" data-pasos-alta>
+      {PASOS.length > 1 && <nav aria-label="Pasos para crear tu cuenta" className="flex flex-wrap gap-2" data-pasos-alta>
         {PASOS.map(([id, t], i) => <a key={id} href={"#paso-" + id} className="pildora !min-h-11 inline-flex items-center">{i + 1}. {t}</a>)}
-      </nav>
+      </nav>}
       {/* React 19 vacía el formulario después de cada envío con error: los radios controlados se ven elegidos pero no viajan. Por eso el valor viaja en campos ocultos. */}
       <input type="hidden" name="plan" value={plan ?? ""} />
       <input type="hidden" name="medio" value={plan ? medio : ""} />

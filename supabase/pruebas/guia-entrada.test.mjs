@@ -96,6 +96,18 @@ test("Primer día: chip de bienvenida solo si puede entrar y nunca entró", asyn
   });
 });
 
+test("Primer día: no se le dice a quien ya trae meses de cuotas aunque no tenga entradas anotadas (A4, Vuelta 1)", async () => {
+  await aparte(async () => {
+    // Al día, sin ninguna entrada, pero pagando desde hace meses.
+    await t.q(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, motivo)
+               select gimnasio_id, suscripcion_id, socio_id, $2::timestamptz - interval '90 days', $2::timestamptz - interval '60 days', 'cortesia', 'historia vieja'
+                 from public.coberturas where socio_id = $1 and anulada_en is null limit 1`, [t.ctx.socios.al_dia, momento]);
+    const g = await guia("al_dia");
+    assert.equal(g.puede, true);
+    assert.equal(chip(g, "primer_dia"), undefined);
+  });
+});
+
 test("Entrada número 100: chip", async () => {
   await aparte(async () => {
     await t.q(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, via_habilitante, color, motivo, texto)
@@ -236,7 +248,9 @@ test("Modo aviso (primera semana): pasa, y se le dice que lo regularice", async 
 test("Permisos: el mostrador la pide; la profe y otro gimnasio no", async () => {
   const socio = t.ctx.socios.al_dia;
   const g = await como(recepcion, async () => (await t.q(`select public.guia_entrada($1, $2) g`, [socio, t.sede]))[0].g);
-  assert.equal(g.situacion, "al_dia");
+  // El envoltorio público mira now(): se compara contra la misma cuenta de ahora, no contra el día fijo de los testigos (si no, vence solo).
+  const [{ motivo }] = await t.q(`select (privado.calcular_acceso($1, now(), $2)).motivo`, [socio, t.sede]);
+  assert.equal(g.situacion, motivo);
   await como(profe, () => t.falla(() => t.q(`select public.guia_entrada($1, $2)`, [socio, t.sede]), /permiso/i));
   const [{ id: otro }] = await t.q(`insert into public.gimnasios (slug, nombre) values ('prueba-guia-2', 'Otro') returning id`);
   const [{ id: usuario }] = await t.q(`insert into auth.users (email) values ('ajeno@ejemplo.invalid') returning id`);

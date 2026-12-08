@@ -45,7 +45,7 @@ function FilaFranja({ f, zona, varios }: { f: Franja; zona: string; varios: bool
       {error && <Mensaje tipo="error">{error}</Mensaje>}
       {accion && (
         <div className="space-y-2 aparecer">
-          <label className="block space-y-1"><span className="etiqueta">{accion === "quitar" ? "Motivo (se le avisa al socio por la app)" : "Motivo (opcional)"}</span>
+          <label className="block space-y-1"><span className="etiqueta">{accion === "quitar" ? "Motivo (si hay un socio anotado, se le avisa por la app)" : "Motivo (opcional)"}</span>
             <input className="campo" maxLength={200} value={motivo} onChange={(e) => setMotivo(e.target.value)} data-franja-motivo /></label>
           <div className="flex flex-wrap gap-2">
             <BotonAccion className="boton boton-principal" ocupadoTexto="Guardando…" data-confirmar-franja

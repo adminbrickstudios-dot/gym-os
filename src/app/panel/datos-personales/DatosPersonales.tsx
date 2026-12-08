@@ -13,7 +13,7 @@ const dia = (iso: string) => new Date(iso).toLocaleDateString("es-AR", { day: "2
 export const POLITICA_MODELO = `Quién es el responsable: este gimnasio.
 Qué datos guardamos: tu nombre, DNI, teléfono, mail, fecha de nacimiento, tus pagos y tus entradas. No guardamos datos de salud.
 Para qué los usamos: darte acceso al gimnasio, cobrarte la cuota y avisarte de tu vencimiento.
-Con quién los compartimos: con nadie, salvo que una ley o un juez lo pida. Usamos servidores de {NOMBRE_PRODUCTO} (BRIK) para guardarlos.
+Con quién los compartimos: con nadie, salvo que una ley o un juez lo pida. Usamos servidores de ${NOMBRE_PRODUCTO} (BRIK) para guardarlos.
 Tus derechos (Ley 25.326): podés pedir ver, corregir o borrar tus datos desde tu app o en la recepción. Lo respondemos en 10 días corridos.
 La Agencia de Acceso a la Información Pública (AAIP) es el organismo que atiende denuncias por incumplimiento de esta ley.`;
 

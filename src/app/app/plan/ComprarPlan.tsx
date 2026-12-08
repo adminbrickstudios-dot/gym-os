@@ -2,7 +2,7 @@
 // VD-39 · Cambiar de plan o comprar un pase / pack desde la app. Todo lo calcula la base (días a favor,
 // precios por medio); acá se elige, se mira y se paga. Cada intento de pago lleva su clave de operación:
 // un doble toque es un solo pago.
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, useEffect } from "react";
 import { formatearPesos } from "@/lib/formato";
 import { BotonAccion } from "@/components/ui/BotonAccion";
 import { Mensaje } from "@/components/ui/Mensaje";
@@ -12,7 +12,7 @@ import { Icono } from "@/components/ui/Icono";
 export type PlanOferta = {
   plan_id: string; nombre: string; tipo: "membresia" | "pase_diario" | "pack"; descripcion: string | null;
   cantidad_clases: number | null; validez_dias: number | null; duracion_meses: number | null;
-  precio_transferencia: number | null; precio_mercadopago: number | null;
+  precio_efectivo?: number | null; precio_transferencia: number | null; precio_mercadopago: number | null;
 };
 export type OpcionesCompra = {
   habilitado: boolean; plan_actual: { plan_id: string; nombre: string } | null;
@@ -34,6 +34,9 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
   const [copiado, setCopiado] = useState<string | null>(null);
   const archivo = useRef<HTMLInputElement>(null);
   const claves = useRef(new Map<string, string>());
+  const detalle = useRef<HTMLElement>(null);
+  // Vuelta 1 · B: el detalle y cómo pagar aparecen abajo de la lista; sin esto, tocar un plan parecía no hacer nada.
+  useEffect(() => { if (vista) detalle.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [vista]);
   const claveDe = (plan: string, medio: string) => {
     const k = `${plan}:${medio}`;
     if (!claves.current.has(k)) claves.current.set(k, crypto.randomUUID());
@@ -57,10 +60,12 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
     if (r.error || !r.url) { setError(r.error ?? "No se pudo abrir MercadoPago"); return; }
     window.location.assign(r.url);
   };
-  const subir = (f: File) => {
+  const subir = (original: File) => {
     if (!vista) return;
     empezarSubida(async () => {
       setError(null);
+      const { comprobanteLiviano } = await import("@/lib/achicar-cliente");
+      const f = await comprobanteLiviano(original);
       if (f.size > 5 * 1024 * 1024) { setError("El archivo pesa más de 5 MB"); return; }
       const ext = (f.name.split(".").pop() ?? "jpg").toLowerCase();
       const path = `${gimnasioId}/${socioId}/${crypto.randomUUID()}.${ext}`;
@@ -106,7 +111,8 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
                         {p.descripcion ? ` · ${p.descripcion}` : ""}
                       </span>
                     </span>
-                    {precio != null && <span className="numero text-xl flex-none">{formatearPesos(precio)}</span>}
+                    {precio != null && <span className="text-right flex-none"><span className="numero text-xl block">{formatearPesos(precio)}</span>
+                      {p.precio_efectivo != null && Number(p.precio_efectivo) !== Number(precio) && <span className="texto-suave text-sm block" data-precio-efectivo>{formatearPesos(p.precio_efectivo)} en efectivo</span>}</span>}
                   </button>
                 </li>
               );
@@ -116,7 +122,7 @@ export function ComprarPlan({ socioId, gimnasioId, opciones }: { socioId: string
       ))}
 
       {elegido && (
-        <section className="tarjeta p-5 space-y-4 aparecer" aria-live="polite" data-detalle-compra>
+        <section ref={detalle} className="tarjeta p-5 space-y-4 aparecer" aria-live="polite" data-detalle-compra>
           {viendo && <p className="texto-suave">Calculando…</p>}
           {vista && (
             <>

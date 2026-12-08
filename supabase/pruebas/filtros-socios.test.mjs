@@ -1,5 +1,6 @@
 // Filtros de Socios (0045): cada píldora cuenta lo mismo que lista, y cada
-// fila listada es del grupo que dice la puerta (calcular_acceso).
+// fila listada es de su grupo. Desde el 7/12 (P2) "deben", "vence hoy" y "por vencer" son los de la cuota (los mismos de Retención e Inicio);
+// "vencidos" quedó para los que no entran por otra cosa.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { abrir } from "./_comun.mjs";
@@ -15,7 +16,7 @@ after(async () => t && t.cerrar());
 test("las cuentas suman y coinciden con la lista; cada fila es de su grupo", async () => {
   await t.comoUsuario(recepcion, async () => {
     const [{ f }] = await t.q(`select public.filtros_socios($1) as f`, [t.g]);
-    const grupos = ["al_dia", "por_vencer", "vencidos", "en_pausa", "sin_plan"];
+    const grupos = ["al_dia", "vence_hoy", "por_vencer", "deben", "vencidos", "en_pausa", "sin_plan"];
     assert.equal(grupos.reduce((a, g) => a + f[g], 0), f.todos, "los grupos suman el total");
     assert.ok(f.todos > 0);
     for (const g of [...grupos, "nuevos", "bajas"]) {
@@ -23,7 +24,7 @@ test("las cuentas suman y coinciden con la lista; cada fila es de su grupo", asy
       assert.equal(filas.length, Math.min(f[g], 100), `${g}: la lista y la cuenta`);
       if (g === "bajas") assert.ok(filas.every((x) => x.dado_de_baja));
       else assert.ok(filas.every((x) => !x.dado_de_baja), `${g}: sin dados de baja`);
-      if (g === "al_dia") assert.ok(filas.every((x) => x.color === "verde"));
+      if (g === "al_dia") assert.ok(filas.every((x) => x.puede || x.fuera_de_horario), "al día: entran (o están fuera de su horario)");
       if (g === "vencidos") assert.ok(filas.every((x) => x.color === "rojo" && !/Congelada/.test(x.texto)));
     }
     for (const p of f.planes) {

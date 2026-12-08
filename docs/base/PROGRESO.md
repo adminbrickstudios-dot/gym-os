@@ -1,5 +1,125 @@
 # PROGRESO de Pase (antes Base)
 
+## 🔁 Cierre de plata, vueltas 2 y 3 (8/12) — encargo de Mateo; una casilla por ítem
+
+**Mateo autoriza el 8/12: aplicar migraciones desde Actions, mergear y publicar a cualquier hora.**
+
+REGLAS: CLAUDE.md manda, salvo lo que Mateo autoriza arriba.
+- No se pierde nada. Prueba de caracterización antes de cambiar algo que funciona.
+- Plata y permisos: se arregla SOLO lo que este prompt dice. Lo demás se reporta.
+- Lo nuevo va detrás de una llave: prendida en los [demo] y apagada en Temple Gym.
+- Commit y push al cerrar cada punto. Decidí solo y no frenes.
+
+**PARTE 1 · CERRAR PLATA Y PUBLICAR**
+- [ ] 1.1 git fetch && git checkout dia/2026-12-07-plata && git pull (ya contiene la vuelta 1 entera).
+- [ ] 1.2 Arreglá las 2 pruebas de la base que fallan en Actions (run 47912567606). Arreglá la causa, no la prueba: not ok 97 "la recepción avisa: un mensaje por persona…" (R3) · not ok 761 "buscar_socios: el color y el texto son los mismos que da la puerta" (P11)
+- [ ] 1.3 Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
+- [ ] 1.4 UN PR de esta rama contra main con las 7 migraciones (3 de la vuelta 1 y 4 de plata). Cerrá el #64 con un comentario de que queda incluido en este.
+- [ ] 1.5 Actions → Base de datos con esta rama: prevuelo. SOLO si sale en verde: aplicar, y después chequeos. Si el prevuelo falla, frená esta parte, arreglalo con una migración nueva y repetí.
+- [ ] 1.6 Mergeá el PR. Publicar: si existe el secreto VERCEL_DEPLOY_HOOK, el workflow Publicar lo hace solo. Si no, `npx vercel --prod` desde main limpio y sin cambios sin commitear. Si tampoco se puede, anotalo y seguí.
+- [ ] 1.7 Confirmá que /api/salud de pasegym.com y templegymsalta.com dice el commit nuevo, y abrí con sesión real la Entrada, Cobrar e Inicio del demo. Anotá en PROGRESO el commit de vuelta atrás.
+
+**PARTE 2 · VUELTA 2: PROSPECTOS** (rama nueva `dia/2026-12-08-prospectos` desde main)
+Objetivo: el dueño ve en 5 segundos cuántos interesados llegaron, cuántos se contactaron, cuántos vinieron y cuántos se hicieron socios, de dónde vino cada uno, y a quién tiene que escribirle hoy.
+- [ ] 2.1 Schema: una tabla de hechos `prospectos_eventos` (llegó, contactado, respondió, vino a probar, se hizo socio, no le interesa con motivo), con gimnasio_id, FK compuesta y RLS. El estado actual SE CALCULA de los eventos (backfill desde el estado de hoy). El origen pasa a ser: página, Instagram, Facebook, anuncio (con campaña), referido (de quién), recepción, WhatsApp, otro. Desde la página se guardan utm_source, utm_campaign y "¿cómo nos conociste?".
+- [ ] 2.2 Pantalla Prospectos: arriba, 4 números grandes con su etiqueta en palabras simples, para esta semana / este mes / elegido: Llegaron · Hablamos · Vinieron · Se hicieron socios. El % entre cada paso · por origen: cuántos llegaron y cuántos se hicieron socios (para saber si el anuncio funciona) · los que no vinieron y por qué · cuánto tardan en contestarles. Todo con frases ("De 20 que llegaron por Instagram, 4 se hicieron socios"), sin gráficos complicados.
+- [ ] 2.3 Acciones en un toque: botón de WhatsApp con el mensaje ya escrito según en qué paso está (wa.me, nunca envío automático), "Lo contacté", "Vino", "Se hizo socio" (abre el alta con los datos ya cargados), "No le interesa" (con motivo).
+- [ ] 2.4 "A quién escribirle hoy" en Para hacer hoy y en Inicio: los nuevos sin contactar, y los que vinieron a probar y no se anotaron hace 2 días.
+- [ ] 2.5 Permisos: dueño y recepción ven y actúan. El profe, no. Pruebas en negativo, con otro gimnasio y con un rol sin permiso.
+- [ ] 2.6 Llave `prospectos_embudo`.
+- [ ] 2.7 Verificar ejecutando (con sesión real, compu y celular), PR, migraciones (prevuelo → aplicar), merge, publicar, /api/salud.
+
+**PARTE 3 · VUELTA 3: LO QUE LE FALTA FRENTE A LA COMPETENCIA** (rama nueva desde main)
+- [ ] 3.1 Riesgo de baja: un puntaje simple por socio (dejó de venir, viene menos que antes, cuota por vencer, no reserva), con el motivo en palabras y la acción al lado (WhatsApp ya escrito, cobrar). Se calcula, nunca se guarda, y se muestra en Retención y en la ficha.
+- [ ] 3.2 Primer mes del socio nuevo: un recorrido de días 1, 7, 14 y 30 con lo que el gimnasio tiene que hacer (bienvenida, ¿cómo te fue?, invitación a una clase, renovación). Va en Para hacer hoy, con el WhatsApp ya escrito. Llave `primer_mes`.
+- [ ] 3.3 Wellhub y TotalPass: el socio que entra por esas apps se registra en la Entrada con su código ("Entra por Wellhub") y cuenta como visita, SIN tocar cobros ni caja. Cuánto paga cada app es plata: solo anotalo en "Para Pase 2.0". Llave `pases_externos`.
+- [ ] 3.4 Las 5 mejoras de "Lo grande, con propuesta" en docs/base/PASE-1.0.md (Mateo las aprobó): configuracion_alta, "Cambiar solo esta" clase, Interesados con orden y exportar, tabla `notas`, y orden guardado en equipo.preferencias.
+- [ ] 3.5 Igual que la parte 2: verificar, PR, migraciones, merge, publicar.
+
+AL FINAL DE CADA PARTE: el reporte de siempre en docs/LOG.md (QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR) y la línea en PROGRESO. Seguí con la parte siguiente sin esperar.
+
+## 🔁 Vuelta 1 (6/12) — pedido de Mateo el 6/12; una casilla por ítem, se tilda con su commit y su verificación
+
+Prompt original, tal cual (copiado acá para que un corte no lo pierda más). Rama `dia/2026-12-06-vuelta1`.
+Estado (7/12): **A, B, C y D hechos**, PR contra main. **Falta que Mateo aplique** las migraciones `20261206100000`, `20261206110000` y `20261206120000` (Actions → Base de datos, esta rama) y después mergee. No se publicó nada.
+
+**Pase · VUELTA 1: pulir TODO como si fueras dueño de un gimnasio profesional, y que aguante muchos gimnasios rápido. Mateo lo pidió el 6/12.**
+
+REGLAS (además de CLAUDE.md, que manda):
+- Rama dia/2026-12-06-vuelta1. Migraciones: las escribís y las entregás; las aplica Mateo desde Actions. Nada se publica entre 16 y 22 h.
+- No se pierde nada: ningún dato, ninguna función, ninguna pantalla que alguien use. Antes de cambiar algo que funciona, prueba de caracterización.
+- Lo nuevo que cambia lo que ve un gimnasio entra detrás de una llave: prendida en los [demo] y apagada en Temple Gym.
+- Decidí solo y no frenes. Lo que sea plata o permisos NO lo arreglás: lo reportás con la reproducción.
+- No crees documentos nuevos: usá PROGRESO.md, PASE-1.0.md, ESCALA.md y VELOCIDAD.md, que ya existen.
+- Siempre: planes, límites y módulos en datos; alta de un gimnasio en UNA función; identificadores estables; datos de cada gimnasio aislados y exportables; estilo con tokens y componentes.
+- Cada vez que cambies cómo se ve o se llama algo (socio, plan, cobro, clase, caja, prospecto), buscá TODAS las pantallas, roles y mensajes donde aparece y cambialo en todas. Dejá ese mapa "concepto → pantallas y funciones" en docs/CONVENCIONES.md para que nunca quede una mitad vieja.
+
+**A · LO ROTO QUE YA SE SABE** (visto en las capturas del 4/12, build de producción local)
+- [x] A1. TV de la sala (/panel/clases/tv → link de la TV): los títulos salen oscuros sobre fondo oscuro. — **verificado 6/12** con captura (.local/capturas/a1-tv.jpg): título de la TV #F2F5F8 sobre fondo oscuro; faltaba que el build local se rehiciera (REHACER_BUILD=si)
+- [x] A2. Inicio en el celular (390 px): los botones de acceso rápido cortan las palabras letra por letra. — **verificado 6/12** en 390 px: sin desborde ni palabras cortadas (a2-inicio-celular.jpg)
+- [x] A3. Lateral en la compu: "Manejo" se monta encima de "Planes y precios". — **verificado 6/12** en 1440 px: Manejo fuera de la lista que se desliza, no tapa ninguna entrada (a3-lateral.jpg)
+- [x] A4. Después de cobrarle a un socio con meses de historia (testigo Juan Pérez, rojo), la Entrada dice "Es su primer día: dale la bienvenida". — **verificado 7/12** (`05e23804`): migración `20261206100000_guia_primer_dia` (falta aplicar), el chip ya no sale con historia de coberturas; prueba guia-entrada 26/26 y captura a4-entrada.jpg. La prueba de permisos de esa tanda dependía de la fecha de hoy (arreglada).
+- [x] A5. Caja "Usar $95.000" (fondo sugerido del último turno contado): es plata → solo confirmá si sigue y reportalo. — **confirmado 7/12: ya no sigue** (lo arregló `274f297c`): `scripts/medir/caja-fondo-sugerido.mjs` → `fondo_sugerido: 25000` (lo del último turno).
+- [x] A6. pulido-roto intermitente: arreglarla o apartarla con su motivo escrito. — **verificado 7/12**: la causa (ventana del QR de 30 s) se arregló en `61f58629`; 4 corridas seguidas, 20/20 pasos. No se aparta.
+
+**B · RECORRIDO BOTÓN POR BOTÓN**
+- [x] B. Con scripts/local/levantar.sh (APP_MODO=produccion), los 4 roles (dueño, recepción, profe, socio), en compu y en celular, en claro y en oscuro: abrí CADA pantalla del panel, de Manejo, de la app del socio, del kiosco, de la TV y de la landing.
+  Tocá cada botón y completá cada formulario con datos normales y con datos raros (nombre de 60 letras con acentos, monto de $9.999.999, campos vacíos, doble toque rápido).
+  Anotá todo lo que pase de esto: algo roto o que no hace nada · texto cortado o superpuesto · error genérico o palabra técnica · más de 1 s sin respuesta · pantalla vacía sin decir qué hacer · dos nombres para lo mismo · un paso de más · algo que un dueño de gimnasio esperaría encontrar y no está.
+  Arreglá lo chico y lo mediano. Lo grande va con su propuesta a "Para Pase 2.0". La lista completa, con su estado, va en PROGRESO.
+
+#### B · Lo que apareció (7/12; cuatro recorridos en paralelo, build de producción local)
+
+**Arreglado**
+- Socio: estado y QR antes de "¿Hay mucha gente?" · "Pagar" desde Clases cae en el pago · cambiar de día y cancelar/reservar dicen que están trabajando · elegir plan muestra el detalle · la ayuda y la guía mandaban a un botón que no existe · textos cortados (Yo, Info, meta) · la meta cambiaba lo escrito sin avisar · "Para volver a entrar" a quien ya venía · textos de plan para quien no tiene · "1. Tus datos" repetido · error crudo en el alta · **alta con nombre y apellido largos fallaba siempre** (migración 20261206110000).
+- Profe: Tareas, ejercicios y editor en el celular · grilla de solo lectura mostraba "Agregar actividad" · "Ahora · 18:00" a las 12 · barra de abajo con un hueco · TV y PT con textos de otro rol · dirección mal escrita mostraba un error en inglés.
+- Recepción y dueño: **"Cobrar" invisible en claro** · "Dar de baja" invisible en claro · el texto modelo de privacidad decía `{NOMBRE_PRODUCTO}` · Avisos de hoy y Registro de caja rotos en el celular · campana encima de pestañas y bajadas · "← Manejo" entre la bajada y el título · nombres y estados cortados en Socios · nombre larguísimo ensanchaba ficha y kiosco · **Enter en la Entrada abría a otra persona** · el panel lateral decía "vigente hasta" un día de más · "Planes y servicios" → "Planes y precios" en todos lados · texto de "Ocultar mi página" · bajada de Socios · frase de dos pasos.
+
+**PLATA o PERMISOS — se reporta, no se tocó** (reproducción)
+- P1. **"Vence hoy" de Inicio y Para hacer hoy es quien venció ayer.** `cobros_pendientes` (20261126100000) marca "vence" cuando `cubierto_hasta` cae hoy; como es semiabierto, ese es el que venció ayer y el que vence hoy queda afuera. Inicio muestra "5 vencen hoy" y "A cobrar hoy 15"; en /panel/bloque/hoy "Agustina Ejemplo vence hoy" y su ficha dice "Venció el 06/12".
+- P2. Inicio da números distintos para lo mismo: "33 deben" y "Deben 38" (Socios: "Vencidos 81"); "34 vencen en 3 días" y "Por vencer 65".
+- P3. La Entrada no ofrece **Cobrar** a quien puede pasar pero debe pagar (tolerancia): `Puerta.tsx` decide los botones con `v.puede` e ignora `guia.boton`/`guia.segundo`. Reproducir: Entrada → "Testigo En Tolerancia".
+- P4. "Cierre del día" dice "no se abrió ninguna caja" con $125.000 cobrados hoy por débito, transferencia y MercadoPago (/panel/caja/reporte).
+- P5. Socio sin plan: la app le deja transferir sin monto y al subir el comprobante dice "No tenés una membresía activa" (crear cuenta sin plan → /app).
+- P6. La app muestra solo el precio de transferencia junto a "Pagá en la recepción" (la web dice el de efectivo).
+- P7. Al día no se puede adelantar la cuota por transferencia (solo online).
+- P8. Descuento sin validar en pantalla: 9999999 deja "Cobrar -$9.974.999" (la base lo rechaza).
+- P9. En Cobrar, Efectivo lleva la estrella pero viene elegida Transferencia.
+- P10. Caja dice "Se abre sola con el primer cobro en efectivo" con la llave apagada, y al cobrar pide abrir el turno.
+- P11. Socio al día fuera del horario de su plan sale en rojo con "Cobrar" en Socios.
+- P12. Gastos: monto 99999999999999 responde "tiene que ser mayor a cero".
+- R1. El panel lateral dice a la recepción "No tenés permiso para ver los pagos" y la ficha completa se los muestra en "Su historia".
+- R2. El profe no puede sumar a quien vino sin reservar (el buscador `buscar_socios_profe` ya existe).
+- R3. "Avisar a los anotados" del profe sale "sin celular" y queda registrado como enviado.
+- R4. "Descargar mis datos" del socio entrega un JSON con campos internos (`no_escribirle_motivo`, `actualizado_por`).
+- R5. La recepción no tiene Mensajes. · R6. Fichar apagado le dice a la dueña "Tu rol (dueno) no tiene acceso… pedíselo al dueño".
+
+**Para Pase 2.0** (mediano o de criterio): archivar rutina y sacar ejercicio sin confirmar · "Tomar presente" antes de hora · "Tomar presente" y "Anotados" abren lo mismo · tres nombres para retención y para caja/vender · "Pase diario" desde Inicio abre Vender con el pase apagado hasta elegir socio · botón verde flotante tapa botones en el celular · kiosco a 390 px y tablet vertical · ficha con números repetidos y acciones sueltas · alta que muestra un error por vez y borra la contraseña · /ingresar y "olvidé mi contraseña" recargados · el socio no edita su celular o mail · Incidentes sin "cuándo pasó" · salida única de datos (importar/descargar) en Manejo · el menú lateral puede esconder la pantalla activa.
+
+**C · MUCHOS GIMNASIOS, BASE LIVIANA, TODO RÁPIDO**
+- [x] C1. Medí antes de tocar. Script local (nunca en producción) que crea 50 gimnasios [demo] de prueba con 500 socios cada uno y 12 meses de historia (entradas, cobros, reservas, caja).
+  Medí p50 y p95 de cada función que usa cada pantalla, cuánto pesa en la base un gimnasio por año y los viajes a la base por pantalla.
+  Metas: la puerta (Entrada, kiosco, QR) p95 < 50 ms en la base · cualquier pantalla < 150 ms en la base · primer cambio en pantalla < 100 ms.
+  → **medido 7/12** (`7007eb66`): `cargar-gimnasios.mjs --historia 12` + `funciones.mjs`, 290 funciones, 37 MB por gimnasio-año. Tabla en VELOCIDAD.md.
+- [x] C2. Arreglá con lo que se mide: índices que empiecen por gimnasio_id, políticas RLS con (select auth.uid()) y funciones auxiliares stable, listas paginadas por cursor, nada de select *, menos viajes por pantalla. NO se guarda ningún estado calculado nuevo: la única excepción sigue siendo cubierto_hasta.
+  → **7/12** (`7007eb66`): migración `20261206120000_escala_vuelta1` (falta aplicar): índice de reservas por socio, `actividad_equipo` por gimnasio, `logros_hoy`, `tablero_retencion`, `posibles_duplicados`. Misma salida antes y después; pruebas 16/16. La puerta entera bajo 50 ms. **Quedan 14 de más de 150 ms** (cuentan socio por socio, varias son plata): propuesta en VELOCIDAD.md.
+- [x] C3. Lo que crece sin parar (registros, eventos técnicos, avisos ya mandados): proponé cuánto tiempo se guarda cada cosa. Los HECHOS (pagos, entradas, coberturas) no se tocan nunca. Las fotos se comprimen antes de subir (WebP, < 200 KB).
+  → **7/12** (`faba6ec1`): propuesta de retención en ESCALA.md (no se borra nada); los comprobantes suben en WebP bajo 200 KB (el resto de las fotos ya se achicaba).
+- [x] C4. 30 gimnasios abriendo la puerta a la vez a las 7 de la mañana: prueba de carga contra la base local, con concurrencia real. Que no se trabe y que la cuenta del acceso dé igual.
+  → **7/12** (`7007eb66`): `puerta-7am.mjs`: 30 gimnasios, 750 llegadas, 0 errores, cuenta igual, 0 dobles.
+- [x] C5. Región: con el /api/salud de producción y src/lib/admin/entorno.ts, reportá cuánto tarda un viaje a la base y si eso indica otra región. Mateo confirma la región de Supabase.
+  → **7/12** (`faba6ec1`): región confirmada (sa-east-1 / gru1), viaje a la base ~50 ms de mediana; FREE/NANO y **sin copias** (Copias falla por falta de `COPIA_CLAVE`). En ESCALA.md.
+- [x] C6. Que los topes de npm run chequeos queden al nivel nuevo, para que nada vuelva para atrás.
+  → **7/12**: `scripts/medir/topes-funciones.json` y su chequeo en `npm run chequeos` (en verde).
+
+**D · DAR DE ALTA MUCHOS GIMNASIOS EN SALTA**
+- [x] D. Medí cuánto se tarda hoy en dejar andando un gimnasio nuevo desde el super admin: crear el gimnasio y el dueño, planes, importar su Excel de socios, la página y la tablet. Meta: menos de 15 minutos y sin que Mateo toque nada a mano fuera del super admin. Probalo con un gimnasio de prueba de punta a punta, y lo que sobre o falte, arreglalo o proponelo.
+  → **medido 7/12**: `e2e/alta-de-cero.mjs` 16/16: alta en el super admin (gimnasio, dueño, plantilla y marca en una función), el dueño entra, precio del plan, importa 50 socios, primer cobro y entrada, alta por QR y (sumado ahora) la tablet. **55 pasos, ~6,7 min de una persona** (meta 15). La dirección `<nombre>.pasegym.com` ya abre sola (comodín: probado contra producción), no hay que tocar Vercel. Fuera del super admin lo hace el dueño: precios, Excel, reglamento y tablet. Queda afuera de la medición juntar sus datos (Excel limpio, precios, logo). Propuesta 2.0: que el alta permita cargar precios y subir el Excel desde el mismo super admin, para dejarlo andando sin entrar como soporte.
+
+**VERIFICAR (ejecutando)**
+- [x] npm run verificar (pruebas de la base en Actions, 47863208021) · [x] npm run e2e (47863208021: todo verde salvo `vd-1`, intermitente; sola en verde, 47886747202) · [x] npm run e2e:barrido (en la misma tanda) · [x] mediciones de C antes y después en VELOCIDAD.md · [x] capturas de los 4 arreglos de A.
+- [x] Al terminar: PR, la línea en PROGRESO y el reporte con la estructura de siempre. En "SIN ARREGLAR", todo lo de plata o permisos con su reproducción.
+
 ## 🔁 Vuelta grande 29/11 (Pase 2.0, pedido de Mateo) — una casilla por ítem; se tilda con su commit y su run
 
 - **FALTA PUBLICAR `e1dfbe28`** (PR #62, ítem 15: fundido `backwards`, pruebas): mergeado 15:15 ART del 3/12; a los 12 minutos /api/salud seguía en `975934e`. Sin migraciones. Se vuelve a `975934ec` (lo que corre hoy).

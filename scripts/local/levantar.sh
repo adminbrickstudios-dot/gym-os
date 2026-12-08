@@ -92,6 +92,8 @@ echo "Llave pase_2_organizacion en los demo: ${ORGANIZACION_DEMO:-no}."
 for clave in algo_especial opinion_clase pantalla_gimnasio; do
   psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, '$clave', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
 done
+# R5 (7/12): la recepción de los demo tiene Mensajes (como los gimnasios nuevos).
+psql -qc "insert into public.config_mensajes (gimnasio_id, recepcion_ve) select id, true from public.gimnasios where es_demo on conflict (gimnasio_id) do update set recepcion_ve = true" "$URL"
 # F8.1: con una base recién sembrada (5.000 socios) el planificador no tiene estadísticas hasta que autovacuum pasa (a los minutos): sin esto,
 # las primeras pantallas medidas tardan segundos por un plan viejo y no por la app. En producción lo hace autovacuum solo.
 psql -qc "analyze" "$URL" >/dev/null 2>&1 || true

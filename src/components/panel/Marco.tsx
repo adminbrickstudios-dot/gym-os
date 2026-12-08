@@ -113,7 +113,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
 export async function Encabezado({ icono, emoji, titulo, bajada, accion, volver, volverAlOrigen = false }: { icono?: string; /** Antes: un emoji. Lo siguen pasando pantallas de otros carriles; se muestra igual. */ emoji?: string; titulo: string; bajada?: ReactNode; accion?: ReactNode; volver?: { href: string; texto: string }; volverAlOrigen?: boolean }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6" data-encabezado>
-      <div className="min-w-0 pr-14 lg:pr-0 enc-texto">
+      <div className="min-w-0 pr-14 enc-texto">
         {/* Vuelta grande 29/11 · ítem 2: siempre se vuelve a Manejo (cada sección, salvo las que traen su propio "Volver"). */}
         {!volver && <Link href="/panel/manejo" className="inline-flex items-center min-h-9 texto-suave hover:text-[var(--texto)] mb-2 text-[15px]" data-volver-manejo>← Manejo</Link>}
         {volver && (volverAlOrigen

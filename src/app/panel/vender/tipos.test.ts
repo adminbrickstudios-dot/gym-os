@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from "vitest";
-import { aplicarCupon, armarItems, conRecargoLineas, descuentoConvenio, lineasIniciales, precioUnitario, totalCarrito, type Linea, type PreciosVenta } from "./tipos";
+import { aplicarCupon, armarItems, conRecargoLineas, descuentoConvenio, lineasIniciales, precioUnitario, totalCarrito, type Linea, errorDescuento, type PreciosVenta } from "./tipos";
 
 const cuota: Linea = { clave: "c", tipo: "cuota", nombre: "Cuota", cantidad: 2, precios: { lista: 25000, efectivo: 22000, transferencia: null, debito: null, credito: 27000 } };
 const agua: Linea = { clave: "a", tipo: "producto", nombre: "Agua", cantidad: 3, precio_fijo: 1500 };
@@ -103,4 +103,16 @@ test("precio acordado (ítem 11): la cuota sale a ese valor, en cualquier medio,
   expect(descuentoConvenio(l, "efectivo", c)).toBe(7000);
   expect(descuentoConvenio(l, "transferencia", c)).toBe(10000);
   expect(descuentoConvenio(l, "transferencia", { ...c, valor: 30000 })).toBe(0);
+});
+
+describe("errorDescuento (P8)", () => {
+  const linea = (descuento?: number, texto?: string) => ({ clave: "x", tipo: "otro" as const, nombre: "x", precio_fijo: 25000, cantidad: 1, descuento, descuento_texto: texto });
+  it("de 0 al total de la línea está bien; más que el total o negativo, no", () => {
+    expect(errorDescuento(linea(), null)).toBeNull();
+    expect(errorDescuento(linea(0), null)).toBeNull();
+    expect(errorDescuento(linea(25000), null)).toBeNull();
+    expect(errorDescuento(linea(9999999), null)).toMatch(/no puede ser más que/);
+    expect(errorDescuento(linea(-5), null)).toMatch(/negativo/);
+    expect(errorDescuento(linea(0, "-"), null)).toMatch(/negativo/);
+  });
 });

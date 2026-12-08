@@ -24,7 +24,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
     const [filas, clase, avisos, lugares, fotosLista0, antes0] = await rpcLote(
       lectura<Fila[]>("lista_clase", pc),
       lectura<Clase>("clase_detalle", pc),
-      lectura<{ texto: string; por: string; creado_en: string; personas: number }[]>("avisos_clase", pc),
+      lectura<{ texto: string; por: string; creado_en: string; personas: number; avisados?: number }[]>("avisos_clase", pc),
       // COM-12: la sala numerada (null si no lo está).
       lectura<MapaLugares<OcupadoEquipo> | null>("lugares_clase", pc),
       // FA-11: la foto de cada anotado.
@@ -62,7 +62,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
           puedeReemplazar={gestiona && new Date(clase.fin).getTime() > new Date().getTime()} />}
         {!clase.cancelada && <Wod claseId={id} inicial={clase.wod} por={clase.wod_por} puedeEditar={panel.yo.rol !== "recepcion"} />}
         <Lista claseId={id} filas={filas} reserva={panel.modo_clases === "reserva"} cancelada={clase.cancelada}
-          puedeCancelar buscaSocios={panel.yo.rol !== "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
+          puedeCancelar buscaSocios soloPresente={panel.yo.rol === "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
         {!clase.cancelada && panel.modo_clases === "reserva" && <Lugares claseId={id} mapa={lugares} puedeNumerar={["dueno", "encargado"].includes(panel.yo.rol)} />}
         <Avisar claseId={id} anotados={filas.length} previos={avisos} zona={zona} />
       </>

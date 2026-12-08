@@ -110,6 +110,9 @@ try {
   await campo.waitFor({ timeout: 10000 });
   ok("F2 abre la ventana");
   await r.keyboard.press("Escape");
+  // 7/12: la causa de la intermitencia en la tanda. Sin esperar el cierre, el F2 siguiente podía llegar con la ventana todavía dada por
+  // abierta: F2 es abrir O cerrar, así que la cerraba, y lo escrito caía en una ventana que se estaba yendo.
+  await campo.waitFor({ state: "detached", timeout: 10000 });
 
   // ── Un número que no existe ──
   await r.keyboard.press("F2");

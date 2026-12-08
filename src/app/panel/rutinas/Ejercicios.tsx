@@ -47,9 +47,9 @@ export function Ejercicios({ ejercicios }: { ejercicios: Ejercicio[] }) {
       )}
       {activos.length === 0 ? <p className="texto-suave">Todavía no hay ejercicios. Sumá los que usan en el gimnasio y después armá las rutinas.</p>
         : visibles.length === 0 ? <p className="texto-suave" data-sin-resultados>Ningún ejercicio coincide con lo que buscás. Probá con otro nombre o limpiá los filtros.</p> : (
-        <ul className="grid sm:grid-cols-2 gap-2" data-lista-ejercicios={visibles.length}>{visibles.map((e) => (
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2" data-lista-ejercicios={visibles.length}>{visibles.map((e) => (
           <li key={e.id} className="tarjeta flex items-center gap-3 px-4 py-3 min-h-[56px]">
-            <span className="flex-1 min-w-0"><span className="block font-semibold truncate">{e.nombre}</span><span className="block text-sm texto-suave">{nombreGrupo(e.grupo)} · {nombreEquipo(e.equipo)}</span></span>
+            <span className="flex-1 min-w-0"><span className="block font-semibold [overflow-wrap:anywhere]">{e.nombre}</span><span className="block text-sm texto-suave">{nombreGrupo(e.grupo)} · {nombreEquipo(e.equipo)}</span></span>
             {e.video_url && <a href={e.video_url} target="_blank" rel="noopener noreferrer" className="boton boton-chico"><Icono nombre="derecha" /> Video</a>}
             <button type="button" className="boton-texto texto-suave text-sm" disabled={ocupado} aria-label={`Sacar ${e.nombre}`}
               onClick={() => empezar(async () => { const r = await guardarEjercicio(e.id, e.nombre, e.grupo, e.video_url ?? "", false, e.equipo ?? "otro"); setError(r.error ?? null); })}>Sacar</button>

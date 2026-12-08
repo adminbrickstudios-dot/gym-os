@@ -393,3 +393,57 @@ El piso de toda pantalla del panel son 3 (`contexto_pantalla`, `panel_vivo` y `e
 | `/panel/vender` | 5 | 5 | · |
 | `/app` | · | · | 22 |
 | `/app/clases` | · | · | 8 |
+
+## Vuelta 1 (6–7/12) · 50 gimnasios de 500 socios con 12 meses de historia
+
+Base local (Postgres 17 en una notebook), 25.000 socios, 2,4 millones de entradas. Medido con `scripts/medir/funciones.mjs`: 290 funciones que llaman las pantallas, 20 vueltas cada una en un gimnasio distinto, como el rol que las usa. Metas: la puerta p95 < 50 ms, el resto < 150 ms. Techos en `scripts/medir/topes-funciones.json` (los vigila `npm run chequeos`). Supabase está en plan FREE, compute NANO: estos tiempos son un piso.
+
+**La puerta (todas dentro de la meta)**
+
+| función | antes p50 / p95 (ms) | después p50 / p95 (ms) |
+|---|---:|---:|
+| `buscar_socios` | 60.2 / 80.0 | 16.6 / 23.8 |
+| `kiosco_entrar` | 14.4 / 17.2 | 21.8 / 24.1 |
+| `ultimas_entradas` | 17.4 / 18.6 | 18.2 / 19.5 |
+| `guia_entrada` | 6.1 / 10.1 | 5.7 / 10.5 |
+| `registrar_ingreso` | 5.2 / 6.2 | 4.4 / 5.1 |
+| `estado_acceso` | 3.0 / 3.6 | 3.0 / 3.6 |
+| `mi_qr` | 0.8 / 2.1 | 0.7 / 1.8 |
+| `kiosco_estado` | 0.5 / 0.6 | 0.4 / 0.8 |
+| `kiosco_qr` | 0.4 / 0.6 | 0.7 / 1.0 |
+
+`buscar_socios` antes se midió con 30 resultados; la Entrada pide 6, que es lo que se mide después: no hubo cambio en la función.
+
+**Arregladas (migración 20261206120000, mismo resultado antes y después)**
+
+| función | antes p50 / p95 (ms) | después p50 / p95 (ms) |
+|---|---:|---:|
+| `actividad_equipo` | 335.4 / 359.2 | 27.1 / 32.0 |
+| `campana_socio` | 225.3 / 238.0 | 5.3 / 10.2 |
+| `mis_datos` | 188.3 / 191.6 | 45.7 / 49.7 |
+| `logros_hoy` | 526.8 / 651.3 | 63.2 / 77.1 |
+| `tablero_retencion` | 394.1 / 431.9 | 157.8 / 170.7 |
+| `posibles_duplicados` | 2714.2 / 2752.5 | 903.2 / 932.7 |
+
+**Siguen pasando de 150 ms (propuesta abajo)**
+
+| función | antes p50 / p95 (ms) | después p50 / p95 (ms) |
+|---|---:|---:|
+| `exportar_socios` | 773.2 / 813.6 | 821.5 / 881.5 |
+| `buscar_socios_profe` | 755.5 / 879.2 | 777.1 / 833.4 |
+| `bandeja_avisos` | 787.6 / 860.4 | 732.5 / 814.3 |
+| `copia_entrada` | 750.0 / 827.4 | 771.9 / 813.2 |
+| `si_cobras_lo_que_falta` | 756.6 / 1241.1 | 718.6 / 734.7 |
+| `retencion` | 639.0 / 730.3 | 638.3 / 717.9 |
+| `ex_socios` | 649.5 / 674.4 | 655.8 / 680.9 |
+| `vencen_pestanas` | 611.5 / 650.8 | 639.6 / 660.4 |
+| `retencion_resumen` | 593.8 / 859.2 | 628.5 / 656.3 |
+| `plata_en_juego` | 417.5 / 443.6 | 434.3 / 466.0 |
+| `numeros_inicio` | 294.0 / 311.3 | 267.2 / 291.7 |
+| `alertas_patron_entradas` | 448.5 / 470.6 | 162.7 / 180.4 |
+
+**Por qué las que quedan:** casi todas calculan el acceso o la retención socio por socio (`calcular_acceso` ≈ 1,7 ms × 500 socios) para listas de todo el gimnasio. Crecen con los socios del gimnasio, **no** con la cantidad de gimnasios. Propuesta para 2.0: que esas listas recorten primero por `socios.cubierto_hasta` (la excepción D36, ya existe) y hagan la cuenta completa solo de los que muestran; `copia_entrada` (la copia para la puerta sin internet) puede pedirse en tandas. No se tocó: varias son números de plata.
+
+**Cuánto pesa un gimnasio:** la base cargada ocupa 1.895 MB, unos **37 MB por gimnasio y por año** (500 socios, ~8 entradas por mes cada uno), la mitad índices. Las entradas son lo más grande (22 MB), después las reservas (7 MB) y los cobros (7 MB). **El plan FREE de Supabase tiene 500 MB**: alcanza para unos 12 "gimnasios-año" de este tamaño. Hay índices repetidos (`ingresos_por_momento` = `ingresos_gimnasio_momento`, `ventas_socio`/`ventas_por_socio`, `coberturas_socio`/`coberturas_por_socio`): sacarlos ahorra ~10 %, queda propuesto.
+
+**30 gimnasios abriendo la puerta a la vez** (`scripts/medir/puerta-7am.mjs`, 40 conexiones, sin pausas entre llegadas): 750 llegadas en 10,4 s (184 pedidos/s), **0 errores, la cuenta del acceso igual que de a una, 0 entradas dobles con doble toque**. Con la máquina saturada así: p50 26 ms (cuenta), 130–165 ms (anotar y tablet), p95 360–850 ms. Una puerta real atiende una persona cada varios segundos.

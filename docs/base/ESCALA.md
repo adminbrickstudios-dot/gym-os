@@ -11,6 +11,13 @@ Pensado para miles de gimnasios. Cada punto dice **qué está en el código**, *
 - **Región:** `vercel.json` ya fija `"regions": ["gru1"]` (São Paulo) y el proyecto de Supabase tiene que estar en São Paulo (`sa-east-1`). El Estado de la plataforma avisa si `VERCEL_REGION` no es `gru1`.
 - ⛔ **Lo que tiene que hacer Mateo:** confirmar en Supabase que el proyecto está en São Paulo (Project Settings → General → Region). Yo no puedo ver ese dato desde acá.
 
+### Región, plan y copias (Vuelta 1 · C5, 7/12)
+
+- **Región confirmada por Mateo (7/12):** Supabase en `sa-east-1` (São Paulo), Vercel en `gru1`. La región está bien; el ⛔ de arriba queda resuelto.
+- **Viaje a la base medido el 7/12** (`https://pasegym.com/api/salud`, 12 pedidos seguidos, commit `975934e`): 27, 33, 27, 41, 50, 52, 57, 93, 96, 142, 145 ms y un primero en frío de 1.030 ms (el pedido entero tardó 14,5 s). Mediana ~50 ms (el 2/12 se había visto 186 ms). Con la misma región, ~25–50 ms es lo esperable; los picos de 100–150 ms no son distancia.
+- **El proyecto está en plan FREE, compute NANO** (dato de Mateo: RAM 61 %, 11 de 60 conexiones). Qué implica para las mediciones: los tiempos de la base local (esta compu) son un piso, no lo que va a dar Supabase; en NANO la CPU es compartida y chica y la memoria no alcanza para tener muchos gimnasios en caché. Lo que importa de C1 es la forma (qué crece con los gimnasios y qué no) y los índices.
+- 🔴 **No hay ninguna copia de la base.** El panel de Supabase dice "No backups" (FREE no tiene) y el workflow **Copias** falla todos los días en "Faltan secretos" (run 47668730723 del 6/12, y todos los anteriores): falta `COPIA_CLAVE` en los secretos de Actions. Pasos en `COPIAS.md`.
+
 ## ESC-02 · Páginas públicas en caché y sin auth en el proxy
 
 - **Sin auth en el proxy ya está hecho:** `src/proxy.ts` solo llama a `getClaims()` en `/panel`, `/app`, `/admin` y `/ingresar`; la landing, `/hacete-socio`, `/g/<slug>`, `/gimnasio-no-encontrado`, la web pública y los webhooks pasan sin tocar la autenticación. La resolución de gimnasio por dirección se recuerda 60 s (`memoriaCorta`).
@@ -47,6 +54,24 @@ Pensado para miles de gimnasios. Cada punto dice **qué está en el código**, *
 - **Siempre paginadas:** el registro de BRIK por cursor (`admin_registro_brik(limite, antes)`, páginas de 50, tope 200); los errores y las listas de socios ya van con límite. Regla: ninguna función devuelve "todo" de una tabla que crece.
 - **Listas para partirse por mes:** `ingresos`, `registro_brik` y `errores_app` ya se consultan siempre por rango de fechas y tienen índice por fecha (y por gimnasio + fecha). `admin_tamano_tablas()` muestra filas y megas y marca "conviene partirla" al pasar 5 millones de filas o 2 GB (se ve en `/admin` y alimenta una alerta).
 - **Procedimiento para partir una tabla** (cuando la marque): 1) crear `<tabla>_nueva` `partition by range (momento)` con las mismas columnas; 2) crear las particiones de los últimos meses y de los próximos 3; 3) en una ventana corta, `insert … select` por tandas, renombrar y recrear las claves foráneas; 4) un job mensual (o la función de alta del mes) crea la partición siguiente. La clave primaria tiene que incluir la columna de partición. No se hace antes de que haga falta: con una tabla chica solo suma complejidad.
+
+### Cuánto se guarda cada cosa (Vuelta 1 · C3, 7/12) — PROPUESTA, no se borra nada hasta que Mateo diga
+
+**Nunca se toca (son los hechos):** pagos, ventas, coberturas, ingresos, consumos, congelamientos, suspensiones, turnos y movimientos de caja, reservas, asistencias, socios, documentos firmados, `registro_brik` (quién hizo qué en nombre de quién).
+
+**Ya se limpia solo (24 h):** `pedidos_codigo`, `intentos_ingreso_fallidos`, `envios_publicos`.
+
+| Tabla | Qué es | Propuesta |
+|---|---|---|
+| `errores_app` | errores de pantalla | 90 días |
+| `envios_push` | cada notificación mandada | 90 días |
+| `avisos_leidos`, `avisos_clase`, `avisos_socio` | avisos ya vistos o ya vencidos | 6 meses |
+| `avisos_enviados` | qué mensaje se le mandó a quién | 13 meses (para no repetir el del año anterior) |
+| `eventos_webhook` | avisos de MercadoPago ya procesados | 13 meses; la idempotencia por ID externo tiene que seguir cubriendo cualquier reintento |
+| `privado.intentos_pin` | intentos de PIN | 30 días |
+| Fotos de comprobantes | prueba de un pago | no se borran |
+
+**Fotos:** todo lo que se sube se achica antes: socios a 480×480 (JPG, 30–60 KB); mensajes, productos, remitos y logos a 800 px WebP; y desde la Vuelta 1 los comprobantes a WebP por debajo de 200 KB (`comprobanteLiviano`; los PDF van como vienen).
 
 ## ESC-06 · Monitoreo propio
 
