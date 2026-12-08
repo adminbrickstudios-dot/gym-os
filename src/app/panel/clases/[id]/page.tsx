@@ -24,7 +24,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
     const [filas, clase, avisos, lugares, fotosLista0, antes0] = await rpcLote(
       lectura<Fila[]>("lista_clase", pc),
       lectura<Clase>("clase_detalle", pc),
-      lectura<{ texto: string; por: string; creado_en: string; personas: number }[]>("avisos_clase", pc),
+      lectura<{ texto: string; por: string; creado_en: string; personas: number; avisados?: number }[]>("avisos_clase", pc),
       // COM-12: la sala numerada (null si no lo está).
       lectura<MapaLugares<OcupadoEquipo> | null>("lugares_clase", pc),
       // FA-11: la foto de cada anotado.

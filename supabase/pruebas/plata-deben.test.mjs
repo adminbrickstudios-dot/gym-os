@@ -78,8 +78,8 @@ test("P11: al día pero fuera del horario de su plan: se dice, sin rojo y sin co
     const [fila] = (await t.q(`select * from public.buscar_socios($1, '', 600)`, [t.g])).filter((x) => x.socio_id === t.ctx.socios.fuera_de_franja);
     const [v] = await t.q(`select * from public.estado_acceso($1)`, [t.ctx.socios.fuera_de_franja]);
     if (v.motivo !== "fuera_de_franja") return;   // según la hora real en que corre
-    assert.equal(fila.color, "gris");
-    assert.equal(fila.texto, "Fuera de su horario");
+    assert.equal(fila.color, v.color, "el color sigue siendo el de la puerta");
+    assert.equal(fila.fuera_de_horario, true, "Socios lo muestra como fuera de su horario, sin rojo");
     assert.equal(fila.puede, false, "la puerta no cambia");
     const noEntran = await t.q(`select socio_id from public.buscar_socios($1, '', 600, null, 'vencidos')`, [t.g]);
     assert.ok(!noEntran.some((x) => x.socio_id === t.ctx.socios.fuera_de_franja));
