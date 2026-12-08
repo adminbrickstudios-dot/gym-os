@@ -1,5 +1,43 @@
 # PROGRESO de Pase (antes Base)
 
+## 🔁 Cierre de plata, vueltas 2 y 3 (8/12) — encargo de Mateo; una casilla por ítem
+
+**Mateo autoriza el 8/12: aplicar migraciones desde Actions, mergear y publicar a cualquier hora.**
+
+REGLAS: CLAUDE.md manda, salvo lo que Mateo autoriza arriba.
+- No se pierde nada. Prueba de caracterización antes de cambiar algo que funciona.
+- Plata y permisos: se arregla SOLO lo que este prompt dice. Lo demás se reporta.
+- Lo nuevo va detrás de una llave: prendida en los [demo] y apagada en Temple Gym.
+- Commit y push al cerrar cada punto. Decidí solo y no frenes.
+
+**PARTE 1 · CERRAR PLATA Y PUBLICAR**
+- [ ] 1.1 git fetch && git checkout dia/2026-12-07-plata && git pull (ya contiene la vuelta 1 entera).
+- [ ] 1.2 Arreglá las 2 pruebas de la base que fallan en Actions (run 47912567606). Arreglá la causa, no la prueba: not ok 97 "la recepción avisa: un mensaje por persona…" (R3) · not ok 761 "buscar_socios: el color y el texto son los mismos que da la puerta" (P11)
+- [ ] 1.3 Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
+- [ ] 1.4 UN PR de esta rama contra main con las 7 migraciones (3 de la vuelta 1 y 4 de plata). Cerrá el #64 con un comentario de que queda incluido en este.
+- [ ] 1.5 Actions → Base de datos con esta rama: prevuelo. SOLO si sale en verde: aplicar, y después chequeos. Si el prevuelo falla, frená esta parte, arreglalo con una migración nueva y repetí.
+- [ ] 1.6 Mergeá el PR. Publicar: si existe el secreto VERCEL_DEPLOY_HOOK, el workflow Publicar lo hace solo. Si no, `npx vercel --prod` desde main limpio y sin cambios sin commitear. Si tampoco se puede, anotalo y seguí.
+- [ ] 1.7 Confirmá que /api/salud de pasegym.com y templegymsalta.com dice el commit nuevo, y abrí con sesión real la Entrada, Cobrar e Inicio del demo. Anotá en PROGRESO el commit de vuelta atrás.
+
+**PARTE 2 · VUELTA 2: PROSPECTOS** (rama nueva `dia/2026-12-08-prospectos` desde main)
+Objetivo: el dueño ve en 5 segundos cuántos interesados llegaron, cuántos se contactaron, cuántos vinieron y cuántos se hicieron socios, de dónde vino cada uno, y a quién tiene que escribirle hoy.
+- [ ] 2.1 Schema: una tabla de hechos `prospectos_eventos` (llegó, contactado, respondió, vino a probar, se hizo socio, no le interesa con motivo), con gimnasio_id, FK compuesta y RLS. El estado actual SE CALCULA de los eventos (backfill desde el estado de hoy). El origen pasa a ser: página, Instagram, Facebook, anuncio (con campaña), referido (de quién), recepción, WhatsApp, otro. Desde la página se guardan utm_source, utm_campaign y "¿cómo nos conociste?".
+- [ ] 2.2 Pantalla Prospectos: arriba, 4 números grandes con su etiqueta en palabras simples, para esta semana / este mes / elegido: Llegaron · Hablamos · Vinieron · Se hicieron socios. El % entre cada paso · por origen: cuántos llegaron y cuántos se hicieron socios (para saber si el anuncio funciona) · los que no vinieron y por qué · cuánto tardan en contestarles. Todo con frases ("De 20 que llegaron por Instagram, 4 se hicieron socios"), sin gráficos complicados.
+- [ ] 2.3 Acciones en un toque: botón de WhatsApp con el mensaje ya escrito según en qué paso está (wa.me, nunca envío automático), "Lo contacté", "Vino", "Se hizo socio" (abre el alta con los datos ya cargados), "No le interesa" (con motivo).
+- [ ] 2.4 "A quién escribirle hoy" en Para hacer hoy y en Inicio: los nuevos sin contactar, y los que vinieron a probar y no se anotaron hace 2 días.
+- [ ] 2.5 Permisos: dueño y recepción ven y actúan. El profe, no. Pruebas en negativo, con otro gimnasio y con un rol sin permiso.
+- [ ] 2.6 Llave `prospectos_embudo`.
+- [ ] 2.7 Verificar ejecutando (con sesión real, compu y celular), PR, migraciones (prevuelo → aplicar), merge, publicar, /api/salud.
+
+**PARTE 3 · VUELTA 3: LO QUE LE FALTA FRENTE A LA COMPETENCIA** (rama nueva desde main)
+- [ ] 3.1 Riesgo de baja: un puntaje simple por socio (dejó de venir, viene menos que antes, cuota por vencer, no reserva), con el motivo en palabras y la acción al lado (WhatsApp ya escrito, cobrar). Se calcula, nunca se guarda, y se muestra en Retención y en la ficha.
+- [ ] 3.2 Primer mes del socio nuevo: un recorrido de días 1, 7, 14 y 30 con lo que el gimnasio tiene que hacer (bienvenida, ¿cómo te fue?, invitación a una clase, renovación). Va en Para hacer hoy, con el WhatsApp ya escrito. Llave `primer_mes`.
+- [ ] 3.3 Wellhub y TotalPass: el socio que entra por esas apps se registra en la Entrada con su código ("Entra por Wellhub") y cuenta como visita, SIN tocar cobros ni caja. Cuánto paga cada app es plata: solo anotalo en "Para Pase 2.0". Llave `pases_externos`.
+- [ ] 3.4 Las 5 mejoras de "Lo grande, con propuesta" en docs/base/PASE-1.0.md (Mateo las aprobó): configuracion_alta, "Cambiar solo esta" clase, Interesados con orden y exportar, tabla `notas`, y orden guardado en equipo.preferencias.
+- [ ] 3.5 Igual que la parte 2: verificar, PR, migraciones, merge, publicar.
+
+AL FINAL DE CADA PARTE: el reporte de siempre en docs/LOG.md (QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR) y la línea en PROGRESO. Seguí con la parte siguiente sin esperar.
+
 ## 🔁 Vuelta 1 (6/12) — pedido de Mateo el 6/12; una casilla por ítem, se tilda con su commit y su verificación
 
 Prompt original, tal cual (copiado acá para que un corte no lo pierda más). Rama `dia/2026-12-06-vuelta1`.
