@@ -60,9 +60,11 @@ try {
     select s.id, s.nombre || ' ' || s.apellido as nombre, s.numero, s.dni from public.socios s
      where s.gimnasio_id = $1 and s.dado_de_baja_en is null and s.numero >= 10 and s.cubierto_hasta > now() + interval '10 days'
        -- 29/11: ni los testigos (otras pruebas los congelan o les dan pases: en la tanda salía "Testigo Congelada Con Pase") ni un congelado.
-       and s.dni is not null and s.nombre not like 'Testigo%' and (privado.calcular_acceso(s.id, now(), null)).color = 'verde'
+       and s.nombre not like 'Testigo%' and (privado.calcular_acceso(s.id, now(), null)).color = 'verde'
      order by s.numero limit 1`, [gim]);
   if (!s) throw new Error("no hay un socio al día en el demo");
+  // El demo se siembra sin DNI: la prueba le pone uno para buscarlo sin ambigüedad (antes dependía de que otro recorrido lo hubiera cargado).
+  if (!s.dni) { s.dni = String(99000000 + s.numero); await db.query(`update public.socios set dni = $2 where id = $1`, [s.id, s.dni]); }
   await r.goto(`${G}/panel/entrada`);
   const campo = r.getByLabel("Buscar socio");
   await campo.waitFor({ timeout: 30000 });
@@ -89,7 +91,8 @@ try {
   const ms = Date.now() - t0;
   chequear(ms <= TOPE, `"Entró ${s.nombre}" aparece a los ${ms} ms de apretar Enter, con el servidor frenado 1,5 s (tope ${TOPE} ms)`, `el aviso tardó ${ms} ms (tope ${TOPE})`);
   chequear(await r.locator("[data-hecho] button:has-text('Deshacer')").isDisabled(), "mientras la base no confirma, Deshacer no se puede apretar", "Deshacer se puede apretar antes de confirmar");
-  await r.waitForTimeout(2500);
+  // Se espera la confirmación (no un tiempo fijo): el botón se prende cuando la base contestó.
+  await r.waitForFunction(() => [...document.querySelectorAll("[data-hecho] button")].some((x) => /Deshacer/.test(x.textContent) && !x.disabled), null, { timeout: 15000 }).catch(() => {});
   chequear(!(await r.locator("[data-hecho] button:has-text('Deshacer')").isDisabled()), "cuando la base confirma, queda con su Deshacer", "Deshacer sigue apagado después de confirmar");
   const [{ n }] = (await db.query(`select count(*)::int n from public.ingresos where gimnasio_id = $1 and socio_id = $2 and momento > now() - interval '1 minute' and anulado_en is null`, [gim, s.id])).rows;
   chequear(n >= 1, "el ingreso quedó guardado en la base", "no hay ingreso en la base");

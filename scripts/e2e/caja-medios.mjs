@@ -140,7 +140,12 @@ try {
   chequear(ids.includes(turnoId), "el reporte del día incluye el turno", `turnos del día: ${ids}`);
   const { rows: porMedio } = await db.query(`select case when p.medio in ('debito','credito') then 'tarjeta' else p.medio end as m, sum(p.monto)::numeric as total, count(*)::int as n
       from public.pagos p join public.ventas v on v.id = p.venta_id
-     where p.estado = 'aprobado' and (p.turno_caja_id = any ($1::uuid[]) or v.turno_caja_id = any ($1::uuid[])) group by 1`, [ids]);
+     where p.estado = 'aprobado' and (p.turno_caja_id = any ($1::uuid[]) or v.turno_caja_id = any ($1::uuid[])
+        -- P4 (7/12): lo cobrado sin abrir la caja (no efectivo) también está en el cierre del día.
+        or (p.medio <> 'efectivo' and p.turno_caja_id is null and v.turno_caja_id is null
+            and v.sede_id = (select c.sede_id from public.turnos_caja t join public.cajas c on c.gimnasio_id = t.gimnasio_id and c.id = t.caja_id where t.id = $2)
+            and (select (p.aprobado_en at time zone g.zona_horaria)::date = (now() at time zone g.zona_horaria)::date from public.gimnasios g where g.id = p.gimnasio_id)))
+     group by 1`, [ids, turnoId]);
   const esp = (m) => porMedio.find((x) => x.m === m) ?? { total: 0, n: 0 };
   await verificar(d, "Reporte Z", Object.fromEntries(["efectivo", "transferencia", "tarjeta", "mercadopago"].map((m) => [m, { total: Number(esp(m).total), cantidad: esp(m).n }])));
   chequear(Number(esp("transferencia").total) >= 9000, "el Z suma las transferencias del turno (y las de otros turnos del día, si hubo)", "el Z no suma las transferencias");
