@@ -333,6 +333,14 @@ begin
     execute n;
   end if;
 
+  -- Los números van en el mismo viaje que la lista (Interesados no hace un viaje de más).
+  d := pg_get_functiondef('public.lote_lecturas(jsonb)'::regprocedure);
+  if position('''prospectos_embudo''' in d) = 0 then
+    n := replace(d, '''prospectos_panel'',', '''prospectos_panel'',''prospectos_embudo'',');
+    if n = d then raise exception 'Guarda: lote_lecturas no tiene prospectos_panel'; end if;
+    execute n;
+  end if;
+
   -- Para hacer hoy (y el Inicio): a quién escribirle.
   d := pg_get_functiondef('privado.para_hacer_hoy_con(uuid, jsonb)'::regprocedure);
   if position('escribir_interesados' in d) = 0 then
