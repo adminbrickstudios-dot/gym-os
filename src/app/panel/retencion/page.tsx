@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Retención y números" };
 
 type Fila = { socio_id: string; nombre: string; telefono: string | null; lista: string; texto: string; debe: number | null; monto_mensual: number | null;
   visitas_por_semana: number | null; ultimo_contacto_en: string | null; ultimo_contacto_por: string | null; ultimo_contacto_resultado: string | null; mensaje: string | null };
-type Riesgo = { socio_id: string; nombre: string; telefono: string | null; nivel: "alto" | "medio"; porque: string[]; mensaje: string | null };
+type Riesgo = { socio_id: string; nombre: string; telefono: string | null; nivel: "alto" | "medio"; porque: string[]; mensaje: string | null; puntaje?: number; cobrar?: boolean };
 type Resumen = { plata_en_riesgo: number | null; listas: Record<string, number> };
 type Tablero = { semanas: { dia: string; al_dia: number }[]; altas_mes: number; bajas_mes: number; altas_mes_anterior: number; bajas_mes_anterior: number };
 
@@ -154,9 +154,10 @@ export default async function Retencion({ searchParams }: { searchParams: Promis
           <ul className="space-y-2" data-riesgo={riesgo.length} data-lista-retencion>
             {riesgo.slice(0, mostrar).map((r) => (
               <FilaContacto key={r.socio_id} socioId={r.socio_id} nombre={r.nombre} lista="no_viene"
-                texto={`${r.nivel === "alto" ? "Riesgo alto" : "Riesgo medio"} · ${r.porque[0]}`}
+                texto={`${r.nivel === "alto" ? "Riesgo alto" : "Riesgo medio"}${r.puntaje ? ` (puntaje ${r.puntaje})` : ""} · ${r.porque[0]}`}
                 detalle={r.porque.slice(1).join(" · ") || null}
-                whatsapp={linkWhatsappSocio(r.telefono, r.mensaje)} puedeAnotar tarea />
+                whatsapp={linkWhatsappSocio(r.telefono, r.mensaje)} puedeAnotar tarea
+                cobrar={!!r.cobrar && panel.cobra.membresia && rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas)} />
             ))}
           </ul>
         )) : visibles.length === 0 ? (

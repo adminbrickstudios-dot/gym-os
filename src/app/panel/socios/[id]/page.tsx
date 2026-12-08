@@ -3,6 +3,7 @@ import { conSemaforo } from "@/lib/semaforo";
 import { ResultadoPuerta, type ColorPuerta } from "@/components/ResultadoPuerta";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
+import { linkWhatsappSocio } from "@/lib/whatsapp";
 import Link from "next/link";
 import { VolverAlOrigen } from "@/components/panel/VolverAlOrigen";
 import { colorVar, PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
@@ -108,7 +109,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
       // APP-8: si pidió la baja desde la app.
       rpc<{ pedido_id: string; motivo: string; nota: string | null; codigo?: string; pedido_en?: string } | null>("pedido_baja_socio", { p_socio_id: id }),
       // COM-1: si está en riesgo de irse, el porqué (los mismos que ven Retención).
-      pestana === "resumen" && panel.yo.rol !== "profe" ? rpc<{ nivel: "alto" | "medio"; porque: string[] }[]>("riesgo_baja", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }) : Promise.resolve([]),
+      pestana === "resumen" && panel.yo.rol !== "profe" ? rpc<{ nivel: "alto" | "medio"; porque: string[]; telefono?: string | null; mensaje?: string | null; puntaje?: number; cobrar?: boolean }[]>("riesgo_baja", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }) : Promise.resolve([]),
       // COM-2: los primeros 30 días del socio nuevo.
       pestana === "resumen" && panel.yo.rol !== "profe" ? rpc<{ dia: number; de: number; entradas: number; meta: number; primera_semana_floja: boolean } | null>("primer_mes_socio", { p_socio_id: id }) : Promise.resolve(null),
       // COM-6: lo que firmó y lo que le falta firmar (se firma acá, en el mostrador).
@@ -250,7 +251,12 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           )}
           {riesgo[0] && (
             <p className={`mensaje ${riesgo[0].nivel === "alto" ? "mensaje-error" : "mensaje-aviso"} mt-6`} data-riesgo-ficha={riesgo[0].nivel}>
-              <Icono nombre="objetivo" /> <span><strong>Riesgo {riesgo[0].nivel} de irse:</strong> {riesgo[0].porque.join(" · ")}.</span>
+              <Icono nombre="objetivo" /> <span><strong>Riesgo {riesgo[0].nivel} de irse{riesgo[0].puntaje ? ` (puntaje ${riesgo[0].puntaje})` : ""}:</strong> {riesgo[0].porque.join(" · ")}.</span>
+              {/* Vuelta 3 (llave riesgo_puntaje): la acción al lado del motivo. */}
+              {riesgo[0].puntaje !== undefined && linkWhatsappSocio(riesgo[0].telefono ?? null, riesgo[0].mensaje ?? "") && (
+                <a href={linkWhatsappSocio(riesgo[0].telefono ?? null, riesgo[0].mensaje ?? "")!} target="_blank" rel="noopener noreferrer" className="boton boton-chico ml-2" data-riesgo-whatsapp><Icono nombre="mensaje" /> Escribirle</a>
+              )}
+              {riesgo[0].cobrar && <BotonCobrar socioId={s.id} origen="ficha" cuota className="boton boton-chico ml-2"><Icono nombre="plata" /> Cobrar</BotonCobrar>}
             </p>
           )}
         </header>
