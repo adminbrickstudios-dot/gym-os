@@ -73,12 +73,12 @@ try {
   await fila.waitFor({ timeout: 30000 });
   chequear((await fila.innerText()).includes(`DNI ${dni1}`), "el Interesado muestra su DNI", await fila.innerText());
   // Una función que ya existía sigue: pasarlo de estado.
-  await fila.locator('button:has-text("Ya le escribí")').click();
+  await fila.locator('button[data-paso="contactado"]').click();
   await d.locator('[data-filtro="contactado"]').click();
   await d.locator("[data-prospecto]", { hasText: `Interesada${s5}` }).waitFor({ timeout: 30000 });
   ok("seguimiento: “Ya le escribí” lo pasa a Contactados");
   await capturar(d, "vd15-compu-interesados");
-  await d.locator("[data-prospecto]", { hasText: `Interesada${s5}` }).locator('a:has-text("Hacerlo socio")').click();
+  await d.locator("[data-prospecto]", { hasText: `Interesada${s5}` }).locator('a[data-paso="socio"]').click();
   await d.waitForURL(/\/panel\/socios\/nuevo\?prospecto=/, { timeout: 30000 });
   chequear(await d.locator('input[name="nombre"]').inputValue() === `Interesada${s5}`, "el alta arranca con su nombre", "no trajo el nombre");
   chequear((await d.locator('input[name="dni"]').inputValue()) === dni1, "el alta arranca con su DNI", "no trajo el DNI");

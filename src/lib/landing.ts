@@ -66,6 +66,8 @@ export type LandingPublicada = {
   equipo_publico?: EquipoPublico[];
   /** Vuelta final (22/11): la llave de la página nueva (funciones nuevas: landing_nueva) y si el dueño publicó sus términos. Sin la clave (base vieja), la de siempre. */
   landing_nueva?: boolean;
+  /** Vuelta 2 (8/12): con la llave, el formulario pregunta "¿Cómo nos conociste?". */
+  prospectos_embudo?: boolean;
   tiene_terminos?: boolean;
 };
 

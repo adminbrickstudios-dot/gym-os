@@ -345,7 +345,7 @@ function SeccionLanding({ s, landing, agenda, clases }: { s: Seccion; landing: L
       <Bloque id="probar" tipo={s.tipo} titulo={s.titulo}>
         <div className="max-w-xl space-y-6">
           {s.contenido.texto && <p className="text-lg texto-suave">{s.contenido.texto}</p>}
-          <FormProbar />
+          <FormProbar preguntarOrigen={!!landing.prospectos_embudo} />
         </div>
       </Bloque>
     );

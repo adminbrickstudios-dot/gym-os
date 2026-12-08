@@ -13,7 +13,7 @@ import { ListaHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
 type Socio = { socio_id: string; nombre: string; telefono: string | null; que: "vence" | "debe"; monto: number | string; plan: string | null };
 type Transferencia = { pago_id: string; socio_id: string; nombre: string; comprobante: number | string; debe: number | string; plan: string | null; coincide: boolean };
 type Aviso = { socio_id: string; nombre: string; telefono: string | null; clave: string; mensaje: string; referencia: string };
-type Interesado = { id: string; nombre: string; telefono: string; estado: string; interes: string | null; mensaje: string; creado_en: string };
+type Interesado = { id: string; nombre: string; telefono: string; estado: string; interes: string | null; mensaje: string; creado_en: string; escribir_hoy?: string | null };
 type Tarea = { id: string; que: string; dia: string; mia: boolean; hecha_en: string | null; socio: string | null };
 
 export default async function ParaHacerHoy() {
@@ -49,8 +49,10 @@ export default async function ParaHacerHoy() {
         coincide: t.coincide,
       });
     }
-    for (const p of (interesados ?? []).filter((x) => x.estado === "nuevo")) {
-      filas.push({ clave: `interesado:${p.id}`, tipo: "interesados", monto: 0, titulo: `${p.nombre} quiere probar`, linea: p.interes ?? "Sin plan todavía", telefono: p.telefono, mensaje: p.mensaje, manual: true });
+    // Con el embudo (escribir_hoy viene de la base) entran también los que vinieron a probar y no se anotaron.
+    for (const p of (interesados ?? []).filter((x) => (x.escribir_hoy === undefined ? x.estado === "nuevo" : !!x.escribir_hoy))) {
+      const titulo = p.estado === "vino" ? `${p.nombre} vino a probar y no se anotó` : `${p.nombre} quiere probar`;
+      filas.push({ clave: `interesado:${p.id}`, tipo: "interesados", monto: 0, titulo, linea: p.interes ?? "Sin plan todavía", telefono: p.telefono, mensaje: p.mensaje, manual: true });
     }
     for (const t of tareas.tareas.filter((x) => x.mia && !x.hecha_en && x.dia <= tareas.hoy)) {
       filas.push({ clave: `tarea:${t.id}`, tipo: "tareas", monto: 0, titulo: t.que, linea: t.socio ? `Con ${t.socio}` : "Tarea", tareaId: t.id });
