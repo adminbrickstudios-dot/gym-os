@@ -24,7 +24,7 @@ test("las cuentas suman y coinciden con la lista; cada fila es de su grupo", asy
       assert.equal(filas.length, Math.min(f[g], 100), `${g}: la lista y la cuenta`);
       if (g === "bajas") assert.ok(filas.every((x) => x.dado_de_baja));
       else assert.ok(filas.every((x) => !x.dado_de_baja), `${g}: sin dados de baja`);
-      if (g === "al_dia") assert.ok(filas.every((x) => x.puede || x.color === "gris"), "al día: entran (o están fuera de su horario)");
+      if (g === "al_dia") assert.ok(filas.every((x) => x.puede || x.fuera_de_horario), "al día: entran (o están fuera de su horario)");
       if (g === "vencidos") assert.ok(filas.every((x) => x.color === "rojo" && !/Congelada/.test(x.texto)));
     }
     for (const p of f.planes) {
