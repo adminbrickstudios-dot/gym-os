@@ -78,14 +78,14 @@ try {
   chequear((await fila.innerText()).includes("Funcional a la tarde") && (await fila.innerText()).includes("Página"), "con lo que le interesa y que vino de la página", "le falta el interés o el origen");
   const wa = new URL(await fila.locator('a:has-text("Escribirle")').getAttribute("href"));
   chequear(/^\/549000\d+$/.test(wa.pathname) && /^Hola Lucía!/.test(wa.searchParams.get("text") ?? ""), `WhatsApp armado: “${wa.searchParams.get("text")}”`, `WhatsApp: ${wa}`);
-  await fila.locator('button:has-text("Vino a probar")').click();
+  await fila.locator('button[data-paso="vino"]').click();
   await r.locator('[data-filtro="vino"]').click();
   await r.locator("[data-prospecto]", { hasText: NOMBRE }).waitFor({ timeout: 30000 });
   ok("“Vino a probar” lo pasa a Vinieron");
   await capturar(r, "pag3-compu-prospectos");
 
   // ── Hacerlo socio ──
-  await r.locator("[data-prospecto]", { hasText: NOMBRE }).locator('a:has-text("Hacerlo socio")').click();
+  await r.locator("[data-prospecto]", { hasText: NOMBRE }).locator('a[data-paso="socio"]').click();
   await r.waitForURL(/\/panel\/socios\/nuevo\?prospecto=/, { timeout: 30000 });
   await r.locator('input[name="nombre"]').waitFor();
   chequear(await r.locator('input[name="nombre"]').inputValue() === "Lucía" && /Prueba/.test(await r.locator('input[name="apellido"]').inputValue())

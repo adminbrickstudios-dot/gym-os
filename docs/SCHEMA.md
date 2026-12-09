@@ -597,3 +597,7 @@ todos los paneles → suspensión que bloquea el panel del dueño (salvo
 Entrada y Cobrar funcionando con un cartel visible para el socio
 durante X días más. Al pagar, se reactiva solo (el estado se calcula
 de `plataforma_pagos`, no hay nada que "reactivar").
+
+## Interesados (8/12)
+
+`prospectos_eventos` guarda los hechos (llegó, contactado, respondió, vino, socio, no le interesa con motivo de lista cerrada). El paso en el que está cada uno se calcula con `privado.prospecto_estado`. `prospectos.estado` queda como espejo para el código anterior (lo mantienen `anotar_prospecto` y el trigger, y `npm run chequeos` compara guardado = calculado); se saca en una publicación posterior.

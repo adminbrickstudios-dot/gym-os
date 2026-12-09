@@ -10,6 +10,7 @@ import { Atenuable } from "@/components/panel/Atenuable";
 import { Pestanas } from "@/components/ui/Pestanas";
 import { cargarInteresados } from "../prospectos/Interesados";
 import { Prospectos } from "../prospectos/Prospectos";
+import { Embudo } from "../prospectos/Embudo";
 import { MemoriaSocios } from "./MemoriaSocios";
 import { ListaSocios } from "./ListaSocios";
 import { InvitadosPorSeguir } from "../prospectos/InvitadosPorSeguir";
@@ -34,7 +35,7 @@ type Estado = (typeof ESTADOS)[number][0];
 const POR_PAGINA = 60, TOPE_LISTA = 600;
 const uuid = (x?: string) => (/^[0-9a-f-]{36}$/.test(x ?? "") ? x! : null);
 
-export default async function Socios({ searchParams }: { searchParams: Promise<{ q?: string; etiqueta?: string; estado?: string; plan?: string; vista?: string; web?: string; n?: string }> }) {
+export default async function Socios({ searchParams }: { searchParams: Promise<{ q?: string; etiqueta?: string; estado?: string; plan?: string; vista?: string; web?: string; n?: string; periodo?: string; desde?: string; hasta?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   // VD-30: la lista se pide de a 60 y "Ver 60 más" suma otras 60 (hasta 600); para el resto, buscar.
@@ -51,7 +52,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     const conBloque = (await headers()).get("x-gimnasio-organizacion") === "si";
     // VD-15 (D22): Socios · Interesados. Los Interesados (ex-Prospectos) viven en la segunda pestaña.
     if (interesados) {
-      const { lista, pagina, invitados, activas } = await cargarInteresados(panel);
+      const { lista, pagina, invitados, activas, embudo } = await cargarInteresados(panel, sp);
       const nuevos = lista.filter((p) => p.estado === "nuevo").length;
       const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
       return (
@@ -59,7 +60,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá, filtrá y abrí la ficha de cualquiera. En Interesados, los que preguntaron y todavía no son socios." />
           {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
-          <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas />
+          {embudo && <Embudo datos={embudo.datos} periodo={embudo.periodo} base="/panel/socios?vista=interesados" />}
+          <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} />
           {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
         </>
       );

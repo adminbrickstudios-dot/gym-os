@@ -27,6 +27,13 @@ export async function anotarseEvento(eventoId: string, _: EstadoAnotarse, form: 
   return { ok: true, estado: r.estado, posicion: r.posicion, precio: r.precio };
 }
 
+/** Vuelta 2: utm del link y "¿Cómo nos conociste?". Solo viaja lo que hay (la base lo guarda si el gimnasio tiene la llave). */
+function deDondeVino(form: FormData) {
+  const pares = ([["p_utm_source", "utm_source"], ["p_utm_campaign", "utm_campaign"], ["p_como", "como"]] as const)
+    .map(([p, campo]) => [p, String(form.get(campo) ?? "").trim().slice(0, 80)] as const).filter(([, v]) => v);
+  return Object.fromEntries(pares) as { p_utm_source?: string; p_utm_campaign?: string; p_como?: string };
+}
+
 export type EstadoProbar ={ ok?: boolean; nombre?: string; error?: string; datos?: { nombre: string; telefono: string; interes: string } };
 
 /** "Probá una clase": lo decide la base (gimnasio publicado, sección visible, tope contra spam). */
@@ -40,7 +47,7 @@ export async function quieroProbar(_: EstadoProbar, form: FormData): Promise<Est
   const host = h.get("x-gymos-contexto") === "gimnasio" ? h.get("x-gimnasio-host") : null;
   if (!host) return { error: "No se pudo saber de qué gimnasio es esta página.", datos };
   const supabase = createClient(supabaseUrl(), supabaseAnon(), { auth: { persistSession: false } });
-  const { error } = await supabase.rpc("quiero_probar", { p_host: host, p_nombre: datos.nombre, p_telefono: datos.telefono, p_interes: datos.interes || null, p_ref: String(form.get("ref") ?? "") || null });
+  const { error } = await supabase.rpc("quiero_probar", { p_host: host, p_nombre: datos.nombre, p_telefono: datos.telefono, p_interes: datos.interes || null, p_ref: String(form.get("ref") ?? "") || null, ...deDondeVino(form) });
   if (error) return { error: textoDeBase(error), datos };
   return { ok: true, nombre: datos.nombre.split(" ")[0] };
 }
@@ -68,7 +75,7 @@ export async function reservarPrueba(_: EstadoReservaPrueba, form: FormData): Pr
   const host = h.get("x-gymos-contexto") === "gimnasio" ? h.get("x-gimnasio-host") : null;
   if (!host) return { error: "No se pudo saber de qué gimnasio es esta página.", datos };
   const supabase = createClient(supabaseUrl(), supabaseAnon(), { auth: { persistSession: false } });
-  const { data, error } = await supabase.rpc("reservar_prueba_publica", { p_host: host, p_clase_id: datos.clase, p_nombre: datos.nombre, p_dni: datos.dni, p_telefono: datos.telefono });
+  const { data, error } = await supabase.rpc("reservar_prueba_publica", { p_host: host, p_clase_id: datos.clase, p_nombre: datos.nombre, p_dni: datos.dni, p_telefono: datos.telefono, ...deDondeVino(form) });
   if (error) return { error: textoDeBase(error), datos };
   return { ok: true, nombre: datos.nombre.split(" ")[0], clase: (data as { clase: string }).clase };
 }
