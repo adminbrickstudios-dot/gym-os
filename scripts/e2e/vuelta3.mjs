@@ -20,14 +20,16 @@ const s5 = Date.now().toString().slice(-5);
 
 try {
   // ── Preparación: 4 socios cuyo primer día fue hace 1, 7, 14 y 30 días ──
-  const nuevos = await q(`select s.id, s.nombre from public.socios s
-      where s.gimnasio_id = $1 and s.dado_de_baja_en is null and s.importacion_id is null and s.no_escribirle_en is null and s.telefono is not null
-        and (select count(*) from public.suscripciones x where x.socio_id = s.id) = 1
-        and not exists (select 1 from public.avisos_enviados a where a.socio_id = s.id and a.clave in ('bienvenida','primera_semana','invitacion_clase','primer_mes'))
-      order by s.id limit 4`, [gid]);
-  chequear(nuevos.length === 4, "hay 4 socios para armar el primer mes", `solo ${nuevos.length}`);
+  // Las suscripciones no se editan: se crean 4 socios de prueba (teléfono 000, mail ejemplo.invalid) con su primer día en el pasado.
+  const [{ id: plan }] = await q(`select id from public.planes where gimnasio_id = $1 and tipo = 'membresia' and activo order by creado_en limit 1`, [gid]).catch(async () => await q(`select id from public.planes where gimnasio_id = $1 limit 1`, [gid]));
   const dias = [1, 7, 14, 30];
-  for (let i = 0; i < nuevos.length; i++) await q(`update public.suscripciones set inicio = (now() - make_interval(days => $2)) where socio_id = $1`, [nuevos[i].id, dias[i]]);
+  const nuevos = [];
+  for (const dia of dias) {
+    const [{ id }] = await q(`insert into public.socios (gimnasio_id, nombre, apellido, telefono) values ($1, $2, $3, $4) returning id`, [gid, `Mes${dia}x${s5}`, "Ficticio", `+5490000${String(dia).padStart(2, "0")}${s5.slice(-4)}`]);
+    await q(`insert into public.suscripciones (gimnasio_id, socio_id, plan_id, inicio) values ($1, $2, $3, now() - make_interval(days => $4))`, [gid, id, plan, dia]);
+    nuevos.push({ id });
+  }
+  ok("se armaron 4 socios nuevos con su primer día hace 1, 7, 14 y 30 días");
 
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
@@ -69,7 +71,9 @@ try {
   await capturar(d, "v3-ficha-riesgo");
 
   // ── 3 · Wellhub / TotalPass ──
-  const [socio] = await q(`select s.id, s.dni, s.nombre, s.apellido from public.socios s where s.gimnasio_id = $1 and s.dni is not null and s.dado_de_baja_en is null order by s.id desc limit 1`, [gid]);
+  const dniPrueba = `9${s5}${s5.slice(-2)}`.slice(0, 8);
+  await q(`update public.socios set dni = $2 where id = $1`, [nuevos[1].id, dniPrueba]);
+  const socio = { dni: dniPrueba };
   const plata = async () => (await q(`select (select count(*) from public.ventas where gimnasio_id = $1) v, (select count(*) from public.coberturas where gimnasio_id = $1) c,
        (select count(*) from public.turnos_caja where gimnasio_id = $1) t, (select count(*) from public.movimientos_caja where gimnasio_id = $1) m`, [gid]))[0];
   const antes = await plata();
@@ -105,7 +109,7 @@ try {
   await d.goto(`${G}/panel/pagina`);
   const campos = d.locator("[data-campos-alta]");
   await campos.waitFor({ timeout: 60000 });
-  const dni = campos.getByRole("checkbox", { name: /DNI/ });
+  const dni = campos.getByRole("switch", { name: /^DNI/ });
   await dni.uncheck({ force: true });
   await d.waitForTimeout(1500);
   const guardado = (await q(`select pide_dni from public.configuracion_alta where gimnasio_id = $1`, [gid]))[0];
@@ -116,14 +120,14 @@ try {
   chequear(await v.locator('input[name="dni"]').count() === 0, "el alta online ya no pide el DNI", "el alta sigue pidiendo el DNI");
   await d.reload();
   await campos.waitFor({ timeout: 60000 });
-  await campos.getByRole("checkbox", { name: /DNI/ }).check({ force: true });
+  await campos.getByRole("switch", { name: /^DNI/ }).check({ force: true });
   await d.waitForTimeout(1500);
   await v.reload();
   await v.locator('input[name="nombre"]').waitFor({ timeout: 60000 });
   chequear(await v.locator('input[name="dni"]').count() === 1, "prendido de nuevo, el alta vuelve a pedirlo", "no volvió a pedir el DNI");
 
   // ── 4b · Cambiar solo esta + notas ──
-  const [clase] = await q(`select id, inicio, fin from public.clases where gimnasio_id = $1 and inicio > now() + interval '2 days' and cancelada_en is null order by inicio limit 1`, [gid]).catch(() => []);
+  const [clase] = await q(`select id, inicio, fin from public.clases where gimnasio_id = $1 and inicio > now() + interval '1 hour' and cancelada_en is null order by inicio limit 1`, [gid]).catch(() => []);
   if (!clase) falla("no hay una clase futura en el demo para probar “Cambiar solo esta”");
   else {
     await d.goto(`${G}/panel/clases/${clase.id}`);
@@ -132,12 +136,16 @@ try {
     await cam.locator("summary").click();
     const min = Number(await cam.locator('input[name="minutos"]').inputValue());
     await cam.locator('input[name="minutos"]').fill(String(min + 5));
+    const [{ n: serieAntes }] = await q(`select count(*)::int n from public.clases where gimnasio_id = $1 and horario_id is not distinct from (select horario_id from public.clases where id = $2) and cancelada_en is null and inicio > now()`, [gid, clase.id]);
     await cam.locator('button[type="submit"]').click();
-    await d.waitForTimeout(2500);
-    const [c2] = await q(`select (extract(epoch from (fin - inicio)) / 60)::int m from public.clases where id = $1`, [clase.id]);
-    chequear(c2.m === min + 5, "“Cambiar solo esta” cambia esa clase", `minutos ${min} → ${c2.m}`);
-    const serie = await q(`select count(*) n from public.clases c where c.gimnasio_id = $1 and (extract(epoch from (c.fin - c.inicio)) / 60)::int = $2 and c.id <> $3 and c.inicio > now()`, [gid, min + 5, clase.id]);
-    chequear(Number(serie[0].n) === 0, "y la serie sigue igual", `otras clases con ${min + 5} min: ${serie[0].n}`);
+    await d.waitForURL((u) => /\/panel\/clases\/[0-9a-f-]{36}/.test(u.pathname) && !u.pathname.includes(clase.id), { timeout: 30000 });
+    const nuevaId = d.url().match(/clases\/([0-9a-f-]{36})/)[1];
+    const [c2] = await q(`select (extract(epoch from (fin - inicio)) / 60)::int m, reemplaza_a from public.clases where id = $1`, [nuevaId]);
+    const [vieja] = await q(`select cancelada_en from public.clases where id = $1`, [clase.id]);
+    chequear(c2.m === min + 5 && c2.reemplaza_a === clase.id && vieja.cancelada_en, "“Cambiar solo esta” cambia esa clase (la nueva reemplaza a la vieja)", `minutos ${min} → ${c2.m}; reemplaza_a ${c2.reemplaza_a}; vieja cancelada ${vieja.cancelada_en}`);
+    const [{ n: serieDesp }] = await q(`select count(*)::int n from public.clases where gimnasio_id = $1 and horario_id is not distinct from (select horario_id from public.clases where id = $2) and cancelada_en is null and inicio > now()`, [gid, nuevaId]);
+    chequear(serieDesp === serieAntes, "y la serie sigue igual", `clases de la serie ${serieAntes} → ${serieDesp}`);
+    await d.goto(`${G}/panel/clases/${nuevaId}`); // la pantalla a la que redirige la acción se hidrata recién al recargar en esta prueba
     const notas = d.locator('[data-notas="clase"]');
     await notas.locator("summary").click();
     await notas.locator('input[aria-label="Nota nueva"]').fill(`Traer parlante ${s5}`);
@@ -162,9 +170,9 @@ try {
   await d.waitForTimeout(1500);
   await d.reload();
   chequear(await d.locator('[data-orden="interesados"] select').inputValue() === "contacto", "el orden elegido queda guardado", "el orden no se guardó");
-  const csv = await d.request.get(`${G}/panel/prospectos/exportar`);
-  chequear(csv.status() === 200 && /csv|spreadsheet|octet|text/.test(csv.headers()["content-type"] ?? ""), "Exportar baja la planilla", `estado ${csv.status()} ${csv.headers()["content-type"]}`);
-  chequear((await csv.text()).split("\n").length > 1, "con filas", "planilla vacía");
+  const csv = await d.evaluate(async () => { const r = await fetch("/panel/prospectos/exportar"); return { status: r.status, tipo: r.headers.get("content-type") ?? "", texto: await r.text() }; });
+  chequear(csv.status === 200 && /csv|spreadsheet|octet|text/.test(csv.tipo), "Exportar baja la planilla", `estado ${csv.status} ${csv.tipo}`);
+  chequear(csv.texto.split("\n").length > 1, "con filas", "planilla vacía");
 
   // ── 4d · Orden guardado en Socios y Retención ──
   await d.goto(`${G}/panel/socios`);
