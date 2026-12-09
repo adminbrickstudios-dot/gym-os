@@ -71,7 +71,7 @@ export function Embudo({ datos, periodo, base }: { datos: DatosEmbudo | null; pe
               </div>
               <div className="tarjeta p-4 space-y-1" data-respuesta>
                 <h2 className="titulo text-xl">Cuánto tardan en contestarles</h2>
-                <p>{datos.respuesta.horas_mediana == null ? "Todavía no hay respuestas para medir." : `La mitad recibe respuesta en ${tardanza(Number(datos.respuesta.horas_mediana))} o menos.`}</p>
+                <p>{datos.respuesta.horas_mediana == null ? "Todavía no hay respuestas para medir." : Number(datos.respuesta.horas_mediana) < 1 ? "La mitad recibe respuesta en menos de una hora." : `La mitad recibe respuesta en ${tardanza(Number(datos.respuesta.horas_mediana))} o menos.`}</p>
                 {datos.respuesta.sin_contestar > 0 && <p>{datos.respuesta.sin_contestar} {datos.respuesta.sin_contestar === 1 ? "sigue" : "siguen"} sin respuesta.</p>}
                 <p className="text-sm texto-tenue">No cuenta a los que preguntaron en el mostrador.</p>
               </div>

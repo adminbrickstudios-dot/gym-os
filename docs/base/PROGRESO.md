@@ -1,5 +1,57 @@
 # PROGRESO de Pase (antes Base)
 
+## 🌙 Noche 8/12 — encargo de Mateo (copiado acá; si se corta, se retoma desde acá)
+
+**Terminar TODO, publicar cada parte y al final escribir "LISTO, TERMINÉ". Mateo autoriza aplicar migraciones desde Actions, mergear y publicar a cualquier hora. No parar por la hora ni por el largo.**
+
+**Ya publicado antes de esta noche:** `e7b4d26` (PR #65), a mano desde Vercel el 8/12 17:35; `/api/salud` de pasegym.com y templegymsalta.com dice `e7b4d26`. Vuelta atrás: `975934ec`.
+
+REGLAS (CLAUDE.md manda, salvo lo que Mateo autoriza arriba):
+- No se pierde nada. Antes de cambiar algo que funciona, prueba de caracterización.
+- Lo nuevo va detrás de una llave: prendida en los [demo] y apagada en Temple Gym.
+- Toda función nueva tiene su prueba de permisos en negativo (otro gimnasio y un rol sin permiso dan error, nunca vacío).
+- Plata y permisos: se toca SOLO lo que dice este encargo. Lo demás se anota en "SIN ARREGLAR".
+- Migraciones: nunca se edita una ya aplicada. Si el prevuelo falla, migración nueva y se repite. Nunca SQL directo en producción.
+- Commit y push al cerrar cada ítem, y se tilda su casilla con el commit y cómo se verificó.
+- Si algo se traba en una parte, se anota y se sigue con la siguiente. No se espera a nadie.
+
+CÓMO SE PUBLICA (cada vez que se mergea a main):
+1. Mirar el workflow Publicar de ese merge. Si dice "Vercel respondió 200/201", esperar a que /api/salud diga el commit.
+2. Si dice "Sin hook": git checkout main && git pull, git status vacío, y publicar a producción con el CLI de Vercel.
+3. Si tampoco se puede (falta sesión de Vercel), escribir arriba de todo en PROGRESO "FALTA PUBLICAR <commit>" y seguir: lo publica Claude a la mañana.
+4. Después de publicar: /api/salud de pasegym.com y templegymsalta.com tiene que decir el commit nuevo. Anotar acá el commit de vuelta atrás.
+
+**PARTE A · PROSPECTOS (PR #66, rama dia/2026-12-08-prospectos)**
+- [x] A1. ¿`20261208120000_prospectos_embudo` aplicada en producción? Si no: prevuelo → aplicar → chequeos. — **verificado**: run 48156164995 de "Base de datos": `✓ aplicada 20261208120000_prospectos_embudo.sql` y chequeos en verde.
+- [x] A2. — **verificado 9/12** con sesión real (levantar.sh, build de producción local): dueña y recepción, compu y celular, claro y oscuro (capturas `.local/capturas/pr-*`): los 4 números y los %, por origen, los que no vinieron, WhatsApp ya escrito (nuevo y contactado), Lo contacté, Vino, Se hizo socio (abre el alta con los datos y al guardar queda socio), No le interesa con motivo, A quién escribirle hoy en Para hacer hoy e Inicio, el profe no lo ve (`e2e/prospectos-embudo` 13/13). Se corrigió "en menos de una hora o menos". Verificar con sesión real (levantar.sh, dueño y recepción, compu y celular, claro y oscuro): los 4 números y los % · por origen · los que no vinieron · el WhatsApp ya escrito · "Lo contacté", "Vino", "Se hizo socio" y "No le interesa" · "A quién escribirle hoy" en Para hacer hoy y en Inicio · el profe no lo ve.
+- [x] A3. — **9/12**: Actions (reloj fijo): Pruebas completas/Base 1298 de 1298, Verificar y Seguridad en verde; e2e en 6 tandas + barrido y viajes: todo verde salvo vd-1, socio-flujo y plata-vuelta1 (pasan al repetir) y encabezado-campana (fallaba también en main: la Caja ya no tiene botones arriba; prueba arreglada). Local: db:pruebas falla 19 solo porque la compu no tiene el reloj fijo (CI sí). Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
+- [ ] A4. Mergear el #66 (gh pr merge 66 --merge) y publicar.
+
+**PARTE B · VUELTA 3 (rama dia/2026-12-08-vuelta3: los 4 ítems escritos, falta todo lo demás)**
+- [ ] B1. Traer main a la rama (merge de main, sin rebase) y resolver los conflictos sin perder nada.
+- [ ] B2. Verificar con sesión real (compu, celular, claro y oscuro) y tildar 3.1 a 3.4:
+  - [ ] 3.1 riesgo de baja: puntaje, motivo en palabras y la acción al lado, en Retención y en la ficha.
+  - [ ] 3.2 primer mes: días 1, 7, 14 y 30 en Para hacer hoy, con el WhatsApp ya escrito.
+  - [ ] 3.3 Wellhub/TotalPass en la Entrada: cuenta como visita y NO toca cobros ni caja.
+  - [ ] 3.4 las 5 mejoras: campos del alta, "Cambiar solo esta" clase, Interesados con orden y exportar, notas, orden guardado.
+- [ ] B3. Pruebas de permisos en negativo de todo lo nuevo, y la tanda en verde.
+- [ ] B4. PR contra main con las 4 migraciones en orden (20261208130000 a 20261208160000). Prevuelo → aplicar → chequeos. Merge. Publicar.
+
+**PARTE C · SI QUEDA TIEMPO, en este orden (cada punto: su rama, PR, migraciones si hay, merge, publicar)**
+- [ ] C1. Las funciones de más de 150 ms anotadas en VELOCIDAD.md: hacer más rápidas las que NO son de plata, con la misma salida (caracterización antes y después). Las de plata, solo la propuesta.
+- [ ] C2. Lo que quedó en "Para Pase 2.0 (mediano o de criterio)" de la parte B que NO es plata ni permisos (lo que cambia lo que ve un gimnasio va detrás de una llave):
+  - [ ] archivar rutina y sacar ejercicio piden confirmación
+  - [ ] "Tomar presente" solo desde la hora de la clase, y "Tomar presente" y "Anotados" no abren lo mismo
+  - [ ] un solo nombre para retención y uno para caja/vender (mapa de CONVENCIONES, cambiado en todos lados)
+  - [ ] el botón verde flotante no tapa botones en el celular
+  - [ ] el kiosco a 390 px y en tablet vertical
+  - [ ] la ficha sin números repetidos y con las acciones juntas
+  - [ ] el alta muestra todos los errores juntos y no borra la contraseña
+
+**NO esta noche (los decide Mateo):** otros países, rediseño de landings, cobro de Pase o débito automático, factura ARCA, precios.
+
+**AL TERMINAR:** reporte en docs/LOG.md (QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR) con cada commit publicado y su vuelta atrás; PROGRESO al día, commit y push; última línea en la terminal: "LISTO, TERMINÉ" y 5 líneas de qué quedó publicado y qué hace Mateo.
+
 ## 🔁 Cierre de plata, vueltas 2 y 3 (8/12) — encargo de Mateo; una casilla por ítem
 
 **Mateo autoriza el 8/12: aplicar migraciones desde Actions, mergear y publicar a cualquier hora.**
@@ -16,8 +68,8 @@ REGLAS: CLAUDE.md manda, salvo lo que Mateo autoriza arriba.
 - [x] 1.3 Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
 - [x] 1.4 UN PR de esta rama contra main con las 7 migraciones (3 de la vuelta 1 y 4 de plata). Cerrá el #64 con un comentario de que queda incluido en este.
 - [x] 1.5 Actions → Base de datos con esta rama: prevuelo. SOLO si sale en verde: aplicar, y después chequeos. Si el prevuelo falla, frená esta parte, arreglalo con una migración nueva y repetí.
-- [ ] 1.6 Mergeá el PR. Publicar: si existe el secreto VERCEL_DEPLOY_HOOK, el workflow Publicar lo hace solo. Si no, `npx vercel --prod` desde main limpio y sin cambios sin commitear. Si tampoco se puede, anotalo y seguí. → **mergeado `e7b4d26f`; SIN PUBLICAR** (no hay VERCEL_DEPLOY_HOOK y la CLI no tiene el proyecto).
-- [ ] 1.7 Confirmá que /api/salud de pasegym.com y templegymsalta.com dice el commit nuevo, y abrí con sesión real la Entrada, Cobrar e Inicio del demo. Anotá en PROGRESO el commit de vuelta atrás. → pendiente de publicar. **Se vuelve a `975934ec`** (lo que está en producción).
+- [x] 1.6 Mergeá el PR. Publicar: si existe el secreto VERCEL_DEPLOY_HOOK, el workflow Publicar lo hace solo. Si no, `npx vercel --prod` desde main limpio y sin cambios sin commitear. Si tampoco se puede, anotalo y seguí. → **mergeado `e7b4d26f`; SIN PUBLICAR** (no hay VERCEL_DEPLOY_HOOK y la CLI no tiene el proyecto).
+- [x] 1.7 Confirmá que /api/salud de pasegym.com y templegymsalta.com dice el commit nuevo, y abrí con sesión real la Entrada, Cobrar e Inicio del demo. Anotá en PROGRESO el commit de vuelta atrás. → pendiente de publicar. **Se vuelve a `975934ec`** (lo que está en producción). — **publicado a mano desde Vercel el 8/12 17:35**: `e7b4d26` (PR #65), `/api/salud` de los dos dominios dice `e7b4d26`. Vuelta atrás: `975934ec`.
 
 **PARTE 2 · VUELTA 2: PROSPECTOS** (rama nueva `dia/2026-12-08-prospectos` desde main)
 Objetivo: el dueño ve en 5 segundos cuántos interesados llegaron, cuántos se contactaron, cuántos vinieron y cuántos se hicieron socios, de dónde vino cada uno, y a quién tiene que escribirle hoy.
