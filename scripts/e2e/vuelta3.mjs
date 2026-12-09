@@ -40,18 +40,20 @@ try {
   const diasVistos = await d.locator("[data-paso-primer-mes]").evaluateAll((l) => l.map((x) => x.getAttribute("data-paso-primer-mes")));
   chequear([1, 7, 14, 30].every((x) => diasVistos.includes(String(x))), "Para hacer hoy muestra los días 1, 7, 14 y 30", `días: ${diasVistos}`);
   const textos = [];
-  for (const p of await d.locator("[data-paso-primer-mes]").all()) {
+  // Solo los 4 de esta prueba (el demo puede tener otros socios en su primer mes, algunos sin teléfono).
+  for (const p of await d.locator("[data-paso-primer-mes]").filter({ hasText: s5 }).all()) {
     const href = await p.locator('a:has-text("Escribirle")').getAttribute("href");
     textos.push(new URL(href).searchParams.get("text"));
   }
   chequear(textos.length >= 4 && textos.every((t) => t && !/\{/.test(t)), "cada paso trae el WhatsApp ya escrito", textos.join(" || "));
-  chequear(await d.locator('[data-paso-primer-mes="30"] button:has-text("Cobrar"), [data-paso-primer-mes="30"] a:has-text("Cobrar")').count() >= 1, "el día 30 trae Cobrar", "el día 30 no trae Cobrar");
-  await d.locator('[data-paso-primer-mes="1"] button:has-text("Hecho")').first().click();
-  await d.locator('[data-paso-primer-mes="1"]').first().waitFor({ state: "detached", timeout: 30000 });
+  chequear(await d.locator('[data-paso-primer-mes="30"] button:has-text("Cobrar"), [data-paso-primer-mes="30"] a:has-text("Cobrar")').filter({ hasText: "Cobrar" }).count() >= 1, "el día 30 trae Cobrar", "el día 30 no trae Cobrar");
+  const mio1 = () => d.locator('[data-paso-primer-mes="1"]').filter({ hasText: s5 });
+  await mio1().locator('button:has-text("Hecho")').first().click();
+  await mio1().first().waitFor({ state: "detached", timeout: 30000 });
   ok("“Hecho” saca el paso de la lista");
   await d.reload();
   await d.locator("[data-primer-mes-hoy]").waitFor({ timeout: 60000 });
-  chequear(await d.locator('[data-paso-primer-mes="1"]').count() === 0, "y no vuelve al recargar", "el día 1 volvió");
+  chequear(await mio1().count() === 0, "y no vuelve al recargar", "el día 1 volvió");
   await capturar(d, "v3-primer-mes");
   await d.goto(`${G}/panel`);
   chequear(await aparece(d.locator('[data-hacer="primer_mes"]'), 30000), "Inicio lo cuenta en Para hacer hoy", "Inicio no lo muestra");

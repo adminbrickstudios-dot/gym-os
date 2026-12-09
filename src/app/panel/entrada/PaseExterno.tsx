@@ -25,7 +25,7 @@ export function PaseExterno({ sedeId }: { sedeId: string }) {
           <label className="block space-y-1"><span className="etiqueta">¿De qué socio es?</span>
             <input name="socio" required maxLength={80} placeholder="DNI o nombre" autoComplete="off" className="campo" autoFocus /></label>
         )}
-        <button type="submit" disabled={enviando} className="boton boton-principal">{enviando ? "Anotando…" : "Anotar la entrada"}</button>
+        <button type="submit" disabled={enviando} className="boton">{enviando ? "Anotando…" : "Anotar la entrada"}</button>
       </form>
       {estado.error && <Mensaje tipo={estado.falta_socio ? "aviso" : "error"}>{estado.error}</Mensaje>}
       {estado.ok && <p role="status" className="mensaje mensaje-ok mt-3" data-pase-listo><Icono nombre="ok" /> {estado.ok}</p>}

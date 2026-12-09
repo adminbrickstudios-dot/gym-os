@@ -123,7 +123,6 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           })()} />
         {!conBloque && <PestanasSocios activa="socios" nuevos={nuevosInteresados} />}
         <Atenuable>
-        {orden && <OrdenLista lista="socios" actual={orden.socios ?? "nombre"} opciones={[["nombre", "Nombre"], ["vence", "Lo que vence antes"], ["nuevos", "Los más nuevos"]]} />}
         <form className="mb-4" role="search" data-transicion>
           <input name="q" defaultValue={q} placeholder="Buscar por nombre, DNI, teléfono o número" className="campo !min-h-16 !text-xl" data-buscador-socios aria-label="Buscar socio" autoComplete="off" />
           {etiqueta && <input type="hidden" name="etiqueta" value={etiqueta} />}
@@ -131,6 +130,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           {plan && <input type="hidden" name="plan" value={plan} />}
           {web && <input type="hidden" name="web" value="1" />}
         </form>
+        {orden && <OrdenLista lista="socios" actual={orden.socios ?? "nombre"} opciones={[["nombre", "Nombre"], ["vence", "Lo que vence antes"], ["nuevos", "Los más nuevos"]]} />}
         {(() => {
           // Ítem 8 (2/12): los cuatro estados en una fila, siempre a la vista (compu y celular); el resto (en pausa, sin plan, nuevos, de baja,
           // por la web, planes y etiquetas) en "Filtros", que se abre solo si hay uno de esos elegido.
