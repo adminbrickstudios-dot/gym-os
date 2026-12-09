@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FilaContacto } from "@/components/panel/FilaContacto";
+import { OrdenLista } from "@/components/panel/OrdenLista";
 import { Encabezado } from "@/components/panel/Marco";
 import { Vacio } from "@/components/ui/Vacio";
 import { Atenuable } from "@/components/panel/Atenuable";
@@ -59,7 +60,7 @@ export default async function Retencion({ searchParams }: { searchParams: Promis
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     const gestion = panel.yo.rol !== "recepcion";
     // E8: todo en UN viaje a la base (lote_lecturas).
-    const [resumen, todas, etiquetas, conEtiqueta, tablero, riesgoTodos, numeros, delPeriodo] = await rpcLote(
+    const [resumen, todas, etiquetas, conEtiqueta, tablero, riesgoTodos, numeros, delPeriodo, orden] = await rpcLote(
       lectura<Resumen>("retencion_resumen", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Fila[]>("retencion", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<{ id: string; nombre: string; socios: number }[]>("etiquetas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
@@ -71,6 +72,7 @@ export default async function Retencion({ searchParams }: { searchParams: Promis
       gestion ? lectura<NumerosRetencion | null>("retencion_numeros", { p_gimnasio_id: panel.gimnasio.id }) : fijo<NumerosRetencion | null>(null),
       // VD-16: los números del período elegido (cada uno lo calcula la base).
       gestion ? lectura<DatosPeriodo | null>("retencion_periodo", { p_gimnasio_id: panel.gimnasio.id, p_periodo: periodo }) : fijo<DatosPeriodo | null>(null),
+      lectura<Record<string, string> | null>("mi_orden_listas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
     // Q2: Al día, Altas y Bajas llevan a su lista de Socios (Altas: "Nuevos", los de los últimos 30 días; Bajas: "Dados de baja").
     const enSocios = (estado: string) => rutaDisponible("/panel/socios", panel.yo.rol, panel.secciones_apagadas) ? `/panel/socios?estado=${estado}` : "/panel/retencion";
@@ -79,8 +81,10 @@ export default async function Retencion({ searchParams }: { searchParams: Promis
     const maxSemana = Math.max(1, ...(tablero?.semanas ?? []).map((x) => x.al_dia));
     // Filtrar por etiqueta solo elige filas: quién está en cada lista lo sigue diciendo la base.
     const ids = conEtiqueta ? new Set(conEtiqueta) : null;
-    const filas = ids ? todas.filter((f) => ids.has(f.socio_id)) : todas;
-    const riesgo = ids ? riesgoTodos.filter((r) => ids.has(r.socio_id)) : riesgoTodos;
+    // Vuelta 3: el orden elegido; "urgencia" es como llega de la base.
+    const porNombre = <T extends { nombre: string }>(x: T[]) => (orden?.retencion === "nombre" ? [...x].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")) : x);
+    const filas = porNombre(ids ? todas.filter((f) => ids.has(f.socio_id)) : todas);
+    const riesgo = porNombre(ids ? riesgoTodos.filter((r) => ids.has(r.socio_id)) : riesgoTodos);
     const cuantos = (clave: string) => clave === "riesgo" ? riesgo.length : ids ? filas.filter((f) => f.lista === clave).length : resumen.listas[clave] ?? 0;
     const url = (l: string, e: string | null) => `/panel/retencion?lista=${l}${e ? `&etiqueta=${e}` : ""}${periodo !== "mes" ? `&periodo=${periodo}` : ""}`;
     const lista = LISTAS.find((l) => l.clave === pedida) ?? LISTAS.find((l) => cuantos(l.clave) > 0) ?? LISTAS[0];
@@ -139,6 +143,7 @@ export default async function Retencion({ searchParams }: { searchParams: Promis
         )}
         <div data-lista>
         <p className="texto-suave mb-4">{lista.ayuda}.</p>
+        {orden && !ex && <OrdenLista lista="retencion" actual={orden.retencion ?? "urgencia"} opciones={[["urgencia", "Urgencia"], ["nombre", "Nombre"]]} />}
         {gestion && !ex && cantidadLista > 0 && (
           <div className="flex flex-wrap items-center gap-3">
             <TandaContactos items={paraAvisar} />

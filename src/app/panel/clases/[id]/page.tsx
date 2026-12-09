@@ -7,6 +7,8 @@ import { Wod } from "./Wod";
 import { Avisar } from "./Avisar";
 import { ReemplazarProfe, type Reemplazo } from "./ReemplazarProfe";
 import { Lugares } from "./Lugares";
+import { CambiarSoloEsta } from "./CambiarSoloEsta";
+import { Notas } from "@/components/panel/Notas";
 import type { MapaLugares, OcupadoEquipo } from "@/lib/clases/lugares";
 import { Icono } from "@/components/ui/Icono";
 
@@ -21,7 +23,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
     exigirSeccion(panel, "clases");
     // Ítem 19: todo en un viaje (lote_lecturas); antes eran seis.
     const pc = { p_clase_id: id };
-    const [filas, clase, avisos, lugares, fotosLista0, antes0] = await rpcLote(
+    const [filas, clase, avisos, lugares, fotosLista0, antes0, activas] = await rpcLote(
       lectura<Fila[]>("lista_clase", pc),
       lectura<Clase>("clase_detalle", pc),
       lectura<{ texto: string; por: string; creado_en: string; personas: number; avisados?: number }[]>("avisos_clase", pc),
@@ -31,7 +33,10 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
       lectura<{ socio_id: string; version: string }[] | null>("fotos_de_clase", pc, true),
       // Ítem 19: lo que el profe tiene que saber de cada anotado (primera vez, cumple, hito, vuelve, nota). Si falla, la lista sigue igual.
       lectura<AntesDeClase[] | null>("antes_de_clase", pc, true),
+      // Vuelta 3: las llaves prendidas, para "Cambiar solo esta" y las notas.
+      lectura<string[] | null>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
+    const mejoras = activas?.includes("mejoras_listas") ?? false;
     const fotosLista = fotosLista0 ?? [], antes = antes0 ?? [];
     const fotos = Object.fromEntries(fotosLista.map((f) => [f.socio_id, f.version]));
     const zona = panel.gimnasio.zona_horaria;
@@ -60,11 +65,16 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
         </header>
         {!clase.cancelada && <ReemplazarProfe claseId={id} profeActual={clase.profe} profes={profes} historial={reemplazos} zona={zona}
           puedeReemplazar={gestiona && new Date(clase.fin).getTime() > new Date().getTime()} />}
+        {mejoras && gestiona && !clase.cancelada && new Date(clase.inicio).getTime() > new Date().getTime() && (
+          <CambiarSoloEsta claseId={id} cuando={new Intl.DateTimeFormat("sv-SE", { timeZone: zona, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(clase.inicio)).replace(" ", "T")}
+            minutos={Math.round((new Date(clase.fin).getTime() - new Date(clase.inicio).getTime()) / 60000)} cupo={clase.cupo} profes={profes} profeActual={clase.profe} />
+        )}
         {!clase.cancelada && <Wod claseId={id} inicial={clase.wod} por={clase.wod_por} puedeEditar={panel.yo.rol !== "recepcion"} />}
         <Lista claseId={id} filas={filas} reserva={panel.modo_clases === "reserva"} cancelada={clase.cancelada}
           puedeCancelar buscaSocios soloPresente={panel.yo.rol === "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
         {!clase.cancelada && panel.modo_clases === "reserva" && <Lugares claseId={id} mapa={lugares} puedeNumerar={["dueno", "encargado"].includes(panel.yo.rol)} />}
         <Avisar claseId={id} anotados={filas.length} previos={avisos} zona={zona} />
+        {mejoras && <Notas sobre="clase" id={id} />}
       </>
     );
   });

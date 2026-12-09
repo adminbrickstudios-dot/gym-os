@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { type ReactNode, useState, useTransition } from "react";
 import { BotonAccion } from "@/components/ui/BotonAccion";
 import { Interruptor } from "@/components/ui/Interruptor";
 import { Vacio } from "@/components/ui/Vacio";
@@ -42,7 +42,7 @@ export function CargarGasto({ mes, hoy, ultimoDia }: { mes: string; hoy: string;
 }
 
 /** Los gastos del mes: únicos con su comprobante y fijos con su "dejar de repetir". */
-export function ListaGastos({ g, puedeVerFijos }: { g: GananciaMes; puedeVerFijos: boolean }) {
+export function ListaGastos({ g, puedeVerFijos, notas }: { g: GananciaMes; puedeVerFijos: boolean; notas?: Record<string, ReactNode> }) {
   const [error, setError] = useState<string | null>(null);
   const [, empezar] = useTransition();
   const abrir = (id: string) => {
@@ -79,6 +79,7 @@ export function ListaGastos({ g, puedeVerFijos }: { g: GananciaMes; puedeVerFijo
             <span className="numero">{formatearPesos(x.monto)}</span>
             <BotonAccion className="boton-texto texto-suave" ocupadoTexto="…" aria-label={`Quitar ${x.detalle ?? x.categoria}`}
               onClick={async () => { const r = await anularGasto(x.gasto_id); setError(r.error ?? null); }}>Quitar</BotonAccion>
+            {notas?.[x.gasto_id]}
           </li>
         ))}
       </ul>

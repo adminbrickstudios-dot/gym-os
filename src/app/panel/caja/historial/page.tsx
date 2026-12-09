@@ -10,6 +10,7 @@ import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirRol, exigirSeccion, rpc } from "@/lib/panel/servidor";
 import { sedeActiva } from "@/lib/panel/sede";
 import { Icono } from "@/components/ui/Icono";
+import { Notas } from "@/components/panel/Notas";
 
 export const metadata: Metadata = { title: "Turnos de caja" };
 
@@ -29,7 +30,9 @@ export default async function HistorialCaja({ searchParams }: { searchParams: Pr
     exigirSeccion(panel, "caja");
     exigirRol(panel, ["dueno", "encargado"]);
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
-    const turnos = await rpc<Turno[]>("historial_caja", { p_sede_id: sede.id, p_limite: 60 });
+    // Vuelta 3: la llave va a la par del historial (no suma espera).
+    const [turnos, activas] = await Promise.all([rpc<Turno[]>("historial_caja", { p_sede_id: sede.id, p_limite: 60 }), rpc<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id })]);
+    const mejoras = activas.includes("mejoras_listas");
     // FA-21: lo que faltó o sobró, acumulado por cajero (quien cerró el turno), últimos 90 días.
     const cajeros = await rpc<{ equipo_id: string; cajero: string; turnos: number; diferencia: number | string; sobrante: number | string; faltante: number | string; con_diferencia: number }[]>("diferencia_caja_por_cajero", { p_gimnasio_id: panel.gimnasio.id, p_dias: 90 });
     const zona = panel.gimnasio.zona_horaria;
@@ -93,6 +96,7 @@ export default async function HistorialCaja({ searchParams }: { searchParams: Pr
                     <a className="boton boton-chico mt-3" target="_blank" rel="noopener noreferrer" data-compartir-cierre
                       href={linkCompartir(textoCierre({ ...t, abrio: t.abierto_por, cerro: t.cerrado_por, cuando: `${cuando(t.abierto_en)} a ${hora(t.cerrado_en)}` }))}><Icono nombre="celular" /> Compartir</a>
                   )}
+                  {mejoras && <Notas sobre="turno_caja" id={t.turno_id} />}
                 </li>
               );
             })}

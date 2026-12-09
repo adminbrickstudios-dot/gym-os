@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FilaContacto } from "@/components/panel/FilaContacto";
+import { OrdenLista } from "@/components/panel/OrdenLista";
 import { Vacio } from "@/components/ui/Vacio";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import { Encabezado } from "@/components/panel/Marco";
@@ -34,11 +35,14 @@ export default async function VencenHoy({ searchParams }: { searchParams: Promis
     exigirSeccion(panel, "vencen_hoy");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     // E8: las tres lecturas en UN viaje a la base (lote_lecturas).
-    const [pest, bandeja, prometieron] = await rpcLote(
+    const [pest, bandeja, prometieron, orden] = await rpcLote(
       lectura<Pestanas>("vencen_pestanas", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Aviso[]>("bandeja_avisos", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Prometio[]>("prometieron_pagar", { p_gimnasio_id: panel.gimnasio.id }),
+      lectura<Record<string, string> | null>("mi_orden_listas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
+    // Vuelta 3: "por urgencia" es como llega de la base; "por nombre" la reordena acá.
+    const porNombre = <T extends { nombre: string }>(x: T[]) => (orden?.vencen === "nombre" ? [...x].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")) : x);
     const filas = pest.hoy.filas;
     // VEH-1: el "avisado ✓" es el de la bandeja (misma cuenta). Si no está en la bandeja, ya se le avisó otro día por este vencimiento.
     const avisos = new Map(bandeja.filter((b) => b.clave === "por_vencer").map((b) => [b.socio_id, b]));
@@ -59,7 +63,7 @@ export default async function VencenHoy({ searchParams }: { searchParams: Promis
     const gestion = panel.yo.rol !== "recepcion";
     const lista = (grupo: Fila[], clave: "hoy" | "vencidos" | "por_vencer") => (
       <ul className="space-y-2" data-lista-vencen={clave}>
-        {grupo.map((f) => (
+        {porNombre(grupo).map((f) => (
           <FilaContacto key={f.socio_id} socioId={f.socio_id} nombre={f.nombre} texto={f.texto} lista={clave === "vencidos" ? "vencido" : "por_vencer"}
             detalle={f.ultimo_ingreso ? `Vino por última vez ${fechaConEl(f.ultimo_ingreso, zona)}` : "Nunca vino"}
             whatsapp={linkWhatsappSocio(f.telefono, f.mensaje)}
@@ -96,6 +100,7 @@ export default async function VencenHoy({ searchParams }: { searchParams: Promis
           {" · "}<b className="numero" data-total="vencidos">{formatearPesos(pest.vencidos.plata)}</b> vencido
           {gestion && pest.por_vencer.plata != null && <> · <b className="numero" data-total="por_vencer">{formatearPesos(pest.por_vencer.plata)}</b> por vencer</>}
         </p>
+        {orden && <OrdenLista lista="vencen" actual={orden.vencen ?? "urgencia"} opciones={[["urgencia", "Urgencia"], ["nombre", "Nombre"]]} />}
         <nav className="pestanas mb-6" aria-label="Pestañas de cobro" data-pestanas>
           {PESTANAS.filter((p) => p.clave !== "cobrar" || puedeCobrar).map((p) => (
             <Link key={p.clave} href={ir(p.clave)} data-transicion className="pestana" data-pestana={p.clave} aria-current={p.clave === activa ? "page" : undefined}>

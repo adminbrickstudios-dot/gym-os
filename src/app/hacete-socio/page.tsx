@@ -16,7 +16,7 @@ import { NOMBRE_PRODUCTO } from "@/lib/producto";
 
 export type DatosAlta = {
   abierta: boolean; con_plan?: boolean; marca: Marca; contacto: { whatsapp: string | null; mensaje_whatsapp?: string };
-  mostrar_precios?: boolean; planes?: PlanPublico[]; plan_sugerido?: string | null; reglamento?: { version: number; texto: string } | null; transferencia?: Transferencia | null;
+  campos?: { dni: boolean; nacimiento: boolean; mail: boolean }; mostrar_precios?: boolean; planes?: PlanPublico[]; plan_sugerido?: string | null; reglamento?: { version: number; texto: string } | null; transferencia?: Transferencia | null;
 };
 
 /**
