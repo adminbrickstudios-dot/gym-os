@@ -1,7 +1,7 @@
 # PROGRESO de Pase (antes Base)
 
-> ## ⚠️ FALTA PUBLICAR `b52ecf82` (Parte A, Prospectos, PR #66 mergeado el 9/12 04:08 UTC)
-> El workflow Publicar dijo "Sin hook" (falta el secreto VERCEL_DEPLOY_HOOK). El CLI de Vercel no se pudo usar: el hook de Claude bloquea el deploy a producción porque mira el checkout principal (cabeza suelta, sin upstream) y el proyecto no tiene `.vercel` enlazado en esta compu. `/api/salud` de pasegym.com y templegymsalta.com sigue diciendo `e7b4d26`. Vuelta atrás al publicar: `e7b4d26`. La migración `20261208120000` ya está aplicada y la llave `prospectos_embudo` está apagada en Temple Gym: publicar no cambia nada para Temple hasta que se prenda.
+> ⚠️ **Parte B (PR #67) frenada: falta el secreto `COPIA_CLAVE`** (Base de datos → aplicar falla sin copia). Prevuelo OK. Sin aplicar no se mergea. Vuelta atrás al publicar: `b52ecf8`. C1 y C2 están en `dia/2026-12-09-velocidad`, sin PR.
+> ✅ Parte A publicada: `b52ecf8` (PR #66), publicado desde Vercel el 9/12 12:05; /api/salud de pasegym.com y templegymsalta.com dice `b52ecf8`. **Se vuelve a `e7b4d26`.**
 
 ## 🌙 Noche 8/12 — encargo de Mateo (copiado acá; si se corta, se retoma desde acá)
 
@@ -28,7 +28,7 @@ CÓMO SE PUBLICA (cada vez que se mergea a main):
 - [x] A1. ¿`20261208120000_prospectos_embudo` aplicada en producción? Si no: prevuelo → aplicar → chequeos. — **verificado**: run 48156164995 de "Base de datos": `✓ aplicada 20261208120000_prospectos_embudo.sql` y chequeos en verde.
 - [x] A2. — **verificado 9/12** con sesión real (levantar.sh, build de producción local): dueña y recepción, compu y celular, claro y oscuro (capturas `.local/capturas/pr-*`): los 4 números y los %, por origen, los que no vinieron, WhatsApp ya escrito (nuevo y contactado), Lo contacté, Vino, Se hizo socio (abre el alta con los datos y al guardar queda socio), No le interesa con motivo, A quién escribirle hoy en Para hacer hoy e Inicio, el profe no lo ve (`e2e/prospectos-embudo` 13/13). Se corrigió "en menos de una hora o menos". Verificar con sesión real (levantar.sh, dueño y recepción, compu y celular, claro y oscuro): los 4 números y los % · por origen · los que no vinieron · el WhatsApp ya escrito · "Lo contacté", "Vino", "Se hizo socio" y "No le interesa" · "A quién escribirle hoy" en Para hacer hoy y en Inicio · el profe no lo ve.
 - [x] A3. — **9/12**: Actions (reloj fijo): Pruebas completas/Base 1298 de 1298, Verificar y Seguridad en verde; e2e en 6 tandas + barrido y viajes: todo verde salvo vd-1, socio-flujo y plata-vuelta1 (pasan al repetir) y encabezado-campana (fallaba también en main: la Caja ya no tiene botones arriba; prueba arreglada). Local: db:pruebas falla 19 solo porque la compu no tiene el reloj fijo (CI sí). Tanda en verde: npm run verificar, npm run e2e, npm run e2e:barrido.
-- [ ] A4. Mergear el #66 (gh pr merge 66 --merge) y publicar.
+- [x] A4. Mergear el #66 y publicar. — mergeado 9/12 04:08 UTC; publicado `b52ecf8` el 9/12 12:05 (verificado por Mateo en /api/salud de los dos dominios). Vuelta atrás: `e7b4d26`.
 
 **PARTE B · VUELTA 3 (rama dia/2026-12-08-vuelta3: los 4 ítems escritos, falta todo lo demás)**
 - [x] B1. — merge limpio de main (`4e777489`), sin conflictos. Traer main a la rama (merge de main, sin rebase) y resolver los conflictos sin perder nada.
@@ -37,8 +37,8 @@ CÓMO SE PUBLICA (cada vez que se mergea a main):
   - [ ] 3.2 primer mes: días 1, 7, 14 y 30 en Para hacer hoy, con el WhatsApp ya escrito.
   - [x] 3.3 — **verificado 9/12** con sesión real (build de producción local, compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36): cuenta como visita, el mismo código el mismo día no suma, y ventas/coberturas/turnos/movimientos de caja quedan igual. Wellhub/TotalPass en la Entrada: cuenta como visita y NO toca cobros ni caja.
   - [ ] 3.4 las 5 mejoras: campos del alta, "Cambiar solo esta" clase, Interesados con orden y exportar, notas, orden guardado.
-- [ ] B3. Pruebas de permisos en negativo de todo lo nuevo, y la tanda en verde.
-- [ ] B4. PR contra main con las 4 migraciones en orden (20261208130000 a 20261208160000). Prevuelo → aplicar → chequeos. Merge. Publicar.
+- [ ] B3. — FRENADO (falta COPIA_CLAVE).  Pruebas de permisos en negativo de todo lo nuevo, y la tanda en verde.
+- [ ] B4. — pendiente de B3.  PR contra main con las 4 migraciones en orden (20261208130000 a 20261208160000). Prevuelo → aplicar → chequeos. Merge. Publicar.
 
 **PARTE C · SI QUEDA TIEMPO, en este orden (cada punto: su rama, PR, migraciones si hay, merge, publicar)**
 - [ ] C1. Las funciones de más de 150 ms anotadas en VELOCIDAD.md: hacer más rápidas las que NO son de plata, con la misma salida (caracterización antes y después). Las de plata, solo la propuesta.

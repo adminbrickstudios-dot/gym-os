@@ -4,7 +4,7 @@ import { Encabezado } from "@/components/panel/Marco";
 import { formatearPesos } from "@/lib/formato";
 import { NOMBRE_CATEGORIA, nombreMes, type GananciaMes } from "@/lib/gastos";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, exigirSeccion, rpc } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLote } from "@/lib/panel/servidor";
 import { CargarGasto, Fijos, ListaGastos, PermisoEncargado, Presupuesto } from "./Formularios";
 import { Icono } from "@/components/ui/Icono";
 import { Notas } from "@/components/panel/Notas";
@@ -22,7 +22,8 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<{
     exigirRol(panel, ["dueno", "encargado"]);
     const pedido = sp.mes && /^\d{4}-\d{2}$/.test(sp.mes) ? `${sp.mes}-01` : null;
     // Sin permiso (encargado al que el dueño no se lo dio) la base responde con error: se ve, nunca una lista vacía.
-    const [g, activas] = await Promise.all([rpc<GananciaMes>("ganancia_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }), rpc<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id })]);
+    // Un solo viaje (lote): la ganancia y la llave de las mejoras. Sin permiso la base responde con error y se ve.
+    const [g, activas] = await rpcLote(lectura<GananciaMes>("ganancia_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }), lectura<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }));
     const mejoras = activas.includes("mejoras_listas");
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date());
     const anterior = moverMes(g.mes, -1);

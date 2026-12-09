@@ -78,7 +78,7 @@ try {
   // ═══ APAGADAS ═══
   await d.goto(`${G}/panel/configuracion?pestana=funciones`);
   await d.locator('[data-funciones-nuevas="listo"]').waitFor({ timeout: 60000 });
-  chequear(await d.locator("[data-funcion]").count() === 18, "Configuración → Funciones nuevas: las 18 funciones (con Interesados con embudo, con la página nueva del gimnasio, Pista Semáforo, Pase 2.0 organización y las 4 de la vuelta grande: algo especial, ranking, opinión de la clase, pantalla), en una sola pantalla", `hay ${await d.locator("[data-funcion]").count()} funciones`);
+  chequear(await d.locator("[data-funcion]").count() === 22, "Configuración → Funciones nuevas: las 22 funciones (18 más riesgo con puntaje, primer mes, pases externos y mejoras listas) (con Interesados con embudo, con la página nueva del gimnasio, Pista Semáforo, Pase 2.0 organización y las 4 de la vuelta grande: algo especial, ranking, opinión de la clase, pantalla), en una sola pantalla", `hay ${await d.locator("[data-funcion]").count()} funciones`);
   chequear(await d.locator('[data-funcion][data-activa="si"]').count() === 0, "todas vienen apagadas", "alguna viene prendida");
   chequear(await d.locator("[data-sin-novedades]").count() === 1, "“Qué hay de nuevo” está vacío sin funciones prendidas", "“Qué hay de nuevo” muestra algo sin funciones prendidas");
   chequear(await d.locator("[data-apto-config], [data-debito]").count() === 0, "apagadas, no muestran su configuración", "una función apagada muestra su configuración");
