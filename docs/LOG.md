@@ -1,3 +1,34 @@
+## 2026-12-09 · Noche del 8/12: Prospectos publicado, Vuelta 3 lista y frenada en la copia, Velocidad y 2.0 en rama
+
+**QUÉ HICE**
+- Parte A, Prospectos (PR #66): publicado `b52ecf8` (lo confirmaste en /api/salud de los dos dominios). Vuelta atrás: `e7b4d26`.
+- Parte B, Vuelta 3 (PR #67, rama `dia/2026-12-08-vuelta3`, 4 migraciones 20261208130000 a 160000): 3.1 a 3.4 verificados con sesión real (compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36). Pruebas de base en Actions 1298/1298 con permisos en negativo. Prevuelo en producción OK (run 48357507597, las 4 migraciones). **Aplicar falló: falta el secreto `COPIA_CLAVE`** (el workflow no aplica sin copia cifrada). No lo salté: no me autorizaste a aplicar sin copia esta noche, y la clave es tuya (si la genero yo, nadie podría descifrar la copia). **El PR #67 NO está mergeado ni publicado.**
+- Arreglé lo que la vuelta 3 le había hecho a pantallas de antes: Gastos volvía a 4 viajes (tope 3, ahora un lote), la búsqueda de Socios bajaba en el celular, Wellhub sumaba un segundo botón verde, n-nuevas cuenta 22 funciones.
+- Parte C1 (rama `dia/2026-12-09-velocidad`, sale de la vuelta 3): `buscar_socios_profe` elige primero los 10 que muestra y recién después calcula el acceso; migración `20261209100000_velocidad_buscar_profe.sql` con prueba que compara contra la forma de antes (pasa 9/9 en local con las de permisos). **Sin PR, sin aplicar** (mismo motivo).
+- Parte C2 (misma rama, sin migración): archivar una rutina y sacar un ejercicio piden confirmación; "Presente" recién desde la hora de la clase y "Anotados" abre en solo lectura. Todo detrás de `mejoras_listas`.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- `panel-entrada` ("Volvió antes") y `vd-1` fallaron dentro de la tanda y pasan solos en la rama (runs 48356536783 y 48356546154) y en main: intermitentes por orden, como ya estaba anotado.
+- `socio-flujo` depende de que `n-nuevas` no deje el registro cerrado cuando falla.
+
+**QUÉ CORRÉS VOS**
+1. Cargar `COPIA_CLAVE` (docs/base/COPIAS.md), o decirme que aplique sin copia como la otra vez.
+2. Actions → Base de datos → rama `dia/2026-12-08-vuelta3` → `aplicar`, después `chequeos`, después `tipos`.
+3. Mergear el PR #67 y publicar; verificar /api/salud con el commit nuevo. Vuelta atrás: `b52ecf8`.
+4. Después, abrir el PR de `dia/2026-12-09-velocidad` (incluye C1 y C2), aplicar su migración y publicar.
+
+**QUÉ CONFIGURÁS VOS**
+- Secreto `COPIA_CLAVE` y `VERCEL_DEPLOY_HOOK` en GitHub.
+
+**SIN ARREGLAR**
+- Parte C1: solo se hizo `buscar_socios_profe`; las demás funciones de más de 150 ms de VELOCIDAD.md no se tocaron.
+- Parte C2: solo se hicieron las confirmaciones y el presente por horario; el resto de "Para Pase 2.0" no se tocó.
+
+**LO QUE NO PUDE VERIFICAR**
+- Nada de la vuelta 3 ni de C está aplicado en producción: sus pantallas corren solo contra la base local y la de CI.
+- C2 (confirmaciones, presente por horario): el código compila (`tsc`) pero no lo abrí con sesión real.
+- La migración de C1 no pasó por el prevuelo en producción.
+
 ## 2026-12-08 · Parte 1: cerrar plata (rama `dia/2026-12-07-plata`, PR #65)
 
 **QUÉ HICE**

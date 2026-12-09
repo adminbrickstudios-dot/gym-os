@@ -1,5 +1,6 @@
 # PROGRESO de Pase (antes Base)
 
+> ⚠️ **Parte B (PR #67) frenada: falta el secreto `COPIA_CLAVE`** (Base de datos → aplicar falla sin copia). Prevuelo OK. Sin aplicar no se mergea. Vuelta atrás al publicar: `b52ecf8`. C1 y C2 están en `dia/2026-12-09-velocidad`, sin PR.
 > ✅ Parte A publicada: `b52ecf8` (PR #66), publicado desde Vercel el 9/12 12:05; /api/salud de pasegym.com y templegymsalta.com dice `b52ecf8`. **Se vuelve a `e7b4d26`.**
 
 ## 🌙 Noche 8/12 — encargo de Mateo (copiado acá; si se corta, se retoma desde acá)
@@ -36,8 +37,8 @@ CÓMO SE PUBLICA (cada vez que se mergea a main):
   - [ ] 3.2 primer mes: días 1, 7, 14 y 30 en Para hacer hoy, con el WhatsApp ya escrito.
   - [x] 3.3 — **verificado 9/12** con sesión real (build de producción local, compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36): cuenta como visita, el mismo código el mismo día no suma, y ventas/coberturas/turnos/movimientos de caja quedan igual. Wellhub/TotalPass en la Entrada: cuenta como visita y NO toca cobros ni caja.
   - [ ] 3.4 las 5 mejoras: campos del alta, "Cambiar solo esta" clase, Interesados con orden y exportar, notas, orden guardado.
-- [ ] B3. Pruebas de permisos en negativo de todo lo nuevo, y la tanda en verde.
-- [ ] B4. PR contra main con las 4 migraciones en orden (20261208130000 a 20261208160000). Prevuelo → aplicar → chequeos. Merge. Publicar.
+- [ ] B3. — FRENADO (falta COPIA_CLAVE).  Pruebas de permisos en negativo de todo lo nuevo, y la tanda en verde.
+- [ ] B4. — pendiente de B3.  PR contra main con las 4 migraciones en orden (20261208130000 a 20261208160000). Prevuelo → aplicar → chequeos. Merge. Publicar.
 
 **PARTE C · SI QUEDA TIEMPO, en este orden (cada punto: su rama, PR, migraciones si hay, merge, publicar)**
 - [ ] C1. Las funciones de más de 150 ms anotadas en VELOCIDAD.md: hacer más rápidas las que NO son de plata, con la misma salida (caracterización antes y después). Las de plata, solo la propuesta.
