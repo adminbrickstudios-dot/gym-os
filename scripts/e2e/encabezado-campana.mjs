@@ -16,11 +16,13 @@ try {
       const c = document.querySelector("[data-campana]").getBoundingClientRect();
       const h1 = document.querySelector("h1");
       const fila = h1.closest("div.flex.flex-wrap");
-      const botones = [...(fila?.querySelectorAll("a.boton, button.boton") ?? [])].filter((e) => e.getBoundingClientRect().width > 0);
+      // Los botones del encabezado y, desde el ítem 9, las pestañas de arriba (la Caja ya no tiene botones ahí cuando el turno está cerrado): nada de eso puede quedar bajo la campana.
+      const visibles = (l) => [...l].filter((e) => !e.closest("[data-campana]") && e.getBoundingClientRect().width > 0);
+      const botones = visibles([...(fila?.querySelectorAll("a.boton, button.boton") ?? []), ...document.querySelectorAll("main a, main button")].filter((e) => e.getBoundingClientRect().top < c.bottom + 4));
       const choca = botones.filter((e) => { const x = e.getBoundingClientRect(); return !(x.right <= c.left || x.left >= c.right || x.bottom <= c.top || x.top >= c.bottom); });
       return { botones: botones.length, choca: choca.map((e) => e.textContent.trim()) };
     });
-    chequear(r.botones > 0 && r.choca.length === 0, `${ruta}: la campana no tapa ningún botón del encabezado (${r.botones} botones)`, `${ruta}: la campana tapa ${r.choca.join(", ") || "(no se encontraron botones)"}`);
+    chequear(r.botones > 0 && r.choca.length === 0, `${ruta}: la campana no tapa ningún botón del encabezado (${r.botones} botones)`, `${ruta}: la campana tapa ${r.choca.join(", ") || "(no se encontró nada que medir)"}`);
   }
 } catch (e) { falla(`se cortó: ${String(e.message).split("\n")[0]}`); }
 finally { await b.close(); }
