@@ -1,5 +1,8 @@
 # PROGRESO de Pase (antes Base)
 
+> ## ⚠️ FALTA PUBLICAR `b52ecf82` (Parte A, Prospectos, PR #66 mergeado el 9/12 04:08 UTC)
+> El workflow Publicar dijo "Sin hook" (falta el secreto VERCEL_DEPLOY_HOOK). El CLI de Vercel no se pudo usar: el hook de Claude bloquea el deploy a producción porque mira el checkout principal (cabeza suelta, sin upstream) y el proyecto no tiene `.vercel` enlazado en esta compu. `/api/salud` de pasegym.com y templegymsalta.com sigue diciendo `e7b4d26`. Vuelta atrás al publicar: `e7b4d26`. La migración `20261208120000` ya está aplicada y la llave `prospectos_embudo` está apagada en Temple Gym: publicar no cambia nada para Temple hasta que se prenda.
+
 ## 🌙 Noche 8/12 — encargo de Mateo (copiado acá; si se corta, se retoma desde acá)
 
 **Terminar TODO, publicar cada parte y al final escribir "LISTO, TERMINÉ". Mateo autoriza aplicar migraciones desde Actions, mergear y publicar a cualquier hora. No parar por la hora ni por el largo.**
