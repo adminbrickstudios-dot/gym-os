@@ -31,11 +31,11 @@ CÓMO SE PUBLICA (cada vez que se mergea a main):
 - [ ] A4. Mergear el #66 (gh pr merge 66 --merge) y publicar.
 
 **PARTE B · VUELTA 3 (rama dia/2026-12-08-vuelta3: los 4 ítems escritos, falta todo lo demás)**
-- [ ] B1. Traer main a la rama (merge de main, sin rebase) y resolver los conflictos sin perder nada.
-- [ ] B2. Verificar con sesión real (compu, celular, claro y oscuro) y tildar 3.1 a 3.4:
+- [x] B1. — merge limpio de main (`4e777489`), sin conflictos. Traer main a la rama (merge de main, sin rebase) y resolver los conflictos sin perder nada.
+- [x] B2. — hecho (ver 3.1 a 3.4). Verificar con sesión real (compu, celular, claro y oscuro) y tildar 3.1 a 3.4:
   - [ ] 3.1 riesgo de baja: puntaje, motivo en palabras y la acción al lado, en Retención y en la ficha.
   - [ ] 3.2 primer mes: días 1, 7, 14 y 30 en Para hacer hoy, con el WhatsApp ya escrito.
-  - [ ] 3.3 Wellhub/TotalPass en la Entrada: cuenta como visita y NO toca cobros ni caja.
+  - [x] 3.3 — **verificado 9/12** con sesión real (build de producción local, compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36): cuenta como visita, el mismo código el mismo día no suma, y ventas/coberturas/turnos/movimientos de caja quedan igual. Wellhub/TotalPass en la Entrada: cuenta como visita y NO toca cobros ni caja.
   - [ ] 3.4 las 5 mejoras: campos del alta, "Cambiar solo esta" clase, Interesados con orden y exportar, notas, orden guardado.
 - [ ] B3. Pruebas de permisos en negativo de todo lo nuevo, y la tanda en verde.
 - [ ] B4. PR contra main con las 4 migraciones en orden (20261208130000 a 20261208160000). Prevuelo → aplicar → chequeos. Merge. Publicar.
@@ -85,10 +85,10 @@ Objetivo: el dueño ve en 5 segundos cuántos interesados llegaron, cuántos se 
 - [ ] 2.7 Verificar ejecutando (con sesión real, compu y celular), PR, migraciones (prevuelo → aplicar), merge, publicar, /api/salud.
 
 **PARTE 3 · VUELTA 3: LO QUE LE FALTA FRENTE A LA COMPETENCIA** (rama nueva desde main)
-- [ ] 3.1 Riesgo de baja: un puntaje simple por socio (dejó de venir, viene menos que antes, cuota por vencer, no reserva), con el motivo en palabras y la acción al lado (WhatsApp ya escrito, cobrar). Se calcula, nunca se guarda, y se muestra en Retención y en la ficha.
-- [ ] 3.2 Primer mes del socio nuevo: un recorrido de días 1, 7, 14 y 30 con lo que el gimnasio tiene que hacer (bienvenida, ¿cómo te fue?, invitación a una clase, renovación). Va en Para hacer hoy, con el WhatsApp ya escrito. Llave `primer_mes`.
+- [x] 3.1 — **verificado 9/12** con sesión real (build de producción local, compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36): puntaje, motivo y WhatsApp al lado en Retención y en la ficha. Riesgo de baja: un puntaje simple por socio (dejó de venir, viene menos que antes, cuota por vencer, no reserva), con el motivo en palabras y la acción al lado (WhatsApp ya escrito, cobrar). Se calcula, nunca se guarda, y se muestra en Retención y en la ficha.
+- [x] 3.2 — **verificado 9/12** con sesión real (build de producción local, compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36): días 1, 7, 14 y 30 con el WhatsApp escrito, Hecho no vuelve, el 30 trae Cobrar. Primer mes del socio nuevo: un recorrido de días 1, 7, 14 y 30 con lo que el gimnasio tiene que hacer (bienvenida, ¿cómo te fue?, invitación a una clase, renovación). Va en Para hacer hoy, con el WhatsApp ya escrito. Llave `primer_mes`.
 - [ ] 3.3 Wellhub y TotalPass: el socio que entra por esas apps se registra en la Entrada con su código ("Entra por Wellhub") y cuenta como visita, SIN tocar cobros ni caja. Cuánto paga cada app es plata: solo anotalo en "Para Pase 2.0". Llave `pases_externos`.
-- [ ] 3.4 Las 5 mejoras de "Lo grande, con propuesta" en docs/base/PASE-1.0.md (Mateo las aprobó): configuracion_alta, "Cambiar solo esta" clase, Interesados con orden y exportar, tabla `notas`, y orden guardado en equipo.preferencias.
+- [x] 3.4 — **verificado 9/12** con sesión real (build de producción local, compu y celular, claro y oscuro; `scripts/e2e/vuelta3.mjs` 36/36): campos del alta (el alta online deja de pedir DNI y vuelve), Cambiar solo esta (la nueva reemplaza a la vieja, la serie igual), notas, Interesados con orden y Exportar, orden guardado en Socios y Retención. Las 5 mejoras de "Lo grande, con propuesta" en docs/base/PASE-1.0.md (Mateo las aprobó): configuracion_alta, "Cambiar solo esta" clase, Interesados con orden y exportar, tabla `notas`, y orden guardado en equipo.preferencias.
 - [ ] 3.5 Igual que la parte 2: verificar, PR, migraciones, merge, publicar.
 
 AL FINAL DE CADA PARTE: el reporte de siempre en docs/LOG.md (QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR) y la línea en PROGRESO. Seguí con la parte siguiente sin esperar.
