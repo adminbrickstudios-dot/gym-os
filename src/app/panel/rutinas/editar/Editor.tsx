@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { archivarRutina, guardarRutina, type ItemRutina } from "../acciones";
 import { nombreGrupo, type Ejercicio } from "../tipos";
 import { Icono } from "@/components/ui/Icono";
+import { useConfirmar } from "@/components/ui/useConfirmar";
 import { useCambiosSinGuardar } from "@/components/ui/useCambiosSinGuardar";
 import { BorradorDeEstado, borrarBorradorDe } from "@/components/ui/BorradorDeEstado";
 
@@ -12,7 +13,8 @@ type Item = ItemRutina & { clave: number };
 let siguiente = 1;
 
 /** RUT-1: la rutina por días; cada día, sus ejercicios con series y repeticiones. */
-export function Editor({ id, inicial, ejercicios }: { id: string | null; inicial: { nombre: string; descripcion: string; items: ItemRutina[] }; ejercicios: Ejercicio[] }) {
+export function Editor({ id, inicial, ejercicios, confirmarArchivar = false }: { id: string | null; inicial: { nombre: string; descripcion: string; items: ItemRutina[] }; ejercicios: Ejercicio[]; confirmarArchivar?: boolean }) {
+  const [confirmar, dialogo] = useConfirmar();
   const [nombre, setNombre] = useState(inicial.nombre);
   const [descripcion, setDescripcion] = useState(inicial.descripcion);
   const [items, setItems] = useState<Item[]>(inicial.items.map((x) => ({ ...x, clave: siguiente++ })));
@@ -80,8 +82,12 @@ export function Editor({ id, inicial, ejercicios }: { id: string | null; inicial
         <button type="button" className="boton boton-principal" disabled={ocupado || items.length === 0 || nombre.trim().length < 2} onClick={guardar}>{ocupado ? "Guardando…" : "Guardar rutina"}</button>
         <Link href="/panel/rutinas" className="boton">Cancelar</Link>
         {id && <button type="button" className="boton texto-suave ml-auto" disabled={ocupado}
-          onClick={() => empezar(async () => { const r = await archivarRutina(id); if (r.error) setError(r.error); else router.push("/panel/rutinas"); })}>Archivar</button>}
+          onClick={async () => {
+            if (confirmarArchivar && !(await confirmar(`Archivar “${nombre.trim() || "esta rutina"}”: deja de aparecer en la lista de rutinas.`, { boton: "Archivar", peligro: true }))) return;
+            empezar(async () => { const r = await archivarRutina(id); if (r.error) setError(r.error); else router.push("/panel/rutinas"); });
+          }}>Archivar</button>}
       </div>
+      {dialogo}
     </div>
   );
 }
