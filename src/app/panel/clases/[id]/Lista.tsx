@@ -32,7 +32,7 @@ function Antes({ a }: { a?: AntesDeClase }) {
   );
 }
 
-export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, buscaSocios, soloPresente = false, faltas = [], fotos = {}, antes = {} }: { soloPresente?: boolean; antes?: Record<string, AntesDeClase>; claseId: string; filas: Fila[]; reserva: boolean; puedeCancelar: boolean; cancelada: boolean; buscaSocios: boolean; faltas?: FaltaClase[]; fotos?: Record<string, string> }) {
+export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, buscaSocios, soloPresente = false, soloLectura = false, faltas = [], fotos = {}, antes = {} }: { soloLectura?: boolean; soloPresente?: boolean; antes?: Record<string, AntesDeClase>; claseId: string; filas: Fila[]; reserva: boolean; puedeCancelar: boolean; cancelada: boolean; buscaSocios: boolean; faltas?: FaltaClase[]; fotos?: Record<string, string> }) {
   const [error, setError] = useState<string | null>(null);
   // VD-46Q: perdonar una falta desde la lista (solo llega `faltas` al dueño y al encargado, con la clase ya terminada).
   const [perdonando, setPerdonando] = useState<string | null>(null);
@@ -89,11 +89,11 @@ export function Lista({ claseId, filas, reserva, puedeCancelar, cancelada, busca
               ) : f.presente ? (
                 <span className="flex items-center gap-2">
                   <span className="pildora pildora-verde"><Icono nombre="ok" /> Presente</span>
-                  <button type="button" className="boton-texto texto-suave text-sm" onClick={() => setDeshaciendo(f.socio_id)} aria-label={`Deshacer el presente de ${f.nombre}`}><Icono nombre="deshacer" /> Deshacer</button>
+                  {!soloLectura && <button type="button" className="boton-texto texto-suave text-sm" onClick={() => setDeshaciendo(f.socio_id)} aria-label={`Deshacer el presente de ${f.nombre}`}><Icono nombre="deshacer" /> Deshacer</button>}
                 </span>
               )
-                : !cancelada && f.estado !== "espera" && <button type="button" disabled={ocupado} className="boton !min-h-11" onClick={() => correr(() => presente(claseId, f.socio_id), { id: f.socio_id, nombre: f.nombre, estado: "presente" })}><Icono nombre="ok" /> Presente</button>}
-              {!f.presente && faltas.find((x) => x.socio_id === f.socio_id) && (() => {
+                : !cancelada && !soloLectura && f.estado !== "espera" && <button type="button" disabled={ocupado} className="boton !min-h-11" onClick={() => correr(() => presente(claseId, f.socio_id), { id: f.socio_id, nombre: f.nombre, estado: "presente" })}><Icono nombre="ok" /> Presente</button>}
+              {!f.presente && !soloLectura && faltas.find((x) => x.socio_id === f.socio_id) && (() => {
                 const x = faltas.find((y) => y.socio_id === f.socio_id)!;
                 if (x.perdonada) return <span className="pildora basis-full sm:basis-auto" data-falta-perdonada><Icono nombre="usuarios" /> Falta perdonada: {x.motivo}</span>;
                 if (perdonando !== f.socio_id) return <button type="button" className="boton !min-h-11" onClick={() => { setPerdonando(f.socio_id); setMotivoPerdon(""); }} data-perdonar-falta aria-label={`Perdonar la falta de ${f.nombre}`}><Icono nombre="usuarios" /> Perdonar falta</button>;

@@ -16,8 +16,9 @@ export const metadata: Metadata = { title: "Clase" };
 type Fila = { socio_id: string; nombre: string; estado: string; posicion: number | null; presente: boolean; telefono?: string | null };
 type Clase = { clase_id: string; actividad: string; emoji: string | null; inicio: string; fin: string; profe: string | null; cupo: number | null; confirmadas: number; cancelada: boolean; cancelada_motivo: string | null; wod: string | null; wod_por: string | null };
 
-export default async function DetalleClase({ params }: { params: Promise<{ id: string }> }) {
+export default async function DetalleClase({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ver?: string }> }) {
   const { id } = await params;
+  const { ver } = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
     exigirSeccion(panel, "clases");
@@ -71,7 +72,7 @@ export default async function DetalleClase({ params }: { params: Promise<{ id: s
         )}
         {!clase.cancelada && <Wod claseId={id} inicial={clase.wod} por={clase.wod_por} puedeEditar={panel.yo.rol !== "recepcion"} />}
         <Lista claseId={id} filas={filas} reserva={panel.modo_clases === "reserva"} cancelada={clase.cancelada}
-          puedeCancelar buscaSocios soloPresente={panel.yo.rol === "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
+          puedeCancelar={!(mejoras && ver === "anotados")} buscaSocios={!(mejoras && ver === "anotados")} soloLectura={mejoras && ver === "anotados"} soloPresente={panel.yo.rol === "profe"} faltas={faltas} fotos={fotos} antes={Object.fromEntries(antes.map((a) => [a.socio_id, a]))} />
         {!clase.cancelada && panel.modo_clases === "reserva" && <Lugares claseId={id} mapa={lugares} puedeNumerar={["dueno", "encargado"].includes(panel.yo.rol)} />}
         <Avisar claseId={id} anotados={filas.length} previos={avisos} zona={zona} />
         {mejoras && <Notas sobre="clase" id={id} />}
