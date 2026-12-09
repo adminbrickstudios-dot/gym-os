@@ -12,7 +12,7 @@ import { Icono } from "@/components/ui/Icono";
 
 export type Prospecto = {
   id: string; nombre: string; telefono: string; dni?: string | null; interes: string | null; origen: string; referido_por?: string | null;
-  campana?: string | null; motivo?: string | null; escribir_hoy?: string | null;
+  campana?: string | null; ultimo_contacto?: string | null; motivo?: string | null; escribir_hoy?: string | null;
   estado: "nuevo" | "contactado" | "vino" | "socio" | "no"; nota: string | null; socio_id: string | null;
   creado_en: string; actualizado_en: string; mensaje: string;
 };

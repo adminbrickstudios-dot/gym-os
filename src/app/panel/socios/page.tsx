@@ -12,6 +12,8 @@ import { cargarInteresados } from "../prospectos/Interesados";
 import { Prospectos } from "../prospectos/Prospectos";
 import { Embudo } from "../prospectos/Embudo";
 import { MemoriaSocios } from "./MemoriaSocios";
+import { OrdenLista } from "@/components/panel/OrdenLista";
+import { Herramientas } from "../prospectos/Herramientas";
 import { ListaSocios } from "./ListaSocios";
 import { InvitadosPorSeguir } from "../prospectos/InvitadosPorSeguir";
 import { OrigenAltas } from "../prospectos/OrigenAltas";
@@ -52,7 +54,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     const conBloque = (await headers()).get("x-gimnasio-organizacion") === "si";
     // VD-15 (D22): Socios · Interesados. Los Interesados (ex-Prospectos) viven en la segunda pestaña.
     if (interesados) {
-      const { lista, pagina, invitados, activas, embudo } = await cargarInteresados(panel, sp);
+      const { lista, pagina, invitados, activas, embudo, herramientas } = await cargarInteresados(panel, sp);
       const nuevos = lista.filter((p) => p.estado === "nuevo").length;
       const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
       return (
@@ -61,6 +63,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
           {embudo && <Embudo datos={embudo.datos} periodo={embudo.periodo} base="/panel/socios?vista=interesados" />}
+          {herramientas && <Herramientas orden={herramientas.orden} />}
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} />
           {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
         </>
@@ -69,13 +72,15 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     // E8: todo en UN viaje a la base (lote_lecturas).
     // Pase 2.0 · organización: con la llave, "Este mes" de cada fila (una lectura por fila, en el MISMO viaje; tolerante: si falla, no se muestra).
     const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" && panel.yo.rol !== "profe";
-    const [filas, etiquetas, filtros, autoaltas, prospectosTodos, esteMes] = await rpcLote(
+    const [filas, etiquetas, filtros, autoaltas, prospectosTodos, esteMes, orden] = await rpcLote(
       lectura<Fila[]>("buscar_socios", { p_gimnasio_id: panel.gimnasio.id, p_texto: q, p_limite: limite, p_etiqueta: etiqueta, p_estado: estado, p_plan: plan, p_origen: web ? "web" : null }),
       lectura<Etiqueta[]>("etiquetas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Filtros>("filtros_socios", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<number>("autoaltas_web", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<{ estado: string }[]>("prospectos_panel", { p_gimnasio_id: panel.gimnasio.id }),
       organizacion ? { ...lecturaPorCada<{ veces_mes: number } | null>("numeros_fila_socio", 0, "socio_id", "p_socio_id"), t: true } : fijo<Record<string, { veces_mes: number } | null> | null>(null),
+      // Vuelta 3: el orden elegido (con la llave apagada, null y no se muestra nada).
+      lectura<Record<string, string> | null>("mi_orden_listas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
     const nuevosInteresados = prospectosTodos.filter((p) => p.estado === "nuevo").length;
     // Un link con los filtros de ahora, cambiando uno (null lo saca).
@@ -125,6 +130,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           {plan && <input type="hidden" name="plan" value={plan} />}
           {web && <input type="hidden" name="web" value="1" />}
         </form>
+        {orden && <OrdenLista lista="socios" actual={orden.socios ?? "nombre"} opciones={[["nombre", "Nombre"], ["vence", "Lo que vence antes"], ["nuevos", "Los más nuevos"]]} />}
         {(() => {
           // Ítem 8 (2/12): los cuatro estados en una fila, siempre a la vista (compu y celular); el resto (en pausa, sin plan, nuevos, de baja,
           // por la web, planes y etiquetas) en "Filtros", que se abre solo si hay uno de esos elegido.

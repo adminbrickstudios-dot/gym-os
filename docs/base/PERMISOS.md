@@ -1,6 +1,6 @@
 # Permisos por rol (sacado de la base real)
 
-Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 366 funciones piden un rol del equipo con `privado.exigir_equipo`; 465 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
+Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 375 funciones piden un rol del equipo con `privado.exigir_equipo`; 467 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
 **Un permiso denegado es un error, nunca una lista vacía.** Lo prueba `supabase/pruebas/permisos-equipo.test.mjs` y el chequeo de RLS de `npm run chequeos`.
 
 | Función | dueno | encargado | recepcion | profe |
@@ -22,6 +22,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `anular_grado_socio` | ✓ | ✓ | — | — |
 | `anular_horas_profe` | ✓ | — | — | — |
 | `anular_invitado` | ✓ | ✓ | ✓ | — |
+| `anular_nota_sobre` | ✓ | ✓ | ✓ | ✓ |
 | `anular_pago_profe` | ✓ | — | — | — |
 | `anular_precio_programado` | ✓ | ✓ | — | — |
 | `anular_presente` | ✓ | ✓ | ✓ | ✓ |
@@ -51,10 +52,12 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `cajas_olvidadas` | ✓ | ✓ | ✓ | — |
 | `cajas_para_revisar` | ✓ | ✓ | — | — |
 | `calcular_devolucion_baja` | ✓ | ✓ | ✓ | — |
+| `cambiar_clase` | ✓ | ✓ | — | — |
 | `cambios_restaurables` | ✓ | ✓ | — | — |
 | `campana` | ✓ | ✓ | ✓ | ✓ |
 | `campana_control` | ✓ | ✓ | — | — |
 | `campana_panel` | ✓ | ✓ | ✓ | ✓ |
+| `campos_alta_panel` | ✓ | — | — | — |
 | `cargar_horas_profe` | ✓ | — | — | — |
 | `cargar_socios_ejemplo` | ✓ | — | — | — |
 | `cerrar_emergencia_puerta` | ✓ | ✓ | — | — |
@@ -154,6 +157,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_autonomia_socios` | ✓ | — | — | — |
 | `guardar_avisar_sin_bloquear` | ✓ | — | — | — |
 | `guardar_caja_sola` | ✓ | — | — | — |
+| `guardar_campos_alta` | ✓ | — | — | — |
 | `guardar_checklist_item` | ✓ | ✓ | — | — |
 | `guardar_compras_app` | ✓ | — | — | — |
 | `guardar_config_aumento` | ✓ | — | — | — |
@@ -190,6 +194,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_meta_socio` | ✓ | ✓ | ✓ | — |
 | `guardar_meta_visitas` | ✓ | — | — | — |
 | `guardar_numeros_inicio` | ✓ | — | — | — |
+| `guardar_orden_lista` | ✓ | ✓ | ✓ | — |
 | `guardar_pagina` | ✓ | — | — | — |
 | `guardar_perfil_equipo` | ✓ | ✓ | — | — |
 | `guardar_plan` | ✓ | ✓ | — | — |
@@ -245,6 +250,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `meta_visitas_panel` | ✓ | ✓ | — | — |
 | `mi_historial` | ✓ | ✓ | ✓ | — |
 | `mi_locker` | ✓ | ✓ | ✓ | — |
+| `mi_orden_listas` | ✓ | ✓ | ✓ | — |
 | `mi_tema` | ✓ | ✓ | ✓ | ✓ |
 | `motivos_baja_mes` | ✓ | ✓ | — | — |
 | `motivos_beneficio_gimnasio` | ✓ | ✓ | ✓ | — |
@@ -266,6 +272,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `pagar_profe` | ✓ | — | — | — |
 | `pagina_panel` | ✓ | ✓ | — | — |
 | `pagina_por_defecto` | ✓ | ✓ | — | — |
+| `pases_externos_prendido` | ✓ | ✓ | ✓ | — |
 | `pasos_asistente` | ✓ | — | — | — |
 | `pedido_baja_socio` | ✓ | ✓ | ✓ | — |
 | `pedidos_anulacion_pendientes` | ✓ | ✓ | — | — |
@@ -293,6 +300,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `preparar_imagen_marca` | ✓ | — | — | — |
 | `preparar_remito_stock` | ✓ | ✓ | — | — |
 | `preparar_ticket` | ✓ | ✓ | ✓ | — |
+| `primer_mes_pendientes` | ✓ | ✓ | ✓ | — |
 | `primer_mes_socio` | ✓ | ✓ | ✓ | — |
 | `primeros_pasos` | ✓ | — | — | — |
 | `productos_gimnasio` | ✓ | ✓ | ✓ | — |
@@ -321,6 +329,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `ranking_constancia` | ✓ | ✓ | ✓ | ✓ |
 | `recibo_venta` | ✓ | ✓ | ✓ | — |
 | `registrar_clave_entregada` | ✓ | — | ✓ | — |
+| `registrar_pase_externo` | ✓ | ✓ | ✓ | — |
 | `registrar_uso_cupon` | ✓ | ✓ | ✓ | — |
 | `registro_socios_panel` | ✓ | ✓ | — | — |
 | `reglas_beneficios` | ✓ | ✓ | — | — |
@@ -496,6 +505,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `agenda_pt`
 - `agenda_publica (también anónimo)`
 - `agregar_nota`
+- `agregar_nota_sobre`
 - `alquilar_locker`
 - `alta_online (también anónimo)`
 - `alta_publica (también anónimo)`
@@ -719,6 +729,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `motivo_reserva`
 - `movimiento_caja`
 - `movimientos_turno`
+- `notas_de`
 - `notas_y_etiquetas`
 - `novedades_socio`
 - `numeros_fila_socio`

@@ -9,6 +9,7 @@ import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { ListaHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
+import { PrimerMes, type PasoPrimerMes } from "../../tareas/PrimerMes";
 
 type Socio = { socio_id: string; nombre: string; telefono: string | null; que: "vence" | "debe"; monto: number | string; plan: string | null };
 type Transferencia = { pago_id: string; socio_id: string; nombre: string; comprobante: number | string; debe: number | string; plan: string | null; coincide: boolean };
@@ -22,13 +23,14 @@ export default async function ParaHacerHoy() {
     const { rol } = panel.yo;
     const g = { p_gimnasio_id: panel.gimnasio.id };
     const ve = (ruta: string) => rutaDisponible(ruta, rol, panel.secciones_apagadas);
-    const [plata, transferencias, avisos, interesados, tareas, hechos] = await rpcLote(
+    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes] = await rpcLote(
       lectura<PlataEnJuegoDatos & { socios: Socio[] }>("plata_en_juego", g),
       ve("/panel/transferencias") ? lectura<Transferencia[]>("transferencias_a_revisar", g) : fijo<Transferencia[]>([]),
       ve("/panel/avisos") ? lectura<Aviso[]>("bandeja_avisos", g, true) : fijo<Aviso[] | null>([]),
       ve("/panel/prospectos") ? lectura<Interesado[]>("prospectos_panel", g, true) : fijo<Interesado[] | null>([]),
       lectura<{ hoy: string; tareas: Tarea[] }>("tareas_panel", g),
       lectura<{ hechos: HechoHoy[] }>("hecho_hoy", g),
+      lectura<PasoPrimerMes[] | null>("primer_mes_pendientes", g, true),
     );
     const mensajeDe = new Map((avisos ?? []).map((a) => [a.socio_id, a]));
     const filas: FilaHoy[] = [];
@@ -62,6 +64,7 @@ export default async function ParaHacerHoy() {
     return (
       <>
         <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Cobrar, Avisar, Aprobar y Contestar, cada uno con su número. Primero lo que deja plata." />
+        {primerMes && <PrimerMes pasos={primerMes} puedeCobrar={ve("/panel/vender")} />}
         <ListaHoy filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} />
       </>
     );

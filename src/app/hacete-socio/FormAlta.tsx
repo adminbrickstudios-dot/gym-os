@@ -34,7 +34,10 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
   const [plan, setPlan] = useState(planes.some((p) => p.id === planInicial) ? planInicial : null);
   const [medio, setMedio] = useState<"transferencia" | "mostrador">(datos.transferencia ? "transferencia" : "mostrador");
   const [nac, setNac] = useState(r.datos?.fecha_nacimiento ?? "");
-  const menor = esMenorDe18(nac);
+  // Vuelta 3: el gimnasio elige qué pide; sin la llave, todo (como siempre). Sin fecha, "menor" se pregunta.
+  const campos = datos.campos ?? { dni: true, nacimiento: true, mail: true };
+  const [dijoMenor, setDijoMenor] = useState(r.datos?.es_menor ?? "");
+  const menor = campos.nacimiento ? esMenorDe18(nac) : dijoMenor === "si";
   const v = (c: string) => r.datos?.[c] ?? "";
   const conReglamento = !!datos.reglamento;
   // D83: crear la cuenta no pide plan. Si el gimnasio tiene las altas con plan prendidas, el plan es opcional ("Lo elijo en el gimnasio") y el medio de pago solo aparece si eligió uno.
@@ -62,7 +65,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
     return (
       <div className="tarjeta p-6 space-y-5" role="status" data-alta-lista={r.medio ?? "sin-plan"}>
         <BorradorAutomatico clave="alta-socio" borrar />
-        <p className="titulo text-3xl" data-alta-titulo><Icono nombre="ok" /> ¡Listo, {r.nombre}! Ya tenés tu cuenta en {datos.marca.nombre}.</p>
+        <p className="titulo text-3xl" data-alta-titulo><Icono nombre="ok" /> ¡Listo, {r.nombre}! {r.sinCuenta ? "Quedaste anotado en" : "Ya tenés tu cuenta en"} {datos.marca.nombre}.</p>
         <p className="text-lg">
           {r.plan ? <>Elegiste <strong>{r.plan}</strong>.</> : null}
           {r.precio != null && <> Son <strong>{formatearPesos(r.precio)}</strong>.</>}
@@ -87,9 +90,9 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
             </div>
           </div>
         )}
-        <a href={r.sesion ? "/app" : "/ingresar?modo=socio"} className="boton boton-principal text-lg w-full sm:w-auto" data-ir-a-mi-perfil>
+        {!r.sinCuenta && <a href={r.sesion ? "/app" : "/ingresar?modo=socio"} className="boton boton-principal text-lg w-full sm:w-auto" data-ir-a-mi-perfil>
           <Icono nombre="persona" /> {r.sesion ? "Ir a mi perfil" : "Entrar a mi perfil"}
-        </a>
+        </a>}
       </div>
     );
   }
@@ -130,20 +133,25 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
         <legend className="titulo text-2xl mb-3">{n("datos")}. Tus datos</legend>
         <label className="block space-y-1"><span className="etiqueta">Nombre</span><input name="nombre" required maxLength={80} autoComplete="given-name" className="campo" defaultValue={v("nombre")} /></label>
         <label className="block space-y-1"><span className="etiqueta">Apellido</span><input name="apellido" required maxLength={80} autoComplete="family-name" className="campo" defaultValue={v("apellido")} /></label>
-        <label className="block space-y-1 sm:col-span-2">
+        {campos.dni && <label className="block space-y-1 sm:col-span-2">
           <span className="etiqueta">DNI</span>
           <input name="dni" required inputMode="numeric" pattern="[0-9]{7,8}" minLength={7} maxLength={8} autoComplete="off" className="campo !text-2xl numero dni-ejemplo" placeholder="Ejemplo: 30123456" defaultValue={v("dni")} data-dni
             onInput={(e) => { e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "").slice(0, 8); }} {...invalido("dni")} />
           <span className="block text-lg font-semibold" data-aviso-dni>Anotalo bien: con este DNI vas a entrar al gimnasio todos los días.</span>
           <span className="block text-sm texto-tenue">Solo números, sin puntos.</span>
           <MensajeCampo c="dni" />
-        </label>
+        </label>}
         <label className="block space-y-1"><span className="etiqueta">Celular</span><input name="telefono" required type="tel" autoComplete="tel" placeholder="387 555 1234" className="campo" defaultValue={v("telefono")} /></label>
-        <label className="block space-y-1">
+        {campos.nacimiento ? <label className="block space-y-1">
           <span className="etiqueta">Fecha de nacimiento</span>
           <input name="fecha_nacimiento" type="date" required max={hoyLocal()} className="campo" value={nac} onChange={(e) => setNac(e.target.value)} {...invalido("fecha_nacimiento")} />
           <MensajeCampo c="fecha_nacimiento" />
-        </label>
+        </label> : <label className="block space-y-1">
+          <span className="etiqueta">¿Sos menor de 18?</span>
+          <select name="es_menor" required className="campo" value={dijoMenor} onChange={(e) => setDijoMenor(e.target.value)}>
+            <option value="" disabled>Elegí</option><option value="no">No</option><option value="si">Sí</option>
+          </select>
+        </label>}
         {menor && (
           <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2 tarjeta p-4" data-adulto-responsable>
             <p className="sm:col-span-2 font-semibold">Tenés menos de 18: anotá a un adulto responsable. Es quien entra a la app con su mail y su contraseña.</p>
@@ -151,7 +159,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
             <label className="block space-y-1"><span className="etiqueta">Celular del adulto responsable</span><input name="responsable_telefono" required type="tel" autoComplete="off" placeholder="387 555 1234" className="campo" defaultValue={v("responsable_telefono")} /></label>
           </div>
         )}
-        <label className="block space-y-1">
+        {campos.mail && <><label className="block space-y-1">
           <span className="etiqueta">{menor ? "Mail del adulto responsable" : "Mail"}</span>
           <input name="email" type="email" required autoComplete="email" className="campo" defaultValue={v("email")} {...invalido("email")} />
           <MensajeCampo c="email" />
@@ -161,7 +169,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
           <input name="contrasena" type="password" required minLength={8} autoComplete="new-password" className="campo" {...invalido("contrasena")} />
           <span className="block text-sm texto-tenue">8 letras o más. Con el mail y esta contraseña entrás a tu perfil.</span>
           <MensajeCampo c="contrasena" />
-        </label>
+        </label></>}
       </fieldset>
 
       {conReglamento && (

@@ -6,6 +6,7 @@ import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import { AutomaticasHoy, ChecklistHoy, ConfigurarAutomaticas, type Automatica, type ConfigAuto, type ItemChecklist, type PersonaConfig } from "./Hoy";
+import { PrimerMes, type PasoPrimerMes } from "./PrimerMes";
 import { FilaTarea, NuevaTarea, type Persona, type Tarea } from "./Tareas";
 import { Icono } from "@/components/ui/Icono";
 
@@ -25,13 +26,15 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
     const todas = gestion && sp.todas === "1";
     const socioId = /^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null;
     // E8: las lecturas en UN viaje a la base (lote_lecturas).
-    const [datos, ficha, auto, checklist, config] = await rpcLote(
+    const [datos, ficha, auto, checklist, config, primerMes] = await rpcLote(
       lectura<{ hoy: string; tareas: Tarea[]; equipo: Persona[] }>("tareas_panel", { p_gimnasio_id: panel.gimnasio.id, p_todas: todas }),
       socioId && rol !== "profe" ? lectura<{ socio: { nombre: string; apellido: string } } | null>("ficha_socio", { p_socio_id: socioId }) : fijo<{ socio: { nombre: string; apellido: string } } | null>(null),
       // El profe no ve la plata ni los socios de la recepción: su pantalla son solo las tareas que le dieron.
       rol !== "profe" ? lectura<Automatica[]>("para_hacer_hoy", { p_gimnasio_id: panel.gimnasio.id }) : fijo<Automatica[]>([]),
       rol !== "profe" ? lectura<{ items: ItemChecklist[] }>("checklist_hoy", { p_gimnasio_id: panel.gimnasio.id }) : fijo<{ items: ItemChecklist[] }>({ items: [] }),
       gestion ? lectura<{ automaticas: ConfigAuto[]; equipo: PersonaConfig[] } | null>("tareas_auto_config", { p_gimnasio_id: panel.gimnasio.id }) : fijo<{ automaticas: ConfigAuto[]; equipo: PersonaConfig[] } | null>(null),
+      // Vuelta 3: con la llave apagada la base lo niega y queda null (no se muestra nada).
+      rol !== "profe" ? lectura<PasoPrimerMes[] | null>("primer_mes_pendientes", { p_gimnasio_id: panel.gimnasio.id }, true) : fijo<PasoPrimerMes[] | null>(null),
     );
     const socio = ficha && socioId ? { id: socioId, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim() } : null;
     // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
@@ -50,6 +53,8 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
               : <AutomaticasHoy items={automaticas} />}
           </section>
         )}
+
+        {primerMes && <PrimerMes pasos={primerMes} puedeCobrar={rutaDisponible("/panel/vender", rol, panel.secciones_apagadas)} />}
 
         {rol !== "profe" && <div className="mb-10"><ChecklistHoy items={checklist.items} puedeEditar={gestion} /></div>}
 

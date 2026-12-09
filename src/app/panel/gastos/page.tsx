@@ -4,9 +4,10 @@ import { Encabezado } from "@/components/panel/Marco";
 import { formatearPesos } from "@/lib/formato";
 import { NOMBRE_CATEGORIA, nombreMes, type GananciaMes } from "@/lib/gastos";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, exigirSeccion, rpc } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLote } from "@/lib/panel/servidor";
 import { CargarGasto, Fijos, ListaGastos, PermisoEncargado, Presupuesto } from "./Formularios";
 import { Icono } from "@/components/ui/Icono";
+import { Notas } from "@/components/panel/Notas";
 
 export const metadata: Metadata = { title: "Gastos" };
 
@@ -21,7 +22,9 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<{
     exigirRol(panel, ["dueno", "encargado"]);
     const pedido = sp.mes && /^\d{4}-\d{2}$/.test(sp.mes) ? `${sp.mes}-01` : null;
     // Sin permiso (encargado al que el dueño no se lo dio) la base responde con error: se ve, nunca una lista vacía.
-    const g = await rpc<GananciaMes>("ganancia_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido });
+    // Un solo viaje (lote): la ganancia y la llave de las mejoras. Sin permiso la base responde con error y se ve.
+    const [g, activas] = await rpcLote(lectura<GananciaMes>("ganancia_mes", { p_gimnasio_id: panel.gimnasio.id, p_mes: pedido }), lectura<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }));
+    const mejoras = activas.includes("mejoras_listas");
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date());
     const anterior = moverMes(g.mes, -1);
     const siguiente = moverMes(g.mes, 1);
@@ -60,7 +63,7 @@ export default async function Gastos({ searchParams }: { searchParams: Promise<{
 
         <section aria-labelledby="del-mes">
           <h2 id="del-mes" className="titulo text-2xl mb-3">Gastos de {nombreMes(g.mes)}</h2>
-          <ListaGastos g={g} puedeVerFijos={g.es_dueno} />
+          <ListaGastos g={g} puedeVerFijos={g.es_dueno} notas={mejoras ? Object.fromEntries(g.gastos.map((x) => [x.gasto_id, <Notas key={x.gasto_id} sobre="gasto" id={x.gasto_id} />])) : undefined} />
           {g.por_categoria.some((c) => Number(c.gastado) > 0) && (
             <p className="texto-suave text-sm mt-3" data-por-categoria>
               {g.por_categoria.filter((c) => Number(c.gastado) > 0).map((c) => `${NOMBRE_CATEGORIA[c.categoria] ?? c.categoria} ${formatearPesos(c.gastado)}`).join(" · ")}

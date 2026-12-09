@@ -6,6 +6,7 @@ import { contextoPanel, exigirRol } from "@/lib/panel/servidor";
 import { cargarInteresados } from "./Interesados";
 import { Prospectos } from "./Prospectos";
 import { Embudo } from "./Embudo";
+import { Herramientas } from "./Herramientas";
 import { OrigenAltas } from "./OrigenAltas";
 import { cargarOrigenAltas } from "./origen-altas";
 
@@ -19,12 +20,13 @@ export default async function PaginaProspectos({ searchParams }: { searchParams:
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     const sociosPrendido = !panel.secciones_apagadas.includes("socios");
     if (sociosPrendido) redirect("/panel/socios?vista=interesados");
-    const { lista, pagina, activas, embudo } = await cargarInteresados(panel, await searchParams);
+    const { lista, pagina, activas, embudo, herramientas } = await cargarInteresados(panel, await searchParams);
     const origenAltas = await cargarOrigenAltas(panel, activas);
     return (
       <>
         <Encabezado icono="hoja" titulo="Interesados" bajada="Los que quieren probar: de la página, del mostrador o recomendados. Escribiles rápido; el que prueba en la semana se queda." />
         {embudo && <Embudo datos={embudo.datos} periodo={embudo.periodo} base="/panel/prospectos" />}
+        {herramientas && <Herramientas orden={herramientas.orden} />}
         <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas={false} embudo={!!embudo} />
         {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
       </>
