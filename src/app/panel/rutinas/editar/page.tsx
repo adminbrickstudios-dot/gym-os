@@ -17,10 +17,12 @@ export default async function EditarRutina({ searchParams }: { searchParams: Pro
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado", "profe"]);
     exigirSeccion(panel, "rutinas");
-    const [ejercicios, r, lista] = await Promise.all([
+    const [ejercicios, r, lista, activas] = await Promise.all([
       rpc<Ejercicio[]>("ejercicios_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       id ? rpc<{ nombre: string; descripcion: string | null; items: ItemRutina[] }>("rutina_detalle", { p_rutina_id: id }) : null,
       id ? rpc<{ id: string; plantilla: boolean; asignados: number }[]>("rutinas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }) : null,
+      // C2 (9/12): con la llave mejoras_listas, archivar pide confirmación.
+      rpc<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }),
     ]);
     const meta = lista?.find((x) => x.id === id);
     return (
@@ -30,7 +32,7 @@ export default async function EditarRutina({ searchParams }: { searchParams: Pro
         <div className="space-y-10">
           {id && r && <AccionesRutina rutinaId={id} nombre={r.nombre} plantilla={meta?.plantilla ?? false} asignados={meta?.asignados ?? 0} />}
           {id && r && <AsignarRutina rutinaId={id} />}
-          <Editor key={id ?? "nueva"} id={id ?? null} ejercicios={ejercicios} inicial={{ nombre: r?.nombre ?? "", descripcion: r?.descripcion ?? "", items: r?.items ?? [] }} />
+          <Editor key={id ?? "nueva"} id={id ?? null} confirmarArchivar={activas.includes("mejoras_listas")} ejercicios={ejercicios} inicial={{ nombre: r?.nombre ?? "", descripcion: r?.descripcion ?? "", items: r?.items ?? [] }} />
         </div>
       </>
     );

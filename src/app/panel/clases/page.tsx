@@ -34,10 +34,13 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
     const dia = dias.includes(sp.dia ?? "") || (semaforo && sp.dia === ayer) ? sp.dia! : dias[0];
     const esAyer = dia === ayer;
     // Las clases y el umbral de "Casi lleno" del gimnasio (configuración, 85 % por defecto) en UN viaje.
-    const [clases, cfg] = await rpcLote(
+    const [clases, cfg, activas] = await rpcLote(
       lectura<Clase[]>("clases_del_dia", { p_sede_id: sede.id, p_dia: dia }),
       semaforo ? lectura<{ casi_lleno_pct: number } | null>("config_clases_panel", { p_gimnasio_id: panel.gimnasio.id }, true) : fijo<{ casi_lleno_pct: number } | null>(null),
+      // C2 (9/12, llave mejoras_listas): "Tomar presente" recién desde la hora de la clase.
+      lectura<string[] | null>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
+    const mejoras = activas?.includes("mejoras_listas") ?? false;
     const umbral = cfg?.casi_lleno_pct ?? 85;
     const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
     const nombreDia = (d: string, i: number) => (i === 0 ? "Hoy" : i === 1 ? "Mañana" : new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)));
@@ -92,7 +95,9 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
                   {esAyer && !ajena && !c.cancelada && <Link href={`/panel/clases/${c.clase_id}?ver=anotados`} className="boton boton-suave" data-clase-ayer>Ver quiénes vinieron</Link>}
                   {!esAyer && !ajena && !c.cancelada && (
                     <div className="clases-semaforo-botones">
-                      <Link href={`/panel/clases/${c.clase_id}`} className={`boton ${enCurso ? "boton-principal" : ""}`}>Tomar presente</Link>
+                      {mejoras && !enCurso && !pasada
+                        ? <span className="boton opacity-60 cursor-not-allowed" role="button" aria-disabled="true" data-presente-todavia title={`Se habilita a las ${hora(c.inicio)}`}>Presente desde las {hora(c.inicio)}</span>
+                        : <Link href={`/panel/clases/${c.clase_id}`} className={`boton ${enCurso ? "boton-principal" : ""}`}>Tomar presente</Link>}
                       <Link href={`/panel/clases/${c.clase_id}?ver=anotados`} className="boton boton-suave">Anotados</Link>
                     </div>
                   )}

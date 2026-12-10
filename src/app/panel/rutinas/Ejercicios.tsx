@@ -3,11 +3,13 @@ import { useMemo, useState, useTransition } from "react";
 import { guardarEjercicio } from "./acciones";
 import { EQUIPOS, GRUPOS, nombreEquipo, nombreGrupo, type Ejercicio } from "./tipos";
 import { Icono } from "@/components/ui/Icono";
+import { useConfirmar } from "@/components/ui/useConfirmar";
 
 const sinTildes = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /** RUT-1 + VD-20: la biblioteca de ejercicios del gimnasio, con buscador y filtros por grupo muscular y equipo. */
-export function Ejercicios({ ejercicios }: { ejercicios: Ejercicio[] }) {
+export function Ejercicios({ ejercicios, confirmarSacar = false }: { ejercicios: Ejercicio[]; confirmarSacar?: boolean }) {
+  const [confirmar, dialogo] = useConfirmar();
   const [nombre, setNombre] = useState("");
   const [grupo, setGrupo] = useState("piernas");
   const [equipo, setEquipo] = useState("otro");
@@ -52,10 +54,14 @@ export function Ejercicios({ ejercicios }: { ejercicios: Ejercicio[] }) {
             <span className="flex-1 min-w-0"><span className="block font-semibold [overflow-wrap:anywhere]">{e.nombre}</span><span className="block text-sm texto-suave">{nombreGrupo(e.grupo)} · {nombreEquipo(e.equipo)}</span></span>
             {e.video_url && <a href={e.video_url} target="_blank" rel="noopener noreferrer" className="boton boton-chico"><Icono nombre="derecha" /> Video</a>}
             <button type="button" className="boton-texto texto-suave text-sm" disabled={ocupado} aria-label={`Sacar ${e.nombre}`}
-              onClick={() => empezar(async () => { const r = await guardarEjercicio(e.id, e.nombre, e.grupo, e.video_url ?? "", false, e.equipo ?? "otro"); setError(r.error ?? null); })}>Sacar</button>
+              onClick={async () => {
+                if (confirmarSacar && !(await confirmar(`Sacar “${e.nombre}” de la biblioteca: deja de aparecer para armar rutinas nuevas.`, { boton: "Sacar", peligro: true }))) return;
+                empezar(async () => { const r = await guardarEjercicio(e.id, e.nombre, e.grupo, e.video_url ?? "", false, e.equipo ?? "otro"); setError(r.error ?? null); });
+              }}>Sacar</button>
           </li>
         ))}</ul>
       )}
+      {dialogo}
     </section>
   );
 }

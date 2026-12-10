@@ -75,7 +75,9 @@ try {
   // ── Feriado: cancela las clases de ese día ──
   await p.goto(`${G}/panel/clases?dia=${FECHA}`);
   await p.locator("main").waitFor();
-  const deClase = (pag) => pag.locator('a[href^="/panel/clases/"]').evaluateAll((xs) => xs.filter((x) => /\/panel\/clases\/[0-9a-f-]{36}$/.test(x.getAttribute("href"))).length);
+  const deClase = (pag) => pag.locator('a[href^="/panel/clases/"]').evaluateAll((xs) => xs.filter((x) => /\/panel\/clases\/[0-9a-f-]{36}$/.test(x.getAttribute("href"))).length)
+    // C2 (llave mejoras_listas): en un día futuro "Tomar presente" es un botón apagado ("Presente desde las HH:MM"), una por clase, en vez del link.
+    .then(async (links) => links + await pag.locator("[data-presente-todavia]").count());
   const antes = await deClase(p);
   chequear(antes > 0, `el ${FECHA} tiene ${antes} clases`, `el ${FECHA} no tiene clases para probar`);
   await p.goto(`${G}/panel/configuracion?pestana=horarios`);

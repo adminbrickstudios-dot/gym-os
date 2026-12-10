@@ -19,10 +19,12 @@ export default async function Rutinas() {
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado", "profe"]);
     exigirSeccion(panel, "rutinas");
-    const [rutinas, ejercicios, progreso] = await Promise.all([
+    const [rutinas, ejercicios, progreso, activas] = await Promise.all([
       rpc<Rutina[]>("rutinas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       rpc<Ejercicio[]>("ejercicios_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       rpc<Progreso[]>("rutinas_progreso_equipo", { p_gimnasio_id: panel.gimnasio.id }),
+      // C2 (9/12): con la llave mejoras_listas, sacar un ejercicio pide confirmación.
+      rpc<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }),
     ]);
     const hayEjercicios = ejercicios.some((e) => e.activo);
     const plantillas = rutinas.filter((r) => r.plantilla);
@@ -69,7 +71,7 @@ export default async function Rutinas() {
                 ))}</ul>
               )}
           </section>
-          <Ejercicios ejercicios={ejercicios} />
+          <Ejercicios ejercicios={ejercicios} confirmarSacar={activas.includes("mejoras_listas")} />
         </div>
       </>
     );

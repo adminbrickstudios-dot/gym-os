@@ -42,11 +42,16 @@ try {
   await p.locator("[data-editor-rutina]").waitFor({ timeout: 60000 });
   chequear(await p.locator('[data-dia="1"]').getByLabel("Repeticiones").first().inputValue() === "8-10", "al volver a abrirla, están sus series y repeticiones", "no guardó las repeticiones");
   await p.getByRole("button", { name: /Archivar/ }).click();
+  // C2 (llave mejoras_listas, prendida en el demo): archivar pide confirmación.
+  await p.locator("[data-confirmar-ok]").waitFor({ timeout: 10000 });
+  await p.locator("[data-confirmar-ok]").click();
   await p.waitForURL(/\/panel\/rutinas$/, { timeout: 30000 });
   await p.locator("[data-rutinas] li", { hasText: R }).waitFor({ state: "detached", timeout: 30000 });
   ok("🗄️ Archivar la saca de la lista");
   for (const n of [A, B]) {
     await p.locator("[data-ejercicios] li", { hasText: n }).getByRole("button", { name: `Sacar ${n}` }).click();
+    await p.locator("[data-confirmar-ok]").waitFor({ timeout: 10000 });
+    await p.locator("[data-confirmar-ok]").click();
     await p.locator("[data-ejercicios] li", { hasText: n }).waitFor({ state: "detached", timeout: 30000 });
   }
   const c = await pagina(b, CELU);
