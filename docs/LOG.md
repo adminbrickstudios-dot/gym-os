@@ -1,3 +1,31 @@
+## 2026-12-10 · Cierre de la tanda del 9/12: vuelta 3 y velocidad aplicadas y mergeadas; falta publicar el PR #68
+
+**QUÉ HICE**
+- Vuelta 3 (PR #67): apliqué las 4 migraciones en producción desde Actions SIN copia (Mateo lo autorizó; no hay `COPIA_CLAVE`) y con `urgente=URGENTE` (era hora pico y Mateo lo autorizó por escrito). Run 48402291459: prevuelo, aplicar y chequeos en verde; tipos (run 48402563295) commiteó `0c2904cb`. Mergeado `b579a402`. /api/salud de los dos dominios dice `b579a40`.
+- Velocidad (PR #68, C1 + C2): traje main, corrí Pantallas con sesión real en CI (compu y celular, barrido, viajes). Fallaban rut-1 y cfg-4 por C2 (el diálogo de confirmación y "Tomar presente" apagado en días futuros): ajusté los dos recorridos (`64298a48`, `732d67b4`). Tanda final: runs 48555603873 y 48557172576 en verde. Prevuelo (48578607538) → aplicar sin copia y sin urgente, fuera de hora pico (48578954981) → chequeos → tipos sin diff. Mergeado `f6344a7d`.
+- C2: hechos 2 de 7 (confirmaciones de rutinas, "Tomar presente" por horario y "Anotados" en solo lectura).
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- El workflow Publicar figura en verde aunque diga "Sin hook": no publica nada. Yo lo conté como publicado al mergear el #67 sin leer el log; /api/salud mostró después que `b579a40` sí está en producción (lo publicó otro camino, no el hook), pero el #68 no estaba a los 2 minutos.
+- La primera tanda de Pantallas tuvo 5 recorridos con fallas (cfg-4, panel-entrada, caj-4, rut-1, plata-vuelta1). rut-1 y cfg-4 eran de C2. panel-entrada, caj-4 y plata-vuelta1 pasaron al repetir (ya estaban anotados como intermitentes por la corrida larga); plata-vuelta1 toca la recepción en Mensajes (permisos): lo dejo reportado, no lo toqué.
+- Los commits que hace el workflow de tipos no disparan los checks del PR.
+
+**QUÉ CORRÉS VOS**
+1. Publicar `f6344a7d` (Vercel → Deployments → el de main → Promote, o cargar `VERCEL_DEPLOY_HOOK`). Verificar /api/salud de pasegym.com y templegymsalta.com. Vuelta atrás: `b579a402`.
+2. La llave `mejoras_listas` sigue apagada en Temple Gym; prenderla después de probar en producción.
+
+**QUÉ CONFIGURÁS VOS**
+- Secretos `VERCEL_DEPLOY_HOOK` y `COPIA_CLAVE` en GitHub.
+
+**SIN ARREGLAR**
+- C1: solo `buscar_socios_profe`; el resto de las funciones de más de 150 ms de VELOCIDAD.md no se tocó.
+- C2: faltan 5 de 7 (nombres de retención y caja, botón verde flotante, kiosco a 390 px, ficha sin números repetidos, alta con todos los errores juntos). No los empecé: sin Postgres local no los puedo verificar con sesión real antes de CI y no los quise mandar a ciegas.
+
+**LO QUE NO PUDE VERIFICAR**
+- Que `f6344a7d` esté en producción: no se publicó.
+- Nada de la vuelta 3 ni de C2 se probó en producción real, solo en la base local de CI.
+- Aplicar sin copia: si algo hubiera salido mal no había copia para volver.
+
 ## 2026-12-09 · Noche del 8/12: Prospectos publicado, Vuelta 3 lista y frenada en la copia, Velocidad y 2.0 en rama
 
 **QUÉ HICE**
