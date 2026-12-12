@@ -1,0 +1,176 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Entrada nueva</title><style>
+@font-face{font-family:'BS';font-weight:800;src:url(../fuentes/node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(../fuentes/node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+
+.st{height:36px;padding:0 12px;border-radius:18px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;white-space:nowrap}
+.st em{font-style:normal;color:var(--ve)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;flex:1;min-height:0}
+.izq{display:flex;flex-direction:column;gap:10px;min-height:0}
+.inp2{display:flex;align-items:center;gap:10px;height:58px;padding:0 6px 0 18px;border-radius:29px;background:var(--card);border:2px solid var(--ac)}
+.inp2 .tx{flex:1;font-size:20px;font-weight:600}
+.inp2 .tx::after{content:'';display:inline-block;width:2px;height:22px;background:var(--tx);vertical-align:-4px;margin-left:2px}
+.qr{height:44px;padding:0 14px;border-radius:22px;background:#2A3845;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.go2{height:44px;padding:0 20px;border-radius:22px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.rapidos{display:flex;gap:8px;align-items:center}
+.rapidos small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.res{flex:1;min-height:0;border-radius:24px;background:#3A1416;border:2px solid #7F1D1D;padding:18px 22px;display:flex;flex-direction:column;gap:6px}
+.res .top{display:flex;align-items:center;gap:12px}
+.av{width:46px;height:46px;border-radius:23px;background:#5B2326;color:#FECACA;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:17px}
+.np{height:34px;padding:0 14px;border-radius:17px;background:#DC2626;color:#fff;font:900 22px/34px BS;letter-spacing:.5px}
+.res .cu2{margin-left:auto;color:#FCA5A5;font-size:13px;font-weight:600}
+.res .nom{font:900 64px/1 BS;text-transform:uppercase;margin-top:6px}
+.res .por{font-size:21px;font-weight:700}
+.res .por b{color:#FCA5A5}
+.res .dat{display:flex;gap:16px;color:#E7B4B4;font-size:13.5px;margin-top:2px}
+.acts{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.acts .b{height:46px;padding:0 18px;font-size:15.5px;border-color:#6B2A2E}
+.acts .b.p{border-color:var(--ac)}
+.otras{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;padding:12px 14px;border-radius:16px;background:#2C0F11}
+.ol{color:#E7B4B4;font-size:13.5px;font-weight:600;width:100%}
+.op{height:34px;padding:0 12px;border-radius:17px;background:#4A1A1D;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px}
+.ayu{color:#C99A9A;font-size:12.5px}
+.der2{background:var(--card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mini div{background:var(--bg);border-radius:14px;padding:8px 10px}
+.mini span{display:block;color:var(--mu);font-size:12px;font-weight:600}
+.mini b{font:800 26px/1.05 BS}
+.li{display:flex;align-items:center;gap:8px;height:33px;font-size:14px;border-bottom:1px solid var(--line)}
+.li .h{color:var(--mu);width:38px;font-size:13px}
+.li b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.nuevo{display:inline-flex;height:18px;padding:0 7px;border-radius:9px;background:#2E1F4D;color:#C4B5FD;font:800 10px/18px Barlow;letter-spacing:.5px;vertical-align:middle}
+</style></head><body>
+<div class="app"><nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it on"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div>
+<div class="gr">PLATA</div>
+<div class="it"><i>💵</i>Caja</div>
+<div class="it"><i>🛒</i>Vender</div>
+<div class="it"><i>📈</i>Resultado</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav>
+<main>
+<header>
+<div><p class="fe">Jueves 10/12 · turno tarde de Luján · 19:44</p><h1>Entrada 🚪</h1></div>
+<div class="der"><span class="st">🔊 Sonido <em>sí</em></span><span class="st">📶 Sin internet: <em>lista guardada 19:40</em></span><span class="st">🚨 Emergencia</span><span class="red o">?</span></div>
+</header>
+<div class="grid">
+<div class="izq">
+<div class="inp2"><span>🔍</span><span class="tx">Juan Pérez</span><span class="qr">📷 Leer QR</span><span class="go2">Ver si pasa</span></div>
+<div class="rapidos"><span class="b">🎟️ Pase diario</span><span class="b">👋 Invitado</span><span class="b">➕ Alta de socio</span><small>Enter busca · Esc limpia · F2 desde cualquier pantalla</small></div>
+<section class="res">
+<div class="top"><span class="av">JP</span><span class="np">NO PASA</span><span style="color:#FCA5A5;font-weight:700;font-size:14px">por DNI · hace 2 s</span><span class="cu2">Se limpia sola en 10 s</span></div>
+<div class="nom">Juan Pérez</div>
+<div class="por">Venció el 13/11 · <b>debe $25.000</b></div>
+<div class="dat"><span>Plan Full libre</span><span>Último ingreso: hace 23 días</span><span>📲 Le avisaste el 14/11</span></div>
+<div class="otras"><span class="ol">Si hoy no puede pagar todo:</span><span class="op">🎟️ Pase diario hoy <b>$11.000</b></span><span class="op">🏦 Que mande la transferencia <b>y pasa</b></span><span class="op">📲 Mandarle el link para pagar</span></div>
+<div class="acts"><span class="b p">💸 Cobrar $25.000 y que pase</span><span class="b">🚪 Dejar pasar igual</span><span class="b">👤 Ficha</span><span class="b">✕ Otro</span></div>
+<div class="ayu">Cobrás y queda anotada la entrada en el mismo toque. "Dejar pasar igual" te pide el motivo y queda registrado.</div>
+</section>
+</div>
+<aside class="der2">
+<div class="tt"><h2>Hoy en la puerta <span class="nuevo">NUEVO</span></h2><span style="color:var(--ve);font-weight:700">● en vivo</span></div>
+<div class="mini"><div><span>Entraron</span><b>86</b></div><div><span>Adentro</span><b>23</b></div><div><span>No pasaron</span><b style="color:var(--ro)">4</b></div></div>
+<div class="ch"><span class="on">Todos</span><span>No pasaron <em>4</em></span><span>Pase diario <em>3</em></span></div>
+<div><div class="li"><span class="h">19:44</span><b>Juan Pérez</b><span class="tag" style="background:#3F1515;color:var(--ro)">NO PASÓ</span></div><div class="li"><span class="h">19:42</span><b>Lucía Fernández</b><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></div><div class="li"><span class="h">19:40</span><b>Martín Ríos</b><span class="tag" style="background:#3D2E0A;color:var(--am)">VENCE MAÑANA</span></div><div class="li"><span class="h">19:38</span><b>Ana Díaz</b><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></div><div class="li"><span class="h">19:31</span><b>Visitante · Tomás</b><span class="tag" style="background:#13294B;color:#93C5FD">PASE DIARIO</span></div><div class="li"><span class="h">19:25</span><b>Paula Díaz</b><span class="tag" style="background:#3D2E0A;color:var(--am)">DEJÓ PASAR</span></div><div class="li"><span class="h">19:20</span><b>Camila Soto</b><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></div></div>
+<a style="color:var(--ve);font-weight:700;font-size:13.5px;margin-top:auto">Ver toda la puerta de hoy</a>
+</aside>
+</div>
+</main></div></body></html>
