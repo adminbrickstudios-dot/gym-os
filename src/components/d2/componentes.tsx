@@ -41,9 +41,9 @@ export function BotonPildora({ children, variante = "borde", onClick, href, disa
 }
 
 /** Una fila de "Para hacer hoy": tilde, ícono, quién y por qué, monto y el botón directo. */
-export function FilaTarea({ icono, nombre, motivo, monto, accion, hecha = false }: { icono: ReactNode; nombre: ReactNode; motivo?: ReactNode; monto?: ReactNode; accion?: ReactNode; hecha?: boolean }) {
+export function FilaTarea({ icono, nombre, motivo, monto, accion, hecha = false, dato }: { dato?: string; icono: ReactNode; nombre: ReactNode; motivo?: ReactNode; monto?: ReactNode; accion?: ReactNode; hecha?: boolean }) {
   return (
-    <div className="d2-fila" data-fila-tarea data-hecha={hecha ? "si" : "no"}>
+    <div className="d2-fila" data-fila-tarea data-hacer={dato} data-hecha={hecha ? "si" : "no"}>
       <span className="d2-cb" aria-hidden />
       <span aria-hidden>{icono}</span>
       <span className="d2-tx"><b>{nombre}</b> {motivo != null && <span>{motivo}</span>}</span>

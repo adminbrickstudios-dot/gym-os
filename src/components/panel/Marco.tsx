@@ -85,7 +85,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
       <div className={d2 ? "lg:pl-[220px]" : "lg:pl-72"}>
         <main className="relative mx-auto max-w-5xl px-4 sm:px-8 pt-6 sm:pt-10 pb-44 lg:pb-16">
           {/* AVI-5: la campana, arriba a la derecha en todas las pantallas. */}
-          <div className="absolute right-4 sm:right-8 top-4 sm:top-8 z-10 flex items-center gap-2">
+          <div data-campana-flotante className="absolute right-4 sm:right-8 top-4 sm:top-8 z-10 flex items-center gap-2">
             {fichar && <Link href="/panel/fichar" className="boton boton-chico" data-boton-fichar-arriba><Icono nombre="reloj" /> Fichar</Link>}
             <Campana rol={panel.yo.rol} apagadas={panel.secciones_apagadas} />
           </div>
