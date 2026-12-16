@@ -18,6 +18,16 @@ import { Mensaje } from "@/components/ui/Mensaje";
 import { Tilde } from "@/components/ui/Tilde";
 import { Icono } from "@/components/ui/Icono";
 import { InterruptorSonido } from "@/components/panel/InterruptorSonido";
+import { Hace } from "@/components/ui/Hace";
+import Link from "next/link";
+import type { ReactNode } from "react";
+import "@/components/d2/d2.css";
+
+/** Diseño 2 (entrada-nueva.png): lo que la página le pasa a la Puerta para dibujar la pantalla del molde (cabecera, atajos y la columna de la derecha). */
+export type PuertaD2 = { fecha: string; pildoras: ReactNode; derecha: ReactNode; puedeAlta: boolean; puedePase: boolean; hayInvitados: boolean };
+const INICIALES = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((x) => x[0]?.toUpperCase() ?? "").join("");
+const VIA_D2: Record<string, string> = { recepcion: "DNI", qr_socio: "QR", nfc: "llavero" };
+const LIMPIA_EN = 10;   // segundos: el "no pasa" se limpia solo
 
 const EMOJI: Record<string, string> = { verde: "ok", amarillo: "alerta", naranja: "alerta", rojo: "prohibido", gris: "ayuda" };
 
@@ -48,7 +58,8 @@ function exactoPrimero<T extends { nombre: string }>(socios: T[], q: string): T[
   return [...socios].sort((x, y) => peso(y) - peso(x));
 }
 
-export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion = false, socioInicial = null, emergenciaInicial = null, emergenciaLeida = false, pruebaInicial = null, salidaInicial = null, textoInicial = "" }: {
+export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion = false, socioInicial = null, emergenciaInicial = null, emergenciaLeida = false, pruebaInicial = null, salidaInicial = null, textoInicial = "", d2 = null }: {
+  /** Diseño 2: con esto la Puerta dibuja la pantalla del molde; sin esto (la llave apagada) es la de siempre. */ d2?: PuertaD2 | null;
   sedeId: string; conQr?: boolean; conLlavero?: boolean; esRecepcion?: boolean; socioInicial?: ResultadoSocio | null; emergenciaInicial?: EmergenciaActiva | null;
   /** Cacería (18/11): lo que la página ya leyó en su lote (la emergencia, el modo de prueba gratis y si se registra la salida): la pantalla no lo vuelve a pedir al abrir. */
   emergenciaLeida?: boolean; pruebaInicial?: "no" | "dia" | "clase" | null; salidaInicial?: RegistrarSalida | null;
@@ -80,6 +91,9 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
   const [forzando, setForzando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [ocupado, empezar] = useTransition();
+  // Diseño 2: el "no pasa" se limpia solo a los 10 s sin tocar nada (cada toque o tecla reinicia la cuenta).
+  const [limpia, setLimpia] = useState(LIMPIA_EN);
+  const [momentoVeredicto, setMomentoVeredicto] = useState(() => new Date().toISOString());
   const campo = useRef<HTMLInputElement>(null);
   // El sonido se prende o apaga por compu (es del mostrador, no del gimnasio).
   const [sonido, setSonido] = useState(true);
@@ -112,10 +126,14 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
   }, [texto]);
 
   const reiniciar = () => { setTexto(""); setSocios([]); setElegido(null); setV(null); setGuia(null); setApto(null); setFirmar(null); setForzando(false); setMotivo(""); setTimeout(() => campo.current?.focus(), 0); };
-  const elegir = (s: ResultadoSocio) => empezar(async () => {
+  const elegir = (s: ResultadoSocio, yPasa = false) => empezar(async () => {
     setElegido(s); setHecho(null); setError(null); setForzando(false); setVia("recepcion");
     const r = await veredicto(s.socio_id, sedeId);
-    if (r.error) setError(r.error); else { setV(r.v!); setGuia(r.guia ?? null); setApto(r.apto ?? null); setFirmar(r.firmar ?? null); if (sonido) sonar(r.v!.color); }
+    if (r.error) { setError(r.error); return; }
+    setV(r.v!); setGuia(r.guia ?? null); setApto(r.apto ?? null); setFirmar(r.firmar ?? null);
+    // Diseño 2 · "Cobrar y que pase": cobrado, si la base ahora dice que puede, la entrada se anota en el mismo toque (la base decide; el cobro ya está hecho).
+    if (yPasa && r.v!.puede) { navigator.vibrate?.(15); void confirmarEntrada(s, { elegido: s, v: r.v!, guia: r.guia ?? null, apto: r.apto ?? null, firmar: r.firmar ?? null, texto, socios }, false); return; }
+    if (sonido) sonar(r.v!.color);
   });
   // QR (cámara o lector USB): si puede entrar, se anota solo; si no, queda el veredicto con el porqué.
   // QR (cámara o lector) o llavero: si puede entrar, se anota solo; si no, queda el veredicto con el porqué.
@@ -247,7 +265,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
     const hecho = (e: Event) => {
       const c = (e as CustomEvent<CobroHecho>).detail;
       if (c.origen !== "entrada" || !elegidoRef.current || elegidoRef.current.socio_id !== c.socioId) return;
-      elegir(elegidoRef.current);
+      elegir(elegidoRef.current, !!d2);
     };
     window.addEventListener(EVENTO_COBRO_HECHO, hecho);
     return () => window.removeEventListener(EVENTO_COBRO_HECHO, hecho);
@@ -271,32 +289,38 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
     return () => window.removeEventListener("keydown", tecla);
   });
 
-  return (
-    <div className="space-y-5">
-      <CartelEmergencia e={emergencia} />
-      <input
-        ref={campo} value={texto} onChange={(e) => { setTexto(e.target.value); setElegido(null); setV(null); setHecho(null); setSalio(null); setPrueba(null); }}
-        onKeyDown={(e) => {
-          detector.current.tecla(e.key, e.timeStamp);
-          if (e.key === "Enter" && detector.current.enter(e.timeStamp)) { e.preventDefault(); porLectura(e.currentTarget.value); return; }
-          // VD-48: DNI + S marca la salida (solo si el gimnasio la registra).
-          if (e.key.toLowerCase() === "s" && salidaModo !== "no" && !e.ctrlKey && !e.metaKey && !e.altKey && /^\d{6,9}$/.test(texto.replace(/\./g, "").trim())) {
-            e.preventDefault(); if (!ocupado) salirConDni(texto.replace(/\./g, "").trim()); return;
-          }
-          if (e.key === "Enter" && ES_QR.test(texto.trim())) { e.preventDefault(); porQr(texto); return; }   // lector USB
-          if (e.key === "Enter" && !elegido && conLlavero && /^[A-Za-z0-9-]{4,30}$/.test(texto.trim())) {
-            e.preventDefault(); const primero = socios[0]; porLlavero(texto, () => { if (primero) elegir(primero); }); return;
-          }
-          if (e.key === "Enter" && socios[0] && !elegido) elegir(socios[0]);
-          if (e.key === "Escape") reiniciar();
-        }}
-        placeholder="Nombre, DNI o número de socio" className="campo !min-h-16 !text-xl" aria-label="Buscar socio" autoComplete="off"
-      />
-      <div className="flex flex-wrap items-center justify-end gap-3 -mt-3">
-        {conQr && <button type="button" onClick={() => setCamara(true)} className="boton mr-auto"><Icono nombre="camara" /> Leer QR</button>}
-        <InterruptorSonido sonido={sonido} onClick={cambiarSonido} datos={{ "data-sonido": sonido ? "si" : "no" }} />
-      </div>
+  useEffect(() => { if (v) setMomentoVeredicto(new Date().toISOString()); setLimpia(LIMPIA_EN); }, [v, elegido]);
+  useEffect(() => {
+    if (!d2 || !elegido || !v || v.puede || forzando || ocupado) return;
+    const reinicia = () => setLimpia(LIMPIA_EN);
+    window.addEventListener("keydown", reinicia); window.addEventListener("pointerdown", reinicia);
+    const id = setInterval(() => setLimpia((n) => n - 1), 1000);
+    return () => { clearInterval(id); window.removeEventListener("keydown", reinicia); window.removeEventListener("pointerdown", reinicia); };
+  }, [d2, elegido, v, forzando, ocupado]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (d2 && limpia <= 0 && elegido && v && !v.puede && !forzando) reiniciar(); }, [limpia]);
 
+  const campoJsx = (
+    <input
+      ref={campo} value={texto} onChange={(e) => { setTexto(e.target.value); setElegido(null); setV(null); setHecho(null); setSalio(null); setPrueba(null); }}
+      onKeyDown={(e) => {
+        detector.current.tecla(e.key, e.timeStamp);
+        if (e.key === "Enter" && detector.current.enter(e.timeStamp)) { e.preventDefault(); porLectura(e.currentTarget.value); return; }
+        // VD-48: DNI + S marca la salida (solo si el gimnasio la registra).
+        if (e.key.toLowerCase() === "s" && salidaModo !== "no" && !e.ctrlKey && !e.metaKey && !e.altKey && /^\d{6,9}$/.test(texto.replace(/\./g, "").trim())) {
+          e.preventDefault(); if (!ocupado) salirConDni(texto.replace(/\./g, "").trim()); return;
+        }
+        if (e.key === "Enter" && ES_QR.test(texto.trim())) { e.preventDefault(); porQr(texto); return; }   // lector USB
+        if (e.key === "Enter" && !elegido && conLlavero && /^[A-Za-z0-9-]{4,30}$/.test(texto.trim())) {
+          e.preventDefault(); const primero = socios[0]; porLlavero(texto, () => { if (primero) elegir(primero); }); return;
+        }
+        if (e.key === "Enter" && socios[0] && !elegido) elegir(socios[0]);
+        if (e.key === "Escape") reiniciar();
+      }}
+      placeholder={d2 ? "Juan Pérez, DNI o escaneá el QR" : "Nombre, DNI o número de socio"} className={d2 ? "d2-campo" : "campo !min-h-16 !text-xl"} aria-label="Buscar socio" autoComplete="off"
+    />  );
+  const medio = (
+    <>
       {hecho && (
         <div role="status" className="tarjeta p-5 flex flex-wrap items-center gap-4" data-hecho={hecho.resultado} style={{ borderColor: colorVar(hecho.resultado === "rechazado" ? "rojo" : hecho.alerta_prestamo ? "amarillo" : "verde") }}>
           <span className="text-3xl" aria-hidden>{hecho.resultado === "rechazado" ? <Icono nombre="prohibido" /> : hecho.alerta_prestamo ? <Icono nombre="alerta" /> : <Tilde tamano={32} />}</span>
@@ -366,22 +390,34 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
         </form>
       )}
 
-      {elegido && v && (
+    </>
+  );
+  const veredictoJsx = elegido && v ? (
         // El color ocupa la pantalla: se ve desde lejos. Enter confirma (si puede entrar), Esc vuelve a buscar.
         <section aria-live="polite" role="dialog" aria-label={`Veredicto: ${elegido.nombre}`} data-veredicto={v.color}
-          className="fixed inset-0 z-50 overflow-y-auto p-6 sm:p-12 flex"
-          style={{ background: `color-mix(in oklab, ${colorVar(v.color)}, var(--fondo) 62%)` }}>
-          <div className="pulso m-auto w-full max-w-3xl">
+          className={d2 ? "d2-res d2-resultado" : "fixed inset-0 z-50 overflow-y-auto p-6 sm:p-12 flex"} data-puede={v.puede ? "si" : "no"}
+          style={d2 ? undefined : { background: `color-mix(in oklab, ${colorVar(v.color)}, var(--fondo) 62%)` }}>
+          <div className={d2 ? "d2-res-int" : "pulso m-auto w-full max-w-3xl"}>
           {error && <div className="mb-4" data-veredicto-error><Mensaje tipo="error">{error}</Mensaje></div>}
-          <div className="flex items-center gap-4">
+          {d2 && (
+            <div className="d2-res-top">
+              <span className="d2-av" aria-hidden>{INICIALES(elegido.nombre)}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img key={elegido.socio_id} src={`/panel/socios/${elegido.socio_id}/foto`} alt="" className="d2-av-foto" onError={(e) => { e.currentTarget.style.display = "none"; }} /></span>
+              <span className="d2-np" data-veredicto-palabra>{v.puede ? "PASA" : "NO PASA"}</span>
+              <span className="d2-via">por {VIA_D2[via] ?? via} · <Hace desde={momentoVeredicto} /></span>
+              {!v.puede && !forzando && !ocupado && <span className="d2-limpia" data-limpia-sola>Se limpia sola en {limpia} s</span>}
+            </div>
+          )}
+          <div className={d2 ? "hidden" : "flex items-center gap-4"}>
             <p className="text-7xl" aria-hidden><Icono nombre={EMOJI[v.color] ?? "ayuda"} /></p>
             {/* La foto, si tiene (sin foto la dirección responde vacía y no se muestra nada). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img key={elegido.socio_id} src={`/panel/socios/${elegido.socio_id}/foto`} alt={`Foto de ${elegido.nombre}`} data-foto-entrada
               className="size-28 sm:size-36 rounded-[var(--radio)] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
           </div>
-          <p className="titular text-6xl sm:text-8xl mt-4 break-words">{elegido.nombre}</p>
-          <p className="text-3xl sm:text-4xl mt-4 font-semibold">{v.texto}</p>
+          <p className={d2 ? "d2-nom" : "titular text-6xl sm:text-8xl mt-4 break-words"}>{elegido.nombre}</p>
+          <p className={d2 ? "d2-por" : "text-3xl sm:text-4xl mt-4 font-semibold"}>{v.texto}{d2 && v.para_regularizar ? <> · <b>debe {formatearPesos(v.para_regularizar)}</b></> : null}</p>
           {guia?.falta && <p className="mt-2 text-2xl font-semibold" data-falta>{guia.falta}</p>}
           {guia?.decile && <p className="mt-2 text-2xl" data-decile><Icono nombre="mensaje" /> {guia.decile}</p>}
           {guia?.chips.length ? <ul className="mt-3 flex flex-wrap gap-2" data-chips>{guia.chips.map((c) => <li key={c.clave} data-chip={c.clave} className="pildora whitespace-normal"><span aria-hidden><Icono nombre={c.emoji} sistema /></span> {c.href ? <LinkPanel href={c.href.startsWith("/panel") ? c.href : `/panel${c.href}`} siNoEsta="texto" className="underline">{c.texto}</LinkPanel> : c.texto}</li>)}</ul> : null}
@@ -390,7 +426,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
           {firmar && <p className="mt-3 pildora pildora-amarillo whitespace-normal" data-aviso-firmar>{firmar}</p>}
           {v.para_regularizar ? <p className="mt-2 texto-suave">Para ponerse al día: <strong className="text-[var(--texto)]">{formatearPesos(v.para_regularizar)}</strong></p> : null}
 
-          <div className="flex flex-wrap gap-2 mt-7">
+          <div className={d2 ? "d2-acts" : "flex flex-wrap gap-2 mt-7"}>
             {v.puede ? (
               // P3: quien pasa en tolerancia (o vence hoy, o debe a cuenta) tiene Cobrar acá mismo; cuál va primero lo dice la guía. Enter sigue anotando.
               <>
@@ -405,7 +441,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
                 {/* En pausa no se cobra: si volvió antes, se termina la pausa y entra. */}
                 {v.motivo === "congelada"
                   ? <button type="button" disabled={ocupado} onClick={volvioAntes} className="boton boton-principal text-lg px-8"><Icono nombre="pesa" /> Volvió antes: terminar la pausa</button>
-                  : <BotonCobrar socioId={elegido.socio_id} origen="entrada" cuota={!!v.para_regularizar} className="boton boton-principal text-lg px-8"><Icono nombre="plata" /> Cobrar</BotonCobrar>}
+                  : <BotonCobrar socioId={elegido.socio_id} origen="entrada" cuota={!!v.para_regularizar} className="boton boton-principal text-lg px-8"><Icono nombre="plata" /> {d2 ? <>Cobrar{v.para_regularizar ? ` ${formatearPesos(v.para_regularizar)}` : ""} y que pase</> : "Cobrar"}</BotonCobrar>}
                 {/* D1: a un suspendido o dado de baja lo deja pasar el dueño o el encargado (la base lo frena igual). */}
                 {!forzando && (esRecepcion && (v.motivo === "suspendido" || v.motivo === "se_fue")
                   ? <p className="basis-full texto-suave"><Icono nombre="candado" /> A este socio lo deja pasar el dueño o el encargado.</p>
@@ -420,10 +456,60 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
           {forzando && (
             <FormDejarPasar motivo={motivo} setMotivo={setMotivo} cupo={cupo} ocupado={ocupado} porPlata={!!v.para_regularizar} alConfirmar={(p) => anotar(motivo, p)} />
           )}
-          <p className="mt-6 text-sm texto-suave">{v.puede ? "Enter anota la entrada · " : ""}Esc vuelve a buscar · escribí para buscar a otro</p>
+          <p className={d2 ? "d2-ayu" : "mt-6 text-sm texto-suave"}>{d2 ? "Cobrás y queda anotada la entrada en el mismo toque. \"Dejar pasar igual\" te pide el motivo y queda registrado." : <>{v.puede ? "Enter anota la entrada · " : ""}Esc vuelve a buscar · escribí para buscar a otro</>}</p>
           </div>
         </section>
-      )}
+  ) : null;
+
+  if (d2) return (
+    <div className="d2-ent-pantalla" data-d2-pagina data-entrada-d2>
+      <CartelEmergencia e={emergencia} />
+      <header className="d2-cab">
+        <div className="min-w-0"><p className="d2-fecha first-letter:uppercase">{d2.fecha}</p><h1 className="d2-titulo">Entrada <Icono nombre="puerta" /></h1></div>
+        <div className="d2-der">
+          <button type="button" role="switch" aria-checked={sonido} onClick={cambiarSonido} data-sonido={sonido ? "si" : "no"} className="d2-st d2-toque"><Icono nombre="campana" linea /> Sonido <em>{sonido ? "sí" : "no"}</em></button>
+          {d2.pildoras}
+          <span className="d2-hueco-campana" aria-hidden />
+          <Link href="/panel/ayuda" className="d2-red d2-o d2-toque" aria-label="Ayuda">?</Link>
+        </div>
+      </header>
+      <div className="d2-grid">
+        <div className="d2-izq">
+          <div className="d2-inp2">
+            <span aria-hidden><Icono nombre="buscar" linea /></span>
+            {campoJsx}
+            {conQr && <button type="button" onClick={() => setCamara(true)} className="d2-qr d2-toque" data-leer-qr><Icono nombre="camara" linea /> Leer QR</button>}
+            <button type="button" className="d2-go2 d2-toque" data-boton-ver-si-pasa onClick={() => { const t = texto.trim(); if (!t) { campo.current?.focus(); return; } if (ES_QR.test(t)) porQr(texto); else if (socios[0] && !elegido) elegir(socios[0]); else porLectura(t); }}>Ver si pasa</button>
+          </div>
+          <div className="d2-rapidos" data-rapidos-d2>
+            {d2.puedePase && <Link href="/panel/vender" className="d2-pildora d2-toque" data-accion-rapida="pase"><Icono nombre="ticket" linea /> Pase diario</Link>}
+            {d2.hayInvitados && <button type="button" className="d2-pildora d2-toque" data-accion-rapida="invitado" onClick={() => document.querySelector<HTMLButtonElement>("[data-mas-entrada]")?.click()}><Icono nombre="usuarios" linea /> Invitado</button>}
+            {d2.puedeAlta && <Link href="/panel/socios/nuevo" className="d2-pildora d2-toque" data-accion-rapida="alta"><Icono nombre="mas" linea /> Alta de socio</Link>}
+            <small>Enter busca · Esc limpia · F2 desde cualquier pantalla</small>
+          </div>
+          {medio}
+          {veredictoJsx}
+          {camara && <Camara alLeer={porQr} alCerrar={() => { setCamara(false); campo.current?.focus(); }} />}
+          {elegido && !v && ocupado && <div className="d2-res d2-esqueleto" />}
+        </div>
+        <aside className="d2-der2" data-puerta-hoy-d2>{d2.derecha}</aside>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <CartelEmergencia e={emergencia} />
+      {campoJsx}
+
+      <div className="flex flex-wrap items-center justify-end gap-3 -mt-3">
+        {conQr && <button type="button" onClick={() => setCamara(true)} className="boton mr-auto"><Icono nombre="camara" /> Leer QR</button>}
+        <InterruptorSonido sonido={sonido} onClick={cambiarSonido} datos={{ "data-sonido": sonido ? "si" : "no" }} />
+      </div>
+
+      {medio}
+
+      {veredictoJsx}
       {camara && <Camara alLeer={porQr} alCerrar={() => { setCamara(false); campo.current?.focus(); }} />}
       {elegido && !v && ocupado && <div className="h-48 rounded-[var(--radio-grande)] bg-[var(--tarjeta)] animate-pulse" />}
     </div>
