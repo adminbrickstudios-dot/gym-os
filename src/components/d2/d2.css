@@ -207,7 +207,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2 .d2-nav a.d2-it, .d2 .d2-nav a.d2-it[aria-current="page"] { min-height: 0; height: 36px; border-radius: 18px; font-size: 15px; gap: 10px; }
 .d2 .d2-nav a.d2-it { font-weight: 600; }
 .d2 .d2-nav a.d2-it[aria-current="page"] { font-weight: 700; }
-html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, html .d2 .d2-g, html .d2 .d2-np, html .d2 .d2-nom, html .d2 .d2-v { text-transform: uppercase; }
+html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, html .d2 .d2-g, html .d2 .d2-np, html .d2 .d2-nom, html .d2 .d2-v { text-transform: uppercase !important; }
 
 @media (max-width: 1023px) {
   .d2-cab { flex-wrap: wrap; align-items: flex-start; padding-right: 56px; }
@@ -223,3 +223,10 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 }
 
 .d2-tope, .d2-abajo, .d2-col, .d2-caja, .d2-der2 { overflow: hidden; }
+
+/* Compu de poco alto (1366×657): todo entra sin bajar. "Últimas entradas" se esconde (la última ya está arriba, en su tarjeta) y los espacios se achican. */
+@media (min-width: 1024px) and (max-height: 700px) {
+  .d2-inicio, .d2-tope, .d2-col, .d2-nums, .d2-abajo { gap: 10px; }
+  .d2-fila { height: 36px; }
+  .d2-caja:has(> [data-ultimas-entradas]) { display: none; }
+}
