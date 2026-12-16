@@ -12,7 +12,7 @@
 - [x] PARTE 2 · Inicio — **16/12**: entra sin scroll en 1366×657 y 1920×1080 (e2e diseno2-inicio). "Últimas entradas" se esconde en poco alto; lo demás de la pantalla de siempre vive en la hoja "Avisos y más"
 - [x] PARTE 3 · Entrada — **16/12**: campo 58, columna 320, nombre 64, Cobrar y que pase, no-pasa que se limpia solo (e2e diseno2-entrada)
 - [x] PARTE 4 · Modo emergencia — **16/12**: píldora que abre el modo de siempre (dueño/encargado), carrera de dos activaciones (encontró un error real: migración 20261216100000), permisos en negativo en supabase/pruebas/diseno2-carreras.test.mjs
-- [ ] PARTE 5 · Que quede IGUAL a la imagen (control obligatorio)
+- [x] PARTE 5 · Que quede IGUAL a la imagen (control obligatorio) — **16/12**: lista y diferencias en DISENO.md ("Parte 5"); capturas hecho-* en docs/base/diseno
 - [ ] PARTE 6 · Pruebas y cierre
 
 PRIMERO: copiá este prompt textual en docs/base/PROGRESO.md (sección "Diseño 2 · Inicio + Entrada · 16/12"), con una casilla por parte. Marcala al terminar cada una. Si se corta la terminal, se retoma desde la primera casilla sin marcar.
