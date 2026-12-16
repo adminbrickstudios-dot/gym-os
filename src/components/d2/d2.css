@@ -230,3 +230,6 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
   .d2-fila { height: 36px; }
   .d2-caja:has(> [data-ultimas-entradas]) { display: none; }
 }
+
+/* "Ayuda de BRIK" va debajo del contenido y suma ~125 px de scroll: en las pantallas del molde se llega por el "?" de la cabecera. */
+@media (min-width: 1024px) { .d2 main:has([data-d2-pagina]) [data-ayuda-brik] { display: none; } }
