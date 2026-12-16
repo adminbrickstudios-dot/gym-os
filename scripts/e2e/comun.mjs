@@ -297,3 +297,14 @@ export async function enElMenu(p, ruta) {
   const hrefs = await p.locator("[data-pestanas-bloque] a[href]").evaluateAll((xs) => xs.map((x) => x.href));
   return hrefs.some((h) => new URL(direccionDeSiempre(h)).pathname === ruta);
 }
+
+/** Diseño 2 (16/12): con la llave diseno_2 prendida la pantalla es la del molde y los recorridos de la pantalla de siempre no aplican (los cubren los diseno2-*).
+ *  Estos recorridos se corren con la llave apagada (DISENO2_DEMO=no) para fijar lo de hoy. Si está prendida, deja el aviso y termina bien. */
+export async function saltarSiDiseno2(b, nota) {
+  const p = await pagina(b, COMPU);
+  await entrar(p, "duena@ejemplo.invalid");
+  await p.goto(`${GIMNASIO()}/panel`, { waitUntil: "load", timeout: 90000 });
+  const prendida = (await p.locator("[data-diseno-2=si]").count()) > 0;
+  await p.context().close();
+  if (prendida) { ok(nota); await b.close(); resultado(); process.exit(process.exitCode ?? 0); }
+}

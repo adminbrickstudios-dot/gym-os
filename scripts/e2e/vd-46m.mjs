@@ -23,12 +23,15 @@ async function abrir(p) {
   await p.locator("button.fila", { hasText: NOMBRE }).first().click();
   await p.locator("[data-veredicto]").waitFor({ timeout: 30000 });
 }
+// Diseño 2: el modo emergencia vive en una hoja que abre la píldora Emergencia de la cabecera.
+const abrirHoja = async (p) => { const b = p.locator("[data-emergencia-d2]"); if (await b.count()) await b.click(); };
 const panelDe = (p) => p.locator("[data-panel-emergencia]");
 
 try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/entrada`);
+  await abrirHoja(d);
   await panelDe(d).waitFor({ timeout: 60000 });
   // Si una corrida anterior lo dejó prendido, se apaga para arrancar de cero.
   if (await panelDe(d).getAttribute("data-panel-emergencia") !== "apagada") {
@@ -88,6 +91,7 @@ try {
 
   // La dueña cierra y ve quiénes entraron.
   await d.goto(`${G}/panel/entrada`);
+  await abrirHoja(d);
   await d.locator("[data-emergencia-cerrar]").click();
   const cerrada = d.locator("[data-emergencia-cerrada]");
   await cerrada.waitFor({ timeout: 30000 });
@@ -102,6 +106,7 @@ try {
 
   // Queda en el historial de la dueña.
   await d.goto(`${G}/panel/entrada`);
+  await abrirHoja(d);
   await d.locator("[data-emergencia-historial] summary").click();
   chequear(await d.locator("[data-emergencia-historial]").getByText("Molinete trabado (prueba)").count() > 0, "queda en el historial con su motivo", "no está en el historial");
 
