@@ -96,7 +96,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2-red { width: 38px; height: 38px; border-radius: 19px; background: var(--d2-card); display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--d2-tx); }
 .d2-red.d2-o { background: transparent; border: 2px solid var(--d2-borde-pildora); }
 .d2-hueco-campana { width: 38px; height: 38px; flex: none; }
-.d2 [data-campana-flotante] { position: absolute; right: 70px; top: 30px; }
+@media (min-width: 1024px) { .d2 [data-campana-flotante] { position: absolute; right: 70px; top: 30px; } }
 .d2 [data-campana-flotante] a { width: 38px; height: 38px; border-radius: 19px; border: 0; background: var(--d2-card); font-size: 15px; }
 .d2-tope { display: flex; flex-direction: column; gap: 12px; }
 .d2-ent { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -180,7 +180,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2-nom { margin: 6px 0 0; font: 900 64px/1 var(--d2-fuente-titulo); text-transform: uppercase; letter-spacing: .3px; overflow-wrap: anywhere; }
 .d2-por { margin: 0; font-size: 21px; font-weight: 700; }
 .d2-por b { color: var(--d2-rojo-apoyo); }
-.d2-res p, .d2-res ul { font-size: 13.5px; }
+.d2-res p:not(.d2-nom):not(.d2-por):not(.d2-ayu), .d2-res ul { font-size: 13.5px; }
 .d2-res .pildora { background: var(--d2-rojo-pildora); color: var(--d2-tx); border: 0; }
 .d2-acts { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
 .d2-acts .boton, .d2-acts button.boton, .d2-acts a.boton { height: 46px; min-height: 46px; padding: 0 18px; border-radius: 23px; border: 2px solid var(--d2-rojo-borde); background: transparent; color: var(--d2-tx); font-weight: 700; font-size: 15.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -201,4 +201,23 @@ html:not([data-modo="oscuro"]) .d2 {
 @media (min-width: 1024px) {
   .d2-ent-pantalla { height: calc(100dvh - 32px); min-height: 560px; }
   .d2-grid { grid-template-columns: minmax(0, 1fr) 320px; flex: 1; }
+}
+
+/* Más específico que html[data-semaforo] (Pista), que también pisa el alto y el tipo del menú y los títulos. */
+.d2 .d2-nav a.d2-it, .d2 .d2-nav a.d2-it[aria-current="page"] { min-height: 0; height: 36px; border-radius: 18px; font-size: 15px; gap: 10px; }
+.d2 .d2-nav a.d2-it { font-weight: 600; }
+.d2 .d2-nav a.d2-it[aria-current="page"] { font-weight: 700; }
+html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, html .d2 .d2-g, html .d2 .d2-np, html .d2 .d2-nom, html .d2 .d2-v { text-transform: uppercase; }
+
+@media (max-width: 1023px) {
+  .d2-cab { flex-wrap: wrap; align-items: flex-start; padding-right: 56px; }
+  .d2-der { flex-wrap: wrap; }
+  .d2-hueco-campana { display: none; }
+  .d2-nom { font-size: 40px; }
+  .d2-inp2 { height: auto; min-height: 58px; flex-wrap: wrap; padding: 6px 6px 6px 14px; }
+  .d2-inp2 .d2-campo { flex-basis: 8rem; }
+  .d2-rapidos small, .d2-acc small { display: none; }
+  .d2-res { padding: 14px; }
+  .d2-fila { grid-template-columns: 18px 22px minmax(0, 1fr) 72px; }
+  .d2-fila .d2-m { display: none; }
 }

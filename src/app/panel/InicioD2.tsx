@@ -37,6 +37,7 @@ export function CabezaD2({ panel }: { panel: PanelGimnasio }) {
         <h1 className="d2-titulo">{saludo(new Date(), zona)}, {panel.yo.nombre} <Icono nombre="salir" /></h1>
       </div>
       <div className="d2-der">
+        <span className="contents" data-slot-hoja-d2 />
         {verMes && (
           <span className="d2-seg" role="group" aria-label="Período">
             <span aria-current="true">Hoy</span>

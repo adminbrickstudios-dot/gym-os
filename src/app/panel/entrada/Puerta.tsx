@@ -417,7 +417,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
               className="size-28 sm:size-36 rounded-[var(--radio)] object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />
           </div>
           <p className={d2 ? "d2-nom" : "titular text-6xl sm:text-8xl mt-4 break-words"}>{elegido.nombre}</p>
-          <p className={d2 ? "d2-por" : "text-3xl sm:text-4xl mt-4 font-semibold"}>{v.texto}{d2 && v.para_regularizar ? <> · <b>debe {formatearPesos(v.para_regularizar)}</b></> : null}</p>
+          <p className={d2 ? "d2-por" : "text-3xl sm:text-4xl mt-4 font-semibold"}>{v.texto}{d2 && v.para_regularizar && !/debe/i.test(v.texto) ? <> · <b>debe {formatearPesos(v.para_regularizar)}</b></> : null}</p>
           {guia?.falta && <p className="mt-2 text-2xl font-semibold" data-falta>{guia.falta}</p>}
           {guia?.decile && <p className="mt-2 text-2xl" data-decile><Icono nombre="mensaje" /> {guia.decile}</p>}
           {guia?.chips.length ? <ul className="mt-3 flex flex-wrap gap-2" data-chips>{guia.chips.map((c) => <li key={c.clave} data-chip={c.clave} className="pildora whitespace-normal"><span aria-hidden><Icono nombre={c.emoji} sistema /></span> {c.href ? <LinkPanel href={c.href.startsWith("/panel") ? c.href : `/panel${c.href}`} siNoEsta="texto" className="underline">{c.texto}</LinkPanel> : c.texto}</li>)}</ul> : null}

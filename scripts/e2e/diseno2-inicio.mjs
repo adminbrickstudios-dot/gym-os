@@ -32,6 +32,8 @@ try {
     chequear(num && num.height >= 80 && num.height <= 100, "los números miden lo del molde (~90 px de alto)", `un número mide ${num?.height}`);
     const titulo = await d.locator(".d2-titulo").first().evaluate((e) => getComputedStyle(e).fontSize);
     chequear(titulo === "32px", "el saludo es de 32 px", `el saludo es de ${titulo}`);
+    const tt = await d.locator(".d2-titulo").first().evaluate((e) => getComputedStyle(e).textTransform);
+    chequear(tt === "uppercase", "el saludo va en mayúsculas (Big Shoulders)", `el saludo tiene text-transform ${tt}`);
     const valor = await d.locator("[data-numeros-d2] .d2-v").first().evaluate((e) => getComputedStyle(e).fontSize);
     chequear(valor === "36px", "los números son de 36 px", `los números son de ${valor}`);
     const sinScroll = await d.evaluate(() => document.scrollingElement.scrollHeight <= window.innerHeight + 1);
