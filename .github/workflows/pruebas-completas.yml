@@ -36,6 +36,10 @@ on:
         description: "Pista Semáforo: la llave pista_semaforo en los demo (si o no)"
         type: string
         default: "si"
+      diseno2:
+        description: "Diseño 2: la llave diseno_2 en los demo (si o no; no = el panel de siempre, para probar que queda idéntico)"
+        type: string
+        default: "si"
       organizacion:
         description: "Pase 2.0 organización: la llave pase_2_organizacion en los demo (si o no; no = como Temple Gym hoy)"
         type: string
@@ -126,6 +130,7 @@ jobs:
           SOCIOS_DEMO: ${{ inputs.socios || '300' }}
           SEMAFORO_DEMO: ${{ inputs.semaforo || 'si' }}
           ORGANIZACION_DEMO: ${{ inputs.organizacion || 'no' }}
+          DISENO2_DEMO: ${{ inputs.diseno2 || 'si' }}
           MODO_DEMO: ${{ inputs.modo || 'oscuro' }}
           NODE_OPTIONS: --max-old-space-size=4096
         run: scripts/local/levantar.sh
@@ -145,6 +150,7 @@ jobs:
           MODO_DEMO: ${{ inputs.modo || 'oscuro' }}
           SEMAFORO_DEMO: ${{ inputs.semaforo || 'si' }}
           ORGANIZACION_DEMO: ${{ inputs.organizacion || 'no' }}
+          DISENO2_DEMO: ${{ inputs.diseno2 || 'si' }}
           NODE_OPTIONS: --max-old-space-size=4096
         run: |
           mkdir -p .local
