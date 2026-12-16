@@ -31,7 +31,8 @@ html:not([data-modo="oscuro"]) .d2 {
 @media (prefers-reduced-motion: reduce) { .d2 .d2-toque, .d2 .d2-resultado { transition: none !important; } .d2 .d2-toque:active { transform: none; } }
 
 /* ── Menú lateral de 220 px ── */
-.d2-nav { width: 220px; flex: none; background: var(--d2-nav); padding: 16px 12px 12px; display: flex; flex-direction: column; gap: 1px; color: var(--d2-tx); }
+.d2-nav { width: 220px; flex: none; background: var(--d2-nav); padding: 16px 12px 12px; display: none; flex-direction: column; gap: 1px; color: var(--d2-tx); }
+@media (min-width: 1024px) { .d2-nav { display: flex; } }
 .d2-logo { font: 900 25px var(--d2-fuente-titulo); text-transform: uppercase; letter-spacing: .3px; margin: 0 8px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .d2-bus { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border-radius: 19px; background: var(--d2-card); color: var(--d2-mu); font-size: 14px; margin-bottom: 6px; }
 .d2-it { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 12px; border-radius: 18px; font-weight: 600; font-size: 15px; color: var(--d2-tx); }
