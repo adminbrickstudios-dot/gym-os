@@ -38,6 +38,7 @@ import { dominioPlataforma } from "@/lib/dominios";
 import { normalizarHost } from "@/lib/host";
 import { urlMarca } from "@/lib/landing";
 import { contextoCompleto, contextoPanel, ErrorDatos, rpc } from "@/lib/panel/servidor";
+import { disenoDos } from "@/lib/panel/diseno2";
 import { Icono } from "@/components/ui/Icono";
 import { SincronizarTema } from "./cuenta/SincronizarTema";
 
@@ -54,7 +55,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LayoutPanel({ children }: { children: ReactNode }) {
   // En la dirección de la plataforma (sin subdominio) se puede volver a elegir gimnasio.
   const enPlataforma = normalizarHost((await headers()).get("host")) === dominioPlataforma();
-  const ayudasP = ayudasDeUsuario();   // VD-31: sale a la vez que el contexto (si falla, no hay globos: nunca bloquea)
+  const ayudasP = ayudasDeUsuario();
+  const d2P = disenoDos();   // Diseño 2: la llave se lee a la vez que el contexto (no suma espera)   // VD-31: sale a la vez que el contexto (si falla, no hay globos: nunca bloquea)
   let panel;
   try {
     panel = await contextoPanel();
@@ -84,6 +86,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   const config = conEntrada ? (completo.config_entrada ?? CONFIG_ENTRADA_POR_DEFECTO) : null;
   const formas = conEntrada ? (completo.formas_entrada ?? []) : null;
   const ayudas = await ayudasP;
+  const d2 = await d2P;
   // VD-1: la ventana de Entrada vive en todas las pantallas (recepción, encargado y dueño; la profe no entra a la puerta).
   let entrada: DatosEntrada | null = null;
   if (conEntrada && config && formas) {
@@ -127,7 +130,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
       <RegistrarSesion />
       {!temaCookie && <SincronizarTema />}
       {/* Pase 2.0 · organización: la llave viaja con la dirección (el proxy la resolvió con el gimnasio): no es un viaje más. */}
-      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion}>
+      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2}>
         <FranjaMantenimiento />
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantallaPanel ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
