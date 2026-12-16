@@ -36,6 +36,7 @@ import { faltasDePagina, type FaltaPagina } from "@/lib/panel/faltas-pagina";
 import { traerAgenda, traerLanding } from "@/lib/landing";
 import { disenoDos } from "@/lib/panel/diseno2";
 import { CabezaD2, TopeD2 } from "./InicioD2";
+import { HojaD2 } from "@/components/d2/HojaD2";
 
 // VD-12b: lo que hay para hacer hoy, calculado por la base (nada se guarda).
 type ParaHacer = { clave: string; emoji: string; texto: string; cantidad: number; href: string };
@@ -415,7 +416,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
         return (
           <>
             <TopeD2 panel={panel} numeros={numerosVistos} detalles={detalles} plata={plataEnJuego} hacerHoy={hacerHoy} ahora={ahora} cumples={cumples} entradasVivo={entradasVivo} puedeCobrar={puedeCobrar} puedeAlta={puedeAlta} verEntradas={verEntradas} />
-            <div className="d2-extras" data-extras-d2>
+            <HojaD2 titulo="Más del Inicio" etiqueta={<>Avisos y más</>} datos={{ "data-mas-inicio": "" }}>
               {fichaje?.usa && fichaje.puede && <BotonFichar nombre={fichaje.nombre} enTurno={fichaje.en_turno} entradaEn={fichaje.entrada_en} sinSalidaDesde={fichaje.sin_salida_desde} zona={zona} />}
               {faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}
               <NovedadesGymOS novedades={novedadesGymOS} />
@@ -430,7 +431,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
               <LockersVencen items={lockersVencen} />
               {opinionesBajas && opinionesBajas.length > 0 && <OpinionesBajas iniciales={opinionesBajas} />}
               {resto}
-            </div>
+            </HojaD2>
           </>
         );
       }
