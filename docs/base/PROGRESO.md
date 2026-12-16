@@ -8,10 +8,10 @@
 > Reemplaza al encargo del 12/12 (más abajo, marcado como reemplazado). Rama `dia/2026-12-16-diseno2`. Ya hecho antes: los moldes en `docs/base/diseno/` y la migración de la llave `20261212100000_llave_diseno_2.sql` (sin aplicar todavía).
 
 - [x] PARTE 0 · Fijar lo que hay (e2e de caracterización) — **16/12**: el mapa de qué recorrido fija cada comportamiento está en DISENO.md ("Diseño 2 · Parte 0"); los 3 huecos (baja, emergencia con roles, Inicio actual) se cubren en los recorridos nuevos con la llave prendida y apagada
-- [ ] PARTE 1 · Base común (menú, componentes, atajos, animaciones, velocidad)
-- [ ] PARTE 2 · Inicio
-- [ ] PARTE 3 · Entrada
-- [ ] PARTE 4 · Modo emergencia
+- [x] PARTE 1 · Base común (menú, componentes, atajos, animaciones, velocidad) — **16/12**: menú de 220 px (ítems 36), componentes d2, solo 2 animaciones, e2e diseno2-velocidad (clic→forma ~22 ms, →datos ~320 ms, volver ~16 ms en CI). Sin hacer: stale-while-revalidate y loading.tsx por forma (a Pase 2.0)
+- [x] PARTE 2 · Inicio — **16/12**: entra sin scroll en 1366×657 y 1920×1080 (e2e diseno2-inicio). "Últimas entradas" se esconde en poco alto; lo demás de la pantalla de siempre vive en la hoja "Avisos y más"
+- [x] PARTE 3 · Entrada — **16/12**: campo 58, columna 320, nombre 64, Cobrar y que pase, no-pasa que se limpia solo (e2e diseno2-entrada)
+- [x] PARTE 4 · Modo emergencia — **16/12**: píldora que abre el modo de siempre (dueño/encargado), carrera de dos activaciones (encontró un error real: migración 20261216100000), permisos en negativo en supabase/pruebas/diseno2-carreras.test.mjs
 - [ ] PARTE 5 · Que quede IGUAL a la imagen (control obligatorio)
 - [ ] PARTE 6 · Pruebas y cierre
 
