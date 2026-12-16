@@ -21,6 +21,10 @@ import type { EmergenciaHistorial, EstadoEmergencia } from "./emergencia-tipos";
 import { BotonAcceso } from "@/components/panel/BotonAcceso";
 import { MasDeEntrada } from "./MasDeEntrada";
 import { PaseExterno } from "./PaseExterno";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { HoyPuertaD2 } from "./HoyPuertaD2";
+import { HojaD2 } from "@/components/d2/HojaD2";
+import { rutaDisponible } from "@/lib/panel/secciones";
 
 export const metadata: Metadata = { title: "Entrada" };
 
@@ -38,7 +42,8 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
     const equipoCompleto = panel.yo.rol !== "recepcion";
     // E8: todas las lecturas de la pantalla en UN viaje a la base (lote_lecturas), con la ficha de ?socio= (al volver de cobrar: se abre su veredicto).
     const g = { p_gimnasio_id: panel.gimnasio.id };
-    const [hoy, formas, invitados, miTurno, emergencia, historialEmergencias, ficha, prueba, visita, logros, pasesExternos] = await rpcLote(
+    const d2 = await disenoDos();
+    const [hoy, formas, invitados, miTurno, emergencia, historialEmergencias, ficha, prueba, visita, logros, pasesExternos, adentro] = await rpcLote(
       lectura<Ingreso[]>("ingresos_del_dia", { ...g, p_sede_id: sede.id }),
       lectura<string[]>("formas_de_entrada", g),
       lectura<Invitado[]>("invitados_de_hoy", g),
@@ -55,6 +60,8 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
       lectura<{ socio_id: string; nombre: string; logro: string }[] | null>("logros_hoy", g, true),
       // Vuelta 3: Wellhub y TotalPass, solo con la llave (apagada: la base lo niega y queda null).
       lectura<boolean | null>("pases_externos_prendido", g, true),
+      // Diseño 2: "Adentro" de la columna Hoy en la puerta (lo cuenta la base; si falla, queda el guion).
+      d2 ? lectura<{ adentro: number } | null>("inicio_semaforo", g, true) : fijo<{ adentro: number } | null>(null),
     );
     const vuelto: ResultadoSocio | null = ficha ? { socio_id: ficha.socio.id, numero: ficha.socio.numero, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim(),
       color: ficha.acceso.color, texto: ficha.acceso.texto, puede: ficha.acceso.puede, dado_de_baja: !!ficha.socio.dado_de_baja_en } : null;
@@ -62,6 +69,54 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
     // Ítem 5: la pantalla es el campo y el resultado; lo demás, en "Más de Entrada" (una hoja). La emergencia activa se sigue viendo
     // arriba del campo (CartelEmergencia, dentro de la Puerta) y SinInternet sigue al lado del campo.
     const resumen = `${hoy.length} ${hoy.length === 1 ? "entrada" : "entradas"} hoy`;
+    const textoQ = /^[p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "") : "";
+    if (d2) {
+      const zona = panel.gimnasio.zona_horaria;
+      const ahora = new Date();
+      const dia = new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "2-digit", month: "2-digit" }).format(ahora).replace(",", "");
+      const hh = new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(ahora);
+      return (
+        <>
+          <RefrescarAlEntrar gimnasioId={panel.gimnasio.id} />
+          <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={textoQ}
+            pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null}
+            d2={{
+              fecha: `${dia} · ${sede.nombre} · ${hh}`,
+              pildoras: <>
+                <SinInternet d2 sedeId={sede.id} zona={zona} />
+                {/* Parte 4: solo el dueño y el encargado; la base decide de verdad (activar, cerrar y ver quién entró dan error a los demás). */}
+                {equipoCompleto && emergencia && (emergencia.habilitada || emergencia.puede_habilitar) && (
+                  <HojaD2 enLugar titulo="Modo emergencia de la puerta" etiqueta={<><Icono nombre="alerta-circulo" linea /> Emergencia{emergencia.activa ? <em style={{ color: "var(--d2-ro)" }}>activa</em> : null}</>} datos={{ "data-emergencia-d2": emergencia.activa ? "activa" : "lista" }}>
+                    <PanelEmergencia sedeId={sede.id} zona={zona} inicial={emergencia} historial={historialEmergencias ?? []} />
+                  </HojaD2>
+                )}
+              </>,
+              derecha: <HoyPuertaD2 ingresos={hoy} zona={zona} adentro={adentro?.adentro ?? null} verControl={panel.yo.rol !== "recepcion"} />,
+              puedeAlta: rutaDisponible("/panel/socios/nuevo", panel.yo.rol, panel.secciones_apagadas),
+              puedePase: panel.cobra.pase && rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas),
+              hayInvitados: true,
+            }} />
+          <HojaD2 titulo="Más de Entrada" etiqueta={<>Más · {resumen}</>} datos={{ "data-mas-entrada": "" }}>
+            {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/entrada" />}
+            {pasesExternos && <PaseExterno sedeId={sede.id} />}
+            {logros && logros.length > 0 && (
+              <section className="tarjeta p-4 flex flex-wrap items-center gap-2" aria-label="Logros de hoy" data-logros-hoy={logros.length}>
+                <span className="font-semibold">Hoy, para felicitar:</span>
+                {logros.map((l) => <span key={l.socio_id} className="pildora"><Icono nombre={l.logro === "cumple" ? "regalo" : "trofeo"} /> {l.nombre} · {LOGRO[l.logro] ?? l.logro}</span>)}
+              </section>
+            )}
+            <div className="d2-extras" style={{ marginTop: 0 }}>
+              {panel.yo.rol !== "recepcion" && (
+                <BotonAcceso href="/panel/entrada/control" emoji="buscar" titulo="Control de la puerta" linea="Quién entró, quién quedó afuera y por qué" grupo="Hoy" data-control-puerta="" />
+              )}
+              {miTurno && <TurnoEntrada inicial={miTurno} zona={zona} />}
+              <Hoy ingresos={hoy} zona={zona} />
+              <div id="invitados-entrada"><Invitados sedeId={sede.id} inicial={invitados} zona={zona} /></div>
+            </div>
+          </HojaD2>
+        </>
+      );
+    }
     return (
       <>
         <Encabezado icono="puerta" titulo="Entrada" bajada="Buscá al socio: te dice si puede entrar y, si no, por qué." />

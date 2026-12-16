@@ -8,6 +8,7 @@ import type { BloqueMenu } from "@/lib/panel/organizacion";
 import { PestanasBloque, type PestanasDeBloque } from "./organizacion/PestanasBloque";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 import { Navegacion } from "./Navegacion";
+import { NavegacionD2 } from "./NavegacionD2";
 import { Campana } from "./Campana";
 import { ProveedorSecciones } from "./LinkPanel";
 import { SinConexion } from "@/components/ui/SinConexion";
@@ -35,7 +36,7 @@ export type DatosEntrada = { sedeId: string; config: ConfigEntrada; conQr: boole
 
 /** Pase 2.0 · organización: el menú en bloques ya armado (lo arma el layout del panel, en el servidor: así organizacion.ts no viaja al navegador). */
 export type MenuOrganizacion = { bloques: BloqueMenu[]; barra: Omit<Acceso, "roles">[]; pestanas: PestanasDeBloque[] };
-export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null }: { panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null }) {
+export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false }: { panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean }) {
   const { rol } = panel.yo;
   const secciones = seccionesPara(rol, panel.secciones_apagadas);
   // Pase 2.0 · organización (llave pase_2_organizacion): el menú en bloques y la barra Inicio · Entrada · Hoy · Socios · Más. Sin la llave, lo de siempre.
@@ -49,8 +50,11 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
     try { sedeCobro = sedeActiva(panel).sede.id; } catch { sedeCobro = null; }
   }
   return (
-    <div {...propsMarca(panel.marca)} className="min-h-dvh con-barra">
-      <Navegacion
+    <div {...propsMarca(panel.marca)} className={`min-h-dvh con-barra${d2 ? " d2" : ""}`} data-diseno-2={d2 ? "si" : undefined}>
+      {d2 ? (
+        <NavegacionD2 gimnasio={panel.gimnasio.nombre} logo={urlMarca(panel.marca.logo_path)} persona={panel.yo.nombre} rol={NOMBRE_ROL[rol]} rolClave={rol} apagadas={panel.secciones_apagadas} secciones={secciones}
+          buscaSocios={!panel.secciones_apagadas.includes("socios")} soloVerSocios={rol === "profe"} puedeCobrar={!!sedeCobro && !panel.secciones_apagadas.includes("socios")} cambiarGimnasio={enPlataforma} />
+      ) : <Navegacion
         gimnasio={panel.gimnasio.nombre}
         logo={urlMarca(panel.marca.logo_path)}
         persona={panel.yo.nombre}
@@ -64,7 +68,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
         puedeCobrar={!!sedeCobro && !panel.secciones_apagadas.includes("socios")}
         cambiarGimnasio={enPlataforma}
         bloques={bloques ?? []}
-      />
+      />}
       {/* VD-28: el origen (de qué lista venís) y la memoria de scroll de las listas. */}
       <Suspense fallback={null}><OrigenPanel /></Suspense>
       {sedeCobro && <CobrarHost sedeId={sedeCobro} />}
@@ -78,10 +82,10 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
       {/* Pase 2.0 · organización: tocar un socio en cualquier lista abre el panel lateral (ver sin entrar). */}
       {entrada && organizacion && <AbrirEnLateral />}
       {entrada && <VentanaEntrada gimnasioId={panel.gimnasio.id} sedeId={entrada.sedeId} zona={panel.gimnasio.zona_horaria} config={entrada.config} conQr={entrada.conQr} conLlavero={entrada.conLlavero} sedes={entrada.sedes ?? []} puedeCobrar={entrada.puedeCobrar ?? false} esRecepcion={rol === "recepcion"} />}
-      <div className="lg:pl-72">
+      <div className={d2 ? "lg:pl-[220px]" : "lg:pl-72"}>
         <main className="relative mx-auto max-w-5xl px-4 sm:px-8 pt-6 sm:pt-10 pb-44 lg:pb-16">
           {/* AVI-5: la campana, arriba a la derecha en todas las pantallas. */}
-          <div className="absolute right-4 sm:right-8 top-4 sm:top-8 z-10 flex items-center gap-2">
+          <div data-campana-flotante className="absolute right-4 sm:right-8 top-4 sm:top-8 z-10 flex items-center gap-2">
             {fichar && <Link href="/panel/fichar" className="boton boton-chico" data-boton-fichar-arriba><Icono nombre="reloj" /> Fichar</Link>}
             <Campana rol={panel.yo.rol} apagadas={panel.secciones_apagadas} />
           </div>

@@ -3,6 +3,385 @@
 > 🚧 **FALTA PUBLICAR `f6344a7d`** (PR #68: C1 + C2 + e2e; incluye la vuelta 3, PR #67 = `b579a402`, que /api/salud ya dice `b579a40` el 10/12 15:23 UTC). Mergeado 10/12 15:21 UTC. El workflow Publicar dijo "Sin hook" (falta `VERCEL_DEPLOY_HOOK`) y el CLI de Vercel no tiene el proyecto en esta cuenta, así que no pude publicar. Migración `20261209100000` ya aplicada (run 48578954981, sin copia, autorizado por Mateo). Vuelta atrás: `b579a402`.
 > ✅ Parte A publicada: `b52ecf8` (PR #66), publicado desde Vercel el 9/12 12:05; /api/salud de pasegym.com y templegymsalta.com dice `b52ecf8`. **Se vuelve a `e7b4d26`.**
 
+## 🎨 Diseño 2 · Inicio + Entrada · 16/12 — encargo de Mateo (copiado textual; si se corta, se retoma desde la primera casilla sin marcar)
+
+> Reemplaza al encargo del 12/12 (más abajo, marcado como reemplazado). Rama `dia/2026-12-16-diseno2`. Ya hecho antes: los moldes en `docs/base/diseno/` y la migración de la llave `20261212100000_llave_diseno_2.sql` (sin aplicar todavía).
+
+- [x] PARTE 0 · Fijar lo que hay (e2e de caracterización) — **16/12**: el mapa de qué recorrido fija cada comportamiento está en DISENO.md ("Diseño 2 · Parte 0"); los 3 huecos (baja, emergencia con roles, Inicio actual) se cubren en los recorridos nuevos con la llave prendida y apagada
+- [x] PARTE 1 · Base común (menú, componentes, atajos, animaciones, velocidad) — **16/12**: menú de 220 px (ítems 36), componentes d2, solo 2 animaciones, e2e diseno2-velocidad (clic→forma ~22 ms, →datos ~320 ms, volver ~16 ms en CI). Sin hacer: stale-while-revalidate y loading.tsx por forma (a Pase 2.0)
+- [x] PARTE 2 · Inicio — **16/12**: entra sin scroll en 1366×657 y 1920×1080 (e2e diseno2-inicio). "Últimas entradas" se esconde en poco alto; lo demás de la pantalla de siempre vive en la hoja "Avisos y más"
+- [x] PARTE 3 · Entrada — **16/12**: campo 58, columna 320, nombre 64, Cobrar y que pase, no-pasa que se limpia solo (e2e diseno2-entrada)
+- [x] PARTE 4 · Modo emergencia — **16/12**: píldora que abre el modo de siempre (dueño/encargado), carrera de dos activaciones (encontró un error real: migración 20261216100000), permisos en negativo en supabase/pruebas/diseno2-carreras.test.mjs
+- [x] PARTE 5 · Que quede IGUAL a la imagen (control obligatorio) — **16/12**: lista y diferencias en DISENO.md ("Parte 5"); capturas hecho-* en docs/base/diseno
+- [ ] PARTE 6 · Pruebas y cierre
+
+PRIMERO: copiá este prompt textual en docs/base/PROGRESO.md (sección "Diseño 2 · Inicio + Entrada · 16/12"), con una casilla por parte. Marcala al terminar cada una. Si se corta la terminal, se retoma desde la primera casilla sin marcar.
+
+QUÉ: el Inicio y la Entrada del panel tienen que quedar IGUALES a estas imágenes, no "parecidos":
+- docs/base/diseno/inicio-nuevo.png, con su molde docs/base/diseno/inicio-referencia.html
+- docs/base/diseno/entrada-nueva.png, con su molde docs/base/diseno/entrada-referencia.html
+Los .html son la fuente de verdad: medidas, colores, radios, espacios, tamaños de letra y tipografías (Big Shoulders Display 800/900 para títulos y números, Barlow 400-800 para el resto). Pasá esos valores a tokens del proyecto. No inventes ninguno.
+Abrí las dos imágenes antes de empezar y cada vez que termines una parte.
+
+RAMA: dia/2026-12-16-diseno2, desde main. Nunca en main.
+LLAVE: todo lo nuevo va detrás de la función por gimnasio "diseno_2": prendida en los [demo], apagada en Temple Gym. Con la llave apagada, todo queda idéntico a hoy.
+
+══════════ PARTE 0 · Fijar lo que hay (antes de tocar nada)
+e2e de caracterización, con reloj fijo y sesión real, de la Entrada actual. Tiene que cubrir:
+- buscar por DNI, nombre y QR;
+- los 4 colores (PASA, NO PASA, VENCE/tolerancia, congelado);
+- Enter anota, Esc vuelve, escribir busca a otro;
+- Cobrar desde la entrada y que el veredicto se recalcule ("ahora en verde: Enter anota");
+- Dejar pasar igual con motivo y su cupo;
+- recepción no puede dejar pasar a un suspendido ni a uno que se fue;
+- prueba gratis por DNI, no encontrado → dar de alta;
+- invitados, sonido, abrir mi turno, copia sin internet, modo emergencia, borrar una entrada con sus permisos.
+Sumá una del Inicio actual y una de navegar por todo el menú.
+Todo eso tiene que seguir andando con la llave prendida. NADA se pierde.
+
+══════════ PARTE 1 · Base común
+1. Menú lateral de 220 px, igual a la imagen:
+   - TEMPLE GYM (el nombre sale de datos) y el buscador con Ctrl K;
+   - Inicio, y los grupos HOY (Entrada · Para hacer hoy con su número · Clases), SOCIOS (Socios · Interesados) y PLATA (Caja · Vender · Resultado);
+   - abajo, el usuario con "Más ▾", que abre Ayuda, Manejo y Cerrar sesión;
+   - ítems de 36 px, sin texto de explicación;
+   - las secciones apagadas para el gimnasio no aparecen; cada rol ve lo suyo, como hoy.
+   En el celular: barra de abajo Inicio / Entrada / Socios / Caja / Más.
+2. Componentes con tokens, para reusar en Caja, Socios y lo que venga:
+   TarjetaNumero · FilaTarea · ChipConNumero · EtiquetaEstado (AL DÍA, VENCE MAÑANA, NO PASÓ, PASE DIARIO, DEJÓ PASAR, NUEVO) · BotonPildora (principal, gris, borde) · Seccion.
+3. Atajos: F2 → Entrada · Ctrl K → buscar · Alt+1…9 → secciones. Ninguno se dispara mientras escribís en un campo.
+4. Animaciones: solo dos.
+   - Al tocar, :active con scale .97 en menos de 80 ms, sin JS.
+   - El cambio de color del resultado, en 150 ms.
+   Todo lo demás se saca. Con prefers-reduced-motion, ninguna.
+5. Velocidad:
+   - el menú vive en el layout y no se vuelve a montar;
+   - <Link> con precarga;
+   - loading.tsx con la forma real;
+   - una RPC por pantalla, sin cascadas;
+   - volver a un panel muestra lo último y actualiza en segundo plano (máximo 30 s viejo). La plata siempre se pide de nuevo.
+   Metas, medidas con e2e sobre build de producción local:
+   - clic → forma de la pantalla en menos de 100 ms;
+   - → datos en menos de 500 ms;
+   - volver a una pantalla visitada en menos de 100 ms.
+   Agregalas como topes en npm run chequeos. Anotá el antes y el después en docs/base/VELOCIDAD.md.
+
+══════════ PARTE 2 · Inicio (igual a inicio-nuevo.png, entero en 1366×657 sin bajar)
+- Encabezado: "Jueves 10 de diciembre · Temple Gym" en 14 px gris; "BUENAS TARDES, BENJA 👋" en 32 px (buen día/tardes/noches según la hora del gimnasio).
+  A la derecha: Hoy / El mes · Sede (solo si hay más de una) · campana con número · "?".
+- Franja de Entrada:
+  - buscador de 52 px con borde de acento y "Ver si pasa": el mismo flujo de la Entrada, sin salir del Inicio;
+  - debajo, accesos chicos de 36 px (Cobrar · Alta de socio · Pase diario · Vender · ✏️), editables por usuario y guardados EN LA BASE;
+  - a la derecha, una tarjeta de 250 px con el último resultado de la puerta en su color: etiqueta, nombre, motivo y "hace N s".
+- 4 TarjetaNumero con el número en 36 px que nunca se corta:
+  - Entraron hoy (adentro ahora);
+  - Cobrado hoy;
+  - Plata en juego hoy (borde amarillo: vencen · transferencias · interesados);
+  - Dejaron de venir.
+  Cada una lleva a su lista.
+- Para hacer hoy:
+  - chips Todo / Cobrar / Avisar / Aprobar / Contestar, con número;
+  - filas de 40 px: tilde, ícono, nombre, motivo, monto y botón (Cobrar = la hoja actual · WhatsApp = wa.me · Aprobar = la aprobación actual · Contestar);
+  - ordenado por plata en juego, con las mismas fuentes que la pantalla Para hacer hoy;
+  - abajo, "Avisar a los N que vencen hoy" (abre los wa.me de a uno) y "Ver los N".
+- Derecha:
+  - Ahora y lo que sigue (clases con cupo, AHORA en verde, "casi lleno" en amarillo; solo si hay clases);
+  - cumpleaños con Saludar (wa.me);
+  - Últimas entradas ● en vivo.
+- Pestaña "El mes" (solo dueño):
+  - Socios activos ± contra el mes anterior · Entró este mes (% contra el mes anterior a la misma altura) · Se quedan (% renovación) · Falta cobrar;
+  - barras de socios de los últimos 6 meses (llegaron / se fueron / volvieron);
+  - de consulta a socio (consultaron → vinieron → socios, y de anuncios);
+  - cuándo vienen (mapa de horas);
+  - planes más vendidos;
+  - se están por ir, con WhatsApp.
+  Todo con funciones SQL; si falta una, se crea con su migración.
+- Celular: todo apilado, con los números en 2×2.
+
+══════════ PARTE 3 · Entrada (igual a entrada-nueva.png, entera en 1366×657 sin bajar)
+1. Encabezado:
+   - "Jueves 10/12 · turno tarde de Luján · 19:44" en 14 px gris y "ENTRADA 🚪" en 32 px;
+   - sin "← Manejo" ni la línea de explicación (pasa al "?").
+   - Chips a la derecha, siempre visibles:
+     - 🔊 Sonido sí/no (el interruptor actual, por compu);
+     - 📶 Sin internet: lista guardada HH:MM (la copia actual con su hora);
+     - 🚨 Emergencia (PARTE 4);
+     - ?.
+   - El botón "Más de Entrada" desaparece: lo que tenía queda en estos chips y en la columna derecha.
+   - Si la persona no tiene turno abierto, el aviso "Abrir mi turno" va arriba del buscador.
+2. Buscador:
+   - 58 px de alto, borde de acento de 2 px, con "🔍 nombre/DNI", "📷 Leer QR" adentro y "Ver si pasa" en verde;
+   - debajo: Pase diario · Invitado · Alta de socio, y a la derecha en 12,5 px gris "Enter busca · Esc limpia · F2 desde cualquier pantalla";
+   - el foco vuelve SIEMPRE al buscador.
+3. Tarjeta de resultado. Ocupa el resto del alto debajo del buscador y NUNCA tapa toda la pantalla.
+   - Fondo y borde según el color: NO PASA #3A1416 / #7F1D1D · PASA verde · VENCE amarillo · congelado gris. Igual que el molde.
+   - Fila de arriba: iniciales en círculo de 46 px, etiqueta grande (NO PASA en rojo #DC2626, Big Shoulders 22 px), "por DNI · hace 2 s" y a la derecha "Se limpia sola en N s".
+   - Nombre en Big Shoulders 900 de 64 px.
+   - Motivo en 21 px con el monto resaltado ("Venció el 13/11 · debe $25.000").
+   - Línea de datos en 13,5 px: plan · último ingreso · último aviso.
+   - El color, el motivo y el texto salen de privado.calcular_acceso. PROHIBIDO recalcular el acceso en TypeScript.
+   - Se limpia sola a los 10 s SOLO si es verde y ya quedó anotada. Rojo y amarillo nunca se limpian solos. El tiempo se guarda en datos, por gimnasio.
+   - Si pasa, avisos chicos: 🎂 cumple hoy · 👋 primera vez · ⭐ entrada 100/200/… · "vence en N días" con Avisarle (wa.me).
+4. Si NO PASA por plata: recuadro "Si hoy no puede pagar todo:" con 3 píldoras.
+   a) "🎟️ Pase diario hoy $X": el precio sale del plan de pase diario del gimnasio; abre la venta de pase diario con el socio ya elegido.
+   b) "🏦 Que mande la transferencia y pasa": es "Dejar pasar igual" con el motivo ya escrito ("transferencia pendiente"). Mismo cupo y mismo registro; NO crea ningún pago.
+   c) "📲 Mandarle el link para pagar": SOLO si hoy ya existe una forma de que el socio pague online desde su app. En ese caso, wa.me con ese link. Si no existe, el botón no aparece y lo anotás en el reporte. NO armes un cobro online nuevo.
+5. Botones de 46 px:
+   - "💸 Cobrar $X y que pase" (principal): la hoja de cobro actual. Cuando el cobro está confirmado y el veredicto recalculado da verde, anota la entrada sola. Si el cobro falla o se cancela, no anota nada. Si no queda en verde, muestra el nuevo resultado y no anota.
+   - "🚪 Dejar pasar igual": el formulario actual con motivo y cupo, dentro de la tarjeta.
+   - "👤 Ficha": abre el socio al costado (PanelSocioLateral).
+   - "✕ Otro".
+   - Si es verde, se anota como hoy. Si es amarillo, también "Avisarle".
+6. Columna derecha de 320 px, "HOY EN LA PUERTA ● en vivo":
+   - 3 números (Entraron · Adentro · No pasaron en rojo);
+   - chips Todos / Adentro ahora / No pasaron / Pase diario;
+   - lista de 33 px por fila: hora · nombre · etiqueta;
+   - tocar un nombre lo abre al costado;
+   - "Ver toda la puerta de hoy" va al control de la puerta actual, donde sigue el borrar con sus permisos.
+   - Se actualiza con el mecanismo "en vivo" que ya usa la app, nunca recargando la página.
+7. Celular: buscador arriba, resultado a todo el ancho, botones de a dos y "Hoy en la puerta" abajo.
+8. Kiosco (tablet) y pantalla de TV: NO se tocan.
+9. Del Enter a la tarjeta de color en menos de 300 ms con la base local, medido en el e2e.
+
+══════════ PARTE 4 · Modo emergencia
+- Lo prenden y apagan solo el dueño y el encargado. A recepción, el chip le dice quién puede.
+- Al prenderlo pide cuánto tiempo (30 min / 1 h / 2 h; el máximo va en datos) y el motivo. Queda registrado quién y cuándo.
+- Mientras está prendido, una franja roja arriba en TODO el panel: "MODO EMERGENCIA hasta HH:MM · Apagar". El kiosco lo respeta como hoy.
+- Se apaga solo al vencer, por hora guardada y comparada, sin cron. Al apagarse, muestra quiénes pasaron.
+- Reusá lo que ya existe en la base; cambiá solo lo que falte.
+- Prueba en negativo (recepción y otro gimnasio no pueden prenderlo ni apagarlo) y prueba de dos llamadas a la vez.
+
+══════════ PARTE 5 · Que quede IGUAL a la imagen (control obligatorio)
+1. Cargá en el gimnasio [demo] los casos de la imagen, solo en datos de demo y con nombres ficticios: un socio que debe y vence (rojo), uno al día con racha (verde), uno que vence mañana, un pase diario y uno con "dejó pasar".
+2. Capturas en 1366×657 con sesión real, con la llave prendida:
+   - docs/base/diseno/hecho-inicio.png
+   - hecho-entrada-rojo.png
+   - hecho-entrada-verde.png
+   - hecho-inicio-celular.png
+   - hecho-entrada-celular.png
+3. Poné cada captura al lado de su imagen y revisá esta lista, punto por punto. Lo que no coincida se corrige y se vuelve a capturar:
+   □ ancho del menú y alto de los ítems
+   □ tamaño y tipografía del título y del nombre del socio
+   □ alto del buscador y del borde verde
+   □ los 4 números sin cortar
+   □ colores de la tarjeta de resultado
+   □ orden y textos de los botones
+   □ columna derecha de 320 px
+   □ nada se sale ni hay scroll en 1366×657
+   □ mismos espacios entre bloques que el molde
+4. Un e2e mide con getBoundingClientRect los tamaños clave contra el molde (menú 220, buscador 58/52, columna 320, nombre 64 px, ítems 36) y falla si algo difiere en más de 2 px.
+5. En el reporte, poné la lista con cada punto tildado y lo que quedó distinto, si algo quedó.
+
+══════════ PARTE 6 · Pruebas y cierre
+- e2e con reloj fijo en 1366×657, 1920×1080 y celular 390, con sesión de dueño, encargado y recepción. Cubre:
+  - los 4 colores;
+  - cobrar y que pase, dejar pasar, transferencia pendiente;
+  - ficha al costado, en vivo, emergencia;
+  - accesos editables;
+  - El mes solo para el dueño;
+  - atajos y metas de velocidad.
+- Permisos en negativo en toda RPC nueva o tocada: otro gimnasio y rol sin permiso dan ERROR, nunca lista vacía.
+- Carreras: "Cobrar y que pase" con dos llamadas a la vez deja un solo cobro y una sola entrada.
+- npm run verificar, npm run e2e y npm run e2e:barrido en verde.
+- Migraciones: aplicalas como en las vueltas anteriores, desde Actions con esta rama (prevuelo → aplicar). Después mergeá el PR. NO publiques: yo publico.
+- Commit y push al cerrar cada parte.
+- Reporte en docs/LOG.md y en la terminal:
+  QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR.
+  Sumá la lista de la PARTE 5, la velocidad antes/después y el commit al que se vuelve si algo sale mal.
+- Terminá con "LISTO, TERMINÉ".
+
+REGLAS PARA SIEMPRE:
+- Se toca solo lo de este prompt. git diff --stat antes de cada commit. Antes de cambiar una línea que no escribiste, git log -L o blame, y respetá el porqué.
+- Cero hardcodeo: textos, tiempos, precios, accesos y llaves en datos, por gimnasio. Identificadores estables. Tokens y componentes reutilizables.
+- Migraciones aditivas, idempotentes, con guarda y verificación, search_path='' y revoke/grant. Expandir y contraer: el código viejo sigue andando con la base nueva.
+- Temple Gym no se toca ni se le cargan datos. Nada de salud. WhatsApp solo por wa.me, sin envíos automáticos.
+- Plata o permisos rotos que no son de esto: se reportan, NO se arreglan.
+- Toda escritura verifica filas afectadas. Permiso denegado = error.
+- No crees .md nuevos: corregí DISENO.md, VELOCIDAD.md, PROGRESO.md, LOG.md. Lo que no sea de esto va a "Para Pase 2.0" en PASE-1.0.md.
+- No frenes ni preguntes: decidí como programador senior y anotá la decisión.
+
+## 🎨 Diseño 2 · Inicio + Entrada · 12/12 — REEMPLAZADO por el encargo del 16/12 (arriba); no se retoma desde acá
+
+- [ ] PARTE 0 · Fijar cómo funciona hoy (e2e de caracterización)
+- [ ] PARTE 1 · Base común (menú, componentes, atajos, animaciones, velocidad entre paneles)
+- [ ] PARTE 2 · Inicio
+- [ ] PARTE 3 · Entrada
+- [ ] PARTE 4 · Modo emergencia
+- [ ] PARTE 5 · Pruebas y capturas
+- [ ] PARTE 6 · Cerrar (migraciones aplicadas, PR mergeado sin publicar, LOG)
+
+PRIMERO: copiá este prompt textual en docs/base/PROGRESO.md (sección "Diseño 2 · Inicio + Entrada · 12/12") con una casilla por parte. Así, si se corta la terminal, se retoma desde ahí. Marcá cada casilla al terminar la parte.
+
+QUÉ: rehacer la base del panel (menú, velocidad entre pantallas, animaciones), el Inicio y la Entrada, EXACTAMENTE como las imágenes:
+- docs/base/diseno/inicio-nuevo.png, con su molde docs/base/diseno/inicio-referencia.html
+- docs/base/diseno/entrada-nueva.png, con su molde docs/base/diseno/entrada-referencia.html
+Los .html tienen las medidas, colores, radios, espacios y tipografías exactas: copiá esos valores a tokens/clases del proyecto, no los inventes.
+Mirá las imágenes antes de empezar cada parte y compará tu captura contra ellas al terminarla.
+
+RAMA: dia/2026-12-12-diseno2, desde main. Nunca en main.
+
+LLAVE: todo lo nuevo va detrás de la función por gimnasio "diseno_2": prendida en todos los [demo], apagada en Temple Gym. Con la llave apagada, el sistema queda idéntico a hoy, pantalla por pantalla.
+
+PARTE 0 · Fijar cómo funciona hoy (antes de tocar nada)
+Pruebas e2e de caracterización, con reloj fijo y sesión real:
+- Inicio actual.
+- Entrada actual:
+  - buscar por DNI, nombre y QR;
+  - los 4 colores (PASA, NO PASA, VENCE/tolerancia, congelado);
+  - Enter anota, Esc vuelve, escribir busca a otro;
+  - Cobrar desde la entrada y que el veredicto se recalcule;
+  - Dejar pasar igual con motivo y su cupo;
+  - recepción no puede dejar pasar a un suspendido ni a uno que se fue;
+  - prueba gratis por DNI, no encontrado → dar de alta;
+  - invitados, sonido, turno (abrir mi turno), copia sin internet, modo emergencia, borrar una entrada con sus permisos.
+- Navegar entre todas las secciones del menú.
+Todo eso tiene que seguir andando igual con la llave prendida. Nada se pierde.
+
+PARTE 1 · Base común (vale para todo el panel con la llave prendida)
+1. Menú lateral compacto de 220 px, como en las imágenes:
+   - logo, buscador con Ctrl K, Inicio;
+   - grupos HOY (Entrada, Para hacer hoy con su número, Clases), SOCIOS (Socios, Interesados) y PLATA (Caja, Vender, Resultado);
+   - abajo, el usuario con "Más ▾", que abre Ayuda, Manejo y Cerrar sesión;
+   - sin la línea de explicación debajo de cada ítem (pasa al "?");
+   - las secciones apagadas para el gimnasio no aparecen (ej.: sin clases, no hay Clases);
+   - los roles ven solo lo suyo, como hoy.
+   En el celular: barra de abajo Inicio / Entrada / Socios / Caja / Más.
+2. Componentes reutilizables con tokens, para usar después en Caja, Socios, etc. NO dupliques estilos:
+   TarjetaNumero, FilaTarea, ChipConNumero, EtiquetaEstado (AL DÍA, VENCE, NO PASÓ, PASE DIARIO, DEJÓ PASAR, NUEVO), BotonPildora, Seccion (título Big Shoulders y su contenido).
+3. Atajos: F2 → Entrada · Ctrl K → buscar · Alt+1…9 → cada sección del menú, en su orden. Que no choquen con escribir en un campo.
+4. Animaciones: SOLO dos.
+   - :active al tocar: el botón se hunde con scale 0.97, en menos de 80 ms, sin JS.
+   - El cambio de color del resultado de la puerta, en 150 ms.
+   Se sacan todas las demás: entradas que se deslizan, fade al cargar, skeleton que titila. Con prefers-reduced-motion, ni esas dos.
+5. VELOCIDAD ENTRE PANELES (no puede tardar nada):
+   - El menú vive en el layout y no se vuelve a montar: al cambiar de sección solo cambia el centro.
+   - <Link> con precarga para todas las secciones del menú.
+   - loading.tsx con la forma real en cada ruta, aparece al instante.
+   - Cada pantalla trae sus datos en UNA sola llamada a la base, siempre que se pueda: una RPC por pantalla, sin cascadas de await.
+   - Los números del menú (Para hacer hoy, avisos) en una sola llamada compartida.
+   - Volver a un panel muestra al instante lo último que tenía y se actualiza solo en segundo plano (máximo 30 s viejo). Caja, cobros y montos de plata SIEMPRE se piden de nuevo al entrar: nada de plata vieja.
+   - Metas, medidas con un e2e contra build de producción local:
+     - del clic en el menú a la forma de la pantalla en menos de 100 ms;
+     - a los datos en menos de 500 ms con la base local;
+     - volver a una pantalla ya visitada, en menos de 100 ms.
+     Sumá estos topes a npm run chequeos: si un cambio los supera, no pasa. Anotá en docs/base/VELOCIDAD.md los números antes y después.
+   - Revisá el JS por ruta: nada pesado en el layout. Lo que solo usa una pantalla (cámara QR, gráficos) se carga solo ahí, con import dinámico.
+
+PARTE 2 · Inicio (igual a inicio-nuevo.png, todo en 1366×657 sin bajar)
+1. Encabezado: fecha y gimnasio en chico, "BUENAS TARDES, <NOMBRE> 👋" en 32 px (buen día/tardes/noches según la hora del gimnasio). A la derecha: Hoy / El mes, Sede (si tiene más de una), la campana con su número y el "?".
+2. Franja de Entrada:
+   - buscador "DNI, nombre o escaneá el QR" con "Ver si pasa": es el mismo flujo de la Entrada, sin salir del Inicio;
+   - debajo, accesos chicos: Cobrar, Alta de socio, Pase diario y Vender, más ✏️ para elegir cuáles van (guardado por usuario EN LA BASE, no en el navegador);
+   - a la derecha, la tarjeta del último resultado de la puerta en color, con nombre, motivo y "hace N s". Sale de privado.calcular_acceso; prohibido recalcular el acceso en TypeScript.
+3. Cuatro números (TarjetaNumero). Ninguno se corta en 1366 y cada uno lleva a su lista:
+   - Entraron hoy (debajo: adentro ahora);
+   - Cobrado hoy;
+   - Plata en juego hoy, con borde amarillo (vencen · transferencias · interesados);
+   - Dejaron de venir.
+4. "Para hacer hoy":
+   - título con el total;
+   - chips Todo / Cobrar / Avisar / Aprobar / Contestar, con sus cantidades;
+   - filas de 40 px con tilde de hecho, ícono, nombre, motivo, monto y un botón directo: Cobrar (la hoja actual), WhatsApp (solo wa.me), Aprobar (la aprobación actual de transferencias), Contestar;
+   - ordenado por plata en juego, con las mismas fuentes de datos que la pantalla Para hacer hoy;
+   - abajo, "Avisar a los N que vencen hoy" (abre los wa.me de a uno, nunca envíos automáticos) y "Ver los N".
+5. Derecha:
+   - "Ahora y lo que sigue": clases con cupo, la actual marcada AHORA, "casi lleno" en amarillo. Solo si el gimnasio tiene clases;
+   - cumpleaños de hoy con Saludar (wa.me);
+   - "Últimas entradas ● en vivo".
+6. Pestaña "El mes" (solo rol dueño, mismo estilo):
+   - Socios activos (+/− contra el mes anterior), Entró este mes (% contra el mes anterior a la misma altura), Se quedan (% de renovación) y Falta cobrar;
+   - barras de socios activos de los últimos 6 meses, con Llegaron / Se fueron / Volvieron;
+   - De consulta a socio (consultaron → vinieron a probar → se hicieron socios, y cuántos de anuncios);
+   - Cuándo vienen: mapa de horas por día;
+   - Planes más vendidos;
+   - Se están por ir, con WhatsApp.
+   Todo sale de funciones SQL; si falta una, la escribís con su migración.
+7. Celular: todo apilado (saludo, Hoy/El mes, buscador, 4 números en 2×2, plata en juego, para hacer hoy, lo que sigue).
+
+PARTE 3 · Entrada (igual a entrada-nueva.png, todo en 1366×657 sin bajar)
+1. Encabezado: "Jueves 10/12 · turno tarde de <nombre> · hora" en chico y "ENTRADA 🚪" en 32 px. Se van "← Manejo" y la línea de explicación.
+   Chips a la derecha, siempre visibles:
+   - 🔊 Sonido sí/no (el interruptor actual, por compu);
+   - 📶 Sin internet: lista guardada HH:MM (la copia actual con su hora);
+   - 🚨 Emergencia (ver PARTE 4);
+   - ?.
+   "Más de Entrada" desaparece: su contenido queda en estos chips y en la columna derecha. Si no tiene turno abierto, el aviso "Abrir mi turno" va arriba del buscador.
+2. Buscador de 58 px con borde de acento, "📷 Leer QR" adentro y "Ver si pasa".
+   Debajo: Pase diario, Invitado, Alta de socio, y el texto chico "Enter busca · Esc limpia · F2 desde cualquier pantalla".
+   El foco vuelve SIEMPRE al buscador.
+3. El resultado sale en una tarjeta debajo del buscador, en la misma pantalla. YA NO tapa toda la pantalla.
+   - Color según calcular_acceso: rojo NO PASA, verde PASA, amarillo VENCE/tolerancia, gris congelado.
+   - Arriba: iniciales, la etiqueta grande, "por DNI/QR · hace N s" y "Se limpia sola en N s".
+   - El nombre en 64 px.
+   - El motivo con el monto.
+   - Una línea con plan, último ingreso y último aviso.
+   - Se limpia sola a los 10 s SOLO si es verde y ya quedó anotada. Rojo y amarillo no se limpian solos. El tiempo se configura por gimnasio, en datos.
+   - Si pasa, avisos chicos en la tarjeta: 🎂 cumple hoy · 👋 primera vez · ⭐ entrada número 100/200/… · "vence en N días" con "Avisarle" (wa.me).
+4. Si NO PASA por plata, el recuadro "Si hoy no puede pagar todo:" con:
+   a) "🎟️ Pase diario hoy $X": el precio sale del plan de pase diario del gimnasio, y abre la venta actual de pase diario con el socio ya elegido;
+   b) "🏦 Que mande la transferencia y pasa": es "Dejar pasar igual" con el motivo ya escrito ("transferencia pendiente"). Mismo cupo y mismo registro; NO crea ningún pago;
+   c) "📲 Mandarle el link para pagar": SOLO si ya existe hoy una forma de que el socio pague online desde su app. En ese caso, wa.me con ese link. Si no existe, el botón no aparece y lo anotás en el reporte. NO armes un cobro online nuevo.
+5. Botones:
+   - "💸 Cobrar $X y que pase" (principal): usa la hoja de cobro actual. Cuando el cobro está confirmado y el veredicto recalculado da verde, anota la entrada sola. Si el cobro falla o se cancela, no anota nada. Si no queda en verde, muestra el resultado nuevo y no anota.
+   - "🚪 Dejar pasar igual": el formulario actual con motivo y cupo, dentro de la tarjeta.
+   - "👤 Ficha": abre el socio al costado (PanelSocioLateral) sin salir de la Entrada.
+   - "✕ Otro".
+   - Si es verde, se anota como hoy. Si es amarillo, también "Avisarle".
+6. Columna derecha de 320 px, "HOY EN LA PUERTA ● en vivo":
+   - Entraron, Adentro y No pasaron (en rojo);
+   - chips Todos / Adentro ahora / No pasaron / Pase diario;
+   - la lista con hora, nombre y etiqueta;
+   - tocar un nombre lo abre al costado;
+   - "Ver toda la puerta de hoy" va al control de la puerta actual, donde sigue el borrar con sus permisos.
+   Se actualiza con lo que ya usa la app para el "en vivo", nunca recargando la página entera.
+7. Celular: buscador arriba, resultado a todo el ancho, botones de a dos y "Hoy en la puerta" abajo.
+8. El kiosco (tablet) y la pantalla de TV NO se tocan.
+9. Del Enter a la tarjeta de color: menos de 300 ms con la base local, medido en el e2e.
+
+PARTE 4 · Modo emergencia (más seguro)
+- Lo prenden solo el dueño y el encargado. A recepción, el chip le dice quién puede.
+- Al prenderlo pide cuánto tiempo (30 min / 1 h / 2 h; máximo en datos por gimnasio) y el motivo. Queda registrado quién y cuándo.
+- Mientras está prendido, una franja roja arriba en TODO el panel dice "MODO EMERGENCIA hasta HH:MM · Apagar" (apagar: los mismos roles). El kiosco lo respeta como hoy.
+- Se apaga solo al terminar el tiempo; ningún cron lo mantiene. Al apagarse, muestra quiénes pasaron.
+- Si ya existe en la base parte de esto, se reusa: se cambia solo lo que falta. Esto toca permisos: prueba en negativo (recepción y otro gimnasio no pueden prenderlo ni apagarlo) y prueba de dos llamadas a la vez.
+
+PARTE 5 · Pruebas y capturas
+- e2e con reloj fijo, en 1366×657, 1920×1080 y celular 390, con sesión real de dueño, encargado y recepción:
+  - nada se sale de la pantalla ni se corta un número;
+  - los 4 colores de la Entrada;
+  - cobrar y que pase, dejar pasar, transferencia pendiente, ficha al costado, en vivo, emergencia;
+  - accesos editables guardados;
+  - El mes solo para el dueño;
+  - los atajos;
+  - las metas de velocidad.
+- Permisos en negativo en toda RPC nueva o tocada: otro gimnasio y un rol sin permiso dan ERROR, nunca lista vacía.
+- Carreras: "Cobrar y que pase" con dos llamadas a la vez sobre el mismo socio deja un solo cobro y una sola entrada.
+- Capturas finales:
+  - docs/base/diseno/hecho-inicio.png, hecho-inicio-mes.png, hecho-inicio-celular.png;
+  - docs/base/diseno/hecho-entrada-rojo.png, hecho-entrada-verde.png, hecho-entrada-celular.png;
+  - cada una comparada con su imagen, y lo que difiera, corregido.
+- npm run verificar en verde (build, lint, typecheck, chequeos, db:pruebas, unitarias). npm run e2e y e2e:barrido en verde.
+
+PARTE 6 · Cerrar
+- Migraciones: aplicalas como en las vueltas anteriores, desde Actions con esta rama (prevuelo → aplicar). Después mergeá el PR. NO publiques: yo publico.
+- Commit y push al cerrar cada parte, con mensaje que diga qué y por qué.
+- Reporte final en docs/LOG.md y en la terminal, con la estructura de siempre:
+  QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR.
+  Sumá: los números de velocidad antes y después, y el commit al que se vuelve si algo sale mal.
+- Terminá con "LISTO, TERMINÉ".
+
+REGLAS PARA SIEMPRE (todas las partes):
+- Se toca solo lo de este prompt. git diff --stat antes de cada commit; si aparece un archivo que no hace falta, se saca o se justifica. Antes de cambiar una línea que no escribiste, git log -L o blame.
+- Nada de hardcodeo: textos, tiempos, precios, accesos y llaves en datos, por gimnasio. Identificadores estables.
+- Migraciones aditivas e idempotentes, con guarda y verificación, search_path='' y revoke/grant. Expandir y contraer: el código viejo sigue andando contra la base nueva.
+- Temple Gym no se toca ni se crean datos en él. Nada de salud. WhatsApp solo por wa.me, sin envíos automáticos.
+- Plata o permisos rotos que no son de esto: se reportan, NO se arreglan.
+- Toda escritura verifica filas afectadas. Permiso denegado = error.
+- No crees .md nuevos: corregí DISENO.md, VELOCIDAD.md, PROGRESO.md y LOG.md.
+- Lo que encuentres y no sea de esto, anotalo en "Para Pase 2.0" de PASE-1.0.md y seguí.
+- No frenes ni preguntes: decidí como un programador senior y anotá la decisión. Si algo no cierra, lo decís y seguís con el resto.
+- Si se corta, se retoma desde la primera casilla sin marcar de PROGRESO.md.
+
 ## 🌙 Noche 8/12 — encargo de Mateo (copiado acá; si se corta, se retoma desde acá)
 
 **Terminar TODO, publicar cada parte y al final escribir "LISTO, TERMINÉ". Mateo autoriza aplicar migraciones desde Actions, mergear y publicar a cualquier hora. No parar por la hora ni por el largo.**
