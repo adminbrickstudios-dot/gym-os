@@ -3,6 +3,7 @@
 // (avisos del dueño, cajas abiertas, ventas para anular…) vive acá, a un toque. Esc la cierra; lo de adentro no se desarma al cerrar.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Icono } from "@/components/ui/Icono";
 
 export function HojaD2({ etiqueta, titulo, children, datos, enLugar = false }: { enLugar?: boolean; etiqueta: ReactNode; titulo: string; children: ReactNode; datos?: Record<string, string> }) {
   const hoja = useRef<HTMLDialogElement>(null);
@@ -17,7 +18,7 @@ export function HojaD2({ etiqueta, titulo, children, datos, enLugar = false }: {
         <div className="hoja-dialogo-cuerpo d2">
           <div className="flex items-center justify-between gap-3 mb-5">
             <p className="d2-titulo">{titulo}</p>
-            <button type="button" className="d2-pildora d2-toque" aria-label="Cerrar" data-cerrar-hoja-d2 onClick={() => hoja.current?.close()}>✕</button>
+            <button type="button" className="d2-pildora d2-toque" aria-label="Cerrar" data-cerrar-hoja-d2 onClick={() => hoja.current?.close()}><Icono nombre="cerrar" /></button>
           </div>
           <div className="d2-extras" style={{ marginTop: 0 }}>{children}</div>
         </div>
