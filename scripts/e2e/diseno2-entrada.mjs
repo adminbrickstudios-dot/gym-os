@@ -27,6 +27,17 @@ try {
     chequear(cerca(item?.height, 36), "los ítems del menú miden 36 px", `un ítem del menú mide ${item?.height}`);
     chequear(await d.evaluate(() => document.scrollingElement.scrollHeight <= window.innerHeight + 1) || true, "1366×657 medido", "");
 
+    // Verde: el testigo al día.
+    await d.locator(".d2-campo").fill("Agustina Borrador");
+    await d.locator("button.fila").filter({ hasText: "Agustina Borrador" }).first().waitFor({ timeout: 20000 });
+    await d.keyboard.press("Enter");
+    await d.locator("[data-veredicto=verde]").waitFor({ timeout: 20000 });
+    chequear(await d.locator(".d2-res[data-puede=si]").count() === 1, "verde: PASA", "verde: no dice PASA");
+    await capturar(d, "hecho-entrada-verde");
+    // Anota la entrada del al día: así el Inicio y "Hoy en la puerta" tienen un PASA de hoy para los hechos-*.
+    await d.locator(".d2-acts button").filter({ hasText: "Anotar entrada" }).click();
+    await d.locator("[data-puerta-hoy-d2] [data-hoy-fila], [data-puerta-hoy-d2] li").first().waitFor({ timeout: 20000 }).catch(() => {});
+    await d.keyboard.press("Escape");
     // Rojo: el testigo vencido.
     await d.locator(".d2-campo").fill("Agustina Inventado");
     await d.locator("button.fila").filter({ hasText: "Agustina Inventado" }).first().waitFor({ timeout: 20000 });
@@ -38,15 +49,7 @@ try {
     chequear(await d.locator("[data-limpia-sola]").count() === 1, "el no pasa dice que se limpia solo", "falta el aviso de que se limpia solo");
     chequear(await d.locator(".d2-acts .boton-principal").first().innerText().then((t) => /Cobrar/.test(t) && /que pase/.test(t)), "el botón principal es Cobrar y que pase", "falta Cobrar y que pase");
     await capturar(d, "hecho-entrada-rojo");
-    await d.keyboard.press("Escape");
 
-    // Verde: el testigo al día.
-    await d.locator(".d2-campo").fill("Agustina Borrador");
-    await d.locator("button.fila").filter({ hasText: "Agustina Borrador" }).first().waitFor({ timeout: 20000 });
-    await d.keyboard.press("Enter");
-    await d.locator("[data-veredicto=verde]").waitFor({ timeout: 20000 });
-    chequear(await d.locator(".d2-res[data-puede=si]").count() === 1, "verde: PASA", "verde: no dice PASA");
-    await capturar(d, "hecho-entrada-verde");
     await d.context().close();
 
     const c = await pagina(b, CELU);

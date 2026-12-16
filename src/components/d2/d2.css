@@ -184,7 +184,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2-res .pildora { background: var(--d2-rojo-pildora); color: var(--d2-tx); border: 0; }
 .d2-acts { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
 .d2-acts .boton, .d2-acts button.boton, .d2-acts a.boton { height: 46px; min-height: 46px; padding: 0 18px; border-radius: 23px; border: 2px solid var(--d2-rojo-borde); background: transparent; color: var(--d2-tx); font-weight: 700; font-size: 15.5px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-.d2-acts .boton-principal { background: var(--d2-ac); border-color: var(--d2-ac); color: var(--d2-sobre-ac); }
+.d2-acts .boton.boton-principal, .d2-acts button.boton.boton-principal, .d2-acts a.boton.boton-principal { background: var(--d2-ac); border-color: var(--d2-ac); color: var(--d2-sobre-ac); }
 .d2-ayu { color: var(--d2-rojo-apoyo); opacity: .8; font-size: 12.5px; margin: 0; }
 .d2-esqueleto { min-height: 200px; opacity: .5; }
 .d2-der2 { background: var(--d2-card); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
