@@ -33,6 +33,7 @@ try {
     const titulo = await d.locator(".d2-titulo").first().evaluate((e) => getComputedStyle(e).fontSize);
     chequear(titulo === "32px", "el saludo es de 32 px", `el saludo es de ${titulo}`);
     const tt = await d.locator(".d2-titulo").first().evaluate((e) => getComputedStyle(e).textTransform);
+    if (tt !== "uppercase") console.log("  [diag] reglas con text-transform que tocan al título:", JSON.stringify(await d.locator(".d2-titulo").first().evaluate((e) => { const r = []; const rec = (rules, hoja) => { for (const x of rules) { if (x.cssRules && !x.selectorText) rec(x.cssRules, hoja); else if (x.selectorText && x.style && x.style.textTransform) { try { if (e.matches(x.selectorText)) r.push(`${x.selectorText} => ${x.style.textTransform} [${x.parentRule?.conditionText ?? x.parentRule?.name ?? ""}]`); } catch {} } } }; for (const h of document.styleSheets) { try { rec(h.cssRules, h.href); } catch {} } return r; })));
     chequear(tt === "uppercase", "el saludo va en mayúsculas (Big Shoulders)", `el saludo tiene text-transform ${tt}`);
     const valor = await d.locator("[data-numeros-d2] .d2-v").first().evaluate((e) => getComputedStyle(e).fontSize);
     chequear(valor === "36px", "los números son de 36 px", `los números son de ${valor}`);

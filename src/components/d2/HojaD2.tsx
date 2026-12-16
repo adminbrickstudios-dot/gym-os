@@ -4,11 +4,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
-export function HojaD2({ etiqueta, titulo, children, datos }: { etiqueta: ReactNode; titulo: string; children: ReactNode; datos?: Record<string, string> }) {
+export function HojaD2({ etiqueta, titulo, children, datos, enLugar = false }: { enLugar?: boolean; etiqueta: ReactNode; titulo: string; children: ReactNode; datos?: Record<string, string> }) {
   const hoja = useRef<HTMLDialogElement>(null);
   // El botón se dibuja en el hueco de la cabecera (data-slot-hoja-d2), para no sumar alto a la pantalla; sin hueco, queda donde está.
   const [hueco, setHueco] = useState<Element | null>(null);
-  useEffect(() => { setHueco(document.querySelector("[data-slot-hoja-d2]")); }, []);
+  useEffect(() => { if (!enLugar) setHueco(document.querySelector("[data-slot-hoja-d2]")); }, [enLugar]);
   const boton = <button type="button" className="d2-st d2-toque" data-abrir-hoja-d2 {...datos} onClick={() => hoja.current?.showModal()}>{etiqueta}</button>;
   return (
     <>

@@ -467,6 +467,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
       <header className="d2-cab">
         <div className="min-w-0"><p className="d2-fecha first-letter:uppercase">{d2.fecha}</p><h1 className="d2-titulo">Entrada <Icono nombre="puerta" /></h1></div>
         <div className="d2-der">
+          <span className="contents" data-slot-hoja-d2 />
           <button type="button" role="switch" aria-checked={sonido} onClick={cambiarSonido} data-sonido={sonido ? "si" : "no"} className="d2-st d2-toque"><Icono nombre="campana" linea /> Sonido <em>{sonido ? "sí" : "no"}</em></button>
           {d2.pildoras}
           <span className="d2-hueco-campana" aria-hidden />

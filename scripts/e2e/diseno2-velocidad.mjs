@@ -29,8 +29,8 @@ try {
         document.addEventListener("pointerdown", () => { w.__m.t0 = performance.now(); }, { capture: true, once: true });
         new MutationObserver(() => {
           const m = w.__m; if (!m.t0) return;
-          if (m.forma == null && location.pathname === ruta) m.forma = performance.now() - m.t0;
-          if (m.forma != null && m.datos == null && document.querySelector("main h1, main [data-d2-pagina] h1, main [data-encabezado]")) m.datos = performance.now() - m.t0;
+          if (m.forma == null && location.pathname !== "/panel") m.forma = performance.now() - m.t0;
+          if (m.forma != null && m.datos == null && document.querySelector("main h1, main h2, main [data-encabezado]")) m.datos = performance.now() - m.t0;
         }).observe(document.documentElement, { childList: true, subtree: true });
       }, destino);
       await enlace.click();

@@ -86,7 +86,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
                 <SinInternet d2 sedeId={sede.id} zona={zona} />
                 {/* Parte 4: solo el dueño y el encargado; la base decide de verdad (activar, cerrar y ver quién entró dan error a los demás). */}
                 {equipoCompleto && emergencia && (emergencia.habilitada || emergencia.puede_habilitar) && (
-                  <HojaD2 titulo="Modo emergencia de la puerta" etiqueta={<><Icono nombre="alerta-circulo" linea /> Emergencia{emergencia.activa ? <em style={{ color: "var(--d2-ro)" }}>activa</em> : null}</>} datos={{ "data-emergencia-d2": emergencia.activa ? "activa" : "lista" }}>
+                  <HojaD2 enLugar titulo="Modo emergencia de la puerta" etiqueta={<><Icono nombre="alerta-circulo" linea /> Emergencia{emergencia.activa ? <em style={{ color: "var(--d2-ro)" }}>activa</em> : null}</>} datos={{ "data-emergencia-d2": emergencia.activa ? "activa" : "lista" }}>
                     <PanelEmergencia sedeId={sede.id} zona={zona} inicial={emergencia} historial={historialEmergencias ?? []} />
                   </HojaD2>
                 )}
@@ -96,7 +96,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
               puedePase: panel.cobra.pase && rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas),
               hayInvitados: true,
             }} />
-          <div className="d2-extras" data-entrada-extras-d2>
+          <HojaD2 titulo="Más de Entrada" etiqueta={<>Más · {resumen}</>} datos={{ "data-mas-entrada": "" }}>
             {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/entrada" />}
             {pasesExternos && <PaseExterno sedeId={sede.id} />}
             {logros && logros.length > 0 && (
@@ -105,15 +105,15 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
                 {logros.map((l) => <span key={l.socio_id} className="pildora"><Icono nombre={l.logro === "cumple" ? "regalo" : "trofeo"} /> {l.nombre} · {LOGRO[l.logro] ?? l.logro}</span>)}
               </section>
             )}
-            <MasDeEntrada resumen={resumen}>
+            <div className="d2-extras" style={{ marginTop: 0 }}>
               {panel.yo.rol !== "recepcion" && (
                 <BotonAcceso href="/panel/entrada/control" emoji="buscar" titulo="Control de la puerta" linea="Quién entró, quién quedó afuera y por qué" grupo="Hoy" data-control-puerta="" />
               )}
               {miTurno && <TurnoEntrada inicial={miTurno} zona={zona} />}
               <Hoy ingresos={hoy} zona={zona} />
               <div id="invitados-entrada"><Invitados sedeId={sede.id} inicial={invitados} zona={zona} /></div>
-            </MasDeEntrada>
-          </div>
+            </div>
+          </HojaD2>
         </>
       );
     }
