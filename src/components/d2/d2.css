@@ -138,7 +138,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2-extras > * { min-width: 0; }
 @media (min-width: 1024px) {
   .d2-inicio { min-height: calc(100dvh - 32px); }
-  .d2-tope { height: calc(100dvh - 32px - 52px - 12px); min-height: 540px; }
+  .d2-tope { height: calc(100dvh - 32px - 52px - 12px - 8px); min-height: 540px; }
   .d2-ent { grid-template-columns: minmax(0, 1fr) 250px; }
   .d2-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .d2-abajo { grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); flex: 1; }
