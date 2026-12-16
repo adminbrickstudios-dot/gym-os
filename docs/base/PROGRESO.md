@@ -7,7 +7,7 @@
 
 > Reemplaza al encargo del 12/12 (más abajo, marcado como reemplazado). Rama `dia/2026-12-16-diseno2`. Ya hecho antes: los moldes en `docs/base/diseno/` y la migración de la llave `20261212100000_llave_diseno_2.sql` (sin aplicar todavía).
 
-- [ ] PARTE 0 · Fijar lo que hay (e2e de caracterización)
+- [x] PARTE 0 · Fijar lo que hay (e2e de caracterización) — **16/12**: el mapa de qué recorrido fija cada comportamiento está en DISENO.md ("Diseño 2 · Parte 0"); los 3 huecos (baja, emergencia con roles, Inicio actual) se cubren en los recorridos nuevos con la llave prendida y apagada
 - [ ] PARTE 1 · Base común (menú, componentes, atajos, animaciones, velocidad)
 - [ ] PARTE 2 · Inicio
 - [ ] PARTE 3 · Entrada

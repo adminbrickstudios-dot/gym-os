@@ -719,3 +719,26 @@ anotados y el WOD, la que sigue, las entradas en vivo y la gente adentro. **Se s
 los reales, prendida en los demo): una franja "Hoy" abajo con las clases que quedan y su cupo ("19:00 Funcional 8 de 12"), "N entraron
 en la última hora" y los logros del día ("Luz C. · cumple años"). Siempre primer nombre e inicial, nunca color, plan ni deuda. Lo calcula
 la base en el mismo viaje de siempre (`tv_estado`). **TV:** letra grande, dos columnas en pantallas anchas, una en las angostas.
+
+## Diseño 2 (16/12) · Parte 0: qué fija hoy cómo anda la Entrada
+
+Antes de tocar nada se revisó qué recorrido e2e (sesión real, reloj de la base fijo en CI) ya fija cada comportamiento que la llave `diseno_2` no puede romper. Con la llave prendida, **los mismos recorridos tienen que seguir verdes**; los que dependen de la pantalla vieja (selectores de "Más de Entrada", pantalla completa) se adaptan al lado de los viejos, nunca los reemplazan.
+
+| Lo que tiene que seguir andando | Lo fija |
+|---|---|
+| buscar por DNI / nombre; "darlo de alta" si no está; Enter elige; Esc limpia; foco en el buscador | `panel-entrada`, `entrada-barrita` |
+| buscar por QR (el código no sirve dos veces), llavero | `ent-2`, `ent-7` |
+| los colores: verde, rojo, amarillo (a cuenta), en pausa/congelado | `ent-1`, `panel-entrada` (paso 9), `ven-5` |
+| Enter anota, Esc vuelve, escribir busca a otro | `ent-1`, `base-ingresos` (F2 → DNI → Enter) |
+| Cobrar desde la Entrada y el veredicto se recalcula | `ent-9` |
+| Dejar pasar con motivo, tope y cupo; PIN a 7 días; la recepción no deja pasar a un suspendido | `ent-4`, `vd-8` |
+| prueba gratis por DNI | `rev-1` |
+| invitados | `inv-1` |
+| sonido | `ent-1`, `dis-2` |
+| abrir mi turno | `vd-9`, `vd-49`, `pulido-roto-2` |
+| copia sin internet | `seg-5`, `entrada-barrita` |
+| emergencia (hoy, dentro de "Más de Entrada") | `inicio-entrada`, `vd-46m` |
+| control de la puerta, anular una entrada con permisos | `ent-8`, `panel-entrada` (paso 6) |
+| el menú: todas las secciones, los roles, Ctrl K | `organizacion-menu`, `barrido` |
+
+**Lo que NO fija hoy ningún recorrido** (se anota y se cubre dentro de los recorridos nuevos de Diseño 2, que corren con la llave prendida y apagada): que la recepción no pueda dejar pasar a alguien que **se fue** (baja; solo está el suspendido); el modo emergencia con roles (hoy solo la dueña, sin la prueba en negativo de recepción); un recorrido del **Inicio actual** como pantalla (solo se mira dentro de `inicio-entrada` y `barrido`).
