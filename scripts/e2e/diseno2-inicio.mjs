@@ -38,6 +38,7 @@ try {
     const valor = await d.locator("[data-numeros-d2] .d2-v").first().evaluate((e) => getComputedStyle(e).fontSize);
     chequear(valor === "36px", "los números son de 36 px", `los números son de ${valor}`);
     const sinScroll = await d.evaluate(() => document.scrollingElement.scrollHeight <= window.innerHeight + 1);
+    if (!sinScroll) console.log("  [diag] pasan del borde:", JSON.stringify(await d.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().bottom > innerHeight + 1 && getComputedStyle(e).position !== "fixed").slice(0, 8).map((e) => `${e.tagName}.${String(e.className).slice(0, 40)} b=${Math.round(e.getBoundingClientRect().bottom)} h=${Math.round(e.getBoundingClientRect().height)}`))));
     chequear(sinScroll, "1366×657: el Inicio entra sin scroll", `1366×657: hay scroll (alto ${await d.evaluate(() => document.scrollingElement.scrollHeight)})`);
     await capturar(d, "hecho-inicio");
     await d.setViewportSize({ width: 1920, height: 1080 });
