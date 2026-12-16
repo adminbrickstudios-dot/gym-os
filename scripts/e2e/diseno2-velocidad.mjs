@@ -13,12 +13,13 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel`, { waitUntil: "load", timeout: 90000 });
-  if (!(await d.locator("[data-diseno-2=si]").count())) ok("llave diseno_2 apagada: nada que medir");
-  else {
-    await d.locator("[data-tope-d2]").waitFor({ timeout: 30000 });
+  {
+    const conD2 = (await d.locator("[data-diseno-2=si]").count()) > 0;
+    console.log(`  menú: ${conD2 ? "nuevo (diseno_2 prendida)" : "de siempre (llave apagada) — el \"antes\" de VELOCIDAD.md"}`);
+    if (conD2) await d.locator("[data-tope-d2]").waitFor({ timeout: 30000 });
     await d.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
     for (const item of ["entrada", "socios", "caja"]) {
-      const enlace = d.locator(`aside[data-menu-d2] [data-item-d2="${item}"]`).first();
+      const enlace = conD2 ? d.locator(`aside[data-menu-d2] [data-item-d2="${item}"]`).first() : d.locator(`aside a[href="/panel/${item}"]`).first();
       if (!(await enlace.count())) { ok(`${item}: no está en este gimnasio, se salta`); continue; }
       const destino = await enlace.getAttribute("href");
       await d.goto(`${G}/panel`, { waitUntil: "load", timeout: 90000 });
