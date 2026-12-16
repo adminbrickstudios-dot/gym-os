@@ -23,6 +23,7 @@ import { MasDeEntrada } from "./MasDeEntrada";
 import { PaseExterno } from "./PaseExterno";
 import { disenoDos } from "@/lib/panel/diseno2";
 import { HoyPuertaD2 } from "./HoyPuertaD2";
+import { HojaD2 } from "@/components/d2/HojaD2";
 import { rutaDisponible } from "@/lib/panel/secciones";
 
 export const metadata: Metadata = { title: "Entrada" };
@@ -81,7 +82,15 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
             pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null}
             d2={{
               fecha: `${dia} · ${sede.nombre} · ${hh}`,
-              pildoras: <SinInternet d2 sedeId={sede.id} zona={zona} />,
+              pildoras: <>
+                <SinInternet d2 sedeId={sede.id} zona={zona} />
+                {/* Parte 4: solo el dueño y el encargado; la base decide de verdad (activar, cerrar y ver quién entró dan error a los demás). */}
+                {equipoCompleto && emergencia && (emergencia.habilitada || emergencia.puede_habilitar) && (
+                  <HojaD2 titulo="Modo emergencia de la puerta" etiqueta={<><Icono nombre="alerta-circulo" linea /> Emergencia{emergencia.activa ? <em style={{ color: "var(--d2-ro)" }}>activa</em> : null}</>} datos={{ "data-emergencia-d2": emergencia.activa ? "activa" : "lista" }}>
+                    <PanelEmergencia sedeId={sede.id} zona={zona} inicial={emergencia} historial={historialEmergencias ?? []} />
+                  </HojaD2>
+                )}
+              </>,
               derecha: <HoyPuertaD2 ingresos={hoy} zona={zona} adentro={adentro?.adentro ?? null} verControl={panel.yo.rol !== "recepcion"} />,
               puedeAlta: rutaDisponible("/panel/socios/nuevo", panel.yo.rol, panel.secciones_apagadas),
               puedePase: panel.cobra.pase && rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas),
@@ -101,7 +110,6 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
                 <BotonAcceso href="/panel/entrada/control" emoji="buscar" titulo="Control de la puerta" linea="Quién entró, quién quedó afuera y por qué" grupo="Hoy" data-control-puerta="" />
               )}
               {miTurno && <TurnoEntrada inicial={miTurno} zona={zona} />}
-              {equipoCompleto && emergencia && <PanelEmergencia sedeId={sede.id} zona={zona} inicial={emergencia} historial={historialEmergencias ?? []} />}
               <Hoy ingresos={hoy} zona={zona} />
               <div id="invitados-entrada"><Invitados sedeId={sede.id} inicial={invitados} zona={zona} /></div>
             </MasDeEntrada>
