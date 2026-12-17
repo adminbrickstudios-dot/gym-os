@@ -198,14 +198,15 @@ try {
   // Código de barras: se carga en el producto y el buscador lo suma con Enter (lo que hace un lector USB).
   await du.locator("[data-ordenar-botones]").click();
   const casilla = du.locator("[data-acomodar]").filter({ has: du.locator('[data-boton-caja="producto"]:not([disabled])') }).first();
+  const conCodigo = (await casilla.locator('[data-boton-caja="producto"] b').innerText()).trim();
   await casilla.getByLabel("Código de barras").fill("7790001112223");
   await casilla.getByLabel("Código de barras").press("Enter");
   await du.waitForTimeout(2500);
-  await du.reload();
+  await du.reload({ waitUntil: "networkidle" });
   const buscador = du.getByLabel("Buscar socio o producto");
   await buscador.fill("7790001112223");
   await buscador.press("Enter");
-  chequear(await du.locator('[data-boton-caja="producto"][data-elegido="si"]').count() === 1 && numero(await du.locator("[data-total-caja]").innerText()) > 0, "el código de barras suma el producto al cobro", "el código no sumó nada");
+  chequear(await aparece(du.locator("[data-carrito]").getByText(conCodigo).first(), 15000), "el código de barras suma el producto al cobro (aunque su botón esté oculto)", "el código no sumó nada");
 
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
