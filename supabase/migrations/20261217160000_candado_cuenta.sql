@@ -12,8 +12,9 @@ begin
   select v.socio_id into s from public.ventas v where v.id = new.venta_id;
   if s is null then return new; end if;
   perform pg_advisory_xact_lock(hashtextextended('cuenta:' || s::text, 0));
-  -- Pago de deuda: se vuelve a mirar ya con el candado (otra caja pudo cobrarla recién).
-  if tg_table_name = 'venta_items' then
+  -- Pago de deuda: se vuelve a mirar ya con el candado (otra caja pudo cobrarla recién). Solo cobros de una persona con sesión:
+  -- las cargas directas de datos (copias, pruebas) no pasan por ninguna caja.
+  if tg_table_name = 'venta_items' and (select auth.uid()) is not null then
     if new.cantidad * new.precio_unitario - new.descuento > privado.deuda_socio(s) then
       raise exception 'Esa deuda ya se cobró: actualizá y mirá cuánto queda' using errcode = '22023';
     end if;
