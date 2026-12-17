@@ -12,14 +12,14 @@ import { DESTINO } from "@/lib/panel/rutas";
 
 // VD-47: qué gimnasio es cada dirección se recuerda 60 s en este servidor: la
 // RPC se hace una vez por minuto, no en cada pedido. Un alta nueva aparece en <= 1 minuto.
-type Resuelto = { gimnasio_id: string; slug: string; host?: string | null; modo?: string | null; semaforo?: boolean | null; organizacion?: boolean | null } | undefined;
+type Resuelto = { gimnasio_id: string; slug: string; host?: string | null; modo?: string | null; semaforo?: boolean | null; organizacion?: boolean | null; diseno_2?: boolean | null } | undefined;
 const gimnasios = memoriaCorta<Resuelto>(60_000);
 const slugsAnteriores = memoriaCorta<string | null>(60_000);
 
 // Encabezados que solo pone este middleware. Si vienen del navegador se
 // borran: nadie puede elegir su gimnasio mandando un header. x-gimnasio-estilo ya no se pone (Pista es el único estilo desde el 26/11),
 // pero se sigue borrando si llega del navegador.
-const CABECERAS = ["x-gymos-contexto", "x-gimnasio-id", "x-gimnasio-slug", "x-gimnasio-host", "x-gimnasio-estilo", "x-gimnasio-modo", "x-gimnasio-semaforo", "x-gimnasio-organizacion", "x-pestana-titulo", "x-bloque-sin-pestana"] as const;
+const CABECERAS = ["x-gymos-contexto", "x-gimnasio-id", "x-gimnasio-slug", "x-gimnasio-host", "x-gimnasio-estilo", "x-gimnasio-modo", "x-gimnasio-semaforo", "x-gimnasio-organizacion", "x-gimnasio-diseno2", "x-pestana-titulo", "x-bloque-sin-pestana"] as const;
 
 
 
@@ -172,7 +172,7 @@ async function proxyInterno(req: NextRequest) {
   const clase = clasificarHost(host, base, plataforma);
   if (clase.tipo === "plataforma") {
     const ruta = req.nextUrl.pathname;
-    type Elegido = { gimnasio_id: string; slug: string; host: string | null; modo?: string | null; semaforo?: boolean | null; organizacion?: boolean | null };
+    type Elegido = { gimnasio_id: string; slug: string; host: string | null; modo?: string | null; semaforo?: boolean | null; organizacion?: boolean | null; diseno_2?: boolean | null };
     const marcarGimnasio = (g: Elegido) => {
       // El host del gimnasio (no el de la plataforma): con él se busca su
       // página y su marca. Los permisos los valida cada función de la base.
@@ -182,6 +182,7 @@ async function proxyInterno(req: NextRequest) {
       cabeceras.set("x-gimnasio-host", g.host ?? host);
       cabeceras.set("x-gimnasio-modo", g.modo === "claro" ? "claro" : "oscuro");
       cabeceras.set("x-gimnasio-semaforo", g.semaforo === true ? "si" : "no");
+      cabeceras.set("x-gimnasio-diseno2", g.diseno_2 === true ? "si" : "no");
       // Vuelta grande 29/11 · ítem 1: Pase 2.0 es el único: no se mira la llave (la rama "sin llave" se saca en una publicación posterior).
       cabeceras.set("x-gimnasio-organizacion", "si");
     };
@@ -295,7 +296,7 @@ async function proxyInterno(req: NextRequest) {
     return NextResponse.next({ request: { headers: cabeceras } });
   }
 
-  let gimnasio: { gimnasio_id: string; slug: string; modo?: string | null; semaforo?: boolean | null; organizacion?: boolean | null } | undefined;
+  let gimnasio: { gimnasio_id: string; slug: string; modo?: string | null; semaforo?: boolean | null; organizacion?: boolean | null; diseno_2?: boolean | null } | undefined;
   try {
     gimnasio = await resolver("gimnasio_por_host", { p_host: host });
   } catch (e) {
@@ -328,6 +329,8 @@ async function proxyInterno(req: NextRequest) {
   cabeceras.set("x-gimnasio-modo", gimnasio.modo === "claro" ? "claro" : "oscuro");
   // Pista Semáforo (24/11): la llave por gimnasio viaja con la dirección (sin un viaje más). Sin la columna (base vieja) es "no".
   cabeceras.set("x-gimnasio-semaforo", gimnasio.semaforo === true ? "si" : "no");
+  // Diseño 2: igual, sin un viaje más (sin la columna, "no": el panel queda como siempre).
+  cabeceras.set("x-gimnasio-diseno2", gimnasio.diseno_2 === true ? "si" : "no");
   // Pase 2.0 · organización (26/11): la llave también viaja con la dirección; con ella, la dirección vieja de una pestaña lleva a su pestaña.
   cabeceras.set("x-gimnasio-organizacion", "si");   // ítem 1: Pase 2.0 es el único
   const aPestana = aSuPestana(req, true);

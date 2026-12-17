@@ -3,9 +3,10 @@
 // dentro de 2 px: campo 58, columna de la derecha 320, nombre del resultado 64 px, ítems del menú 36, menú 220. Rojo y verde, compu y celular.
 // Con la llave diseno_2 apagada no hace nada (la Entrada de siempre la cubren panel-entrada y ent-1).
 //   node scripts/e2e/diseno2-entrada.mjs
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, ponerDiseno2 } from "./comun.mjs";
 
 const G = GIMNASIO();
+const antes = await ponerDiseno2(true);
 const b = await navegador();
 const cerca = (v, esperado, tol = 2) => v != null && Math.abs(v - esperado) <= tol;
 const ir = async (p) => { await p.goto(`${G}/panel/entrada`, { waitUntil: "load", timeout: 90000 }); await p.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {}); };
@@ -61,5 +62,5 @@ try {
     await c.context().close();
   }
 } catch (e) { falla(`se cortó: ${e.message}`); }
-finally { await b.close(); }
+finally { await b.close(); await ponerDiseno2(antes); }
 resultado();

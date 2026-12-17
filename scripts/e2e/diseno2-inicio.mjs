@@ -3,9 +3,10 @@
 // dentro de 2 px del molde (menú 220, buscador del menú 38, campo de Entrada 52, nombre/números, ítems del menú 36).
 // Con la llave diseno_2 prendida (levantar.sh la prende en los demos); con la llave apagada no hace nada (el Inicio de siempre lo cubren los otros recorridos).
 //   node scripts/e2e/diseno2-inicio.mjs
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, ponerDiseno2 } from "./comun.mjs";
 
 const G = GIMNASIO();
+const antes = await ponerDiseno2(true);
 const b = await navegador();
 const cerca = (v, esperado, tol = 2) => Math.abs(v - esperado) <= tol;
 try {
@@ -59,5 +60,5 @@ try {
     await c.context().close();
   }
 } catch (e) { falla(`se cortó: ${e.message}`); }
-finally { await b.close(); }
+finally { await b.close(); await ponerDiseno2(antes); }
 resultado();

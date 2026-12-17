@@ -220,6 +220,8 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
   .d2-res { padding: 14px; }
   .d2-fila { grid-template-columns: 18px 22px minmax(0, 1fr) 72px; }
   .d2-fila .d2-m { display: none; }
+  /* En el celular se toca con el dedo: ningún botón ni píldora por debajo de 44 px. */
+  .d2 .d2-pildora, .d2 .d2-chip, .d2 .d2-st, .d2 .d2-seg > *, .d2 .d2-fila .d2-pildora, .d2 .d2-cu .d2-pildora { min-height: 44px; }
 }
 
 .d2-tope, .d2-abajo, .d2-col, .d2-caja, .d2-der2 { overflow: hidden; }

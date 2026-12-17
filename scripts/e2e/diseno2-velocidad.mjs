@@ -3,11 +3,12 @@
 // del clic a los DATOS (el título real de la pantalla) < 500 ms, y VOLVER < 100 ms. Las medidas salen del navegador (performance.now), no de esperas fijas.
 // En una compu lenta o en Actions los topes se multiplican (D2_FACTOR; en CI, por 3): el número real queda impreso y va a docs/base/VELOCIDAD.md.
 //   node scripts/e2e/diseno2-velocidad.mjs
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado, ponerDiseno2 } from "./comun.mjs";
 
 const G = GIMNASIO();
 const F = Number(process.env.D2_FACTOR ?? (process.env.CI ? 3 : 1));
 const TOPE = { forma: 100 * F, datos: 500 * F, volver: 100 * F };
+const antes = await ponerDiseno2(true);
 const b = await navegador();
 try {
   const d = await pagina(b, COMPU);
@@ -49,5 +50,5 @@ try {
     }
   }
 } catch (e) { falla(`se cortó: ${e.message}`); }
-finally { await b.close(); }
+finally { await b.close(); await ponerDiseno2(antes); }
 resultado();
