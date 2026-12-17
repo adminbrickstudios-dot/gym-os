@@ -343,3 +343,8 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-cam { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 .cja-esc { display: grid; gap: 8px; }
 .cja-esc video { width: 100%; max-height: 240px; object-fit: cover; border-radius: var(--radio); }
+.cja-masiva textarea { width: 100%; }
+.cja-previa { display: grid; gap: 4px; max-height: 320px; overflow: auto; }
+.cja-previa li { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.cja-previa li[data-fila-masiva="error"] b { color: var(--rojo); }
+.cja-previa li[data-fila-masiva="hecha"] b { color: var(--verde); }

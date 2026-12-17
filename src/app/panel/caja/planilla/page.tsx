@@ -9,6 +9,7 @@ import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLote } from "@/lib
 import type { PreciosVenta } from "../../vender/tipos";
 import { PestanasCaja } from "../PestanasCaja";
 import type { MiTurno } from "../tipos";
+import { CargaMasiva } from "./CargaMasiva";
 import { CargaRapida } from "./CargaRapida";
 import { Tabla } from "./Tabla";
 import type { Planilla } from "./tipos";
@@ -49,6 +50,7 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
         </header>
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja/planilla" />}
         <CargaRapida sedeId={sede.id} turnoId={mi.turno?.turno_id ?? null} productos={precios.productos} puedeAnular={ve} />
+        {ve && <CargaMasiva sedeId={sede.id} turnoId={mi.turno?.turno_id ?? null} productos={precios.productos} />}
         {planilla && (
           <>
             <form className="flex flex-wrap items-end gap-2" action="/panel/caja/planilla">

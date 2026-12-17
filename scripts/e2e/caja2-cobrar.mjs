@@ -109,6 +109,20 @@ try {
   await fila.getByRole("button", { name: "Guardar" }).click();
   chequear(await aparece(fila.locator("[data-nota-fila]", { hasText: "lavandina" }), 30000), "la nota queda en la fila", "no quedó la nota");
 
+  // Carga masiva: revisar, confirmar y deshacer la importación entera.
+  const masiva = du.locator("[data-carga-masiva]");
+  await du.goto(`${G}/panel/caja/planilla`, { waitUntil: "networkidle" });
+  await masiva.locator("summary").click();
+  await masiva.getByLabel("Filas para cargar").fill("candado 1 transferencia\ncandado 3 transferencia\ncosa que no existe");
+  await masiva.getByRole("button", { name: "Ver antes de cargar" }).click();
+  chequear(await aparece(masiva.locator('[data-fila-masiva="error"]'), 30000) && await masiva.locator('[data-fila-masiva="lista"]').count() === 2, "la vista previa marca la fila con error", "la vista previa no separa las filas");
+  await masiva.locator("[data-masiva-confirmar]").click();
+  await masiva.locator('[data-fila-masiva="hecha"]').nth(1).waitFor({ timeout: 30000 }).catch(() => {});
+  chequear(await masiva.locator('[data-fila-masiva="hecha"]').count() === 2, "confirmar carga las filas buenas", "no cargó las dos");
+  await capturar(du, "hecho-e3-carga-masiva", true);
+  await masiva.locator("[data-masiva-deshacer]").click();
+  chequear(await aparece(masiva.getByText("Importación deshecha."), 30000), "deshacer vuelve atrás la importación entera", "no se deshizo");
+
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "load", timeout: 90000 });
   chequear(await aparece(du.locator('[data-barras="medio"] [data-barra]'), 30000) && Number(await du.locator("[data-entro]").first().getAttribute("data-entro")) > 0, "Números muestra lo que entró, por medio", "Números vacío");
   chequear(await du.locator('[data-en-el-cajon]:not([data-en-el-cajon=""])').count() === 1, "y lo que hay en el cajón", "sin “En el cajón”");
