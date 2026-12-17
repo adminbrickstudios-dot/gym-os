@@ -40,11 +40,11 @@ export function FilaVenta({ v, zona, conSocio = false, soloPedir = false }: { v:
       {anulando && (
         <form className="mt-3 flex flex-col sm:flex-row gap-2" onSubmit={(e) => { e.preventDefault(); if (motivo.trim()) correr(() => (soloPedir ? pedirAnulacion(v.venta_id, motivo) : anularVenta(v.venta_id, motivo, v.socio_id))); }}>
           <input autoFocus className="campo" placeholder="Motivo (obligatorio): ej. se cobró dos veces" aria-label="Motivo de la anulación" value={motivo} onChange={(e) => setMotivo(e.target.value)} />
-          <button type="submit" className="boton boton-peligro" disabled={!motivo.trim() || ocupado}>Anular venta</button>
+          <button type="submit" className="boton boton-peligro" disabled={!motivo.trim() || ocupado}>{soloPedir ? "Pedir que la anulen" : "Anular venta"}</button>
           <button type="button" className="boton" onClick={() => setAnulando(false)}>Cancelar</button>
         </form>
       )}
-      {anulando && <p className="text-sm texto-tenue mt-2">Se revierte lo que habilitó (la cuota, el pase o el pack). Si se cobró en efectivo de una caja ya cerrada, la devolución sale de la caja abierta.</p>}
+      {anulando && !soloPedir && <p className="text-sm texto-tenue mt-2">Se revierte lo que habilitó (la cuota, el pase o el pack). Si se cobró en efectivo de una caja ya cerrada, la devolución sale de la caja abierta.</p>}
       {error && <p role="alert" className="pildora pildora-rojo mt-2"><Icono nombre="alerta" /> {error}</p>}
     </li>
   );
