@@ -58,6 +58,12 @@ try {
   await ultimo.locator("form button[type=submit], form button.boton-peligro").first().click();
   chequear(await aparece(ultimo.locator("[data-pedido-anulacion]"), 30000), "la recepción pide anular y queda avisado", "no quedó el pedido");
 
+  // El recibo sale también como ticket de comandera.
+  await d.locator("[data-lo-ultimo] [data-ver-recibo]").first().click();
+  await d.evaluate(() => { window.print = () => {}; });
+  await d.locator('[data-imprimir-ticket="58"]').click({ timeout: 30000 });
+  chequear(await d.locator('[data-recibo][data-ticket="58"]').count() === 1, "el recibo sale como ticket de 58 mm", "no se arma el ticket");
+
   await d.goto(`${G}/panel/vender`, { waitUntil: "load", timeout: 90000 });
   // Caja es una pestaña de su bloque: la dirección final puede ser /panel/bloque/caja.
   chequear(/\/panel\/(bloque\/)?caja/.test(d.url()) && await aparece(d.locator("[data-cobrar-y-vender]"), 30000), "la dirección vieja de Vender lleva a Caja", `quedó en ${d.url()}`);

@@ -2,12 +2,20 @@
 // VD-56 · El recibo de un pago: una hoja imprimible con la marca del gimnasio, y debajo (sin imprimirse) imprimir / guardar como PDF
 // y mandar por WhatsApp. Lo usan el panel (/panel/recibo/[venta]) y la app del socio (/app/recibo/[venta]).
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import { formatearPesos } from "@/lib/formato";
 import { linkWhatsappRecibo, medioTexto, textoRecibo, type ReciboDatos } from "@/lib/recibo";
 import { urlMarca } from "@/lib/url-marca";
 import { Icono } from "@/components/ui/Icono";
 
-export function Recibo({ r, volver }: { r: ReciboDatos; volver?: React.ReactNode }) {
+export function Recibo({ r, volver, ticket = false }: { r: ReciboDatos; volver?: React.ReactNode; /** Llave caja_2: también sale como ticket de comandera. */ ticket?: boolean }) {
+  const [ancho, setAncho] = useState<58 | 80 | null>(null);
+  // El papel lo pone la comandera: acá solo se achica la hoja a su ancho y se vuelve a la normal al terminar.
+  const imprimirTicket = (mm: 58 | 80) => {
+    flushSync(() => setAncho(mm));
+    window.addEventListener("afterprint", () => setAncho(null), { once: true });
+    window.print();
+  };
   const logo = urlMarca(r.gimnasio.logo_path);
   const [avisoCopia, setAvisoCopia] = useState<string | null>(null);
   const compartir = async () => {
@@ -21,7 +29,8 @@ export function Recibo({ r, volver }: { r: ReciboDatos; volver?: React.ReactNode
   return (
     <div className="max-w-xl mx-auto space-y-5">
       <div data-no-imprimir>{volver}</div>
-      <article className="recibo-hoja tarjeta p-6 sm:p-8 space-y-5" data-recibo={r.numero} data-estado={r.anulado ? "anulado" : "vigente"} aria-label={`Recibo ${r.numero_texto}`}>
+      <article className="recibo-hoja tarjeta p-6 sm:p-8 space-y-5" data-recibo={r.numero} data-estado={r.anulado ? "anulado" : "vigente"} aria-label={`Recibo ${r.numero_texto}`} data-ticket={ancho ?? undefined}>
+        {ancho && <style>{`@media print { @page { margin: 2mm; } .recibo-hoja[data-ticket] { width: ${ancho - 4}mm; padding: 0; font-size: 11px; color: #000; background: #fff; box-shadow: none; border: 0; } .recibo-hoja[data-ticket] * { color: #000 !important; } }`}</style>}
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {logo && <img src={logo} alt="" className="h-14 w-14 object-contain rounded" />}
@@ -63,6 +72,7 @@ export function Recibo({ r, volver }: { r: ReciboDatos; volver?: React.ReactNode
       </article>
       <div className="flex flex-wrap gap-3" data-no-imprimir>
         <button type="button" className="boton boton-principal" onClick={() => window.print()} data-imprimir>Imprimir / Guardar como PDF</button>
+        {ticket && ([58, 80] as const).map((mm) => <button key={mm} type="button" className="boton" onClick={() => imprimirTicket(mm)} data-imprimir-ticket={mm}>Ticket {mm} mm</button>)}
         <a className="boton" href={linkWhatsappRecibo(r)} target="_blank" rel="noopener noreferrer" data-whatsapp><Icono nombre="mensaje" /> Mandar por WhatsApp</a>
         <button type="button" className="boton" onClick={compartir} data-compartir><Icono nombre="derecha" /> Compartir</button>
       </div>
