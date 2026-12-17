@@ -340,3 +340,6 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-mov-b { display: flex; gap: 4px; }
 .cja-mov-b button { flex: 1; min-height: 44px; border: 1px solid var(--d2-mu); border-radius: var(--radio); font-size: 13px; }
 .cja-mov-b button:disabled { opacity: 0.35; }
+.cja-cam { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.cja-esc { display: grid; gap: 8px; }
+.cja-esc video { width: 100%; max-height: 240px; object-fit: cover; border-radius: var(--radio); }

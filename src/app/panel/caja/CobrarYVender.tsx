@@ -14,8 +14,9 @@ import { urlFotoProducto } from "@/lib/url-producto";
 import { billetesRapidos, calcularVuelto } from "@/lib/vuelto";
 import { DeshacerVenta, MandarComprobante, VerRecibo } from "../vender/compartido";
 import { descuentoConvenio, errorDescuento, precioUnitario, type Linea, type Medio, type PreciosVenta } from "../vender/tipos";
-import { guardarBotones } from "./botones-acciones";
+import { guardarBotones, guardarCodigo } from "./botones-acciones";
 import { mover, ordenar, type Botones } from "./botones";
+import { Escaner } from "./Escaner";
 import { useCarrito, type Socio } from "../vender/useCarrito";
 
 const ICONO_MEDIO: Record<Medio, string> = { efectivo: "plata", transferencia: "repetir", debito: "tarjeta", credito: "tarjeta", cuenta_corriente: "lista" };
@@ -35,9 +36,9 @@ function BotonGrande({ nombre, precio, nota, foto, elegido, apagado, onClick, da
   );
 }
 
-export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, desdeEntrada = false, puedeAnular = false, stockInicial = {}, sinProductos = false, botonesIniciales }: {
+export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, desdeEntrada = false, puedeAnular = false, stockInicial = {}, sinProductos = false, botonesIniciales, codigosIniciales }: {
   sedeId: string; turnoId: string | null; socioInicial: Socio | null; preciosIniciales: PreciosVenta; conCuota?: boolean; desdeEntrada?: boolean;
-  botonesIniciales: Botones; puedeAnular?: boolean; sinProductos?: boolean; stockInicial?: Record<string, { stock: number; minimo: number | null; negativo?: boolean }>;
+  botonesIniciales: Botones; /** código de barras → producto */ codigosIniciales: Record<string, string>; puedeAnular?: boolean; sinProductos?: boolean; stockInicial?: Record<string, { stock: number; minimo: number | null; negativo?: boolean }>;
 }) {
   const c = useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota, stockInicial });
   const { socio, precios, lineas, total, medioPrecio, medioOk, mixto, ocupado, venta, doble } = c;
@@ -50,6 +51,24 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
   const escribir = (v: string) => { setBusca(v); c.setTexto(v); c.setBuscando(true); };
   const coincide = (nombre: string) => !busca.trim() || nombre.toLowerCase().includes(busca.trim().toLowerCase());
   const elegir = (s: Parameters<typeof c.elegirSocio>[0]) => { setBusca(""); c.elegirSocio(s); };
+  // Código de barras: el lector USB escribe el número y manda Enter; la cámara lo pasa directo. Suma el producto al cobro.
+  const [codigos, setCodigos] = useState(codigosIniciales);
+  const [camara, setCamara] = useState(false);
+  const [sinCodigo, setSinCodigo] = useState<string | null>(null);
+  const porCodigo = (codigo: string) => {
+    const p = precios.productos.find((x) => x.producto_id === codigos[codigo.trim()]);
+    if (!p || sinProductos) return false;
+    setSinCodigo(null); escribir("");
+    if (!c.notaStock(p.producto_id)?.sinStock) c.agregar({ tipo: "producto", nombre: p.nombre, producto_id: p.producto_id, precio_fijo: p.precio });
+    else setSinCodigo(`${p.nombre} está sin stock.`);
+    return true;
+  };
+  const ponerCodigo = async (id: string, codigo: string) => {
+    setErrorOrden(null);
+    const r = await guardarCodigo(id, codigo);
+    if (r.error) { setErrorOrden(r.error); return; }
+    setCodigos({ ...Object.fromEntries(Object.entries(codigos).filter(([, v]) => v !== id)), ...(codigo.trim() ? { [codigo.trim()]: id } : {}) });
+  };
   const vaciar = () => { lineas.forEach((l) => c.quitar(l.clave)); setDio(null); c.setError(null); };
 
   // F4 cobra, Esc vacía (la línea chica del molde). No pisan lo que se está escribiendo en otro cuadro.
@@ -80,10 +99,14 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
     const otros = [...planes.map((p) => p.plan_id), ...productos.map((p) => p.producto_id)].filter((id) => !grupo.includes(id));
     void guardar({ ...botones, orden: [...nuevo, ...otros] });
   };
-  const acomodable = (grupo: string[], id: string, boton: ReactNode) => (!ordenando ? boton : (
+  const acomodable = (grupo: string[], id: string, boton: ReactNode, conCodigo = false) => (!ordenando ? boton : (
     <div key={id} className="cja-mov" draggable data-acomodar={id} onDragStart={(e) => e.dataTransfer.setData("text/plain", id)} onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => { e.preventDefault(); reordenar(grupo, e.dataTransfer.getData("text/plain"), id); }} data-oculto={botones.ocultos.includes(id) ? "si" : undefined}>
       {boton}
+      {conCodigo && (
+        <input className="campo" aria-label="Código de barras" placeholder="Código de barras" defaultValue={Object.keys(codigos).find((k) => codigos[k] === id) ?? ""} maxLength={40}
+          onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} onBlur={(e) => { if (e.target.value.trim() !== (Object.keys(codigos).find((k) => codigos[k] === id) ?? "")) void ponerCodigo(id, e.target.value); }} />
+      )}
       <div className="cja-mov-b">
         <button type="button" aria-label="Antes" disabled={grupo.indexOf(id) === 0} onClick={() => reordenar(grupo, id, grupo[grupo.indexOf(id) - 1])}>←</button>
         <button type="button" onClick={() => void guardar({ ...botones, ocultos: botones.ocultos.includes(id) ? botones.ocultos.filter((x) => x !== id) : [...botones.ocultos, id] })}>{botones.ocultos.includes(id) ? "Mostrar" : "Ocultar"}</button>
@@ -100,8 +123,12 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
       <div className="cja-izq">
         <label className="cja-bus">
           <Icono nombre="buscar" sistema />
-          <input value={busca} onChange={(e) => escribir(e.target.value)} placeholder="Buscá socio, DNI o producto…" aria-label="Buscar socio o producto" autoFocus />
+          <input value={busca} onChange={(e) => escribir(e.target.value)} placeholder="Buscá socio, DNI o producto…" aria-label="Buscar socio o producto" autoFocus
+            onKeyDown={(e) => { if (e.key === "Enter" && porCodigo(e.currentTarget.value)) e.preventDefault(); }} />
+          <button type="button" className="cja-cam" aria-label="Leer código con la cámara" data-abrir-escaner onClick={() => setCamara(true)}><Icono nombre="camara" sistema /></button>
         </label>
+        {camara && <Escaner alCerrar={() => setCamara(false)} alLeer={(x) => { setCamara(false); if (!porCodigo(x)) setSinCodigo(`Ningún producto tiene el código ${x}.`); }} />}
+        {sinCodigo && <p role="alert" className="mensaje mensaje-aviso">{sinCodigo}</p>}
         {busca.trim().length >= 2 && (
           <div className="cja-hallados" data-socios-hallados>
             {c.encontrados.map((s) => (
@@ -137,7 +164,7 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
           {productos.map((p) => {
             const n = c.notaStock(p.producto_id);
             return acomodable(productos.map((x) => x.producto_id), p.producto_id, <BotonGrande key={p.producto_id} dato="producto" nombre={p.nombre} precio={p.precio} foto={urlFotoProducto(p.foto_path)} nota={n?.texto.toLowerCase()} apagado={n?.sinStock ? "Sin stock" : undefined}
-              elegido={elegido("producto", p.producto_id)} onClick={() => c.agregar({ tipo: "producto", nombre: p.nombre, producto_id: p.producto_id, precio_fijo: p.precio })} />);
+              elegido={elegido("producto", p.producto_id)} onClick={() => c.agregar({ tipo: "producto", nombre: p.nombre, producto_id: p.producto_id, precio_fijo: p.precio })} />, true);
           })}
           <button type="button" className="cja-bt cja-otro d2-toque" onClick={() => c.setOtro({ descripcion: "", monto: "" })}><Icono nombre="mas" /> Otro monto</button>
         </div>

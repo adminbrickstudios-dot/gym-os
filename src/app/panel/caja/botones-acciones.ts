@@ -11,3 +11,13 @@ export async function guardarBotones(b: Botones): Promise<{ error?: string }> {
     return { error: (e as Error).message };
   }
 }
+
+export async function guardarCodigo(productoId: string, codigo: string): Promise<{ error?: string }> {
+  const panel = await contextoPanel();
+  try {
+    await rpc("guardar_codigo_producto", { p_gimnasio_id: panel.gimnasio.id, p_producto_id: productoId, p_codigo: codigo });
+    return {};
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}

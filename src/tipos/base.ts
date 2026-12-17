@@ -8393,6 +8393,12 @@ isOneToOne: false
 "planilla_caja":
 { Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
                            },
+"codigos_productos":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_codigo_producto":
+{ Args: { "p_codigo": string,"p_gimnasio_id": string,"p_producto_id": string }; Returns: undefined
+                           },
 "botones_caja":
 { Args: { "p_gimnasio_id": string }; Returns: Json
                            },
