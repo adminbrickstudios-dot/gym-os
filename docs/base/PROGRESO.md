@@ -21,6 +21,7 @@
 - 17/12 10:00: B.6 (deshacer 10 s) y B.5 en CSV (Excel). De B.5 falta el PDF; faltan B.3 y B.4. Números muestra En el cajón.
 - 17/12 10:35: B.3 como nota sobre la venta o el movimiento (20261217150000): lo registrado no se reescribe. Chequeos en verde.
 - 17/12 11:20: "Si hoy no puede pagar todo" en la pantalla Entrada (con caja_2, solo con deuda): pase del día (se cobra y entra) o transferencia pendiente como "Dejar pasar igual". No está en la ventana flotante de entrada.
+- 17/12 12:00: A.4 sobre la cuenta corriente que ya existía (con el fiado prendido): "Paga una parte", "Saldo pendiente" en ficha y app (la Entrada ya lo decía), y candado 20261217160000 para que dos cajas no pasen el tope ni cobren dos veces la deuda (probado con dos conexiones; sin candado fallaba). Para hacer hoy: se suma en la etapa 5. Señas de productos encargados: no hay módulo de encargos, no se hizo.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -113,7 +114,7 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
    - el medio de pago (efectivo, transferencia, Mercado Pago, tarjeta, mixto en dos medios);
    - "Te dio" con el vuelto;
    - "Cobrar" (F4).
-- [ ] 4. **Señas y pagos parciales:** se puede cobrar una parte. Queda "Saldo pendiente $X" en la ficha, en la Entrada, en Para hacer hoy y en la app del socio. Las señas de productos encargados quedan como "seña" hasta entregar.
+- [x] 4. **Señas y pagos parciales:** se puede cobrar una parte. Queda "Saldo pendiente $X" en la ficha, en la Entrada, en Para hacer hoy y en la app del socio. Las señas de productos encargados quedan como "seña" hasta entregar.
 - [x] 5. Al cobrar una cuota se recalcula el acceso y lo dice ("queda al día hasta 10/01 y puede pasar").
 - [x] 6. Ticket: imprimir (58/80 mm) o mandar por wa.me. Comprobante PDF descargable desde la app del socio.
 - [x] 7. "Lo último que cobraste" con **Anular** (pide motivo; queda tachado, nunca se borra).

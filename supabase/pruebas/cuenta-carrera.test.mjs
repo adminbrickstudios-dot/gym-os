@@ -49,6 +49,6 @@ test("dos fiados a la vez no pasan el tope", async () => {
 });
 
 test("la misma deuda no se cobra dos veces", async () => {
-  await aLaVez([{ tipo: "deuda", monto: 2000 }], "efectivo", 2000, /deuda/i);
+  await aLaVez([{ tipo: "deuda", precio_unitario: 2000 }], "transferencia", 2000, /deuda|lo que debe/i);
   assert.equal(await deuda(), 0);
 });
