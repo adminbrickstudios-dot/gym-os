@@ -23,6 +23,7 @@
 - 17/12 11:20: "Si hoy no puede pagar todo" en la pantalla Entrada (con caja_2, solo con deuda): pase del día (se cobra y entra) o transferencia pendiente como "Dejar pasar igual". No está en la ventana flotante de entrada.
 - 17/12 12:00: A.4 sobre la cuenta corriente que ya existía (con el fiado prendido): "Paga una parte", "Saldo pendiente" en ficha y app (la Entrada ya lo decía), y candado 20261217160000 para que dos cajas no pasen el tope ni cobren dos veces la deuda (probado con dos conexiones; sin candado fallaba). Para hacer hoy: se suma en la etapa 5. Señas de productos encargados: no hay módulo de encargos, no se hizo.
 - 17/12 13:20: A.2 ordenar y ocultar botones por gimnasio (20261217170000, solo dueño/encargado). A.3: el tope de descuento por rol ya estaba en datos; Mercado Pago de mostrador como medio propio queda en PARA MATEO (LOG.md).
+- 17/12 14:00: A.1 código de barras por producto (20261217180000): se carga ordenando los botones; el buscador lo suma (lector o escrito). La cámara usa el lector del navegador (Chrome/Android; no iPhone) y no se pudo probar acá.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -106,7 +107,7 @@ Imágenes: `caja-simple.png` (Cobrar y vender), `caja-planilla.png` (Planilla) y
 Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba siempre: la caja y el turno, "En el cajón $X", **± Plata** y **Cerrar caja**.
 
 **A. Cobrar y vender (tipo Scoop, como caja-simple.png)**
-- [ ] 1. Un solo buscador para socio, DNI, producto o código de barras (también con la cámara del celular).
+- [x] 1. Un solo buscador para socio, DNI, producto o código de barras (también con la cámara del celular).
 - [x] 2. Botones grandes de cuotas, pases y productos, con precio y stock. Los elige el gimnasio y los ordena arrastrando.
 - [ ] 3. El cobro a la derecha:
    - el socio con su estado y su deuda;
