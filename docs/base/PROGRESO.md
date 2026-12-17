@@ -79,6 +79,80 @@ h) Tildá en PROGRESO y pasá a la siguiente sin esperarme.
 ### 7. FINAL
 - [ ] Cuando la etapa 14 esté terminada, mergeada y publicada: reporte general en LOG.md con todo lo hecho, la lista PARA MATEO y lo que queda para la profesionalización.
 - [ ] Escribí "LISTO, TERMINÉ TODO" y frená el loop.
+## Etapa 3 · Caja (copiada textual de PLAN.md; rama dia/2026-12-17-e3-caja, apilada sobre el PR #70)
+
+Imágenes: `caja-simple.png` (Cobrar y vender), `caja-planilla.png` (Planilla) y `caja-nueva-v2.png` (Números del día). Llave propia: `caja_2`.
+
+Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba siempre: la caja y el turno, "En el cajón $X", **± Plata** y **Cerrar caja**.
+
+**A. Cobrar y vender (tipo Scoop, como caja-simple.png)**
+- [ ] 1. Un solo buscador para socio, DNI, producto o código de barras (también con la cámara del celular).
+- [ ] 2. Botones grandes de cuotas, pases y productos, con precio y stock. Los elige el gimnasio y los ordena arrastrando.
+- [ ] 3. El cobro a la derecha:
+   - el socio con su estado y su deuda;
+   - las líneas con − / + y "quitar";
+   - descuento con motivo (el máximo por rol va en datos);
+   - el medio de pago (efectivo, transferencia, Mercado Pago, tarjeta, mixto en dos medios);
+   - "Te dio" con el vuelto;
+   - "Cobrar" (F4).
+- [ ] 4. **Señas y pagos parciales:** se puede cobrar una parte. Queda "Saldo pendiente $X" en la ficha, en la Entrada, en Para hacer hoy y en la app del socio. Las señas de productos encargados quedan como "seña" hasta entregar.
+- [ ] 5. Al cobrar una cuota se recalcula el acceso y lo dice ("queda al día hasta 10/01 y puede pasar").
+- [ ] 6. Ticket: imprimir (58/80 mm) o mandar por wa.me. Comprobante PDF descargable desde la app del socio.
+- [ ] 7. "Lo último que cobraste" con **Anular** (pide motivo; queda tachado, nunca se borra).
+- [ ] 8. **Vender** sale del menú: vive acá. La ruta vieja redirige.
+
+**B. Planilla (como Excel, pero no es Excel)**
+- [ ] 1. Tabla de movimientos del período: hora, tipo, concepto, socio, medio, monto, quién y ⋯. Se ordena, se filtra por tipo, se busca y tiene fila de totales.
+- [ ] 2. **Carga rápida:** una línea arriba que entiende texto simple sin IA: "agua 2 efectivo", "gasto limpieza 8500", "juan cuota", "retiro 20000 benja". Muestra lo que entendió antes de Enter y se corrige con Tab. El parser va con pruebas unitarias de 40 frases.
+- [ ] 3. Editar en la fila. Solo lo permitido: concepto y nota. Monto y medio NO se editan: se anula y se carga de nuevo. Todo queda en el historial.
+- [ ] 4. **Carga masiva:** pegar desde Excel o subir .xlsx/.csv, con vista previa, filas con error marcadas, Confirmar y Deshacer la importación entera.
+- [ ] 5. Exportar Excel/CSV/PDF ("para el contador").
+- [ ] 6. "↩ Deshacer último" (10 s).
+
+**C. Números**
+- [ ] 1. Entró / Salió / En el cajón, por medio y por tipo (cuotas, pases, cantina, otros).
+- [ ] 2. Por hora, por día (semana/mes) y comparado con el período anterior.
+- [ ] 3. Transferencias para aprobar, con la foto del comprobante.
+- [ ] 4. Turnos del día y cómo cerró cada uno.
+- [ ] 5. Selector de período completo (punto 13 de 0.2), con todos los años.
+
+**D. Turnos y cierre**
+- [ ] 1. Abrir turno contando el fondo (por billete o total).
+- [ ] 2. **± Plata:** ingreso, retiro, gasto con foto del ticket, o "abrir cajón sin venta". Siempre con motivo y a nombre de quien lo hizo.
+- [ ] 3. Varias cajas por sede (Caja 1, Caja 2).
+- [ ] 4. Cambiar de cajero con PIN.
+- [ ] 5. "Cómo va" (reporte sin cerrar), imprimible.
+- [ ] 6. **Contar y cerrar:**
+   - primero muestra lo pendiente (comprobantes sin aprobar, ventas sin internet sin mandar);
+   - después se cuenta por billete ($20.000 × 3, $10.000 × 5…) o en total;
+   - te dice "cierra justo", "sobran $X" o "faltan $X" (si hay diferencia, pide motivo);
+   - imprime el cierre y avisa al dueño por wa.me con el resumen (abre el link, no envía solo).
+- [ ] 7. Reabrir una caja cerrada: solo dueño o encargado, con motivo.
+- [ ] 8. Cerrar el turno de otro que quedó abierto: solo dueño o encargado.
+
+**Pruebas obligatorias**
+- [ ] Dos cobros a la vez del mismo socio dejan un solo cobro.
+- [ ] Dos cierres de caja a la vez dejan un solo cierre.
+- [ ] Anular dos veces lo mismo lo anula una sola vez.
+- [ ] Pago parcial y saldo.
+- [ ] Carga rápida.
+- [ ] Importación con errores.
+- [ ] Ventas sin conexión que suben al volver sin duplicar.
+- [ ] Recepción no puede reabrir ni dar más descuento que su tope.
+
+
+**Sumado por el encargo**
+- [ ] E1. «Si hoy no puede pagar todo» en la Entrada: pase diario con el precio del plan de pase diario; «transferencia pendiente» como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago.
+- [ ] E2. Topes de velocidad en npm run chequeos.
+- [ ] E3. Mostrar lo último mientras actualiza (la plata siempre se pide de nuevo).
+- [ ] E4. loading.tsx con la forma real en cada ruta.
+
+**Control (0.3)**
+- [ ] Capturas hecho-e3-* en 1366×657 y 390, comparadas.
+- [ ] Lista 0.2 tildada pantalla por pantalla.
+- [ ] verificar, e2e y barrido en verde.
+- [ ] Reporte en LOG.md y «LISTO, TERMINÉ ETAPA 3».
+
 ## 🎨 Diseño 2 · Inicio + Entrada · 16/12 — encargo de Mateo (copiado textual; si se corta, se retoma desde la primera casilla sin marcar)
 
 > Reemplaza al encargo del 12/12 (más abajo, marcado como reemplazado). Rama `dia/2026-12-16-diseno2`. Ya hecho antes: los moldes en `docs/base/diseno/` y la migración de la llave `20261212100000_llave_diseno_2.sql` (sin aplicar todavía).
