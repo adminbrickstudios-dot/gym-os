@@ -5,7 +5,7 @@ import { cobrar, preciosPara } from "@/app/panel/vender/acciones";
 import { armarItems, conRecargoLineas, lineasIniciales, totalCarrito, type Linea, type Medio, type PreciosVenta } from "@/app/panel/vender/tipos";
 import type { Entendido } from "@/lib/caja-carga-rapida";
 import { formatearPesos } from "@/lib/formato";
-import { moverCaja } from "../acciones";
+import { deshacerGastoDeCaja, moverCaja } from "../acciones";
 import { MEDIOS_PLANILLA } from "./tipos";
 
 export type Deshacer = { texto: string; hacer: () => Promise<{ error?: string }> };
@@ -33,8 +33,17 @@ export function preparador({ sedeId, turnoId, productos, puedeAnular }: Contexto
     if ("monto" in e) {
       if (e.tipo === "gasto" && e.medio !== "efectivo") return { error: "Desde acá solo salen gastos en efectivo del cajón. Los demás se cargan en Gastos." };
       if (!turnoId) return { error: "Abrí tu turno de caja para mover plata del cajón." };
+      if (e.tipo === "gasto") {
+        const { monto: cuanto, concepto } = e;
+        return { resumen: `Gasto de ${formatearPesos(cuanto)} · ${concepto} · sale del cajón y entra en Gastos`,
+          hacer: async () => {
+            const r = await moverCaja(turnoId, "retiro", String(cuanto).replace(".", ","), concepto, null, true);
+            const id = r.id;
+            return id ? { deshacer: { texto: "Deshacer", hacer: () => deshacerGastoDeCaja(id) } } : { error: r.error ?? "No se pudo cargar" };
+          } };
+      }
       const tipo = e.tipo === "ingreso" ? "ingreso" as const : "retiro" as const;
-      const motivo = e.tipo === "gasto" ? `Gasto · ${e.concepto}` : e.concepto;
+      const motivo = e.concepto;
       const monto = String(e.monto).replace(".", ",");
       // Los movimientos no se borran: deshacer es el movimiento contrario, a la vista en la planilla.
       const vuelta: Deshacer = { texto: "Deshacer", hacer: () => moverCaja(turnoId, tipo === "ingreso" ? "retiro" : "ingreso", monto, `Deshecho: ${motivo}`) };

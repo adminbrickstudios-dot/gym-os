@@ -36,7 +36,8 @@ export function AbrirCaja({ cajaId, nombre, fondoSugerido = 0 }: { cajaId: strin
   );
 }
 
-export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros = null, olvidada = false, vencida = false, pedirBilletes = false, abrirCierre = false, zona, movimientos = null, costado = null }: {
+export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros = null, olvidada = false, vencida = false, pedirBilletes = false, abrirCierre = false, zona, movimientos = null, costado = null, conGasto = false }: {
+  /** Llave caja_2: un retiro puede anotarse como gasto del mes. */ conGasto?: boolean;
   turnoId: string; cajaId: string; nombre: string; desde: string; resumen: Resumen | null; cobros?: CobrosMedio[] | null; olvidada?: boolean; vencida?: boolean; pedirBilletes?: boolean;
   /** Cierre para vender (25/11, solo con Pista Semáforo): los movimientos del turno (movimientos_turno) y lo que va al costado (Para aprobar). */
   movimientos?: MovimientosTurnoT | null; costado?: ReactNode;
@@ -150,12 +151,15 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
         </div>
       )}
       {(modo === "ingreso" || modo === "retiro") && (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); empezar(async () => { const r = await moverCaja(turnoId, modo, monto, motivo, modo === "retiro" ? f : null); if (r.error) setError(r.error); else reiniciar(); }); }}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); empezar(async () => { const r = await moverCaja(turnoId, modo, monto, motivo, modo === "retiro" ? f : null, f.get("gasto") === "on"); if (r.error) setError(r.error); else reiniciar(); }); }}>
           <p className="font-semibold">{modo === "ingreso" ? "Entra plata a la caja" : "Sale plata de la caja"}</p>
           <div className="grid sm:grid-cols-[160px_1fr] gap-2">
             <input autoFocus className="campo" inputMode="decimal" placeholder="$" value={monto} onChange={(e) => setMonto(e.target.value)} />
             <input className="campo" placeholder={modo === "ingreso" ? "Motivo (ej: cambio)" : "Motivo (ej: pago al proveedor)"} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
           </div>
+          {conGasto && modo === "retiro" && (
+            <label className="flex items-center gap-2 min-h-11"><input type="checkbox" name="gasto" className="size-5" /> Es un gasto del gimnasio (entra en Gastos del mes)</label>
+          )}
           {modo === "retiro" && (
             <label className="flex flex-wrap items-center gap-2 text-sm texto-suave"><Icono nombre="camara" /> Foto del ticket (opcional)
               <input type="file" name="ticket" accept="image/jpeg,image/png,image/webp" capture="environment" className="text-sm" aria-label="Foto del ticket" />

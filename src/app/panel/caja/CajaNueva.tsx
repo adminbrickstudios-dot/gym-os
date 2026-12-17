@@ -54,7 +54,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
 
   const turnos = cajas.map((c, i) => (c.turno_id
     ? <TurnoAbierto key={c.caja_id} turnoId={c.turno_id} cajaId={c.caja_id} nombre={c.nombre} desde={`Desde las ${hora(c.abierta_en!)}${c.abierta_por ? ` · la abrió ${c.abierta_por}` : ""}`} resumen={resumenes[i]} cobros={cobros[i]}
-        vencida={c.vencida} pedirBilletes={config.pedir_billetes} abrirCierre={sp.accion === "cerrar"} zona={panel.gimnasio.zona_horaria} />
+        conGasto vencida={c.vencida} pedirBilletes={config.pedir_billetes} abrirCierre={sp.accion === "cerrar"} zona={panel.gimnasio.zona_horaria} />
     : <AbrirCaja key={c.caja_id} cajaId={c.caja_id} nombre={c.nombre} fondoSugerido={mi.libres.find((l) => l.caja_id === c.caja_id)?.fondo_sugerido ?? 0} />));
 
   return (

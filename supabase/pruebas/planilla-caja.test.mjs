@@ -58,3 +58,16 @@ test("una nota sobre un movimiento la ve la planilla; la recepción no puede ano
   await como(u.ana.id, () => t.falla(() => t.q(`select public.agregar_nota_sobre($1, 'movimiento_caja', $2, 'x')`, [t.g, retiro]), /permiso/i));
   await como(u.duena.id, () => t.falla(() => t.q(`select public.agregar_nota_sobre($1, 'venta', $2, 'x')`, [t.g, retiro]), /permiso/i));
 });
+
+test("un gasto de caja sale del cajón y entra UNA vez en los gastos; deshacerlo anula los dos", async () => {
+  const gastos = async () => (await t.q(`select coalesce(sum(monto), 0)::numeric as s, count(*)::int as n from public.gastos where gimnasio_id = $1 and anulado_en is null`, [t.g]))[0];
+  const antes = await gastos();
+  const [{ turno }] = await t.q(`select id as turno from public.turnos_caja where gimnasio_id = $1 and cerrado_en is null limit 1`, [t.g]);
+  const [{ mov }] = await como(u.duena.id, () => t.q(`select public.gasto_de_caja($1, 350, 'lavandina') as mov`, [turno]));
+  assert.equal(Number((await gastos()).s), Number(antes.s) + 350);
+  await como(u.duena.id, () => t.q(`select public.deshacer_gasto_de_caja($1)`, [mov]));
+  assert.equal(Number((await gastos()).s), Number(antes.s));
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.deshacer_gasto_de_caja($1)`, [mov]), /ya se había deshecho/));
+  const movs = await t.q(`select tipo from public.movimientos_caja where gimnasio_id = $1 and motivo like '%lavandina%' order by creado_en`, [t.g]);
+  assert.deepEqual(movs.map((x) => x.tipo), ["retiro", "ingreso"]);
+});
