@@ -13,7 +13,7 @@
 - Línea de base en main (49996458227): 5 recorridos en rojo (panel-clases, vd-5, pulido-roto, plata-vuelta1, vuelta3).
 - Etapa 3: parser de carga rápida y llave caja_2 (migración 20261217110000) listos. Caracterización de Caja y Vender = los recorridos caj-*, ven-*, panel-vender y vuelto-cobrar (corren con la llave apagada).
 - Hecho: useCarrito (los 12 recorridos de venta y caja en verde) y Cobrar y vender en /panel/caja con caja_2 (CajaNueva.tsx, CobrarYVender.tsx, caja2-cobrar.mjs).
-- Falta de la parte A: cámara para códigos (1), elegir y ordenar los botones (2), Mercado Pago como medio y máximo de descuento por rol en datos (3), pagos parciales (4), ticket/PDF (6). (Lo último que cobraste, punto 7: hecho, con ultimas_ventas.) Después Planilla, Números y el extra de la Entrada.
+- Falta de la parte A: cámara para códigos (1), elegir y ordenar los botones (2), Mercado Pago como medio y máximo de descuento por rol en datos (3), pagos parciales (4). (Ticket 58/80 mm, punto 6: hecho; el PDF y wa.me ya estaban.) (Lo último que cobraste, punto 7: hecho, con ultimas_ventas.) Después Planilla, Números y el extra de la Entrada.
 - 17/12 07:15: el CI prendía el Diseño 2 para todos los recorridos (por eso ~45 rojos en 50003077986); ahora arranca apagado y hay corrida nueva en d2-arreglos.
 
 
@@ -109,7 +109,7 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
    - "Cobrar" (F4).
 - [ ] 4. **Señas y pagos parciales:** se puede cobrar una parte. Queda "Saldo pendiente $X" en la ficha, en la Entrada, en Para hacer hoy y en la app del socio. Las señas de productos encargados quedan como "seña" hasta entregar.
 - [x] 5. Al cobrar una cuota se recalcula el acceso y lo dice ("queda al día hasta 10/01 y puede pasar").
-- [ ] 6. Ticket: imprimir (58/80 mm) o mandar por wa.me. Comprobante PDF descargable desde la app del socio.
+- [x] 6. Ticket: imprimir (58/80 mm) o mandar por wa.me. Comprobante PDF descargable desde la app del socio.
 - [x] 7. "Lo último que cobraste" con **Anular** (pide motivo; queda tachado, nunca se borra).
 - [x] 8. **Vender** sale del menú: vive acá. La ruta vieja redirige.
 
