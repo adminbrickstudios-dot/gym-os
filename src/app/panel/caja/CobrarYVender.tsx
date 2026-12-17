@@ -1,7 +1,7 @@
 "use client";
 // Caja nueva (llave caja_2) · Cobrar y vender, como docs/base/diseno/caja-simple.png: a la izquierda el buscador y los botones grandes,
 // a la derecha el cobro. La cuenta (precios, stock, cupón, doble cobro, caja) es la misma de Vender: useCarrito. Acá solo se dibuja.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { AbrirTurnoCobrar } from "@/components/panel/cobrar/AbrirTurnoCobrar";
@@ -14,6 +14,8 @@ import { urlFotoProducto } from "@/lib/url-producto";
 import { billetesRapidos, calcularVuelto } from "@/lib/vuelto";
 import { DeshacerVenta, MandarComprobante, VerRecibo } from "../vender/compartido";
 import { descuentoConvenio, errorDescuento, precioUnitario, type Linea, type Medio, type PreciosVenta } from "../vender/tipos";
+import { guardarBotones } from "./botones-acciones";
+import { mover, ordenar, type Botones } from "./botones";
 import { useCarrito, type Socio } from "../vender/useCarrito";
 
 const ICONO_MEDIO: Record<Medio, string> = { efectivo: "plata", transferencia: "repetir", debito: "tarjeta", credito: "tarjeta", cuenta_corriente: "lista" };
@@ -33,9 +35,9 @@ function BotonGrande({ nombre, precio, nota, foto, elegido, apagado, onClick, da
   );
 }
 
-export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, desdeEntrada = false, puedeAnular = false, stockInicial = {}, sinProductos = false }: {
+export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, desdeEntrada = false, puedeAnular = false, stockInicial = {}, sinProductos = false, botonesIniciales }: {
   sedeId: string; turnoId: string | null; socioInicial: Socio | null; preciosIniciales: PreciosVenta; conCuota?: boolean; desdeEntrada?: boolean;
-  puedeAnular?: boolean; sinProductos?: boolean; stockInicial?: Record<string, { stock: number; minimo: number | null; negativo?: boolean }>;
+  botonesIniciales: Botones; puedeAnular?: boolean; sinProductos?: boolean; stockInicial?: Record<string, { stock: number; minimo: number | null; negativo?: boolean }>;
 }) {
   const c = useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota, stockInicial });
   const { socio, precios, lineas, total, medioPrecio, medioOk, mixto, ocupado, venta, doble } = c;
@@ -64,7 +66,31 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
   const precioDe = (tipo: Linea["tipo"], p: Linea["precios"]) => precioUnitario({ clave: "", tipo, nombre: "", cantidad: 1, precios: p }, medioPrecio);
   const elegido = (tipo: Linea["tipo"], id?: string) => lineas.some((l) => l.tipo === tipo && (!id || l.plan_id === id || l.producto_id === id));
   const sinSocio = socio ? undefined : "Buscá un socio primero";
-  const productos = sinProductos ? [] : precios.productos.filter((p) => coincide(p.nombre));
+  // Buscando se ve todo (lo oculto también se puede vender); si no, sin los ocultos. Ordenando se ven todos.
+  const [botones, setBotones] = useState(botonesIniciales);
+  const [ordenando, setOrdenando] = useState(false);
+  const [errorOrden, setErrorOrden] = useState<string | null>(null);
+  const seVe = (id: string) => ordenando || busca.trim().length >= 2 || !botones.ocultos.includes(id);
+  const productos = sinProductos ? [] : ordenar(precios.productos.filter((p) => coincide(p.nombre) && seVe(p.producto_id)), (p) => p.producto_id, botones);
+  const planes = ordenar([...precios.pases.map((p) => ({ ...p, tipo: "pase" as const })), ...precios.packs.map((p) => ({ ...p, tipo: "pack" as const }))].filter((p) => coincide(p.nombre) && seVe(p.plan_id)), (p) => p.plan_id, botones);
+  const guardar = async (b: Botones) => { setBotones(b); setErrorOrden(null); const r = await guardarBotones(b); if (r.error) setErrorOrden(r.error); };
+  // El orden es uno solo para todo: se guarda el de planes seguido del de productos.
+  const reordenar = (grupo: string[], que: string, donde: string) => {
+    const nuevo = mover(grupo, que, donde);
+    const otros = [...planes.map((p) => p.plan_id), ...productos.map((p) => p.producto_id)].filter((id) => !grupo.includes(id));
+    void guardar({ ...botones, orden: [...nuevo, ...otros] });
+  };
+  const acomodable = (grupo: string[], id: string, boton: ReactNode) => (!ordenando ? boton : (
+    <div key={id} className="cja-mov" draggable data-acomodar={id} onDragStart={(e) => e.dataTransfer.setData("text/plain", id)} onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => { e.preventDefault(); reordenar(grupo, e.dataTransfer.getData("text/plain"), id); }} data-oculto={botones.ocultos.includes(id) ? "si" : undefined}>
+      {boton}
+      <div className="cja-mov-b">
+        <button type="button" aria-label="Antes" disabled={grupo.indexOf(id) === 0} onClick={() => reordenar(grupo, id, grupo[grupo.indexOf(id) - 1])}>←</button>
+        <button type="button" onClick={() => void guardar({ ...botones, ocultos: botones.ocultos.includes(id) ? botones.ocultos.filter((x) => x !== id) : [...botones.ocultos, id] })}>{botones.ocultos.includes(id) ? "Mostrar" : "Ocultar"}</button>
+        <button type="button" aria-label="Después" disabled={grupo.indexOf(id) === grupo.length - 1} onClick={() => reordenar(grupo, id, grupo[grupo.indexOf(id) + 1])}>→</button>
+      </div>
+    </div>
+  ));
   const nombreCorto = socio?.nombre.split(" ")[0] ?? "";
   const paga = medioOk === "efectivo" && !mixto && total ? dio : null;
   const cambio = paga != null ? calcularVuelto(total!, paga) : null;
@@ -100,10 +126,8 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
                 onClick={() => { if (!elegido("deuda")) c.agregar({ tipo: "deuda", nombre: "Pago de deuda a cuenta", precio_fijo: Number(precios.deuda) }); }} />}
               {precios.matricula && <BotonGrande dato="matricula" nombre={`Matrícula ${precios.matricula.plan}`} precio={Number(precios.matricula.monto)} elegido={elegido("matricula")}
                 onClick={() => { if (!elegido("matricula")) c.agregar({ tipo: "matricula", nombre: `Matrícula ${precios.matricula!.plan}`, precio_fijo: Number(precios.matricula!.monto) }); }} />}
-              {precios.pases.filter((p) => coincide(p.nombre)).map((p) => <BotonGrande key={p.plan_id} dato="pase" nombre={p.nombre} precio={precioDe("pase", p.precios)} nota="hoy" apagado={sinSocio} elegido={elegido("pase", p.plan_id)}
-                onClick={() => c.agregar({ tipo: "pase", nombre: p.nombre, plan_id: p.plan_id, precios: p.precios })} />)}
-              {precios.packs.filter((p) => coincide(p.nombre)).map((p) => <BotonGrande key={p.plan_id} dato="pack" nombre={p.nombre} precio={precioDe("pack", p.precios)} apagado={sinSocio} elegido={elegido("pack", p.plan_id)}
-                onClick={() => c.agregar({ tipo: "pack", nombre: p.nombre, plan_id: p.plan_id, precios: p.precios })} />)}
+              {planes.map((p) => acomodable(planes.map((x) => x.plan_id), p.plan_id, <BotonGrande key={p.plan_id} dato={p.tipo} nombre={p.nombre} precio={precioDe(p.tipo, p.precios)} nota={p.tipo === "pase" ? "hoy" : undefined} apagado={sinSocio} elegido={elegido(p.tipo, p.plan_id)}
+                onClick={() => c.agregar({ tipo: p.tipo, nombre: p.nombre, plan_id: p.plan_id, precios: p.precios })} />))}
             </div>
           </>
         )}
@@ -112,8 +136,8 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
         <div className="cja-gb">
           {productos.map((p) => {
             const n = c.notaStock(p.producto_id);
-            return <BotonGrande key={p.producto_id} dato="producto" nombre={p.nombre} precio={p.precio} foto={urlFotoProducto(p.foto_path)} nota={n?.texto.toLowerCase()} apagado={n?.sinStock ? "Sin stock" : undefined}
-              elegido={elegido("producto", p.producto_id)} onClick={() => c.agregar({ tipo: "producto", nombre: p.nombre, producto_id: p.producto_id, precio_fijo: p.precio })} />;
+            return acomodable(productos.map((x) => x.producto_id), p.producto_id, <BotonGrande key={p.producto_id} dato="producto" nombre={p.nombre} precio={p.precio} foto={urlFotoProducto(p.foto_path)} nota={n?.texto.toLowerCase()} apagado={n?.sinStock ? "Sin stock" : undefined}
+              elegido={elegido("producto", p.producto_id)} onClick={() => c.agregar({ tipo: "producto", nombre: p.nombre, producto_id: p.producto_id, precio_fijo: p.precio })} />);
           })}
           <button type="button" className="cja-bt cja-otro d2-toque" onClick={() => c.setOtro({ descripcion: "", monto: "" })}><Icono nombre="mas" /> Otro monto</button>
         </div>
@@ -133,6 +157,8 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
           </form>
         )}
         <p className="cja-mu">Tocá para sumar al cobro · F4 cobra · Esc vacía</p>
+        {puedeAnular && <button type="button" className="boton-texto" data-ordenar-botones aria-pressed={ordenando} onClick={() => setOrdenando(!ordenando)}>{ordenando ? "Listo" : "Ordenar los botones"}</button>}
+        {errorOrden && <p role="alert" className="mensaje mensaje-error">{errorOrden}</p>}
       </div>
 
       <aside className="cja-tk" data-carrito id="carrito">

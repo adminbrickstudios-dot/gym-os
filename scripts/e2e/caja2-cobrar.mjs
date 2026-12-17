@@ -173,6 +173,28 @@ try {
   chequear(await aparece(saldo, 30000) && /Saldo pendiente/.test(await saldo.innerText()), "la ficha dice el saldo pendiente", "la ficha no muestra el saldo");
   await capturar(d, "hecho-e3-saldo-pendiente", true);
 
+  // Botones: el dueño los ordena y oculta; queda guardado para todo el gimnasio. La recepción no ordena.
+  chequear(await d.locator("[data-ordenar-botones]").count() === 0, "la recepción no ordena los botones", "la recepción puede ordenar");
+  await du.goto(`${G}/panel/caja`);
+  const nombres = () => du.locator('[data-boton-caja="producto"] b').allInnerTexts();
+  await du.locator('[data-boton-caja="producto"]').first().waitFor({ timeout: 30000 });
+  const antesOrden = await nombres();
+  await du.locator("[data-ordenar-botones]").click();
+  const segundo = du.locator("[data-acomodar]").filter({ has: du.locator('[data-boton-caja="producto"]') }).nth(1);
+  await segundo.getByRole("button", { name: "Antes" }).click();
+  await du.waitForTimeout(2500);
+  await du.reload();
+  await du.locator('[data-boton-caja="producto"]').first().waitFor({ timeout: 30000 });
+  const despues = await nombres();
+  chequear(despues[0] === antesOrden[1] && despues[1] === antesOrden[0], "el orden nuevo queda guardado", `antes ${antesOrden.slice(0, 2)} después ${despues.slice(0, 2)}`);
+  await du.locator("[data-ordenar-botones]").click();
+  await du.locator("[data-acomodar]").filter({ has: du.locator('[data-boton-caja="producto"]') }).first().getByRole("button", { name: "Ocultar" }).click();
+  await du.waitForTimeout(2500);
+  await du.reload();
+  await du.locator('[data-boton-caja="producto"]').first().waitFor({ timeout: 30000 });
+  chequear(!(await nombres()).includes(despues[0]), "lo oculto no se muestra", "sigue a la vista");
+  await capturar(du, "hecho-e3-botones", true);
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });

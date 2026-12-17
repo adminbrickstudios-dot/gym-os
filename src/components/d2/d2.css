@@ -335,3 +335,8 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-bloque li > i > i { display: block; height: 100%; background: var(--d2-ac); }
 .cja-nota { display: block; color: var(--d2-mu); font-size: 12.5px; font-style: italic; }
 .cja-anotar { display: inline-block; margin-left: 8px; min-height: 32px; font-size: 12px; text-decoration: underline; color: var(--d2-mu); }
+.cja-mov { display: grid; gap: 4px; cursor: grab; }
+.cja-mov[data-oculto="si"] > .cja-bt { opacity: 0.45; }
+.cja-mov-b { display: flex; gap: 4px; }
+.cja-mov-b button { flex: 1; min-height: 44px; border: 1px solid var(--d2-mu); border-radius: var(--radio); font-size: 13px; }
+.cja-mov-b button:disabled { opacity: 0.35; }

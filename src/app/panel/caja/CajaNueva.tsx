@@ -13,6 +13,7 @@ import { sedeActiva } from "@/lib/panel/sede";
 import type { Ficha } from "../socios/[id]/tipos";
 import type { PreciosVenta } from "../vender/tipos";
 import type { Resumen } from "./acciones";
+import type { Botones } from "./botones";
 import { CobrarYVender } from "./CobrarYVender";
 import { ParaRevisar } from "./ParaRevisar";
 import { PestanasCaja } from "./PestanasCaja";
@@ -28,7 +29,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
   const ve = panel.yo.rol !== "recepcion";   // arqueo ciego: la recepción no ve lo esperado con la caja abierta
   const revisar = ve ? await rpc<ParaRevisarT[]>("cajas_para_revisar", { p_gimnasio_id: panel.gimnasio.id }) : [];
   const g = { p_gimnasio_id: panel.gimnasio.id };
-  const [todas, config, mi, operador, precios, miCaja, ficha, stock, ventas] = await rpcLote(
+  const [todas, config, mi, operador, precios, miCaja, ficha, stock, ventas, botones] = await rpcLote(
     lectura<Caja[]>("cajas_sede", { p_sede_id: sede.id }),
     lectura<ConfigCaja>("config_caja", g),
     lectura<MiTurno>("mi_turno_caja", { p_sede_id: sede.id }),
@@ -38,6 +39,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
     sp.socio ? lectura<Ficha>("ficha_socio", { p_socio_id: sp.socio }) : fijo<Ficha | null>(null),
     lectura<Record<string, { stock: number; minimo: number | null }>>("stock_productos", g),
     lectura<Venta[]>("ultimas_ventas", { p_sede_id: sede.id }),
+    lectura<Botones>("botones_caja", g),
   );
   const cajas = todas.filter((c) => c.activa);
   const abiertas = cajas.filter((c) => c.turno_id);
@@ -80,7 +82,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
       </header>
       {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja" />}
       <CobrarYVender sedeId={sede.id} turnoId={miCaja.turno_id} socioInicial={socio} preciosIniciales={precios} conCuota={!!socio && sp.cuota === "1"} desdeEntrada={sp.desde === "entrada"}
-        puedeAnular={ve} stockInicial={stock} sinProductos={panel.yo.rol === "recepcion" && !panel.permisos.recepcion_vende_productos} />
+        puedeAnular={ve} botonesIniciales={botones} stockInicial={stock} sinProductos={panel.yo.rol === "recepcion" && !panel.permisos.recepcion_vende_productos} />
       {ventas.length > 0 && (
         <section className="cja-ultimo" data-lo-ultimo>
           <h2>Lo último que cobraste{ve ? " hoy" : ""}</h2>
