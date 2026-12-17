@@ -24,6 +24,7 @@
 - 17/12 12:00: A.4 sobre la cuenta corriente que ya existía (con el fiado prendido): "Paga una parte", "Saldo pendiente" en ficha y app (la Entrada ya lo decía), y candado 20261217160000 para que dos cajas no pasen el tope ni cobren dos veces la deuda (probado con dos conexiones; sin candado fallaba). Para hacer hoy: se suma en la etapa 5. Señas de productos encargados: no hay módulo de encargos, no se hizo.
 - 17/12 13:20: A.2 ordenar y ocultar botones por gimnasio (20261217170000, solo dueño/encargado). A.3: el tope de descuento por rol ya estaba en datos; Mercado Pago de mostrador como medio propio queda en PARA MATEO (LOG.md).
 - 17/12 14:00: A.1 código de barras por producto (20261217180000): se carga ordenando los botones; el buscador lo suma (lector o escrito). La cámara usa el lector del navegador (Chrome/Android; no iPhone) y no se pudo probar acá.
+- 17/12 14:20: B.4 carga masiva (dueño/encargado): pegar o subir, vista previa, confirmar y deshacer la importación mientras se siga en la pantalla. Se carga como hecho ahora (sin fechas pasadas, para no mover turnos cerrados).
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -126,7 +127,7 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 - [x] 1. Tabla de movimientos del período: hora, tipo, concepto, socio, medio, monto, quién y ⋯. Se ordena, se filtra por tipo, se busca y tiene fila de totales.
 - [x] 2. **Carga rápida:** una línea arriba que entiende texto simple sin IA: "agua 2 efectivo", "gasto limpieza 8500", "juan cuota", "retiro 20000 benja". Muestra lo que entendió antes de Enter y se corrige con Tab. El parser va con pruebas unitarias de 40 frases.
 - [x] 3. Editar en la fila. Solo lo permitido: concepto y nota. Monto y medio NO se editan: se anula y se carga de nuevo. Todo queda en el historial.
-- [ ] 4. **Carga masiva:** pegar desde Excel o subir .xlsx/.csv, con vista previa, filas con error marcadas, Confirmar y Deshacer la importación entera.
+- [x] 4. **Carga masiva:** pegar desde Excel o subir .xlsx/.csv, con vista previa, filas con error marcadas, Confirmar y Deshacer la importación entera.
 - [ ] 5. Exportar Excel/CSV/PDF ("para el contador").
 - [x] 6. "↩ Deshacer último" (10 s).
 
