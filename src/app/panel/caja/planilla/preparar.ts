@@ -41,7 +41,6 @@ export function preparador({ sedeId, turnoId, productos, puedeAnular }: Contexto
       return { resumen: `${tipo === "ingreso" ? "Entra al" : "Sale del"} cajón ${formatearPesos(e.monto)} · ${motivo}`,
         hacer: async () => { const r = await moverCaja(turnoId, tipo, monto, motivo); return r.error ? r : { deshacer: vuelta }; } };
     }
-    if (e.medio === "mercadopago") return { error: "Mercado Pago se cobra con su link, desde la ficha del socio." };
     const medio: Medio = e.medio;
     if (e.tipo === "venta") {
       const p = productos.find((x) => x.producto_id === e.producto_id)!;

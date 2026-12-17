@@ -19,7 +19,7 @@ import { mover, ordenar, type Botones } from "./botones";
 import { Escaner } from "./Escaner";
 import { useCarrito, type Socio } from "../vender/useCarrito";
 
-const ICONO_MEDIO: Record<Medio, string> = { efectivo: "plata", transferencia: "repetir", debito: "tarjeta", credito: "tarjeta", cuenta_corriente: "lista" };
+const ICONO_MEDIO: Record<Medio, string> = { efectivo: "plata", transferencia: "repetir", debito: "tarjeta", credito: "tarjeta", mercadopago: "celular", cuenta_corriente: "lista" };
 
 function BotonGrande({ nombre, precio, nota, foto, elegido, apagado, onClick, dato }: {
   nombre: string; precio: number | null; nota?: string; foto?: string | null; elegido?: boolean; apagado?: string; onClick: () => void; dato: string;

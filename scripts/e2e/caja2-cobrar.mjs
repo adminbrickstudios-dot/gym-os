@@ -226,6 +226,22 @@ try {
   await buscador.press("Enter");
   chequear(await aparece(du.locator("[data-carrito]").getByText(conCodigo).first(), 15000), "el código de barras suma el producto al cobro (aunque su botón esté oculto)", "el código no sumó nada");
 
+  // Mercado Pago en el mostrador: se prende en Cobros, entra directo y Números lo muestra aparte.
+  await du.goto(`${G}/panel/configuracion?pestana=cobros`);
+  await du.locator('fieldset[data-pestana-activa="cobros"]').waitFor({ timeout: 30000 });
+  await du.waitForTimeout(800);
+  const mp = du.locator("label", { hasText: "QR o Point" }).locator("input");
+  if (!(await mp.isChecked())) await mp.click();
+  const pie2 = du.locator('[data-pie="cobros"]');
+  if (!(await pie2.locator('button:has-text("Guardar")').isDisabled())) { await pie2.locator('button:has-text("Guardar")').click(); await du.waitForTimeout(2500); }
+  await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
+  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  await pos.getByRole("button", { name: "Mercado Pago" }).click();
+  await pos.locator("[data-cobrar]:not([disabled])").click();
+  chequear(await aparece(d.locator("[data-cobrado]"), 30000), "se cobra con Mercado Pago en el mostrador", "no cobró con Mercado Pago");
+  await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "networkidle" });
+  chequear(await aparece(du.locator("main").getByText("Mercado Pago").first(), 30000), "Números muestra Mercado Pago como medio propio", "Números no lo muestra");
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });
