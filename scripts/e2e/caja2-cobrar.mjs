@@ -76,11 +76,10 @@ try {
   chequear(await aparece(rapida.locator("[data-carga-entendida]"), 30000), "muestra lo que entendió antes de cargar", "no mostró lo entendido");
   await d.keyboard.press("Enter");
   chequear(await aparece(rapida.locator("[data-carga-hecha]"), 30000), "el segundo Enter carga el gasto", "no cargó el gasto");
-  await rapida.getByLabel("Carga rápida").fill("agua 500 2 efectivo");
   await rapida.getByLabel("Carga rápida").fill("candado 2 transferencia");
   await d.keyboard.press("Enter");
   await rapida.locator("[data-carga-entendida]").waitFor({ timeout: 30000 });
-  await d.keyboard.press("Enter");
+  await rapida.getByRole("button", { name: "Cargar (Enter)" }).click();
   chequear(await aparece(rapida.locator("[data-carga-hecha]", { hasText: "Candado" }), 30000), "carga una venta de producto", "no cargó la venta");
   chequear(await d.locator("[data-planilla]").count() === 0, "la recepción no ve la tabla ni los totales", "la recepción ve totales");
 
