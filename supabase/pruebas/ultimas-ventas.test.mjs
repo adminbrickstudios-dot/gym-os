@@ -14,7 +14,7 @@ async function como(usuario, fn) {
   await t.q(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: usuario, role: "authenticated" })]);
   try { return await fn(); } finally { await t.db.query("reset role"); await t.q(`select set_config('request.jwt.claims', '', false)`); }
 }
-const venta = async (por, cuando = "now()") => (await t.q(`insert into public.ventas (gimnasio_id, sede_id, creado_por, creado_en) values ($1,$2,$3, ${cuando}) returning id`, [t.g, t.sede, por]))[0].id;
+const venta = async (por, cuando = "now()") => (await t.q(`insert into public.ventas (gimnasio_id, sede_id, creado_por, creado_en, origen) values ($1,$2,$3, ${cuando}, 'recepcion') returning id`, [t.g, t.sede, por]))[0].id;
 const ultimas = async (usuario) => (await como(usuario, () => t.q(`select public.ultimas_ventas($1) v`, [t.sede])))[0].v.map((x) => x.venta_id);
 
 before(async () => {
