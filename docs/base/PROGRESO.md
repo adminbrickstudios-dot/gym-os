@@ -10,7 +10,9 @@
 - Arreglos del Diseño 2 en dia/2026-12-17-d2-arreglos y d2-escala, ya mergeados en e3-caja: la llave viaja con la dirección (migración 20261217100000, sin aplicar), Mensajes en el menú de recepción, logo y botones de 44 px en el celular, diseno2-* prenden la llave solos. La base de Actions en verde (numeros_inicio 89 ms).
 - En WSL (clon ~/pase) con la llave prendida: diseno2-inicio 12/12, diseno2-entrada 11/11, viajes dentro de los topes. diseno2-velocidad: socios 651 ms y caja 1071 ms sobre 500 en esta compu (en Actions el tope es ×3).
 - Pendiente: corrida de pantallas 50003077986 (d2-arreglos) contra la de main 49996458227; arreglar lo que quede.
-- Etapa 3: parser de carga rápida listo (sin pantalla). Sigue: llave caja_2, prueba de caracterización de Caja y Vender, y la pestaña Cobrar y vender.
+- Línea de base en main (49996458227): 5 recorridos en rojo (panel-clases, vd-5, pulido-roto, plata-vuelta1, vuelta3).
+- Etapa 3: parser de carga rápida y llave caja_2 (migración 20261217110000) listos. Caracterización de Caja y Vender = los recorridos caj-*, ven-*, panel-vender y vuelto-cobrar (corren con la llave apagada).
+- Sigue: sacar la lógica de src/app/panel/vender/Carrito.tsx a un hook (useCarrito) que usen el Carrito de siempre y la pantalla nueva Cobrar y vender (molde caja-simple-referencia.html), en /panel/caja con la llave caja_2.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
