@@ -1,0 +1,186 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Caja simple</title><style>
+@font-face{font-family:'BS';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+
+.top2{display:flex;align-items:center;gap:10px}
+.estado{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:19px;background:var(--card);font-size:13.5px;font-weight:600}
+.estado b{font-weight:800}
+.dot{width:9px;height:9px;border-radius:5px;background:var(--ve)}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:14px;flex:1;min-height:0}
+.izq{display:flex;flex-direction:column;gap:10px;min-height:0}
+.bus2{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border-radius:28px;background:var(--card);border:2px solid var(--ac);font-size:18px;font-weight:600;color:#6F8091}
+.grupo{font-size:12px;font-weight:800;color:var(--mu);letter-spacing:1px;margin:2px 4px -4px}
+.gb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bt{height:78px;border-radius:18px;background:var(--card);padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;border:2px solid transparent}
+.bt .n{font-weight:700;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bt .p{font:800 22px/1 BS}
+.bt .p small{font:600 12px Barlow;color:var(--mu);margin-left:6px}
+.bt.sel{border-color:var(--ac);background:#15301C}
+.bt.otro{border:2px dashed #3A4A58;background:transparent;align-items:center;justify-content:center;color:var(--mu);font-weight:700}
+.tk{background:var(--card);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.soc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--bg)}
+.soc .av{width:38px;height:38px;border-radius:19px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800}
+.soc div{flex:1;min-width:0;line-height:1.2}
+.soc small{display:block;color:var(--am);font-size:12.5px;font-weight:700}
+.it2{display:grid;grid-template-columns:minmax(0,1fr) auto 84px;gap:10px;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:14.5px}
+.it2 small{display:block;color:var(--mu);font-size:12px}
+.q{display:inline-flex;align-items:center;gap:8px}
+.q span{width:28px;height:28px;border-radius:14px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800}
+.it2 .m{text-align:right;font-weight:800}
+.med{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.med span{height:46px;border-radius:14px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;gap:1px}
+.med span i{font-style:normal;font-size:16px}
+.med .on{background:var(--tx);color:#0B1117}
+.dio{display:flex;gap:6px;align-items:center}
+.dio span{height:32px;padding:0 12px;border-radius:16px;background:var(--bg);font-weight:700;font-size:13.5px;display:inline-flex;align-items:center}
+.dio .on{background:#2A3845;outline:2px solid var(--tx)}
+.dio b{margin-left:auto;font-size:15px;color:var(--ve)}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:auto}
+.tot span{color:var(--mu);font-weight:700}
+.tot b{font:900 40px/1 BS}
+.cob{height:56px;border-radius:28px;background:var(--ac);color:#0B1117;font:800 19px Barlow;display:flex;align-items:center;justify-content:center;gap:10px}
+.cob kbd{font:700 12px Barlow;background:#0B111722;padding:2px 6px;border-radius:6px}
+.nota{font-size:12.5px;color:#9FE3B5;text-align:center;margin-top:-4px}
+.ult{margin-top:auto;background:var(--card);border-radius:18px;padding:10px 14px}
+.u{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr) 80px 76px;gap:8px;align-items:center;height:30px;font-size:13.5px}
+.u .h{color:var(--mu);font-size:12.5px}.u span{color:#C9D3DB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.u .m{text-align:right;font-weight:800;color:var(--ve)}.u .x{color:var(--mu);font-size:12px;text-align:right}
+</style></head><body>
+<div class="app"><nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div>
+<div class="gr">PLATA</div>
+<div class="it on"><i>💵</i>Caja</div>
+
+<div class="it"><i>📈</i>Resultado</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav><main>
+<header style="align-items:center"><div class="top2"><h1>Caja 💵</h1><div class="seg"><span class="on">Cobrar y vender</span><span>Lo de hoy</span><span>El mes</span></div></div>
+<div class="der"><span class="estado"><span class="dot"></span>Caja 1 · Luján</span><span class="estado">En el cajón <b>$146.500</b></span><span class="b">± Plata</span><span class="b">🔒 Cerrar caja</span></div></header>
+<div class="pos">
+<div class="izq">
+<div class="bus2">🔍 <span>Buscá socio, DNI o producto… o escaneá</span><span style="margin-left:auto;font-size:12px;color:var(--mu)">Ctrl K</span></div>
+<div class="grupo">CUOTAS Y PASES</div>
+<div class="gb"><div class="bt sel"><span class="n">💪 Full libre</span><span class="p">$25.000<small>mes</small></span></div><div class="bt"><span class="n">🏋️ Musculación</span><span class="p">$22.000<small>mes</small></span></div><div class="bt"><span class="n">🔥 Funcional 3x</span><span class="p">$20.000<small>mes</small></span></div><div class="bt"><span class="n">🎟️ Pase diario</span><span class="p">$11.000<small>hoy</small></span></div></div>
+<div class="grupo">PRODUCTOS</div>
+<div class="gb"><div class="bt sel"><span class="n">🥤 Agua 500 ml</span><span class="p">$1.500<small>quedan 22</small></span></div><div class="bt"><span class="n">⚡ Gatorade</span><span class="p">$2.800<small>quedan 9</small></span></div><div class="bt"><span class="n">🍫 Barrita</span><span class="p">$2.000<small>quedan 14</small></span></div><div class="bt"><span class="n">🥛 Proteína</span><span class="p">$3.500<small>quedan 31</small></span></div></div>
+<div class="gb"><div class="bt"><span class="n">🧴 Toalla</span><span class="p">$4.000<small>quedan 5</small></span></div><div class="bt"><span class="n">🔒 Locker mes</span><span class="p">$6.000<small>3 libres</small></span></div><div class="bt"><span class="n">🎫 Pack 8 clases</span><span class="p">$30.000<small></small></span></div><div class="bt otro">➕ Otro monto</div></div>
+<div class="ult"><div class="tt" style="margin-bottom:4px"><h2 style="font-size:17px">Lo último que cobraste</h2><a>Ver todo lo de hoy</a></div>
+<div class="u"><span class="h">19:44</span><b>Ana Díaz</b><span>Cuota diciembre · Transf.</span><span class="m">$25.000</span><span class="x">↺ Anular</span></div>
+<div class="u"><span class="h">19:30</span><b>Mostrador</b><span>Agua × 2 · Efectivo</span><span class="m">$3.000</span><span class="x">↺ Anular</span></div>
+<div class="u"><span class="h">18:50</span><b>Tomás (visitante)</b><span>Pase diario · MP</span><span class="m">$11.000</span><span class="x">↺ Anular</span></div></div>
+<div style="color:var(--mu);font-size:12.5px">Tocá para sumar al cobro · los botones los elegís vos en Ajustes · F4 cobra · Esc vacía</div>
+</div>
+<aside class="tk">
+<div class="tt"><h2>Cobro</h2><span style="color:var(--mu)">Vaciar ✕</span></div>
+<div class="soc"><span class="av">MR</span><div><b>Martín Ríos</b><small>⏳ Vence hoy · debe diciembre</small></div><span style="color:var(--mu)">✕</span></div>
+<div>
+<div class="it2"><span>Cuota diciembre<small>Full libre · hasta el 10/01</small></span><span></span><span class="m">$25.000</span></div>
+<div class="it2"><span>Agua 500 ml</span><span class="q"><span>−</span><b>2</b><span>+</span></span><span class="m">$3.000</span></div>
+</div>
+<div class="med"><span class="on"><i>💵</i>Efectivo</span><span><i>🏦</i>Transferencia</span><span><i>📱</i>Merc. Pago</span><span><i>💳</i>Tarjeta</span></div>
+<div class="dio"><span style="color:var(--mu);background:none;padding:0 4px 0 0">Te dio</span><span>Justo</span><span class="on">$30.000</span><span>$50.000</span><b>Vuelto $2.000</b></div>
+<div class="tot"><span>TOTAL</span><b>$28.000</b></div>
+<div class="cob">✓ Cobrar $28.000 <kbd>F4</kbd></div>
+<div class="nota">Al cobrar, Martín queda al día hasta el 10/01 y puede pasar</div>
+</aside>
+</div>
+</main></div></body></html>

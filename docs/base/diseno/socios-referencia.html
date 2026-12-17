@@ -1,0 +1,166 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Socios</title><style>
+@font-face{font-family:'BS';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+
+main{gap:10px}
+.bus3{display:flex;align-items:center;gap:10px;height:40px;width:300px;padding:0 14px;border-radius:20px;background:var(--card);color:#6F8091;font-size:14.5px;font-weight:600}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:12px;flex:1;min-height:0}
+.tab{background:var(--card);border-radius:20px;padding:8px 10px;display:flex;flex-direction:column;min-height:0}
+.th,.tr2{display:grid;grid-template-columns:minmax(0,1.5fr) 104px 96px 70px 26px;gap:8px;align-items:center;padding:0 8px}
+.th{height:28px;color:var(--mu);font-size:11.5px;font-weight:800;letter-spacing:.8px}
+.tr2{height:37px;border-radius:11px;font-size:14px}
+.tr2:nth-child(even){background:var(--bg)}
+.tr2 .n{display:flex;align-items:center;gap:8px;min-width:0}
+.tr2 .n i{font-style:normal;width:26px;height:26px;border-radius:13px;background:#2A3845;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.tr2 .n b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr2 .c{color:#C9D3DB;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr2 .u{color:var(--mu);font-size:12.5px}
+.tr2.sel{outline:2px solid var(--ac);background:#15301C}
+.wa2{width:26px;height:26px;border-radius:13px;background:#123B23;display:flex;align-items:center;justify-content:center;font-size:12px}
+.fi2{background:var(--card);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:9px;min-height:0}
+.fh{display:flex;gap:12px;align-items:center}
+.fh .av{width:52px;height:52px;border-radius:26px;background:#5B2326;color:#FECACA;font:800 18px Barlow;display:flex;align-items:center;justify-content:center}
+.fh h3{margin:0;font:900 30px/1 BS;text-transform:uppercase}
+.fh small{color:var(--mu);font-size:12.5px}
+.est{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:#3A1416;border:1px solid #7F1D1D}
+.est .np2{flex:none;white-space:nowrap;height:26px;padding:0 10px;border-radius:13px;background:#DC2626;color:#fff;font:900 16px/26px BS}
+.est span{font-size:14px;font-weight:700}
+.acts2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.acts2 span{height:38px;border-radius:19px;background:#2A3845;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:4px}
+.acts2 .p{background:var(--ac);color:#0B1117}
+.tabs2{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs2 span{padding:6px 7px;font-size:12.5px;font-weight:700;color:var(--mu)}
+.tabs2 .on{color:var(--tx);box-shadow:inset 0 -2px 0 var(--ac)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv div{background:var(--bg);border-radius:12px;padding:7px 10px}
+.kv span{display:block;color:var(--mu);font-size:11.5px;font-weight:700}
+.kv b{font-size:14px}
+.asis{background:var(--bg);border-radius:12px;padding:8px 10px}
+.asis .t3{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mu);font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:5px;height:42px;margin-top:6px}
+.bars i{flex:1;border-radius:4px 4px 2px 2px;background:#2F4050}
+.pg{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}
+.pg span{color:#C9D3DB}
+</style></head><body>
+<div class="app"><nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it on"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div>
+<div class="gr">PLATA</div>
+<div class="it"><i>💵</i>Caja</div>
+<div class="it"><i>🛒</i>Vender</div>
+<div class="it"><i>📈</i>Resultado</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav><main>
+<header style="align-items:center"><div style="display:flex;align-items:baseline;gap:12px"><h1>Socios 👥</h1><span style="color:var(--mu);font-weight:700">312 activos</span></div>
+<div class="der"><span class="bus3">🔍 Nombre, DNI o teléfono</span><span class="b p">➕ Alta de socio</span><span class="b">⬇ Excel</span><span class="red o">?</span></div></header>
+<div class="ch" style="margin:0"><span class="on">Todos <em>312</em></span><span>🟢 Al día <em>248</em></span><span>🟡 Vencen esta semana <em>18</em></span><span>🔴 Deben <em>34</em></span><span>💤 Se pueden ir <em>12</em></span><span>❄️ Congelados <em>4</em></span><span>👋 Se fueron <em>41</em></span><span>▾ Plan</span></div>
+<div class="g2">
+<section class="tab"><div class="th"><span>SOCIO</span><span>ESTADO</span><span>PLAN</span><span>VINO</span><span></span></div><div class="tr2 sel"><span class="n"><i>JP</i><b>Juan Pérez</b></span><span><span class="tag" style="background:#3F1515;color:var(--ro)">NO PASA</span></span><span class="c">Full libre</span><span class="u">hace 23 d</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>SG</i><b>Sofía Gómez</b></span><span><span class="tag" style="background:#3D2E0A;color:var(--am)">VENCE HOY</span></span><span class="c">Full libre</span><span class="u">ayer</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>LF</i><b>Lucía Fernández</b></span><span><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></span><span class="c">Musculación</span><span class="u">hoy</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>MR</i><b>Martín Ríos</b></span><span><span class="tag" style="background:#3D2E0A;color:var(--am)">VENCE MAÑANA</span></span><span class="c">Full libre</span><span class="u">hoy</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>DL</i><b>Diego Luna</b></span><span><span class="tag" style="background:#3F1515;color:var(--ro)">SE PUEDE IR</span></span><span class="c">Funcional 3x</span><span class="u">hace 16 d</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>AD</i><b>Ana Díaz</b></span><span><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></span><span class="c">Full libre</span><span class="u">hoy</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>PD</i><b>Paula Díaz</b></span><span><span class="tag" style="background:#3F1515;color:var(--ro)">DEBE</span></span><span class="c">Musculación</span><span class="u">hace 2 d</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>CS</i><b>Camila Soto</b></span><span><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></span><span class="c">Funcional 3x</span><span class="u">hoy</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>TV</i><b>Tomás Vera</b></span><span><span class="tag" style="background:#2A3845;color:#C9D3DB">CONGELADO</span></span><span class="c">Full libre</span><span class="u">hace 30 d</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>VL</i><b>Valentina López</b></span><span><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></span><span class="c">Full libre</span><span class="u">ayer</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>NG</i><b>Nicolás Gómez</b></span><span><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></span><span class="c">Musculación</span><span class="u">hoy</span><span class="wa2">📲</span></div><div class="tr2"><span class="n"><i>RM</i><b>Rocío Molina</b></span><span><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span></span><span class="c">Full libre</span><span class="u">hace 3 d</span><span class="wa2">📲</span></div></section>
+<aside class="fi2">
+<div class="fh"><span class="av">JP</span><div style="flex:1"><h3>Juan Pérez</h3><small>DNI 30.111.222 · socio desde mar 2025 · 38 años</small></div><span style="color:var(--mu);font-size:20px">✕</span></div>
+<div class="est"><span class="np2">NO PASA</span><span style="white-space:nowrap">Venció 13/11 · debe $25.000</span><span style="margin-left:auto;color:#FCA5A5;font-size:12px;white-space:nowrap">📅 prometió 12/12</span></div>
+<div class="acts2"><span class="p">💸 Cobrar</span><span>📲 WhatsApp</span><span>❄️ Congelar</span><span>⋯ Más</span></div>
+<div class="tabs2"><span class="on">Resumen</span><span>Pagos</span><span>Asistencia</span><span>Rutina</span><span>Notas</span><span>Historial</span></div>
+<div class="kv"><div><span>PLAN</span><b>Full libre · $25.000</b></div><div><span>TELÉFONO</span><b>+54 9 000 555-1234</b></div><div><span>CÓMO PAGA</span><b>Efectivo, en recepción</b></div><div><span>VINO POR</span><b>Instagram</b></div></div>
+<div class="asis"><div class="t3"><span>VECES POR SEMANA · últimas 8</span><span style="color:var(--ro)">bajó de 3 a 1</span></div><div class="bars"><i style="height:34px;"></i><i style="height:34px;"></i><i style="height:44px;"></i><i style="height:34px;"></i><i style="height:24px;"></i><i style="height:24px;"></i><i style="height:14px;background:#7F1D1D"></i><i style="height:14px;background:#7F1D1D"></i></div></div>
+<div><div class="pg"><span>Pagó octubre · efectivo</span><b>$25.000</b></div><div class="pg"><span>Pagó septiembre · transf.</span><b>$23.000</b></div><div class="pg" style="border:0"><span>📲 Le avisaste el 14/11 · no contestó</span><b></b></div></div>
+</aside></div>
+</main></div></body></html>

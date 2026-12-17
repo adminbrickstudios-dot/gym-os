@@ -1,0 +1,138 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Resultado</title><style>
+@font-face{font-family:'BS';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+
+main{gap:10px}
+.g2{display:grid;gap:12px;flex:1;min-height:0}
+.card{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.k{color:var(--mu);font-size:12px;font-weight:800;letter-spacing:.8px}
+.big{font:800 30px/1.05 BS;white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px}
+.sp{margin-left:auto}
+.mut{color:var(--mu)}
+.sm{font-size:12.5px}
+.bt2{height:32px;padding:0 12px;border-radius:16px;background:#2A3845;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bt2.p{background:var(--ac);color:#0B1117}
+.bt2.o{background:transparent;border:2px solid #3A4A58}
+.barh{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.barh i{display:block;height:100%;border-radius:5px;background:var(--ac)}
+.li2{display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid var(--line);font-size:14px}
+.li2:last-child{border-bottom:0}
+</style></head><body><div class="app"><nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div>
+<div class="gr">PLATA</div>
+<div class="it"><i>💵</i>Caja</div>
+<div class="it"><i>🏷️</i>Planes y precios</div>
+<div class="it on"><i>📈</i>Resultado</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav><main><header style="align-items:center"><div class="row" style="gap:10px"><h1>Resultado 📈</h1><span style="display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);font-weight:700;font-size:14px"><span class="mut">‹</span> Diciembre 2026 <span class="mut">›</span></span><div class="seg"><span class="on">Mes</span><span>Año</span></div><span class="pill"><em>Sede</em> Todas ▾</span></div>
+<div class="der"><span class="b">⬇ Para el contador</span><span class="red o">?</span></div></header>
+<section class="nums">
+<div class="nu"><div class="l">💵 Entró</div><div class="v" style="color:var(--ve)">$6.840.000</div><div class="s">cuotas 86% · productos 7% · pases 4%</div></div>
+<div class="nu"><div class="l">➖ Salió</div><div class="v" style="color:var(--ro)">$3.910.000</div><div class="s">sueldos, alquiler y 4 más</div></div>
+<div class="nu" style="border:2px solid #1E6B3A;background:#123B23"><div class="l" style="color:#9FE3B5">✅ Te quedó</div><div class="v" style="color:var(--ve)">$2.930.000</div><div class="s" style="color:#9FE3B5">43 de cada 100 que entraron</div></div>
+<div class="nu"><div class="l">📊 Contra noviembre</div><div class="v">+12%</div><div class="s">a la misma altura del mes</div></div>
+</section>
+<div class="g2" style="grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr)">
+<section class="card"><div class="tt"><h2>En qué se fue</h2><a>+ Gasto fijo</a></div><div class="li2"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">👥 Sueldos</span><span class="barh" style="width:70px;height:7px;flex:none"><i style="width:100%;background:#7F1D1D"></i></span><b style="width:96px;text-align:right">$2.100.000</b></div><div class="li2"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🏠 Alquiler</span><span class="barh" style="width:70px;height:7px;flex:none"><i style="width:43%;background:#7F1D1D"></i></span><b style="width:96px;text-align:right">$900.000</b></div><div class="li2"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🛒 Productos a vender</span><span class="barh" style="width:70px;height:7px;flex:none"><i style="width:14%;background:#7F1D1D"></i></span><b style="width:96px;text-align:right">$300.000</b></div><div class="li2"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">💡 Luz, agua, wifi</span><span class="barh" style="width:70px;height:7px;flex:none"><i style="width:12%;background:#7F1D1D"></i></span><b style="width:96px;text-align:right">$260.000</b></div><div class="li2"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🔧 Mantenimiento</span><span class="barh" style="width:70px;height:7px;flex:none"><i style="width:9%;background:#7F1D1D"></i></span><b style="width:96px;text-align:right">$180.000</b></div><div class="li2"><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📣 Anuncios</span><span class="barh" style="width:70px;height:7px;flex:none"><i style="width:8%;background:#7F1D1D"></i></span><b style="width:96px;text-align:right">$170.000</b></div><div class="sm mut" style="margin-top:auto">Los gastos fijos se cargan solos cada mes · los de la caja entran solos</div></section>
+<section class="card"><div class="tt"><h2>Te quedó · 6 meses</h2></div><div style="display:flex;align-items:flex-end;gap:8px;flex:1;min-height:0"><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end"><span style="font-size:11.5px;font-weight:800">2.1M</span><i style="display:block;width:100%;max-width:34px;height:75px;border-radius:6px 6px 2px 2px;background:#2F4050"></i><span class="mut sm">Jul</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end"><span style="font-size:11.5px;font-weight:800">2.3M</span><i style="display:block;width:100%;max-width:34px;height:105px;border-radius:6px 6px 2px 2px;background:#2F4050"></i><span class="mut sm">Ago</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end"><span style="font-size:11.5px;font-weight:800">2.2M</span><i style="display:block;width:100%;max-width:34px;height:90px;border-radius:6px 6px 2px 2px;background:#2F4050"></i><span class="mut sm">Sep</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end"><span style="font-size:11.5px;font-weight:800">2.5M</span><i style="display:block;width:100%;max-width:34px;height:135px;border-radius:6px 6px 2px 2px;background:#2F4050"></i><span class="mut sm">Oct</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end"><span style="font-size:11.5px;font-weight:800">2.6M</span><i style="display:block;width:100%;max-width:34px;height:150px;border-radius:6px 6px 2px 2px;background:#2F4050"></i><span class="mut sm">Nov</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end"><span style="font-size:11.5px;font-weight:800">2.93M</span><i style="display:block;width:100%;max-width:34px;height:200px;border-radius:6px 6px 2px 2px;background:var(--ac)"></i><span class="mut sm">Dic</span></div></div><div class="sm" style="color:#9FE3B5">Tu mejor mes del año 🎉</div></section>
+<section class="card"><div class="tt"><h2>Equipo y sueldos</h2><a>+ Persona</a></div><div class="li2"><span style="width:28px;height:28px;border-radius:14px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">L</span><span style="flex:1;line-height:1.2"><b>Luján</b><br><span class="mut sm">Recepción · 96 h</span></span><b>$576.000</b><span class="bt2 p" style="height:28px">Pagar</span></div><div class="li2"><span style="width:28px;height:28px;border-radius:14px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">S</span><span style="flex:1;line-height:1.2"><b>Sofi</b><br><span class="mut sm">Recepción · 88 h</span></span><b>$528.000</b><span class="bt2 p" style="height:28px">Pagar</span></div><div class="li2"><span style="width:28px;height:28px;border-radius:14px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">N</span><span style="flex:1;line-height:1.2"><b>Nico</b><br><span class="mut sm">Profe · 24 clases</span></span><b>$360.000</b><span class="bt2 " style="height:28px">Pagado ✓</span></div><div class="li2"><span style="width:28px;height:28px;border-radius:14px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">A</span><span style="flex:1;line-height:1.2"><b>Ana</b><br><span class="mut sm">Profe · 18 clases</span></span><b>$270.000</b><span class="bt2 " style="height:28px">Pagado ✓</span></div><div class="li2"><span style="width:28px;height:28px;border-radius:14px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px">L</span><span style="flex:1;line-height:1.2"><b>Leo</b><br><span class="mut sm">Profe · 16 clases</span></span><b>$240.000</b><span class="bt2 p" style="height:28px">Pagar</span></div><div class="row sm" style="margin-top:auto"><span class="mut">Falta pagar</span><b class="sp" style="color:var(--am)">$1.344.000</b></div></section>
+</div></main></div></body></html>
