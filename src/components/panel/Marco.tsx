@@ -36,9 +36,9 @@ export type DatosEntrada = { sedeId: string; config: ConfigEntrada; conQr: boole
 
 /** Pase 2.0 · organización: el menú en bloques ya armado (lo arma el layout del panel, en el servidor: así organizacion.ts no viaja al navegador). */
 export type MenuOrganizacion = { bloques: BloqueMenu[]; barra: Omit<Acceso, "roles">[]; pestanas: PestanasDeBloque[] };
-export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false }: { panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean }) {
+export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false, cajaNueva = false }: { panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean; /** Llave caja_2: Vender vive dentro de Caja y sale del menú. */ cajaNueva?: boolean }) {
   const { rol } = panel.yo;
-  const secciones = seccionesPara(rol, panel.secciones_apagadas);
+  const secciones = seccionesPara(rol, panel.secciones_apagadas).filter((s) => !(cajaNueva && s.clave === "vender"));
   // Pase 2.0 · organización (llave pase_2_organizacion): el menú en bloques y la barra Inicio · Entrada · Hoy · Socios · Más. Sin la llave, lo de siempre.
   const bloques = organizacion?.bloques;
   const principales: Acceso[] = organizacion ? organizacion.barra.map((b) => ({ ...b, roles: [rol] })) : principalesCelular(rol, panel.secciones_apagadas);

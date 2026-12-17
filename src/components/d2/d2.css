@@ -235,3 +235,59 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 
 /* "Ayuda de BRIK" va debajo del contenido y suma ~125 px de scroll: en las pantallas del molde se llega por el "?" de la cabecera. */
 @media (min-width: 1024px) { .d2 main:has([data-d2-pagina]) [data-ayuda-brik] { display: none; } }
+
+/* Caja nueva (llave caja_2) · caja-simple.png: botones grandes a la izquierda, el cobro a la derecha. */
+.cja { display: flex; flex-direction: column; gap: 12px; color: var(--d2-tx); }
+.cja-punto { width: 9px; height: 9px; border-radius: 5px; background: var(--d2-ve); }
+[data-caja-turno="cerrada"] .cja-punto { background: var(--d2-am); }
+.cja-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+.cja-izq { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cja-bus { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 18px; border-radius: 28px; background: var(--d2-card); border: 2px solid var(--d2-ac); }
+.cja-bus input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; font-size: 18px; font-weight: 600; color: var(--d2-tx); }
+.cja-hallados { display: flex; flex-direction: column; gap: 4px; }
+.cja-fila { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 14px; background: var(--d2-card); text-align: left; }
+.cja-fila span:last-child { margin-left: auto; color: var(--d2-mu); font-size: 13px; }
+.cja-grupo { font-size: 12px; font-weight: 800; color: var(--d2-mu); letter-spacing: 1px; text-transform: uppercase; margin: 2px 4px -4px; }
+.cja-gb { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cja-bt { min-height: 78px; border-radius: 18px; background: var(--d2-card); padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; border: 2px solid transparent; color: var(--d2-tx); min-width: 0; cursor: pointer; }
+.cja-bt[data-elegido] { border-color: var(--d2-ac); background: color-mix(in oklab, var(--d2-ac), var(--d2-bg) 80%); }
+.cja-bt:disabled { opacity: .5; cursor: default; }
+.cja-n { display: flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cja-n img { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; }
+.cja-p { font: 800 22px/1 var(--d2-fuente-titulo); }
+.cja-p small { font-family: inherit; font: 600 12px var(--fuente-texto, sans-serif); color: var(--d2-mu); margin-left: 6px; }
+.cja-otro { border: 2px dashed var(--d2-borde-pildora); background: transparent; align-items: center; justify-content: center; color: var(--d2-mu); font-weight: 700; }
+.cja-mu { color: var(--d2-mu); font-size: 12.5px; }
+.cja-tk { background: var(--d2-card); border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cja-soc { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--d2-bg); }
+.cja-soc div { flex: 1; min-width: 0; line-height: 1.2; }
+.cja-soc small { display: block; color: var(--d2-mu); font-size: 12.5px; font-weight: 700; }
+.cja-it { display: grid; grid-template-columns: minmax(0, 1fr) auto 84px; gap: 10px; align-items: center; min-height: 48px; padding: 4px 0; border-bottom: 1px solid var(--d2-line); font-size: 14.5px; }
+.cja-it small { display: block; color: var(--d2-mu); font-size: 12px; }
+.cja-desc { display: block; color: var(--d2-mu); font-size: 12px; text-decoration: underline; min-height: 28px; }
+.cja-q { display: inline-flex; align-items: center; gap: 8px; }
+.cja-q button { width: 44px; height: 44px; border-radius: 22px; background: var(--d2-gris); font-weight: 800; color: var(--d2-tx); }
+.cja-q button:disabled { opacity: .4; }
+.cja-m { text-align: right; }
+.cja-ancho { grid-column: 1 / -1; width: 100%; }
+.cja-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cja-form .campo { flex: 1 1 8rem; min-width: 0; }
+.cja-med { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; }
+.cja-med button { min-height: 52px; border-radius: 14px; background: var(--d2-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 12.5px; font-weight: 700; gap: 2px; color: var(--d2-tx); }
+.cja-med button[aria-pressed="true"] { background: var(--d2-tx); color: var(--d2-bg); }
+.cja-dio { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cja-dio button { min-height: 44px; padding: 0 12px; border-radius: 22px; background: var(--d2-bg); font-weight: 700; font-size: 13.5px; color: var(--d2-tx); }
+.cja-dio button[aria-pressed="true"] { background: var(--d2-gris); outline: 2px solid var(--d2-tx); }
+.cja-dio b { margin-left: auto; font-size: 15px; color: var(--d2-ve); }
+.cja-tot { display: flex; justify-content: space-between; align-items: baseline; }
+.cja-tot span { color: var(--d2-mu); font-weight: 700; }
+.cja-tot b { font: 900 40px/1 var(--d2-fuente-titulo); }
+.cja-cob { min-height: 56px; border-radius: 28px; background: var(--d2-ac); color: var(--d2-sobre-ac); font-weight: 800; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.cja-cob:disabled { opacity: .55; }
+.cja-cob kbd { font-size: 12px; padding: 2px 6px; border-radius: 6px; background: color-mix(in oklab, var(--d2-ac), black 15%); }
+.cja-hecho { font: 900 36px/1 var(--d2-fuente-titulo); text-transform: uppercase; }
+@media (min-width: 1024px) {
+  .cja-pos { grid-template-columns: minmax(0, 1fr) 410px; }
+  .cja-gb { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cja-tk { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
+}

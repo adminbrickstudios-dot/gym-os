@@ -1,0 +1,58 @@
+#!/usr/bin/env node
+// Caja nueva (llave caja_2) · Cobrar y vender: un producto en efectivo (con vuelto), la cuota de un socio por transferencia, Vender redirige y
+// sale del menú, y en el celular no desborda. Prende la llave ella misma y la deja como estaba.
+//   node scripts/e2e/caja2-cobrar.mjs     (con scripts/local/levantar.sh corriendo; solo el gimnasio demo)
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, ponerLlave, resultado } from "./comun.mjs";
+
+const G = GIMNASIO();
+const antes = await ponerLlave("caja_2", true);
+const b = await navegador();
+const numero = (t) => Number(String(t).replace(/[^\d,]/g, "").replace(",", ".") || 0);
+try {
+  const d = await pagina(b, { width: 1366, height: 657 });
+  await entrar(d, "recepcion@ejemplo.invalid");
+  await d.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });
+  const pos = d.locator("[data-cobrar-y-vender]");
+  chequear(await aparece(pos, 30000), "con la llave, Caja abre en Cobrar y vender", "no aparece Cobrar y vender");
+  chequear(await d.locator("[data-en-el-cajon]").count() === 0, "la recepción no ve “En el cajón” (arqueo ciego)", "la recepción ve lo que hay en el cajón");
+  chequear(await d.locator('[data-item-d2="vender"], aside a[href="/panel/vender"]').count() === 0, "Vender salió del menú", "Vender sigue en el menú");
+
+  // Un producto, en efectivo, con vuelto (si la caja estaba cerrada, se abre sola con el cobro).
+  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  const total = numero(await pos.locator("[data-total-caja]").innerText());
+  chequear(total > 0, `el producto suma al cobro (${total})`, "el total quedó vacío");
+  await pos.getByRole("button", { name: "Efectivo" }).click();
+  const abrir = pos.locator("[data-vuelto] button").last();
+  if (await pos.locator("[data-vuelto]").count()) {
+    await abrir.click();
+    chequear(/Vuelto|Faltan/.test(await pos.locator("[data-vuelto]").innerText()) || numero(await abrir.innerText()) === total, "“Te dio” calcula el vuelto", "no calcula el vuelto");
+  }
+  await capturar(d, "hecho-e3-cobrar");
+  await pos.locator("[data-cobrar]").click();
+  chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "cobra el producto en efectivo", "no cobró el producto");
+
+  // La cuota de un socio, por transferencia: lo dice el veredicto.
+  await pos.getByRole("button", { name: "Nueva venta" }).click();
+  await pos.getByLabel("Buscar socio o producto").fill("Testigo Sin Pago");
+  await pos.locator("[data-socios-hallados] button").first().click();
+  await pos.locator('[data-boton-caja="cuota"]').click();
+  await pos.getByRole("button", { name: "Transferencia" }).click();
+  await pos.locator("[data-cobrar]").click();
+  // Si ya se le cobró hace un momento (una corrida anterior), la base frena y pide el motivo.
+  if (await aparece(d.getByRole("button", { name: /Cobrar igual/ }), 3000)) falla("frenó por doble cobro: correr sobre una base recién sembrada");
+  chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "cobra la cuota por transferencia", "no cobró la cuota");
+
+  await d.goto(`${G}/panel/vender`, { waitUntil: "load", timeout: 90000 });
+  chequear(new URL(d.url()).pathname === "/panel/caja", "la dirección vieja de Vender lleva a Caja", `quedó en ${d.url()}`);
+
+  const c = await pagina(b, CELU);
+  await entrar(c, "recepcion@ejemplo.invalid");
+  await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });
+  await c.locator("[data-cobrar-y-vender]").waitFor({ timeout: 30000 });
+  chequear(!(await c.evaluate(() => document.scrollingElement.scrollWidth > window.innerWidth + 1)), "celular: sin desborde horizontal", "celular: desborda hacia el costado");
+  await capturar(c, "hecho-e3-cobrar-celular", true);
+  if (d.errores.length) falla(`errores en la página: ${d.errores.join(" | ")}`);
+  else ok("sin errores en la página");
+} catch (e) { falla(`se cortó: ${e.message.split("\n")[0]}`); }
+finally { await b.close(); await ponerLlave("caja_2", antes); }
+resultado();

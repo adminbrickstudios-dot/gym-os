@@ -38,6 +38,7 @@ import { dominioPlataforma } from "@/lib/dominios";
 import { normalizarHost } from "@/lib/host";
 import { urlMarca } from "@/lib/landing";
 import { contextoCompleto, contextoPanel, ErrorDatos, rpc } from "@/lib/panel/servidor";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { disenoDos } from "@/lib/panel/diseno2";
 import { Icono } from "@/components/ui/Icono";
 import { SincronizarTema } from "./cuenta/SincronizarTema";
@@ -87,6 +88,8 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   const formas = conEntrada ? (completo.formas_entrada ?? []) : null;
   const ayudas = await ayudasP;
   const d2 = await d2P;
+  // Caja nueva: Vender sale del menú (vive en Caja).
+  const cajaNueva = (await llavePrendida("caja_2")) && rutaDisponible("/panel/caja", panel.yo.rol, panel.secciones_apagadas);
   // VD-1: la ventana de Entrada vive en todas las pantallas (recepción, encargado y dueño; la profe no entra a la puerta).
   let entrada: DatosEntrada | null = null;
   if (conEntrada && config && formas) {
@@ -130,7 +133,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
       <RegistrarSesion />
       {!temaCookie && <SincronizarTema />}
       {/* Pase 2.0 · organización: la llave viaja con la dirección (el proxy la resolvió con el gimnasio): no es un viaje más. */}
-      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2}>
+      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2} cajaNueva={cajaNueva}>
         <FranjaMantenimiento />
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantallaPanel ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
