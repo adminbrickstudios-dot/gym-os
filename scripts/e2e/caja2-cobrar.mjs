@@ -31,7 +31,7 @@ try {
   const sinCaja = pos.locator('[data-cobrar-sin-caja="abrir"]');
   if (await aparece(sinCaja, 8000)) {
     await sinCaja.locator("input").last().fill("0");
-    await sinCaja.locator("button.boton-principal").click();
+    await sinCaja.locator("[data-abrir-turno]").click();
     await sinCaja.waitFor({ state: "detached", timeout: 30000 });
     ok("abre su turno sin salir del cobro");
   }

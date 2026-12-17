@@ -238,6 +238,8 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 
 /* Caja nueva (llave caja_2) · caja-simple.png: botones grandes a la izquierda, el cobro a la derecha. */
 .cja { display: flex; flex-direction: column; gap: 12px; color: var(--d2-tx); }
+/* La campana flota arriba a la derecha: la cabecera le deja su lugar. */
+.cja .d2-cab { padding-right: 56px; }
 .cja-punto { width: 9px; height: 9px; border-radius: 5px; background: var(--d2-ve); }
 [data-caja-turno="cerrada"] .cja-punto { background: var(--d2-am); }
 .cja-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
@@ -252,7 +254,7 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-bt { min-height: 78px; border-radius: 18px; background: var(--d2-card); padding: 10px 14px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; text-align: left; border: 2px solid transparent; color: var(--d2-tx); min-width: 0; cursor: pointer; }
 .cja-bt[data-elegido] { border-color: var(--d2-ac); background: color-mix(in oklab, var(--d2-ac), var(--d2-bg) 80%); }
 .cja-bt:disabled { opacity: .5; cursor: default; }
-.cja-n { display: flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 700; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cja-n { display: flex; align-items: center; gap: 6px; max-width: 100%; font-weight: 700; font-size: 15.5px; line-height: 1.2; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .cja-n img { width: 26px; height: 26px; border-radius: 6px; object-fit: cover; }
 .cja-p { font: 800 22px/1 var(--d2-fuente-titulo); }
 .cja-p small { font-family: inherit; font: 600 12px var(--fuente-texto, sans-serif); color: var(--d2-mu); margin-left: 6px; }
