@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SelectorSede } from "@/components/panel/SelectorSede";
-import { formatearPesos } from "@/lib/formato";
+import { fechaHoraHumana, formatearPesos } from "@/lib/formato";
+import { Pendiente } from "../../transferencias/Pendiente";
 import { intentar } from "@/lib/panel/intentar";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { sedeActiva } from "@/lib/panel/sede";
@@ -21,7 +22,7 @@ type Numeros = {
   por_medio: Par[]; por_tipo: Par[]; paso: "hora" | "dia" | "mes"; serie: Par[];
 };
 type Turno = { turno_id: string; caja: string; abierto_en: string; cerrado_en: string | null; abierto_por: string | null; cerrado_por: string | null; diferencia: number | null };
-type PorAprobar = { pago_id: string; socio: string; monto: number };
+type PorAprobar = { pago_id: string; socio_id: string; socio: string; monto: number; descripcion: string | null; informado_en: string };
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -103,8 +104,9 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
         {porAprobar && porAprobar.length > 0 && (
           <section className="cja-bloque" data-por-aprobar={porAprobar.length}>
             <h2>Transferencias para aprobar · {porAprobar.length}</h2>
-            <ul>{porAprobar.slice(0, 5).map((p) => <li key={p.pago_id}><span>{p.socio}</span><b>{formatearPesos(p.monto)}</b></li>)}</ul>
-            <Link href="/panel/transferencias" className="boton !min-h-11 self-start">Ver comprobantes y aprobar</Link>
+            {/* El comprobante se ve y se aprueba acá mismo: es la misma tarjeta de Transferencias. */}
+            <ul className="cja-aprobar">{porAprobar.slice(0, 10).map((x) => <Pendiente key={x.pago_id} p={x} cuando={fechaHoraHumana(x.informado_en, zona)} />)}</ul>
+            {porAprobar.length > 10 && <Link href="/panel/transferencias" className="boton !min-h-11 self-start">Ver las {porAprobar.length}</Link>}
           </section>
         )}
 
