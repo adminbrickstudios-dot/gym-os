@@ -30,7 +30,6 @@ export function Recibo({ r, volver, ticket = false }: { r: ReciboDatos; volver?:
     <div className="max-w-xl mx-auto space-y-5">
       <div data-no-imprimir>{volver}</div>
       <article className="recibo-hoja tarjeta p-6 sm:p-8 space-y-5" data-recibo={r.numero} data-estado={r.anulado ? "anulado" : "vigente"} aria-label={`Recibo ${r.numero_texto}`} data-ticket={ancho ?? undefined}>
-        {ancho && <style>{`@media print { @page { margin: 2mm; } .recibo-hoja[data-ticket] { width: ${ancho - 4}mm; padding: 0; font-size: 11px; color: #000; background: #fff; box-shadow: none; border: 0; } .recibo-hoja[data-ticket] * { color: #000 !important; } }`}</style>}
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {logo && <img src={logo} alt="" className="h-14 w-14 object-contain rounded" />}

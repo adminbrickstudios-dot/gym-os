@@ -406,6 +406,11 @@ html { accent-color: var(--acento); }
   .recibo-hoja, .recibo-hoja * { visibility: visible !important; }
   .recibo-hoja { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; background: #fff !important; color: #000 !important; }
   [data-no-imprimir] { display: none !important; }
+  /* Ticket de comandera (llave caja_2): la misma hoja, al ancho del rollo, en negro. */
+  .recibo-hoja[data-ticket] { padding: 0; font-size: 11px; }
+  .recibo-hoja[data-ticket] * { color: #000 !important; }
+  .recibo-hoja[data-ticket="58"] { width: 54mm; }
+  .recibo-hoja[data-ticket="80"] { width: 76mm; }
 }
 
 /* E1 · La barrita del DNI (abajo a la derecha, compu): entra subiendo 8 px y apareciendo (200 ms); sin saltos de lugar (está fija). */
