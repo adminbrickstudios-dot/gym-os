@@ -142,6 +142,37 @@ try {
   await capturar(d, "hecho-e3-pase-cobrado", true);
   chequear(entro, "cobrado el pase del día, entra y queda anotado", `no quedó anotado: ${(await d.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 400)}`);
 
+  // Paga una parte: el resto queda a cuenta y se ve como saldo pendiente.
+  await du.goto(`${G}/panel/configuracion?pestana=cobros`);
+  await du.locator('fieldset[data-pestana-activa="cobros"]').waitFor({ timeout: 30000 });
+  await du.waitForTimeout(800);
+  const fiar = du.locator("label", { hasText: "Se puede cobrar a cuenta" }).locator("input");
+  if (!(await fiar.isChecked())) await fiar.click();
+  await du.locator('input[aria-label="Tope para fiar"]').fill("300000");
+  const pie = du.locator('[data-pie="cobros"]');
+  if (!(await pie.locator('button:has-text("Guardar")').isDisabled())) { await pie.locator('button:has-text("Guardar")').click(); await du.waitForTimeout(2500); }
+
+  await d.goto(`${G}/panel/caja`);
+  await pos.getByLabel("Buscar socio o producto").fill(nombre);
+  await pos.locator("[data-socios-hallados] button", { hasText: nombre }).first().click();
+  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  const una = pos.locator("[data-cobrar-una-parte]");
+  chequear(await aparece(una, 30000), "con el fiado prendido aparece “Paga una parte”", "no aparece “Paga una parte”");
+  await una.click();
+  const t2 = numero(await pos.locator("[data-total-caja]").innerText());
+  await pos.getByLabel("Monto 1").fill("100");
+  await pos.getByLabel("Monto 2").fill(String(t2 - 100));
+  await pos.locator("[data-cobrar]:not([disabled])").click();
+  await d.waitForTimeout(4000);
+  await d.goto(`${G}/panel/socios`);
+  await d.goto(`${G}/panel/entrada`);
+  await d.getByLabel("Buscar socio").fill(nombre);
+  await d.locator("button.fila", { hasText: nombre }).first().click();
+  await d.getByRole("link", { name: "Ver ficha" }).or(d.getByRole("link", { name: /Ficha/ })).first().click();
+  const saldo = d.locator("[data-saldo-pendiente]");
+  chequear(await aparece(saldo, 30000) && /Saldo pendiente/.test(await saldo.innerText()), "la ficha dice el saldo pendiente", "la ficha no muestra el saldo");
+  await capturar(d, "hecho-e3-saldo-pendiente", true);
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });

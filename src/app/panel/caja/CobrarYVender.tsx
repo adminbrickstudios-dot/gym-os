@@ -226,6 +226,11 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
               </div>
             )}
             {c.medios.length >= 2 && <button type="button" className="boton-texto" onClick={() => c.setMixto(!mixto)}>{mixto ? "Un solo medio" : "Paga con dos medios"}</button>}
+            {/* Pagos parciales: una parte ahora y el resto a cuenta (queda como saldo pendiente). Solo si el gimnasio fía y hay socio. */}
+            {precios.fiado && c.medios.some((m) => m.medio === "cuenta_corriente") && !!total && (
+              <button type="button" className="boton-texto" data-cobrar-una-parte
+                onClick={() => { c.setMixto(true); c.setPartes([{ medio: "efectivo", monto: "" }, { medio: "cuenta_corriente", monto: "" }]); }}>Paga una parte</button>
+            )}
             {c.sinMedios && <p className="mensaje mensaje-aviso">No hay medios de pago prendidos para cobrar acá. El dueño los elige en Configuración → Cobros.</p>}
             {precios.fiado && (medioOk === "cuenta_corriente" || mixto) && <p className="cja-mu" data-fiado>Se le puede fiar hasta {formatearPesos(precios.fiado.disponible)} más (tope {formatearPesos(precios.fiado.tope)}).</p>}
 
