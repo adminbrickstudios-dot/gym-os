@@ -97,8 +97,9 @@ try {
   await planilla.getByLabel("Buscar en la planilla").fill("candado");
   chequear(await planilla.locator("tbody tr").count() >= 1 && await planilla.locator('[data-fila="retiro"]').count() === 0, "el buscador filtra", "no filtra");
   await capturar(du, "hecho-e3-planilla");
-  const csv = await du.request.get(`${G}/panel/caja/planilla/exportar`);
-  chequear(csv.ok() && /Deshecho: cambio/.test(await csv.text()), "la planilla se exporta a CSV, con lo deshecho a la vista", "no exporta");
+  // En la página (el nombre demo.localhost solo lo resuelve el navegador).
+  const csv = await du.evaluate(async () => { const r = await fetch("/panel/caja/planilla/exportar"); return { ok: r.ok, texto: await r.text() }; });
+  chequear(csv.ok && /Deshecho: cambio/.test(csv.texto), "la planilla se exporta a CSV, con lo deshecho a la vista", "no exporta");
 
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "load", timeout: 90000 });
   chequear(await aparece(du.locator('[data-barras="medio"] [data-barra]'), 30000) && Number(await du.locator("[data-entro]").first().getAttribute("data-entro")) > 0, "Números muestra lo que entró, por medio", "Números vacío");
