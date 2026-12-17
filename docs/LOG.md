@@ -6,6 +6,40 @@
 ## 2026-12-17 · PASE: arranque del encargo
 - Decisión: sin `COPIA_CLAVE` no se aplica nada (regla del workflow). Las etapas se construyen en ramas apiladas sobre dia/2026-12-16-diseno2 y quedan con el PR listo; se aplican y mergean en orden cuando exista la copia.
 - Se vuelve a: `56b16661`.
+## 2026-12-16 · Diseño 2: Inicio + Entrada del molde, detrás de la llave diseno_2 (PR #70, sin publicar, migraciones SIN aplicar)
+
+**QUÉ HICE**
+- Parte 0: mapa de qué recorrido fija cada comportamiento (DISENO.md). Parte 1: menú de 220 px (ítems 36), componentes d2, solo 2 animaciones; recorrido `diseno2-velocidad` (clic→forma ~22 ms, →datos ~320 ms, volver ~16 ms en CI).
+- Parte 2 Inicio y Parte 3 Entrada iguales al molde (campo 58/52, columna 320, nombre 64 px, saludo 32, números 36), sin scroll en 1366×657 y 1920×1080, celular sin desborde. Medido con recorridos `diseno2-inicio` y `diseno2-entrada` (en verde en CI) y capturas en docs/base/diseno/hecho-*.jpg.
+- Parte 4 Emergencia: píldora en la Entrada (dueño y encargado) que abre el modo de siempre; carrera de dos activaciones y permisos en negativo en `supabase/pruebas/diseno2-carreras.test.mjs` (verde en CI). vd-46m en verde con la hoja.
+- Todo detrás de `diseno_2` (prendida en [demo], apagada en Temple Gym; no se tocó). Con la llave apagada los recorridos viejos (panel-entrada, ent-1, inicio-entrada, entrada-barrita) fijan lo de siempre: con la llave prendida se saltan y los cubren los diseno2-*.
+- Verificar (lint, tipos, tests, build) en verde en el PR. Base: todo verde salvo escala-5000.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- **Error real en el modo emergencia (VD-46M):** dos activaciones a la vez dejaban DOS emergencias vivas (la hora se tomaba antes del candado). Arreglo en la migración nueva `20261216100000_emergencia_hora_tras_candado.sql` (misma firma; la hora es la mayor entre now() y el último inicio del gimnasio). Toca la puerta: revisala.
+- El test de íconos y el de pedidos periódicos pedían ajustes por mis componentes (Icono en el botón de cerrar; cuenta regresiva local de 1 s en la lista permitida).
+
+**QUÉ CORRÉS VOS**
+1. Después de las 22 h ART: Actions → base-de-datos → rama `dia/2026-12-16-diseno2` → `prevuelo` (ya dio verde las dos migraciones) → `aplicar`.
+2. Mergear el PR #70. NO se publicó nada: publicás vos.
+
+**QUÉ CONFIGURÁS VOS**
+- Prender `diseno_2` en un gimnasio real cuando lo decidas (panel de funciones nuevas); en los [demo] ya queda prendida al aplicar la migración.
+
+**SIN ARREGLAR**
+- Migraciones sin aplicar: Actions frena entre 16 y 22 h y no era urgente. Por eso el PR no se mergeó (regla: primero la migración).
+- escala-5000 falla en CI (numeros_inicio y vencen_hoy pasan de 300 ms): no toqué esas funciones; ya aparecía antes de la última migración mía.
+- Diferencias con el molde (DISENO.md, Parte 5): falta "Si hoy no puede pagar todo" (no hay camino de cobro por transferencia/link ni precio de pase detrás), Para hacer hoy muestra filas agregadas, sede del Inicio fija, "Últimas entradas" oculto en poco alto, la profe sigue con el Inicio viejo.
+- Sin hacer de Parte 1: pantallas viejas mientras se actualizan y loading.tsx por forma real. Van a Pase 2.0.
+- Sigue pendiente de la tanda del 9/12: publicar f6344a7d y 5 de 7 ítems de C2.
+
+**LO QUE NO PUDE VERIFICAR**
+- La corrida completa de e2e y barrido sobre toda la app (corrida 49891740776) no terminó cuando escribí esto; corrí solo los recorridos tocados (diseno2-*, vd-46m, seg-5, base-ingresos, panel-entrada, ent-1, inicio-entrada, entrada-barrita).
+- Las migraciones no corrieron en producción. Todo se probó en CI, no en tu compu local (no hay Postgres local acá).
+- La velocidad "antes" (menú de siempre) no se midió; el recorrido la mide con la llave apagada.
+- Espacios entre bloques del molde: a ojo, no medidos uno por uno.
+
+**Commit al que se vuelve si algo sale mal:** 56b16661 (main antes del PR #70).
 
 ## 2026-12-10 · Cierre de la tanda del 9/12: vuelta 3 y velocidad aplicadas y mergeadas; falta publicar el PR #68
 

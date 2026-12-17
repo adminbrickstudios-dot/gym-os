@@ -34,6 +34,9 @@ import { headers } from "next/headers";
 import { PlataEnJuego, VolvieronMes, type PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { faltasDePagina, type FaltaPagina } from "@/lib/panel/faltas-pagina";
 import { traerAgenda, traerLanding } from "@/lib/landing";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { CabezaD2, TopeD2 } from "./InicioD2";
+import { HojaD2 } from "@/components/d2/HojaD2";
 
 // VD-12b: lo que hay para hacer hoy, calculado por la base (nada se guarda).
 type ParaHacer = { clave: string; emoji: string; texto: string; cantidad: number; href: string };
@@ -65,6 +68,17 @@ export default async function Inicio() {
     const { rol } = panel.yo;
     const { elegidos, perdidos } = accesosElegidos(rol, panel.secciones_apagadas, panel.yo.accesos);
     const zona = panel.gimnasio.zona_horaria;
+    // Diseño 2 (16/12, llave diseno_2): el Inicio del molde (inicio-nuevo.png). Los mismos datos que el de siempre; el profe sigue con el suyo.
+    if (rol !== "profe" && (await disenoDos())) {
+      return (
+        <div className="d2-inicio" data-d2-pagina data-inicio-d2>
+          <CabezaD2 panel={panel} />
+          <Suspense fallback={<EsqueletoBloques />}>
+            <BloquesInicio panel={panel} d2 />
+          </Suspense>
+        </div>
+      );
+    }
     // Pista Semáforo (inicio-panel.png / inicio-celular.png): las mismas piezas y los mismos datos, en otro orden y otra forma.
     if (await conSemaforo()) {
       return (
@@ -140,7 +154,7 @@ function EsqueletoBloques() {
   );
 }
 
-async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio; semaforo?: boolean }) {
+async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: PanelGimnasio; semaforo?: boolean; d2?: boolean }) {
   return intentar(async () => {
     const { rol } = panel.yo;
     const zona = panel.gimnasio.zona_horaria;
@@ -194,7 +208,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       rol === "dueno" ? lectura<{ cargados: number } | null>("datos_ejemplo", g, true) : fijo<{ cargados: number } | null>(null),
       rol === "dueno" ? lectura<Seguridad | null>("seguridad_dueno", g, true) : fijo<Seguridad | null>(null),
       // Cierre para vender (25/11): la línea chica de cada número, en el mismo viaje (si falla, los números se ven sin ella).
-      semaforo && rol !== "profe" ? lectura<ExtraSemaforo | null>("inicio_semaforo", g, true) : fijo<ExtraSemaforo | null>(null),
+      (semaforo || d2) && rol !== "profe" ? lectura<ExtraSemaforo | null>("inicio_semaforo", g, true) : fijo<ExtraSemaforo | null>(null),
       organizacion ? lectura<PlataEnJuegoDatos | null>("plata_en_juego", g, true) : fijo<PlataEnJuegoDatos | null>(null),
       organizacion ? lectura<{ cantidad: number } | null>("volvieron_mes", g, true) : fijo<{ cantidad: number } | null>(null),
       // Ítem 20: las opiniones de 1 a 3 sin hablar (con la llave opinion_clase apagada la base da vacío; si falla, no se muestra).
@@ -377,7 +391,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       </>
     );
 
-    if (semaforo) {
+    if (semaforo || d2) {
       const { elegidos, perdidos } = accesosElegidos(rol, panel.secciones_apagadas, panel.yo.accesos);
       const verEntrada = rol !== "profe" && rutaDisponible("/panel/entrada", rol, panel.secciones_apagadas);
       const puedeCobrar = rol !== "profe" && rutaDisponible("/panel/vender", rol, panel.secciones_apagadas);
@@ -398,6 +412,29 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       }
       for (const k of ["a_cobrar", "deben"]) if (valorDe(k) > 0 && rutaDisponible("/panel/vender", rol, panel.secciones_apagadas)) detalles[k] = "Tocá para cobrarles";
       if (valorDe("por_vencer") > 0) detalles.por_vencer = "Tocá para avisarles";
+      if (d2) {
+        return (
+          <>
+            <TopeD2 panel={panel} numeros={numerosVistos} detalles={detalles} plata={plataEnJuego} hacerHoy={hacerHoy} ahora={ahora} cumples={cumples} entradasVivo={entradasVivo} puedeCobrar={puedeCobrar} puedeAlta={puedeAlta} verEntradas={verEntradas} />
+            <HojaD2 titulo="Más del Inicio" etiqueta={<>Avisos y más</>} datos={{ "data-mas-inicio": "" }}>
+              {fichaje?.usa && fichaje.puede && <BotonFichar nombre={fichaje.nombre} enTurno={fichaje.en_turno} entradaEn={fichaje.entrada_en} sinSalidaDesde={fichaje.sin_salida_desde} zona={zona} />}
+              {faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}
+              <NovedadesGymOS novedades={novedadesGymOS} />
+              {pasos && <PrimerosPasos datos={pasos} />}
+              {rol === "dueno" && (
+                <>
+                  <DatosEjemploInicio datos={datosEjemplo} sinSociosReales={!!pasos && !pasos.pasos.find((p) => p.clave === "socios")?.hecho} />
+                  <SeguridadDueno datos={seguridad} zona={zona} />
+                </>
+              )}
+              <FueraDeServicio items={maquinasFuera} zona={zona} />
+              <LockersVencen items={lockersVencen} />
+              {opinionesBajas && opinionesBajas.length > 0 && <OpinionesBajas iniciales={opinionesBajas} />}
+              {resto}
+            </HojaD2>
+          </>
+        );
+      }
       const accesos = (
           <section aria-labelledby="accesos" className="inicio-semaforo-bloque" data-accesos-semaforo>
             <h2 id="accesos" className="titulo">Accesos rápidos</h2>
