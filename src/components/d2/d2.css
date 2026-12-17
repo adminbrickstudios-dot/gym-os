@@ -293,3 +293,6 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
   .cja-gb { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cja-tk { position: sticky; top: 16px; max-height: calc(100dvh - 32px); overflow-y: auto; }
 }
+.cja-ultimo { display: flex; flex-direction: column; gap: 8px; }
+.cja-ultimo h2 { font: 800 18px/1 var(--d2-fuente-titulo); text-transform: uppercase; }
+.cja-ultimo .numero { font-size: 20px; }

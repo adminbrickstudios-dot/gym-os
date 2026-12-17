@@ -4,6 +4,8 @@ import { ActualizarSola } from "@/components/ui/ActualizarSola";
 import { BotonPin, type OperadorActual } from "@/components/panel/BotonPin";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { HojaD2 } from "@/components/d2/HojaD2";
+import { FilaVenta } from "@/components/panel/Venta";
+import type { Venta } from "../ventas-acciones";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
 import { fijo, lectura, rpc, rpcLectura, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
@@ -26,7 +28,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
   const ve = panel.yo.rol !== "recepcion";   // arqueo ciego: la recepción no ve lo esperado con la caja abierta
   const revisar = ve ? await rpc<ParaRevisarT[]>("cajas_para_revisar", { p_gimnasio_id: panel.gimnasio.id }) : [];
   const g = { p_gimnasio_id: panel.gimnasio.id };
-  const [todas, config, mi, operador, precios, miCaja, ficha, stock] = await rpcLote(
+  const [todas, config, mi, operador, precios, miCaja, ficha, stock, ventas] = await rpcLote(
     lectura<Caja[]>("cajas_sede", { p_sede_id: sede.id }),
     lectura<ConfigCaja>("config_caja", g),
     lectura<MiTurno>("mi_turno_caja", { p_sede_id: sede.id }),
@@ -35,6 +37,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
     lectura<{ turno_id: string | null }>("caja_para_cobrar", { p_sede_id: sede.id }),
     sp.socio ? lectura<Ficha>("ficha_socio", { p_socio_id: sp.socio }) : fijo<Ficha | null>(null),
     lectura<Record<string, { stock: number; minimo: number | null }>>("stock_productos", g),
+    lectura<Venta[]>("ultimas_ventas", { p_sede_id: sede.id }),
   );
   const cajas = todas.filter((c) => c.activa);
   const abiertas = cajas.filter((c) => c.turno_id);
@@ -78,6 +81,12 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
       {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja" />}
       <CobrarYVender sedeId={sede.id} turnoId={miCaja.turno_id} socioInicial={socio} preciosIniciales={precios} conCuota={!!socio && sp.cuota === "1"} desdeEntrada={sp.desde === "entrada"}
         puedeAnular={ve} stockInicial={stock} sinProductos={panel.yo.rol === "recepcion" && !panel.permisos.recepcion_vende_productos} />
+      {ventas.length > 0 && (
+        <section className="cja-ultimo" data-lo-ultimo>
+          <h2>Lo último que cobraste{ve ? " hoy" : ""}</h2>
+          <ul className="space-y-2">{ventas.map((v) => <FilaVenta key={v.venta_id} v={v} zona={panel.gimnasio.zona_horaria} conSocio soloPedir={!ve} />)}</ul>
+        </section>
+      )}
     </div>
   );
 }

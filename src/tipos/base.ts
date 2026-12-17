@@ -8387,6 +8387,9 @@ isOneToOne: false
 "ventas_socio":
 { Args: { "p_limite"?: number,"p_socio_id": string }; Returns: Json
                            },
+"ultimas_ventas":
+{ Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
+                           },
 "ver_mensajes_equipo":
 { Args: { "p_gimnasio_id": string }; Returns: boolean
                            },

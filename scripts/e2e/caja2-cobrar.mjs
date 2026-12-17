@@ -50,6 +50,14 @@ try {
   if (await aparece(d.getByRole("button", { name: /Cobrar igual/ }), 3000)) falla("frenó por doble cobro: correr sobre una base recién sembrada");
   chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "cobra la cuota por transferencia", "no cobró la cuota");
 
+  // Lo último que cobraste: está lo recién cobrado, y la recepción no anula, lo pide.
+  const ultimo = d.locator("[data-lo-ultimo] [data-venta]").first();
+  chequear(await aparece(ultimo, 30000), "lo cobrado aparece en “Lo último que cobraste”", "no aparece en la lista");
+  await ultimo.getByRole("button", { name: "Pedir anular" }).click();
+  await ultimo.getByLabel("Motivo de la anulación").fill("Prueba: se cobró de más");
+  await ultimo.locator("form button[type=submit], form button.boton-peligro").first().click();
+  chequear(await aparece(ultimo.locator("[data-pedido-anulacion]"), 30000), "la recepción pide anular y queda avisado", "no quedó el pedido");
+
   await d.goto(`${G}/panel/vender`, { waitUntil: "load", timeout: 90000 });
   // Caja es una pestaña de su bloque: la dirección final puede ser /panel/bloque/caja.
   chequear(/\/panel\/(bloque\/)?caja/.test(d.url()) && await aparece(d.locator("[data-cobrar-y-vender]"), 30000), "la dirección vieja de Vender lleva a Caja", `quedó en ${d.url()}`);
