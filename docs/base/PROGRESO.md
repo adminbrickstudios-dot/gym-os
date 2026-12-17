@@ -118,7 +118,7 @@ Temple Gym no se toca: todo lo nuevo detrás de su llave, apagada ahí.
 **C. Todo entero, sin atajos.** Cada punto de cada etapa hecho como dicen PLAN.md y su imagen; nada de «queda como link» o «después». Si algo de verdad no se puede: anotarlo en PARA MATEO y hacer la mejor versión. Los 30 detalles de 0.2 botón por botón; las capturas hecho-eN-* se comparan con la imagen y se corrigen las diferencias.
 Caja, lo que falta:
 - [ ] Cobro completo: descuento con tope por rol en datos, Mercado Pago, pago con dos medios.
-- [ ] Exportar PDF y Excel.
+- [x] Exportar PDF y Excel (el Excel es CSV; el PDF es «Guardar como PDF» del navegador).
 - [ ] Transferencias con la foto ADENTRO de Números.
 - [ ] D: abrir turno con fondo.
 - [ ] D: ± Plata con foto del ticket.
