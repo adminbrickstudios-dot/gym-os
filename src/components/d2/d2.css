@@ -333,3 +333,5 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-bloque li[data-barra] { display: grid; grid-template-columns: minmax(64px, 110px) minmax(0, 1fr) auto; }
 .cja-bloque li > i { display: block; height: 10px; border-radius: 5px; background: var(--d2-bg); overflow: hidden; }
 .cja-bloque li > i > i { display: block; height: 100%; background: var(--d2-ac); }
+.cja-nota { display: block; color: var(--d2-mu); font-size: 12.5px; font-style: italic; }
+.cja-anotar { display: inline-block; margin-left: 8px; min-height: 32px; font-size: 12px; text-decoration: underline; color: var(--d2-mu); }

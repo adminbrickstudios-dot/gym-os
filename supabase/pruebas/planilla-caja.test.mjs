@@ -48,3 +48,13 @@ test("los números suman lo mismo que la planilla y solo para dueño y encargado
   assert.equal(v.paso, "hora");
   for (const quien of [u.ana.id, u.profe.id]) await como(quien, () => t.falla(() => t.q(`select public.numeros_caja($1)`, [t.sede]), /permiso/i));
 });
+
+test("una nota sobre un movimiento la ve la planilla; la recepción no puede anotar; de otra cosa, no", async () => {
+  await t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1, 'caja_2', true, now(), now())
+             on conflict (gimnasio_id, clave) do update set activa = true`, [t.g]);
+  const retiro = (await planilla(u.duena.id)).find((f) => f.tipo === "retiro").id;
+  await como(u.duena.id, () => t.q(`select public.agregar_nota_sobre($1, 'movimiento_caja', $2, 'Era lavandina')`, [t.g, retiro]));
+  assert.deepEqual((await planilla(u.duena.id)).find((f) => f.id === retiro).notas, ["Era lavandina"]);
+  await como(u.ana.id, () => t.falla(() => t.q(`select public.agregar_nota_sobre($1, 'movimiento_caja', $2, 'x')`, [t.g, retiro]), /permiso/i));
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.agregar_nota_sobre($1, 'venta', $2, 'x')`, [t.g, retiro]), /permiso/i));
+});

@@ -1,6 +1,6 @@
 export type Fila = {
   id: string; venta_id: string | null; en: string; tipo: string; concepto: string; socio: string | null; medio: string | null;
-  monto: number; quien: string | null; anulada: boolean; pendiente: boolean; cuenta: boolean;
+  monto: number; quien: string | null; anulada: boolean; pendiente: boolean; cuenta: boolean; notas: string[];
 };
 export type Planilla = { desde: string; hasta: string; filas: Fila[] };
 export const TIPOS: Record<string, string> = {

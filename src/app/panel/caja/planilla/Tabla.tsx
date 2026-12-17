@@ -1,6 +1,8 @@
 "use client";
 // Etapa 3 · B.1: la tabla de movimientos. Se ordena, se filtra por tipo, se busca y suma lo que se ve. Sin viajes: todo sobre las filas que ya vinieron.
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Notas } from "@/components/panel/Notas";
 import { formatearPesos } from "@/lib/formato";
 import { MEDIOS_PLANILLA, TIPOS, type Fila } from "./tipos";
 
@@ -9,6 +11,8 @@ const COLUMNAS = [["en", "Hora"], ["tipo", "Tipo"], ["concepto", "Concepto"], ["
 type Columna = (typeof COLUMNAS)[number][0];
 
 export function Tabla({ filas, zona, variosDias }: { filas: Fila[]; zona: string; variosDias: boolean }) {
+  const router = useRouter();
+  const [anotando, setAnotando] = useState<string | null>(null);
   const [tipo, setTipo] = useState("");
   const [texto, setTexto] = useState("");
   const [orden, setOrden] = useState<{ col: Columna; asc: boolean }>({ col: "en", asc: false });
@@ -16,7 +20,7 @@ export function Tabla({ filas, zona, variosDias }: { filas: Fila[]; zona: string
   const vistas = useMemo(() => {
     const q = sinTildes(texto.trim());
     return filas
-      .filter((f) => (!tipo || f.tipo === tipo) && (!q || sinTildes(`${f.concepto} ${f.socio ?? ""} ${f.quien ?? ""} ${MEDIOS_PLANILLA[f.medio ?? ""] ?? ""}`).includes(q)))
+      .filter((f) => (!tipo || f.tipo === tipo) && (!q || sinTildes(`${f.concepto} ${f.notas.join(" ")} ${f.socio ?? ""} ${f.quien ?? ""} ${MEDIOS_PLANILLA[f.medio ?? ""] ?? ""}`).includes(q)))
       .sort((a, b) => {
         const x = a[orden.col] ?? "", y = b[orden.col] ?? "";
         const n = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es");
@@ -51,7 +55,12 @@ export function Tabla({ filas, zona, variosDias }: { filas: Fila[]; zona: string
               <tr key={f.id} data-fila={f.tipo} data-anulada={f.anulada || undefined}>
                 <td data-col="en">{hora.format(new Date(f.en))}</td>
                 <td data-col="tipo">{TIPOS[f.tipo] ?? f.tipo}</td>
-                <td data-col="concepto">{f.concepto}{f.anulada && <span className="pildora pildora-rojo ml-2">Anulada</span>}{f.pendiente && <span className="pildora pildora-azul ml-2">Por aprobar</span>}</td>
+                <td data-col="concepto">{f.concepto}{f.anulada && <span className="pildora pildora-rojo ml-2">Anulada</span>}{f.pendiente && <span className="pildora pildora-azul ml-2">Por aprobar</span>}
+                  {f.notas.map((n, i) => <span key={i} className="cja-nota" data-nota-fila>{n}</span>)}
+                  {anotando === f.id
+                    ? <Notas abierta sobre={f.venta_id ? "venta" : "movimiento_caja"} id={f.venta_id ?? f.id} alCambiar={() => router.refresh()} />
+                    : <button type="button" className="cja-anotar" onClick={() => setAnotando(f.id)} data-anotar>Nota</button>}
+                </td>
                 <td data-col="socio">{f.socio}</td>
                 <td data-col="medio">{f.medio ? MEDIOS_PLANILLA[f.medio] ?? f.medio : "A cuenta"}</td>
                 <td data-col="monto" className="numero">{formatearPesos(f.monto)}</td>

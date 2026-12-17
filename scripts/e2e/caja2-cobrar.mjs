@@ -101,6 +101,14 @@ try {
   const csv = await du.evaluate(async () => { const r = await fetch("/panel/caja/planilla/exportar"); return { ok: r.ok, texto: await r.text() }; });
   chequear(csv.ok && /Deshecho: cambio/.test(csv.texto), "la planilla se exporta a CSV, con lo deshecho a la vista", "no exporta");
 
+  // Nota en la fila: lo registrado no se reescribe, la corrección queda encima.
+  await planilla.getByLabel("Buscar en la planilla").fill("");
+  const fila = planilla.locator('[data-fila="retiro"]').first();
+  await fila.locator("[data-anotar]").click();
+  await fila.getByLabel("Nota nueva").fill("Era lavandina");
+  await fila.getByRole("button", { name: "Guardar" }).click();
+  chequear(await aparece(fila.locator("[data-nota-fila]", { hasText: "lavandina" }), 30000), "la nota queda en la fila", "no quedó la nota");
+
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "load", timeout: 90000 });
   chequear(await aparece(du.locator('[data-barras="medio"] [data-barra]'), 30000) && Number(await du.locator("[data-entro]").first().getAttribute("data-entro")) > 0, "Números muestra lo que entró, por medio", "Números vacío");
   chequear(await du.locator('[data-en-el-cajon]:not([data-en-el-cajon=""])').count() === 1, "y lo que hay en el cajón", "sin “En el cajón”");

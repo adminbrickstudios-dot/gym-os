@@ -27,6 +27,7 @@ begin
           'socio', (select trim(s.nombre || ' ' || s.apellido) from public.socios s where s.id = v.socio_id),
           'medio', p.medio, 'monto', coalesce(p.monto, 0),
           'quien', (select e.nombre from public.equipo e where e.id = v.creado_por),
+          'notas', coalesce((select jsonb_agg(n.texto order by n.creada_en) from public.notas n where n.gimnasio_id = g and n.sobre = 'venta' and n.sobre_id = v.id and n.anulada_en is null), '[]'::jsonb),
           'anulada', v.estado = 'anulada', 'pendiente', coalesce(p.estado = 'pendiente', false),
           -- Cuenta en los totales lo que entró: lo aprobado, y el efectivo de una venta anulada cuando la caja ya estaba cerrada (su devolución va aparte).
           'cuenta', coalesce(p.estado = 'aprobado' or (p.estado = 'anulado' and p.medio = 'efectivo' and t.cerrado_en <= v.anulada_en), false)) fila
@@ -39,7 +40,8 @@ begin
       union all
       select m.creado_en, jsonb_build_object('id', m.id, 'venta_id', null, 'en', m.creado_en, 'tipo', m.tipo, 'concepto', m.motivo, 'socio', null,
           'medio', 'efectivo', 'monto', case when m.tipo = 'retiro' then -m.monto else m.monto end,
-          'quien', (select e.nombre from public.equipo e where e.id = m.creado_por), 'anulada', false, 'pendiente', false, 'cuenta', true)
+          'quien', (select e.nombre from public.equipo e where e.id = m.creado_por),
+          'notas', coalesce((select jsonb_agg(n.texto order by n.creada_en) from public.notas n where n.gimnasio_id = g and n.sobre = 'movimiento_caja' and n.sobre_id = m.id and n.anulada_en is null), '[]'::jsonb), 'anulada', false, 'pendiente', false, 'cuenta', true)
         from public.movimientos_caja m join public.turnos_caja t on t.id = m.turno_caja_id join public.cajas c on c.id = t.caja_id
        where m.gimnasio_id = g and c.sede_id = p_sede_id
          and m.creado_en >= (d::timestamp - interval '1 day') and m.creado_en < (h::timestamp + interval '2 days')
