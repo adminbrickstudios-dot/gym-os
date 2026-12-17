@@ -38,7 +38,7 @@ begin
   select * into g from public.gastos where movimiento_caja_id = m.id and gimnasio_id = m.gimnasio_id for update;
   if not found then raise exception 'Ese movimiento no es un gasto' using errcode = '22023'; end if;
   if g.anulado_en is not null then raise exception 'Ese gasto ya se había deshecho' using errcode = '22023'; end if;
-  perform public.movimiento_caja(m.turno_id, 'ingreso', m.monto, left('Deshecho: ' || m.motivo, 200));
+  perform public.movimiento_caja(m.turno_caja_id, 'ingreso', m.monto, left('Deshecho: ' || m.motivo, 200));
   update public.gastos set anulado_en = now(), anulado_por = e where id = g.id;
 end $$;
 revoke all on function public.gasto_de_caja(uuid, numeric, text), public.deshacer_gasto_de_caja(uuid) from public, anon, authenticated;
