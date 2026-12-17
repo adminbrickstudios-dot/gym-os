@@ -27,6 +27,14 @@ try {
     await abrir.click();
     chequear(/Vuelto|Faltan/.test(await pos.locator("[data-vuelto]").innerText()) || numero(await abrir.innerText()) === total, "“Te dio” calcula el vuelto", "no calcula el vuelto");
   }
+  // Con la caja cerrada, el efectivo pide abrir el turno acá mismo (no se pierde el cobro).
+  const sinCaja = pos.locator('[data-cobrar-sin-caja="abrir"]');
+  if (await aparece(sinCaja, 8000)) {
+    await sinCaja.locator("input").last().fill("0");
+    await sinCaja.locator("button.boton-principal").click();
+    await sinCaja.waitFor({ state: "detached", timeout: 30000 });
+    ok("abre su turno sin salir del cobro");
+  }
   await capturar(d, "hecho-e3-cobrar");
   await pos.locator("[data-cobrar]").click();
   chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "cobra el producto en efectivo", "no cobró el producto");

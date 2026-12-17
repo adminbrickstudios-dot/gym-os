@@ -21,8 +21,9 @@ import { barraCelular, bloquesPara, menuBloques, rutaBloquePara } from "@/lib/pa
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
-function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined) {
-  const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas);
+function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined, cajaNueva: boolean) {
+  // Caja nueva: Vender vive dentro de Caja, tampoco es pestaña suya.
+  const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas).filter((s) => !(cajaNueva && s.clave === "vender"));
   const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
   return { bloques: menuBloques(secciones, lateral), barra: barraCelular(secciones, lateral), pestanas };
 }
@@ -126,7 +127,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
   // Pase 2.0 es el único (ítem 1): el menú en bloques siempre (antes, solo con la llave que traía el proxy).
-  const organizacion = menuOrganizacion(panel, completo.lateral);
+  const organizacion = menuOrganizacion(panel, completo.lateral, cajaNueva);
   irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
   return (
     <>
