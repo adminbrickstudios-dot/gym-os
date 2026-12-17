@@ -1,7 +1,7 @@
 -- Caja nueva (17/12, etapa 3 · A.2) · Los botones de Cobrar y vender: cada gimnasio los ordena y oculta. Solo cambia lo que se ve: qué se
 -- puede cobrar y a qué precio lo sigue decidiendo precios_venta. Aditiva.
 do $g$ begin
-  if to_regprocedure('privado.exigir_rol(uuid,text[])') is null then raise exception 'Guarda: falta privado.exigir_rol'; end if;
+  if to_regprocedure('privado.exigir_rol(uuid,text[],uuid)') is null then raise exception 'Guarda: falta privado.exigir_rol'; end if;
 end $g$;
 
 create table if not exists public.botones_caja (
