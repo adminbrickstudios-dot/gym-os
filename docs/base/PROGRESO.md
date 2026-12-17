@@ -16,6 +16,7 @@
 - Falta de la parte A: cámara para códigos (1), elegir y ordenar los botones (2), Mercado Pago como medio y máximo de descuento por rol en datos (3), pagos parciales (4). (Ticket 58/80 mm, punto 6: hecho; el PDF y wa.me ya estaban.) (Lo último que cobraste, punto 7: hecho, con ultimas_ventas.) Después Planilla, Números y el extra de la Entrada.
 - 17/12 07:15: el CI prendía el Diseño 2 para todos los recorridos (por eso ~45 rojos en 50003077986); ahora arranca apagado y hay corrida nueva en d2-arreglos.
 - 17/12 08:30: Planilla B.1 y B.2 hechas (planilla_caja, caja/planilla/*). Decisiones: la tabla con totales solo dueño y encargado (arqueo ciego; la recepción carga rápido sin ver totales); "gasto" rápido = retiro del cajón con motivo "Gasto · …" (no entra en Gastos del mes, para no contarlo dos veces). Falta B.3 a B.6.
+- 17/12 08:55: corrida 50027049765 (Diseño 2 apagado): rojos = los 5 de main + vd-1 (DNI inexistente en la ventana de la Entrada, intermitente conocida; se aparta). d2-escala ya está juntada en d2-arreglos.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
