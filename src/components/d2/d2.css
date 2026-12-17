@@ -320,3 +320,16 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
   .cja-tabla td[data-col="concepto"] { flex: 1 1 100%; order: -1; font-weight: 700; }
   .cja-tabla td[data-col="monto"] { margin-left: auto; }
 }
+
+/* Números (caja-nueva-v2.png): tres grandes, barras de un solo color y los turnos. */
+.cja-grandes { display: grid; gap: 10px; }
+.cja-dos { display: grid; gap: 10px; align-items: start; }
+@media (min-width: 900px) { .cja-grandes { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cja-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cja-bloque { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 18px; background: var(--d2-card); min-width: 0; }
+.cja-bloque h2 { font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--d2-mu); }
+.cja-grandes b { font: 900 36px/1 var(--d2-fuente-titulo); }
+.cja-bloque small { color: var(--d2-mu); font-size: 12.5px; }
+.cja-bloque li { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; font-size: 14px; }
+.cja-bloque li[data-barra] { display: grid; grid-template-columns: minmax(64px, 110px) minmax(0, 1fr) auto; }
+.cja-bloque li > i { display: block; height: 10px; border-radius: 5px; background: var(--d2-bg); overflow: hidden; }
+.cja-bloque li > i > i { display: block; height: 100%; background: var(--d2-ac); }

@@ -38,3 +38,13 @@ test("la recepción, el profe y la gente de otro gimnasio no la ven", async () =
   const [{ id: ajeno }] = await t.q(`insert into auth.users (email) values ($1) returning id`, [`ajeno${Math.random()}@ejemplo.invalid`]);
   await como(ajeno, () => t.falla(() => t.q(`select public.planilla_caja($1)`, [t.sede]), /permiso/i));
 });
+
+test("los números suman lo mismo que la planilla y solo para dueño y encargado", async () => {
+  const [{ v }] = await como(u.duena.id, () => t.q(`select public.numeros_caja($1) v`, [t.sede]));
+  assert.equal(Number(v.entro), 500);
+  assert.equal(Number(v.salio), 30);
+  assert.deepEqual(v.por_medio.map((x) => [x.clave, Number(x.monto)]), [["efectivo", 500]]);
+  assert.deepEqual(v.por_tipo.map((x) => [x.clave, Number(x.monto)]), [["otro", 500]]);
+  assert.equal(v.paso, "hora");
+  for (const quien of [u.ana.id, u.profe.id]) await como(quien, () => t.falla(() => t.q(`select public.numeros_caja($1)`, [t.sede]), /permiso/i));
+});

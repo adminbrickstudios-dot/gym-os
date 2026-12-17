@@ -11,9 +11,9 @@ const PESTANAS = [
 /** Caja nueva (llave caja_2): Cobrar y vender y Planilla primero; la recepción ve esas dos (carga, sin totales). */
 const NUEVAS = [["hoy", "/panel/caja", "plata", "Cobrar y vender"], ["planilla", "/panel/caja/planilla", "grilla", "Planilla"]] as const;
 
-export function PestanasCaja({ activa, sede, ve, nueva = false }: { activa: (typeof PESTANAS)[number][0] | "planilla"; sede?: string; ve: boolean; nueva?: boolean }) {
+export function PestanasCaja({ activa, sede, ve, nueva = false }: { activa: (typeof PESTANAS)[number][0] | "planilla" | "numeros"; sede?: string; ve: boolean; nueva?: boolean }) {
   if (!ve && !nueva) return null;
-  const lista = nueva ? [...NUEVAS, ...(ve ? PESTANAS.slice(1) : [])] : PESTANAS;
+  const lista = nueva ? [...NUEVAS, ...(ve ? [["numeros", "/panel/caja/numeros", "lista", "Números"] as const, ...PESTANAS.slice(1)] : [])] : PESTANAS;
   return (
     <nav className="pestanas mb-5" aria-label="Caja" data-pestanas-caja>
       {lista.map(([clave, ruta, icono, texto]) => (

@@ -93,6 +93,11 @@ try {
   chequear(await planilla.locator("tbody tr").count() >= 1 && await planilla.locator('[data-fila="retiro"]').count() === 0, "el buscador filtra", "no filtra");
   await capturar(du, "hecho-e3-planilla");
 
+  await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "load", timeout: 90000 });
+  chequear(await aparece(du.locator('[data-barras="medio"] [data-barra]'), 30000) && Number(await du.locator("[data-entro]").first().getAttribute("data-entro")) > 0, "Números muestra lo que entró, por medio", "Números vacío");
+  chequear(await du.locator("[data-turnos]").count() === 1, "y los turnos del día", "sin turnos");
+  await capturar(du, "hecho-e3-numeros", true);
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });

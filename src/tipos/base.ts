@@ -8387,6 +8387,9 @@ isOneToOne: false
 "ventas_socio":
 { Args: { "p_limite"?: number,"p_socio_id": string }; Returns: Json
                            },
+"numeros_caja":
+{ Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
+                           },
 "planilla_caja":
 { Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
                            },
