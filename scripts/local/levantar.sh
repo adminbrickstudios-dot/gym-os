@@ -99,6 +99,13 @@ else
   psql -qc "update public.funciones_nuevas_gimnasio set activa = false, cambiada_en = now() where clave = 'diseno_2'" "$URL"
 fi
 echo "Llave diseno_2 en los demo: ${DISENO2_DEMO:-no}."
+# Caja nueva (17/12): igual que diseno_2, apagada por defecto (los recorridos de Caja y Vender fijan las pantallas de siempre); los caja2-* la prenden solos.
+if [[ "${CAJA2_DEMO:-no}" == "si" ]]; then
+  psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'caja_2', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
+else
+  psql -qc "update public.funciones_nuevas_gimnasio set activa = false where clave = 'caja_2'" "$URL"
+fi
+echo "Llave caja_2 en los demo: ${CAJA2_DEMO:-no}."
 # R5 (7/12): la recepción de los demo tiene Mensajes (como los gimnasios nuevos).
 psql -qc "insert into public.config_mensajes (gimnasio_id, recepcion_ve) select id, true from public.gimnasios where es_demo on conflict (gimnasio_id) do update set recepcion_ve = true" "$URL"
 # F8.1: con una base recién sembrada (5.000 socios) el planificador no tiene estadísticas hasta que autovacuum pasa (a los minutos): sin esto,
