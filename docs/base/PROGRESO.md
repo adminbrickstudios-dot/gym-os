@@ -19,6 +19,7 @@
 - 17/12 08:55: corrida 50027049765 (Diseño 2 apagado): rojos = los 5 de main + vd-1 (DNI inexistente en la ventana de la Entrada, intermitente conocida; se aparta). d2-escala ya está juntada en d2-arreglos.
 - 17/12 09:15: Números hecho (numeros_caja, caja/numeros). C.3 (transferencias con foto) queda como lista + link a /panel/transferencias, que ya muestra el comprobante. Falta: B.3-B.6, A.1-A.4, y repasar D.
 - 17/12 10:00: B.6 (deshacer 10 s) y B.5 en CSV (Excel). De B.5 falta el PDF; faltan B.3 y B.4. Números muestra En el cajón.
+- 17/12 10:35: B.3 como nota sobre la venta o el movimiento (20261217150000): lo registrado no se reescribe. Chequeos en verde.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -120,7 +121,7 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 **B. Planilla (como Excel, pero no es Excel)**
 - [x] 1. Tabla de movimientos del período: hora, tipo, concepto, socio, medio, monto, quién y ⋯. Se ordena, se filtra por tipo, se busca y tiene fila de totales.
 - [x] 2. **Carga rápida:** una línea arriba que entiende texto simple sin IA: "agua 2 efectivo", "gasto limpieza 8500", "juan cuota", "retiro 20000 benja". Muestra lo que entendió antes de Enter y se corrige con Tab. El parser va con pruebas unitarias de 40 frases.
-- [ ] 3. Editar en la fila. Solo lo permitido: concepto y nota. Monto y medio NO se editan: se anula y se carga de nuevo. Todo queda en el historial.
+- [x] 3. Editar en la fila. Solo lo permitido: concepto y nota. Monto y medio NO se editan: se anula y se carga de nuevo. Todo queda en el historial.
 - [ ] 4. **Carga masiva:** pegar desde Excel o subir .xlsx/.csv, con vista previa, filas con error marcadas, Confirmar y Deshacer la importación entera.
 - [ ] 5. Exportar Excel/CSV/PDF ("para el contador").
 - [x] 6. "↩ Deshacer último" (10 s).
