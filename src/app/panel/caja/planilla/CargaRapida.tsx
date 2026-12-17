@@ -37,7 +37,7 @@ export function CargaRapida({ sedeId, turnoId, productos }: { sedeId: string; tu
   };
 
   async function preparar(e: Entendido): Promise<Listo | { error: string }> {
-    if (e.tipo === "retiro" || e.tipo === "ingreso" || e.tipo === "gasto") {
+    if ("monto" in e) {
       if (e.tipo === "gasto" && e.medio !== "efectivo") return { error: "Desde acá solo salen gastos en efectivo del cajón. Los demás se cargan en Gastos." };
       if (!turnoId) return { error: "Abrí tu turno de caja para mover plata del cajón." };
       const tipo = e.tipo === "ingreso" ? "ingreso" as const : "retiro" as const;
@@ -53,11 +53,11 @@ export function CargaRapida({ sedeId, turnoId, productos }: { sedeId: string; tu
     const { socios, error: falla } = await buscarSociosRapido(e.socio);
     if (falla) return { error: falla };
     if (!socios?.length) return { error: `No encuentro a «${e.socio}».` };
-    if (socios.length > 1) return { error: `¿Cuál? ${socios.slice(0, 4).map((s) => `${s.nombre} ${s.apellido} (${s.dni ?? "sin DNI"})`).join(" · ")}. Escribí el DNI.` };
+    if (socios.length > 1) return { error: `¿Cuál? ${socios.slice(0, 4).map((s) => s.nombre).join(" · ")}. Escribí más del nombre, o el DNI.` };
     const s = socios[0];
     const { precios, error: sinPrecios } = await preciosPara(sedeId, s.socio_id);
     if (!precios) return { error: sinPrecios ?? "No se pudieron leer los precios." };
-    const quien = `${s.nombre} ${s.apellido} · `;
+    const quien = `${s.nombre} · `;
     if (e.tipo === "pase") {
       const pase = precios.pases[0];
       if (!pase) return { error: "No hay un pase diario cargado en Planes." };
