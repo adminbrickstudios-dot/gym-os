@@ -51,7 +51,8 @@ try {
   chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "cobra la cuota por transferencia", "no cobró la cuota");
 
   await d.goto(`${G}/panel/vender`, { waitUntil: "load", timeout: 90000 });
-  chequear(new URL(d.url()).pathname === "/panel/caja", "la dirección vieja de Vender lleva a Caja", `quedó en ${d.url()}`);
+  // Caja es una pestaña de su bloque: la dirección final puede ser /panel/bloque/caja.
+  chequear(/\/panel\/(bloque\/)?caja/.test(d.url()) && await aparece(d.locator("[data-cobrar-y-vender]"), 30000), "la dirección vieja de Vender lleva a Caja", `quedó en ${d.url()}`);
 
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
