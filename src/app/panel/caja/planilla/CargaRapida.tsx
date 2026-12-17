@@ -1,7 +1,7 @@
 "use client";
 // Etapa 3 · B.2: la línea de carga rápida. El primer Enter muestra lo que se entendió, con nombre y total; el segundo lo carga.
 // No hay una segunda forma de cobrar: usa las mismas acciones que Cobrar y vender (la base valida precios, stock y permisos).
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { buscarSociosRapido } from "@/app/panel/acciones";
 import { cobrar, preciosPara } from "@/app/panel/vender/acciones";
@@ -19,7 +19,9 @@ export function CargaRapida({ sedeId, turnoId, productos }: { sedeId: string; tu
   const [listo, setListo] = useState<Listo | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hecho, setHecho] = useState<string | null>(null);
-  const [ocupado, empezar] = useTransition();
+  // No es una transición: el refresco de la tabla no tiene que tragarse el Enter de la línea siguiente.
+  const [ocupado, setOcupado] = useState(false);
+  const enCurso = useRef(false);
   const clave = useRef<string>("");
   const catalogo = productos.map((p) => ({ id: p.producto_id, nombre: p.nombre }));
   const vista = texto.trim() ? entenderCarga(texto, catalogo) : null;
@@ -68,7 +70,15 @@ export function CargaRapida({ sedeId, turnoId, productos }: { sedeId: string; tu
     return venta(lineas, medio, s.socio_id, quien);
   }
 
-  const enter = () => empezar(async () => {
+  const enter = async () => {
+    if (enCurso.current) return;
+    enCurso.current = true;
+    setOcupado(true);
+    try { await paso(); }
+    catch { setError("No se pudo cargar: revisá la conexión y mirá la planilla antes de repetirlo."); setListo(null); }
+    finally { enCurso.current = false; setOcupado(false); }
+  };
+  const paso = async () => {
     setError(null); setHecho(null);
     if (!vista) return;
     if (!listo) {
@@ -83,7 +93,7 @@ export function CargaRapida({ sedeId, turnoId, productos }: { sedeId: string; tu
     if (r.error) { setError(r.error); setListo(null); return; }
     setHecho(listo.resumen); setListo(null); setTexto("");
     router.refresh();
-  });
+  };
 
   return (
     <section className="cja-rapida" data-carga-rapida>
