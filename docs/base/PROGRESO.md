@@ -101,6 +101,51 @@ h) Tildá en PROGRESO y pasá a la siguiente sin esperarme.
 ### 7. FINAL
 - [ ] Cuando la etapa 14 esté terminada, mergeada y publicada: reporte general en LOG.md con todo lo hecho, la lista PARA MATEO y lo que queda para la profesionalización.
 - [ ] Escribí "LISTO, TERMINÉ TODO" y frená el loop.
+### 8. ADENDA DE MATEO (17/12, 14:30) — manda sobre lo anterior si se contradicen; se tilda acá
+
+**A. Sin la clave.** COPIA_CLAVE la carga Mateo después. Mientras, todas las etapas apiladas, una rama por etapa, cada una con su PR listo y sus migraciones con prevuelo en verde. Nada SIN COPIA.
+En cada vuelta mirar `gh secret list`. Apenas exista COPIA_CLAVE:
+- [ ] Actions → Copias, los dos jobs en verde.
+- [ ] Aplicar TODAS las migraciones pendientes en orden (Diseño 2, arreglos y cada etapa): prevuelo → aplicar, una rama por vez y en verde.
+- [ ] Mergear los PR en orden (#70 primero).
+- [ ] Publicar todo junto y verificar /api/salud en pasegym.com y templegymsalta.com.
+- [ ] Abrir el demo con sesión real y revisar cada pantalla nueva. Si algo se rompió: volver atrás, arreglar y publicar de nuevo.
+Temple Gym no se toca: todo lo nuevo detrás de su llave, apagada ahí.
+
+**B. Mercado Pago en el mostrador.**
+- [ ] Medio propio «Mercado Pago», mismo precio que transferencia, entra directo (no queda por aprobar), detrás de caja_2, con sus informes por medio.
+
+**C. Todo entero, sin atajos.** Cada punto de cada etapa hecho como dicen PLAN.md y su imagen; nada de «queda como link» o «después». Si algo de verdad no se puede: anotarlo en PARA MATEO y hacer la mejor versión. Los 30 detalles de 0.2 botón por botón; las capturas hecho-eN-* se comparan con la imagen y se corrigen las diferencias.
+Caja, lo que falta:
+- [ ] Cobro completo: descuento con tope por rol en datos, Mercado Pago, pago con dos medios.
+- [ ] Exportar PDF y Excel.
+- [ ] Transferencias con la foto ADENTRO de Números.
+- [ ] D: abrir turno con fondo.
+- [ ] D: ± Plata con foto del ticket.
+- [ ] D: abrir cajón sin venta, con motivo.
+- [ ] D: varias cajas.
+- [ ] D: cambiar de cajero con PIN.
+- [ ] D: «Cómo va» imprimible.
+- [ ] D: contar por billete y cerrar con diferencia y motivo.
+- [ ] D: reabrir y cerrar el turno de otro (solo dueño/encargado).
+- [ ] Las 8 pruebas obligatorias.
+- [ ] E2 topes de velocidad. - [ ] E3 mostrar lo último mientras actualiza. - [ ] E4 loading.tsx con la forma real.
+- [ ] Los gastos cargados en la Caja aparecen UNA sola vez en el Resultado del mes.
+
+**D. Barrido de rotos** (al terminar CADA etapa; completo en la 14). Ampliar e2e:barrido: cada rol (dueño, encargado, recepción, profe, socio), TODAS las pantallas en 390, 768, 1366×657 y 1920, TODOS los botones, links, pestañas, chips, menús ⋯ y campos. Falla si: un botón no hace nada visible en <300 ms; error de consola o 4xx/5xx no buscado; scroll horizontal, texto o número cortado, algo fuera de pantalla; botón o campo tapado (botón verde flotante); toque <44 px en el celular; pantalla en blanco, cargando sin fin o sin «volver»; estado vacío sin su acción. Todo se arregla en la misma etapa; la lista va al LOG.
+- [ ] El barrido de rotos existe y corre.
+Rotos ya conocidos (arreglar la causa):
+- [ ] panel-clases [ ] vd-5 [ ] pulido-roto [ ] plata-vuelta1 [ ] vuelta3 [ ] vd-1
+- [ ] Un solo nombre para retención. - [ ] Un solo nombre para caja/vender en todos lados.
+- [ ] El botón verde flotante no tapa nada en el celular.
+- [ ] Kiosco a 390 px y tablet vertical.
+- [ ] Ficha sin números repetidos y con las acciones juntas.
+- [ ] Alta: muestra todos los errores juntos y no borra la contraseña.
+
+**E. Orden:** Caja → 5 → 6 → 4 → 7 → 8 → 9 → 10 → 11 → 12 → 2 → 13 → 14. Cada etapa termina con barrido de rotos, verificar, e2e y barrido en verde; reporte en LOG.md (QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR); «LISTO, TERMINÉ ETAPA N». Seguir sin esperar.
+**F.** Si se corta: desde la primera casilla sin marcar; nunca rehacer lo tildado; nunca preguntar.
+**G.** Final: reporte general en LOG.md, PARA MATEO completa, «LISTO, TERMINÉ TODO», frenar el loop.
+
 ## Etapa 3 · Caja (copiada textual de PLAN.md; rama dia/2026-12-17-e3-caja, apilada sobre el PR #70)
 
 Imágenes: `caja-simple.png` (Cobrar y vender), `caja-planilla.png` (Planilla) y `caja-nueva-v2.png` (Números del día). Llave propia: `caja_2`.
