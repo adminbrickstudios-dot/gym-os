@@ -5,14 +5,12 @@
 
 ## PASE · TODO HASTA TERMINAR
 
-### DÓNDE QUEDÉ (17/12, madrugada)
-- PR #71 (documentos y plan) mergeado: main = 3455c8aa. PR #70 sigue sin mergear: falta COPIA_CLAVE (LOG, PARA MATEO).
-- escala-5000 en main: PASA (la base de la corrida 49996458227 dio verde). En la rama del Diseño 2 falló una vez (numeros_inicio 478 ms, vencen_hoy 351 ms > 300): volver a mirar en la corrida del push de dia/2026-12-17-e3-caja.
-- Pantallas sobre main: corrida 49996458227 (es la línea de base). La del Diseño 2 (49891740776, commit 777f7fc1) tuvo 41 recorridos en rojo.
-- SIGUE, ANTES DE LA ETAPA 3 (punto 1): rama dia/2026-12-17-d2-arreglos desde el PR #70.
-  a) scripts/local/levantar.sh prende diseno_2 en el demo por defecto y los recorridos viejos esperan las pantallas de siempre: default DISENO2_DEMO=no y que diseno2-*.mjs la prendan y la apaguen ellos.
-  b) Lo que sí parece faltar en las pantallas nuevas (arreglarlo, no taparlo): viajes sobre el tope (/panel 4>3, /panel/entrada 5>3), menú sin Ayuda (vd-63), recepción sin Mensajes (plata-vuelta1), pendientes del menú en 0 (vd-37, vd-38b), barra del celular sin logo (cfg-2), botones de 36 px en el celular en la Entrada (dis-2), y revisar en el Inicio/Entrada nuevos: alertas de caja y de seguridad, cajas olvidadas, pedidos de anulación y de pausa, reponer stock, novedades, primeros pasos, accesos elegibles, eventos y pases externos.
-- Etapa 3 empezada en dia/2026-12-17-e3-caja: parser de carga rápida (src/lib/caja-carga-rapida.ts, 47 frases, sin pantalla todavía). Ya existen en la base: pago mixto, descuento con motivo, clave de operación, doble cobro, cierre por billetes y anular venta.
+### DÓNDE QUEDÉ (17/12, 05:45)
+- PR #71 mergeado: main = 3455c8aa. PR #70 sin mergear: falta COPIA_CLAVE (LOG, PARA MATEO).
+- Arreglos del Diseño 2 en dia/2026-12-17-d2-arreglos y d2-escala, ya mergeados en e3-caja: la llave viaja con la dirección (migración 20261217100000, sin aplicar), Mensajes en el menú de recepción, logo y botones de 44 px en el celular, diseno2-* prenden la llave solos. La base de Actions en verde (numeros_inicio 89 ms).
+- En WSL (clon ~/pase) con la llave prendida: diseno2-inicio 12/12, diseno2-entrada 11/11, viajes dentro de los topes. diseno2-velocidad: socios 651 ms y caja 1071 ms sobre 500 en esta compu (en Actions el tope es ×3).
+- Pendiente: corrida de pantallas 50003077986 (d2-arreglos) contra la de main 49996458227; arreglar lo que quede.
+- Etapa 3: parser de carga rápida listo (sin pantalla). Sigue: llave caja_2, prueba de caracterización de Caja y Vender, y la pestaña Cobrar y vender.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -26,12 +24,12 @@ Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada v
 
 ### 1. CERRAR EL DISEÑO 2 (PR #70, rama dia/2026-12-16-diseno2)
 - [ ] Si NO es entre las 16 y las 22: Actions → base-de-datos → esa rama → prevuelo y aplicar. Esperá el verde y mergeá el PR #70.
-- [ ] Corré escala-5000 contra main sin el PR para saber si ya fallaba. Si falla igual en main, no frena nada: anotalo en LOG.md.
+- [x] Corré escala-5000 contra main sin el PR para saber si ya fallaba. Si falla igual en main, no frena nada: anotalo en LOG.md.
 - [ ] Corré la tanda completa de e2e y barrido sobre main. Lo que falle por el Diseño 2 lo arreglás en dia/<fecha>-d2-arreglos antes de seguir.
 - [ ] PUBLICAR: si existe el secreto VERCEL_DEPLOY_HOOK, Actions → publicar. Verificá que https://pasegym.com/api/salud y https://templegymsalta.com/api/salud muestren el commit nuevo. Si no existe, anotá "FALTA PUBLICAR <commit>" en la lista PARA MATEO de LOG.md y seguí.
 
 ### 2. TRAER EL PLAN
-- [ ] Si docs/base/diseno/PLAN.md no está en main: copiá la carpeta C:\Users\consu\proyectos\gym-os\docs\base\diseno completa (PLAN.md, imágenes y moldes) a main, en un commit propio.
+- [x] Si docs/base/diseno/PLAN.md no está en main: copiá la carpeta C:\Users\consu\proyectos\gym-os\docs\base\diseno completa (PLAN.md, imágenes y moldes) a main, en un commit propio.
 - [ ] El plan manda. Leé ENTERA su sección 0 (reglas y los 30 detalles) antes de cada etapa.
 
 ### 3. LAS ETAPAS, EN ESTE ORDEN (los números son los de PLAN.md)

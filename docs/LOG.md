@@ -3,6 +3,12 @@
 1. **Cargar el secreto `COPIA_CLAVE`** (GitHub → gym-os → Settings → Secrets and variables → Actions → New repository secret; 16 caracteres o más al azar, guardala vos; pasos en docs/base/COPIAS.md). Sin él `base-de-datos → aplicar` se frena y **ninguna migración se aplica**, así que el PR #70 (Diseño 2) y las etapas con migraciones quedan sin mergear. El agente no aplica «SIN COPIA» sin tu permiso escrito; si preferís eso, escribilo acá o en el chat.
 2. `VERCEL_DEPLOY_HOOK` no existe. Hoy no hace falta: producción (pasegym.com y templegymsalta.com) dice `56b1666` = main (17/12, 04:05 ART), o sea que el merge a main publica solo. El «FALTA PUBLICAR f6344a7d» viejo ya está resuelto.
 
+## 2026-12-17 · PASE: arreglos del Diseño 2
+QUÉ HICE: la llave diseno_2 viaja con la dirección (sin viaje extra a la base); Mensajes en el menú de recepción; logo y botones de 44 px en el celular; las pruebas viejas corren con la llave apagada y las diseno2-* la prenden solas.
+LO QUE ENCONTRÉ SIN PEDIRTELO: escala-5000 medía 595 ms en numeros_inicio por estadísticas viejas (restos de otras pruebas), no por una consulta; ahora analiza todas las tablas antes de medir (89 ms).
+QUÉ CORRÉS VOS: nada nuevo (la migración 20261217100000 entra con las demás cuando esté COPIA_CLAVE).
+LO QUE NO PUDE VERIFICAR: la corrida completa de pantallas todavía no terminó.
+
 ## 2026-12-17 · PASE: arranque del encargo
 - Decisión: sin `COPIA_CLAVE` no se aplica nada (regla del workflow). Las etapas se construyen en ramas apiladas sobre dia/2026-12-16-diseno2 y quedan con el PR listo; se aplican y mergean en orden cuando exista la copia.
 - Se vuelve a: `56b16661`.
