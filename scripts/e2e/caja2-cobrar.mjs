@@ -176,7 +176,7 @@ try {
   // Botones: el dueño los ordena y oculta; queda guardado para todo el gimnasio. La recepción no ordena.
   chequear(await d.locator("[data-ordenar-botones]").count() === 0, "la recepción no ordena los botones", "la recepción puede ordenar");
   await du.goto(`${G}/panel/caja`);
-  const nombres = () => du.locator('[data-boton-caja="producto"] b').allInnerTexts();
+  const nombres = () => du.locator('[data-boton-caja="producto"] .cja-n').allInnerTexts();
   await du.locator('[data-boton-caja="producto"]').first().waitFor({ timeout: 30000 });
   const antesOrden = await nombres();
   await du.locator("[data-ordenar-botones]").click();
@@ -186,7 +186,7 @@ try {
   await du.reload();
   await du.locator('[data-boton-caja="producto"]').first().waitFor({ timeout: 30000 });
   const despues = await nombres();
-  chequear(despues[0] === antesOrden[1] && despues[1] === antesOrden[0], "el orden nuevo queda guardado", `antes ${antesOrden.slice(0, 2)} después ${despues.slice(0, 2)}`);
+  chequear(antesOrden.length > 1 && despues[0] === antesOrden[1] && despues[1] === antesOrden[0], "el orden nuevo queda guardado", `antes ${antesOrden.slice(0, 2)} después ${despues.slice(0, 2)}`);
   await du.locator("[data-ordenar-botones]").click();
   await du.locator("[data-acomodar]").filter({ has: du.locator('[data-boton-caja="producto"]') }).first().getByRole("button", { name: "Ocultar" }).click();
   await du.waitForTimeout(2500);
@@ -198,7 +198,7 @@ try {
   // Código de barras: se carga en el producto y el buscador lo suma con Enter (lo que hace un lector USB).
   await du.locator("[data-ordenar-botones]").click();
   const casilla = du.locator("[data-acomodar]").filter({ has: du.locator('[data-boton-caja="producto"]:not([disabled])') }).first();
-  const conCodigo = (await casilla.locator('[data-boton-caja="producto"] b').innerText()).trim();
+  const conCodigo = (await casilla.locator('[data-boton-caja="producto"] .cja-n').innerText()).trim();
   await casilla.getByLabel("Código de barras").fill("7790001112223");
   await casilla.getByLabel("Código de barras").press("Enter");
   await du.waitForTimeout(2500);
