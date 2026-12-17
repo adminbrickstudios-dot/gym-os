@@ -406,6 +406,10 @@ html { accent-color: var(--acento); }
   .recibo-hoja, .recibo-hoja * { visibility: visible !important; }
   .recibo-hoja { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none !important; border: none !important; background: #fff !important; color: #000 !important; }
   [data-no-imprimir] { display: none !important; }
+  /* Planilla de caja: la tabla sola, en negro sobre blanco. */
+  .cja-planilla .cja-tabla, .cja-planilla .cja-tabla * { visibility: visible !important; color: #000 !important; background: transparent !important; }
+  .cja-planilla .cja-tabla { position: absolute; left: 0; top: 0; width: 100%; overflow: visible !important; max-height: none !important; }
+  .cja-planilla .cja-anotar { display: none; }
   /* Ticket de comandera (llave caja_2): la misma hoja, al ancho del rollo, en negro. */
   .recibo-hoja[data-ticket] { padding: 0; font-size: 11px; }
   .recibo-hoja[data-ticket] * { color: #000 !important; }

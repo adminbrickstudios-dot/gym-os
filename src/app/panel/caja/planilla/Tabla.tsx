@@ -40,6 +40,8 @@ export function Tabla({ filas, zona, variosDias }: { filas: Fila[]; zona: string
           <option value="">Todo</option>
           {tipos.map((x) => <option key={x} value={x}>{TIPOS[x] ?? x}</option>)}
         </select>
+        {/* B.5: el PDF es la impresión del navegador ("Guardar como PDF"): sale lo que se ve, ya filtrado y ordenado. */}
+        <button type="button" className="boton !min-h-11" data-pdf-planilla onClick={() => window.print()}>PDF / imprimir</button>
       </div>
       <div className="cja-tabla">
         <table>

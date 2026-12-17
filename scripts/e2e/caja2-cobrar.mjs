@@ -109,6 +109,10 @@ try {
   await fila.getByRole("button", { name: "Guardar" }).click();
   chequear(await aparece(fila.locator("[data-nota-fila]", { hasText: "lavandina" }), 30000), "la nota queda en la fila", "no quedó la nota");
 
+  await du.emulateMedia({ media: "print" });
+  chequear(await du.locator("[data-planilla] table").isVisible() && !(await du.locator("[data-pdf-planilla]").isVisible()), "al imprimir sale la tabla sola (PDF)", "la impresión no muestra la tabla sola");
+  await du.emulateMedia({ media: "screen" });
+
   // Carga masiva: revisar, confirmar y deshacer la importación entera.
   const masiva = du.locator("[data-carga-masiva]");
   await du.goto(`${G}/panel/caja/planilla`, { waitUntil: "networkidle" });
