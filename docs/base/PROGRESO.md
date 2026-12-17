@@ -12,7 +12,8 @@
 - Pendiente: corrida de pantallas 50003077986 (d2-arreglos) contra la de main 49996458227; arreglar lo que quede.
 - Línea de base en main (49996458227): 5 recorridos en rojo (panel-clases, vd-5, pulido-roto, plata-vuelta1, vuelta3).
 - Etapa 3: parser de carga rápida y llave caja_2 (migración 20261217110000) listos. Caracterización de Caja y Vender = los recorridos caj-*, ven-*, panel-vender y vuelto-cobrar (corren con la llave apagada).
-- Sigue: sacar la lógica de src/app/panel/vender/Carrito.tsx a un hook (useCarrito) que usen el Carrito de siempre y la pantalla nueva Cobrar y vender (molde caja-simple-referencia.html), en /panel/caja con la llave caja_2.
+- Hecho: useCarrito (los 12 recorridos de venta y caja en verde) y Cobrar y vender en /panel/caja con caja_2 (CajaNueva.tsx, CobrarYVender.tsx, caja2-cobrar.mjs).
+- Falta de la parte A: cámara para códigos (1), elegir y ordenar los botones (2), Mercado Pago como medio y máximo de descuento por rol en datos (3), pagos parciales (4), ticket/PDF (6), Lo último que cobraste con Anular (7). Después Planilla, Números y el extra de la Entrada.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -106,10 +107,10 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
    - "Te dio" con el vuelto;
    - "Cobrar" (F4).
 - [ ] 4. **Señas y pagos parciales:** se puede cobrar una parte. Queda "Saldo pendiente $X" en la ficha, en la Entrada, en Para hacer hoy y en la app del socio. Las señas de productos encargados quedan como "seña" hasta entregar.
-- [ ] 5. Al cobrar una cuota se recalcula el acceso y lo dice ("queda al día hasta 10/01 y puede pasar").
+- [x] 5. Al cobrar una cuota se recalcula el acceso y lo dice ("queda al día hasta 10/01 y puede pasar").
 - [ ] 6. Ticket: imprimir (58/80 mm) o mandar por wa.me. Comprobante PDF descargable desde la app del socio.
 - [ ] 7. "Lo último que cobraste" con **Anular** (pide motivo; queda tachado, nunca se borra).
-- [ ] 8. **Vender** sale del menú: vive acá. La ruta vieja redirige.
+- [x] 8. **Vender** sale del menú: vive acá. La ruta vieja redirige.
 
 **B. Planilla (como Excel, pero no es Excel)**
 - [ ] 1. Tabla de movimientos del período: hora, tipo, concepto, socio, medio, monto, quién y ⋯. Se ordena, se filtra por tipo, se busca y tiene fila de totales.
