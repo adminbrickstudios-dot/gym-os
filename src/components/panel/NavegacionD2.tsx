@@ -37,7 +37,9 @@ export function NavegacionD2(props: Props) {
   const [mas, setMas] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   const porClave = new Map(props.secciones.map((s) => [s.clave, s]));
-  const grupos = GRUPOS.map((g) => ({ ...g, items: g.items.filter((i) => porClave.has(i.clave)).map((i) => ({ ...i, s: porClave.get(i.clave)! })) })).filter((g) => g.items.length);
+  // La recepción contesta Mensajes desde el mostrador (R5): en su menú va a la vista, no detrás de "Más".
+  const conMensajes = props.rolClave === "recepcion" ? GRUPOS.map((g) => (g.titulo === "Socios" ? { ...g, items: [...g.items, { clave: "mensajes", titulo: "Mensajes" }] } : g)) : GRUPOS;
+  const grupos = conMensajes.map((g) => ({ ...g, items: g.items.filter((i) => porClave.has(i.clave)).map((i) => ({ ...i, s: porClave.get(i.clave)! })) })).filter((g) => g.items.length);
   const planos = grupos.flatMap((g) => g.items);
   const rutas = planos.map((i) => i.s.ruta).join("|");
 
@@ -120,7 +122,7 @@ export function NavegacionD2(props: Props) {
       {/* Celular: barra de arriba y, abajo, Inicio / Entrada / Socios / Caja / Más */}
       <header className="lg:hidden sticky top-0 z-30 bg-[var(--fondo)] border-b border-[var(--borde)]">
         <div className="flex items-center gap-3 px-4 h-14">
-          <p className="titulo text-xl flex-1 min-w-0 truncate">{props.gimnasio}</p>
+          <p className="titulo text-xl flex-1 flex items-center gap-2 min-w-0">{props.logo && <LogoImagen src={props.logo} className="h-8 w-auto max-w-24 object-contain" />}<span className="truncate">{props.gimnasio}</span></p>
           <Buscador secciones={props.secciones} buscaSocios={props.buscaSocios} soloVer={props.soloVerSocios} puedeCobrar={props.puedeCobrar} rol={props.rolClave ?? props.rol} compacto />
         </div>
       </header>

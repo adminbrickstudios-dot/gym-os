@@ -308,3 +308,20 @@ export async function saltarSiDiseno2(b, nota) {
   await p.context().close();
   if (prendida) { ok(nota); await b.close(); resultado(); process.exit(process.exitCode ?? 0); }
 }
+
+/** Los recorridos diseno2-* prenden la llave ellos mismos (levantar.sh la deja apagada: los demás fijan las pantallas de un gimnasio real) y la
+ *  dejan como estaba. El proxy guarda la dirección 60 s: cuando la llave cambia de verdad, se espera a que venza. */
+export async function ponerDiseno2(activa) {
+  const { default: pg } = await import("pg");
+  const { execSync } = await import("node:child_process");
+  const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() });
+  await db.connect();
+  try {
+    const antes = (await db.query("select coalesce(bool_or(f.activa), false) a from public.gimnasios g join public.funciones_nuevas_gimnasio f on f.gimnasio_id = g.id and f.clave = 'diseno_2' where g.es_demo")).rows[0].a;
+    if (antes !== activa) {
+      await db.query("insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'diseno_2', $1, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = excluded.activa", [activa]);
+      await new Promise((r) => setTimeout(r, 65_000));
+    }
+    return antes;
+  } finally { await db.end(); }
+}

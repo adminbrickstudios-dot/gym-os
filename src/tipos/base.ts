@@ -7002,12 +7002,12 @@ isOneToOne: false
                            },
 "gimnasio_por_host":
 { Args: { "p_host": string }; Returns: {
-              "color_acento": string,"color_fondo": string,"estilo": string,"favicon_path": string,"gimnasio_id": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
+              "color_acento": string,"color_fondo": string,"diseno_2": boolean,"estilo": string,"favicon_path": string,"gimnasio_id": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
             }[]
                            },
 "gimnasio_por_slug":
 { Args: { "p_slug": string }; Returns: {
-              "color_acento": string,"color_fondo": string,"estilo": string,"favicon_path": string,"gimnasio_id": string,"host": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
+              "color_acento": string,"color_fondo": string,"diseno_2": boolean,"estilo": string,"favicon_path": string,"gimnasio_id": string,"host": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
             }[]
                            },
 "grados_panel":
