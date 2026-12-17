@@ -115,6 +115,23 @@ try {
   chequear(await du.locator("[data-turnos]").count() === 1, "y los turnos del día", "sin turnos");
   await capturar(du, "hecho-e3-numeros", true);
 
+  // Entrada · "Si hoy no puede pagar todo": pase del día al precio del plan, o transferencia pendiente como "Dejar pasar igual" (sin crear pago).
+  await d.goto(`${G}/panel/socios?estado=vencidos`);
+  const deudor = d.locator('main ul a[href^="/panel/socios/"]').first();
+  await deudor.waitFor({ timeout: 30000 });
+  const nombre = (await deudor.locator(".font-semibold").first().innerText()).replace(/#\d+/, "").trim();
+  await d.goto(`${G}/panel/entrada`);
+  await d.getByLabel("Buscar socio").fill(nombre);
+  await d.locator("button.fila", { hasText: nombre }).first().click();
+  const caja = d.locator("[data-no-paga-todo]");
+  chequear(await aparece(caja, 30000), "con deuda, la Entrada ofrece “Si hoy no puede pagar todo”", "no aparece la opción");
+  await caja.locator("summary").click();
+  chequear(await aparece(caja.locator("[data-pase-del-dia]"), 30000), "muestra el pase del día con su precio", "sin pase del día");
+  await caja.locator("[data-transferencia-pendiente]").click();
+  const motivo = d.getByLabel("Motivo para dejar pasar");
+  chequear(await aparece(motivo, 15000) && await motivo.inputValue() === "Transferencia pendiente", "transferencia pendiente abre “Dejar pasar igual” con el motivo puesto", "no puso el motivo");
+  await capturar(d, "hecho-e3-no-puede-pagar", true);
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });

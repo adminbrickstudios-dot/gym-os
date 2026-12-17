@@ -1,4 +1,5 @@
 "use client";
+import { NoPagaTodo, MOTIVO_TRANSFERENCIA } from "./NoPagaTodo";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { EVENTO_COBRO_HECHO, type CobroHecho } from "@/components/panel/cobrar/evento";
@@ -58,8 +59,9 @@ function exactoPrimero<T extends { nombre: string }>(socios: T[], q: string): T[
   return [...socios].sort((x, y) => peso(y) - peso(x));
 }
 
-export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion = false, socioInicial = null, emergenciaInicial = null, emergenciaLeida = false, pruebaInicial = null, salidaInicial = null, textoInicial = "", d2 = null }: {
+export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion = false, socioInicial = null, emergenciaInicial = null, emergenciaLeida = false, pruebaInicial = null, salidaInicial = null, textoInicial = "", d2 = null, conPase = false }: {
   /** Diseño 2: con esto la Puerta dibuja la pantalla del molde; sin esto (la llave apagada) es la de siempre. */ d2?: PuertaD2 | null;
+  /** Llave caja_2: "Si hoy no puede pagar todo". */ conPase?: boolean;
   sedeId: string; conQr?: boolean; conLlavero?: boolean; esRecepcion?: boolean; socioInicial?: ResultadoSocio | null; emergenciaInicial?: EmergenciaActiva | null;
   /** Cacería (18/11): lo que la página ya leyó en su lote (la emergencia, el modo de prueba gratis y si se registra la salida): la pantalla no lo vuelve a pedir al abrir. */
   emergenciaLeida?: boolean; pruebaInicial?: "no" | "dia" | "clase" | null; salidaInicial?: RegistrarSalida | null;
@@ -453,6 +455,10 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
             <button type="button" onClick={reiniciar} className="boton"><Icono nombre="cerrar" /> Otro socio</button>
           </div>
 
+          {conPase && !v.puede && !!v.para_regularizar && !forzando && (
+            <NoPagaTodo key={elegido.socio_id} sedeId={sedeId} socioId={elegido.socio_id} alCobrar={() => elegir(elegido, true)}
+              alTransferencia={esRecepcion && (v.motivo === "suspendido" || v.motivo === "se_fue") ? null : () => { setMotivo(MOTIVO_TRANSFERENCIA); setForzando(true); void cupoDejarPasar().then(setCupo); }} />
+          )}
           {forzando && (
             <FormDejarPasar motivo={motivo} setMotivo={setMotivo} cupo={cupo} ocupado={ocupado} porPlata={!!v.para_regularizar} alConfirmar={(p) => anotar(motivo, p)} />
           )}

@@ -7,6 +7,7 @@ import { contextoPanel, exigirRol, exigirSeccion, fijo, lectura, rpcLote } from 
 import { sedeActiva } from "@/lib/panel/sede";
 import { RefrescarAlEntrar } from "@/components/panel/RefrescarAlEntrar";
 import { Puerta } from "./Puerta";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { SinInternet } from "./SinInternet";
 import { Hoy, type Ingreso } from "./Hoy";
 import type { ResultadoSocio } from "@/app/panel/acciones";
@@ -38,6 +39,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     const sp = await searchParams;
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
+    const conPase = await llavePrendida("caja_2");
     const conCaja = !panel.secciones_apagadas.includes("caja");
     const equipoCompleto = panel.yo.rol !== "recepcion";
     // E8: todas las lecturas de la pantalla en UN viaje a la base (lote_lecturas), con la ficha de ?socio= (al volver de cobrar: se abre su veredicto).
@@ -78,7 +80,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
       return (
         <>
           <RefrescarAlEntrar gimnasioId={panel.gimnasio.id} />
-          <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={textoQ}
+          <Puerta conPase={conPase} sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={textoQ}
             pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null}
             d2={{
               fecha: `${dia} · ${sede.nombre} · ${hh}`,
@@ -126,7 +128,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
         <div className="max-w-3xl flex flex-col gap-6" data-entrada-simple>
           {/* SEG-5: la copia para cuando se corta internet (se prende por compu). */}
           <SinInternet sedeId={sede.id} zona={panel.gimnasio.zona_horaria} />
-          <Puerta sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={/^[\p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "").trim() : ""} emergenciaInicial={emergencia?.activa ?? null} emergenciaLeida={emergencia !== null}
+          <Puerta conPase={conPase} sedeId={sede.id} conQr={formas.includes("qr_socio")} conLlavero={formas.includes("nfc")} esRecepcion={panel.yo.rol === "recepcion"} socioInicial={vuelto} textoInicial={/^[\p{L}0-9 .'-]{2,60}$/u.test(sp.q ?? "") ? (sp.q ?? "").trim() : ""} emergenciaInicial={emergencia?.activa ?? null} emergenciaLeida={emergencia !== null}
               pruebaInicial={prueba?.modo ?? null} salidaInicial={visita ? (visita.registrar_salida ?? "no") : null} />
           {pasesExternos && <PaseExterno sedeId={sede.id} />}
           {logros && logros.length > 0 && (
