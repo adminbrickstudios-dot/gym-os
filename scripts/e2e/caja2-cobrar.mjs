@@ -132,6 +132,16 @@ try {
   chequear(await aparece(motivo, 15000) && await motivo.inputValue() === "Transferencia pendiente", "transferencia pendiente abre “Dejar pasar igual” con el motivo puesto", "no puso el motivo");
   await capturar(d, "hecho-e3-no-puede-pagar", true);
 
+  // Cobrado el pase, la base decide que entra hoy y la entrada queda anotada en el mismo toque.
+  await d.goto(`${G}/panel/entrada`);
+  await d.getByLabel("Buscar socio").fill(nombre);
+  await d.locator("button.fila", { hasText: nombre }).first().click();
+  await caja.locator("summary").click();
+  await caja.locator('[data-pase-medio="efectivo"]').click();
+  const entro = await aparece(d.getByText(/Entrada anotada|Entró|Anotad/).first(), 30000);
+  await capturar(d, "hecho-e3-pase-cobrado", true);
+  chequear(entro, "cobrado el pase del día, entra y queda anotado", `no quedó anotado: ${(await d.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 400)}`);
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });
