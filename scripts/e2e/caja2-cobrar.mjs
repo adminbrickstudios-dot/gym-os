@@ -68,6 +68,32 @@ try {
   // Caja es una pestaña de su bloque: la dirección final puede ser /panel/bloque/caja.
   chequear(/\/panel\/(bloque\/)?caja/.test(d.url()) && await aparece(d.locator("[data-cobrar-y-vender]"), 30000), "la dirección vieja de Vender lleva a Caja", `quedó en ${d.url()}`);
 
+  // La planilla: carga rápida (la recepción), y la tabla con totales (la dueña).
+  await d.goto(`${G}/panel/caja/planilla`, { waitUntil: "load", timeout: 90000 });
+  const rapida = d.locator("[data-carga-rapida]");
+  await rapida.getByLabel("Carga rápida").fill("gasto limpieza 850");
+  await d.keyboard.press("Enter");
+  chequear(await aparece(rapida.locator("[data-carga-entendida]"), 30000), "muestra lo que entendió antes de cargar", "no mostró lo entendido");
+  await d.keyboard.press("Enter");
+  chequear(await aparece(rapida.locator("[data-carga-hecha]"), 30000), "el segundo Enter carga el gasto", "no cargó el gasto");
+  await rapida.getByLabel("Carga rápida").fill("agua 500 2 efectivo");
+  await rapida.getByLabel("Carga rápida").fill("candado 2 transferencia");
+  await d.keyboard.press("Enter");
+  await rapida.locator("[data-carga-entendida]").waitFor({ timeout: 30000 });
+  await d.keyboard.press("Enter");
+  chequear(await aparece(rapida.locator("[data-carga-hecha]", { hasText: "Candado" }), 30000), "carga una venta de producto", "no cargó la venta");
+  chequear(await d.locator("[data-planilla]").count() === 0, "la recepción no ve la tabla ni los totales", "la recepción ve totales");
+
+  const du = await pagina(b, COMPU);
+  await entrar(du, "duena@ejemplo.invalid");
+  await du.goto(`${G}/panel/caja/planilla`, { waitUntil: "load", timeout: 90000 });
+  const planilla = du.locator("[data-planilla]");
+  chequear(await aparece(planilla.locator('[data-fila="retiro"]', { hasText: "limpieza" }), 30000), "la dueña ve el gasto en la planilla", "no aparece el gasto");
+  chequear(Number(await planilla.locator("[data-salio]").getAttribute("data-salio")) >= 850 && Number(await planilla.locator("[data-entro]").getAttribute("data-entro")) > 0, "la fila de totales suma lo que entró y salió", "los totales no suman");
+  await planilla.getByLabel("Buscar en la planilla").fill("candado");
+  chequear(await planilla.locator("tbody tr").count() >= 1 && await planilla.locator('[data-fila="retiro"]').count() === 0, "el buscador filtra", "no filtra");
+  await capturar(du, "hecho-e3-planilla");
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });

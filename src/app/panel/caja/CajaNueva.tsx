@@ -60,7 +60,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
       <header className="d2-cab">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <h1 className="d2-titulo">Caja</h1>
-          <PestanasCaja activa="hoy" sede={sp.sede} ve={ve} />
+          <PestanasCaja activa="hoy" sede={sp.sede} ve={ve} nueva />
         </div>
         <div className="d2-der">
           {actual && <span className="d2-pill" data-caja-turno={actual.turno_id ? "abierta" : "cerrada"}><span className="cja-punto" aria-hidden />{actual.nombre} · {sede.nombre}{actual.turno_id ? "" : " · cerrada"}</span>}

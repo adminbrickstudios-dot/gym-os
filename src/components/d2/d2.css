@@ -296,3 +296,27 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-ultimo { display: flex; flex-direction: column; gap: 8px; }
 .cja-ultimo h2 { font: 800 18px/1 var(--d2-fuente-titulo); text-transform: uppercase; }
 .cja-ultimo .numero { font-size: 20px; }
+
+/* Planilla (caja-planilla.png): carga rápida arriba, tabla densa y totales pegados abajo. */
+.cja-rapida { display: flex; flex-direction: column; gap: 8px; }
+.cja-rapida form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 56px; padding: 6px 6px 6px 18px; border-radius: 28px; background: var(--d2-card); border: 2px solid var(--d2-ac); }
+.cja-rapida input { flex: 1; min-width: 180px; min-height: 44px; background: transparent; border: 0; outline: 0; font-weight: 600; color: var(--d2-tx); }
+.cja-planilla { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cja-tabla { overflow-x: auto; background: var(--d2-card); border-radius: 18px; }
+.cja-tabla table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cja-tabla th, .cja-tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--d2-line); vertical-align: top; }
+.cja-tabla th button { min-height: 32px; font-weight: 800; font-size: 12px; text-transform: uppercase; color: var(--d2-mu); white-space: nowrap; }
+.cja-tabla td[data-col="monto"] { text-align: right; white-space: nowrap; }
+.cja-tabla tr[data-anulada] td { opacity: .55; }
+.cja-tabla tr[data-anulada] td[data-col="monto"], .cja-tabla tr[data-anulada] td[data-col="concepto"] { text-decoration: line-through; }
+.cja-totales { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 10px 14px; border-radius: 14px; background: var(--d2-card); color: var(--d2-mu); font-weight: 700; }
+.cja-totales b { color: var(--d2-tx); margin-left: 4px; }
+/* En el celular, cada movimiento es una tarjeta: sin desborde hacia el costado. */
+@media (max-width: 640px) {
+  .cja-tabla table, .cja-tabla tbody, .cja-tabla tr, .cja-tabla td { display: block; }
+  .cja-tabla thead { display: none; }
+  .cja-tabla tr { display: flex; flex-wrap: wrap; gap: 0 8px; padding: 8px 10px; border-bottom: 1px solid var(--d2-line); }
+  .cja-tabla td { border: 0; padding: 2px 0; }
+  .cja-tabla td[data-col="concepto"] { flex: 1 1 100%; order: -1; font-weight: 700; }
+  .cja-tabla td[data-col="monto"] { margin-left: auto; }
+}

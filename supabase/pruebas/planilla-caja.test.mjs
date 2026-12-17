@@ -1,0 +1,40 @@
+// La planilla (planilla_caja): dueña y encargado ven ventas y movimientos del período; la recepción, el profe y otro gimnasio, no.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { abrir } from "./_comun.mjs";
+
+let t, u = {};
+async function persona(rol, nombre) {
+  const [{ id }] = await t.q(`insert into auth.users (email) values ($1) returning id`, [`${rol}${Math.random()}@ejemplo.invalid`]);
+  const [{ id: eid }] = await t.q(`insert into public.equipo (gimnasio_id, usuario_id, nombre, rol) values ($1,$2,$3,$4) returning id`, [t.g, id, nombre, rol]);
+  return { id, eid };
+}
+async function como(usuario, fn) {
+  await t.db.query("set role authenticated");
+  await t.q(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: usuario, role: "authenticated" })]);
+  try { return await fn(); } finally { await t.db.query("reset role"); await t.q(`select set_config('request.jwt.claims', '', false)`); }
+}
+const planilla = async (usuario, desde = null) => (await como(usuario, () => t.q(`select public.planilla_caja($1, $2) v`, [t.sede, desde])))[0].v.filas;
+
+before(async () => {
+  t = await abrir("prueba-planilla");
+  u.duena = await persona("dueno", "Dueña"); u.ana = await persona("recepcion", "Ana"); u.profe = await persona("profe", "Diego");
+  const [{ id: caja }] = await t.q(`select id from public.cajas where gimnasio_id = $1 and sede_id = $2 limit 1`, [t.g, t.sede]);
+  const [{ id: turno }] = await como(u.ana.id, () => t.q(`select public.abrir_caja($1, 100) id`, [caja]));
+  await como(u.ana.id, () => t.q(`select public.movimiento_caja($1, 'retiro', 30, 'Gasto · limpieza')`, [turno]));
+  await como(u.ana.id, () => t.q(`select public.vender($1, $2::jsonb, $3::jsonb, null, $4)`,
+    [t.sede, JSON.stringify([{ tipo: "otro", cantidad: 1, descripcion: "Toalla", precio_unitario: 500 }]), JSON.stringify([{ medio: "efectivo", monto: 500 }]), turno]));
+});
+after(async () => t && t.cerrar());
+
+test("la dueña ve la venta y el retiro de hoy, con signo; un período al revés es un error", async () => {
+  const filas = await planilla(u.duena.id);
+  assert.deepEqual(filas.map((f) => [f.tipo, Number(f.monto), f.medio, f.cuenta]).sort(), [["otro", 500, "efectivo", true], ["retiro", -30, "efectivo", true]]);
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.planilla_caja($1, '2027-01-02', '2027-01-01')`, [t.sede]), /al revés/));
+});
+
+test("la recepción, el profe y la gente de otro gimnasio no la ven", async () => {
+  for (const quien of [u.ana.id, u.profe.id]) await como(quien, () => t.falla(() => t.q(`select public.planilla_caja($1)`, [t.sede]), /permiso/i));
+  const [{ id: ajeno }] = await t.q(`insert into auth.users (email) values ($1) returning id`, [`ajeno${Math.random()}@ejemplo.invalid`]);
+  await como(ajeno, () => t.falla(() => t.q(`select public.planilla_caja($1)`, [t.sede]), /permiso/i));
+});
