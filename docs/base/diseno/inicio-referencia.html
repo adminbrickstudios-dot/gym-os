@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Inicio nuevo</title>
+<style>
+@font-face{font-family:'BS';font-weight:800;src:url(../fuentes/node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(../fuentes/node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(../fuentes/node_modules/@fontsource/barlow/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+</style></head><body>
+<div class="app">
+<nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it on"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div>
+<div class="gr">PLATA</div>
+<div class="it"><i>💵</i>Caja</div>
+<div class="it"><i>🛒</i>Vender</div>
+<div class="it"><i>📈</i>Resultado</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav>
+<main>
+<header>
+<div><p class="fe">Jueves 10 de diciembre · Temple Gym</p><h1>Buenas tardes, Benja 👋</h1></div>
+<div class="der"><div class="seg"><span class="on">Hoy</span><span>El mes</span></div><span class="pill"><em>Sede</em> Todas ▾</span><span class="red">🔔<sup>2</sup></span><span class="red o">?</span></div>
+</header>
+
+<section class="ent">
+<div class="caja">
+<div class="inp"><span>🚪</span><span class="ph">DNI, nombre o escaneá el QR</span><span class="go">Ver si pasa</span></div>
+<div class="acc"><span class="b">💸 Cobrar</span><span class="b">➕ Alta de socio</span><span class="b">🎟️ Pase diario</span><span class="b">🛒 Vender</span><span class="b ed">✏️</span><small>F2 te trae acá desde cualquier pantalla</small></div>
+</div>
+<div class="pasa"><div class="t"><span>Última · QR</span><span>hace 5 s</span></div><div class="g">PASA</div><div><div class="n">Lucía Fernández</div><div class="s">Al día hasta el 04/01 · 🔥 6 semanas</div></div></div>
+</section>
+
+<section class="nums">
+<div class="nu"><div class="l">🏃 Entraron hoy</div><div class="v">86</div><div class="s">23 adentro ahora</div></div>
+<div class="nu"><div class="l">💵 Cobrado hoy</div><div class="v" style="color:var(--ve)">$412.500</div><div class="s">14 cobros · caja tarde abierta</div></div>
+<div class="nu am"><div class="l" style="color:var(--am)">⏳ Plata en juego hoy</div><div class="v" style="color:var(--am)">$237.500</div><div class="s">7 vencen · 2 transf. · 3 interesados</div></div>
+<div class="nu"><div class="l">💤 Dejaron de venir</div><div class="v" style="color:var(--ro)">12</div><div class="s">Más de 14 días sin entrar</div></div>
+</section>
+
+<div class="abajo">
+<section class="box">
+<div class="tt"><h2>Para hacer hoy <span style="color:var(--am);font-size:20px">17</span></h2><span>Primero lo que más plata mueve</span></div>
+<div class="ch"><span class="on">Todo <em>17</em></span><span>💸 Cobrar <em>7</em></span><span>📲 Avisar <em>5</em></span><span>🏦 Aprobar <em>2</em></span><span>💬 Contestar <em>3</em></span></div>
+<div>
+<div class="fi"><span class="cb"></span><span>💸</span><span class="tx"><b>Juan Pérez</b> <span>debe noviembre</span></span><span class="m">$25.000</span><span class="b g">Cobrar</span></div>
+<div class="fi"><span class="cb"></span><span>📲</span><span class="tx"><b>Sofía Gómez</b> <span>vence hoy</span></span><span class="m">$25.000</span><span class="b p">WhatsApp</span></div>
+<div class="fi"><span class="cb"></span><span>🏦</span><span class="tx"><b>Pablo Ruiz</b> <span>mandó comprobante</span></span><span class="m">$25.000</span><span class="b g">Aprobar</span></div>
+<div class="fi"><span class="cb"></span><span>💬</span><span class="tx"><b>Carla Méndez</b> <span>preguntó precios por Instagram</span></span><span class="m">—</span><span class="b p">Contestar</span></div>
+<div class="fi"><span class="cb"></span><span>📲</span><span class="tx"><b>Diego Luna</b> <span>no viene hace 16 días</span></span><span class="m">—</span><span class="b p">WhatsApp</span></div>
+</div>
+<div class="pie"><span class="b p">📲 Avisar a los 7 que vencen hoy</span><a>Ver los 17</a></div>
+</section>
+<div class="col">
+<section class="box" style="flex:none">
+<div class="tt"><h2>Ahora y lo que sigue</h2></div>
+<div class="sg on"><span class="h">AHORA</span><span class="x">🏋️ <b>Funcional</b> <span>14 de 16 · Nico</span></span></div>
+<div class="sg"><span class="h">20:00</span><span class="x">🚴 <b>Spinning</b> <span>8 de 20 · Ana</span></span></div>
+<div class="sg"><span class="h">21:00</span><span class="x">🔥 <b>Cross</b> <span style="color:var(--am)">11 de 12 · casi lleno</span></span></div>
+<div class="cu">🎂 <span class="q"><b>Cumplen hoy:</b> Camila Soto, Diego Luna</span><span class="b p">Saludar</span></div>
+</section>
+<section class="box" style="flex:1">
+<div class="tt"><h2>Últimas entradas</h2><span style="color:var(--ve);font-weight:700">● en vivo</span></div>
+<div class="en"><b>Lucía Fernández</b><i>QR</i><span class="tag" style="background:#123B23;color:var(--ve)">AL DÍA</span><span class="hr">19:42</span></div>
+<div class="en"><b>Martín Ríos</b><i>DNI</i><span class="tag" style="background:#3D2E0A;color:var(--am)">VENCE MAÑANA</span><span class="hr">19:40</span></div>
+</section>
+</div>
+</div>
+</main>
+</div>
+</body></html>

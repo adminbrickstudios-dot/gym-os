@@ -3,6 +3,83 @@
 > 🚧 **FALTA PUBLICAR `f6344a7d`** (PR #68: C1 + C2 + e2e; incluye la vuelta 3, PR #67 = `b579a402`, que /api/salud ya dice `b579a40` el 10/12 15:23 UTC). Mergeado 10/12 15:21 UTC. El workflow Publicar dijo "Sin hook" (falta `VERCEL_DEPLOY_HOOK`) y el CLI de Vercel no tiene el proyecto en esta cuenta, así que no pude publicar. Migración `20261209100000` ya aplicada (run 48578954981, sin copia, autorizado por Mateo). Vuelta atrás: `b579a402`.
 > ✅ Parte A publicada: `b52ecf8` (PR #66), publicado desde Vercel el 9/12 12:05; /api/salud de pasegym.com y templegymsalta.com dice `b52ecf8`. **Se vuelve a `e7b4d26`.**
 
+## PASE · TODO HASTA TERMINAR
+
+Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
+
+> TRABAJO DE PASE HASTA TERMINARLO. Esta instrucción se repite: cada vez que arranques, hacé esto.
+
+### 0. RETOMAR
+- [ ] Leé docs/base/PROGRESO.md, sección "PASE · TODO HASTA TERMINAR". Si no existe, creala con ESTE texto entero y una casilla por punto, y commitealo.
+- [ ] Mirá git status, las ramas abiertas y los PR. Si algo quedó a medias, terminalo primero.
+- [ ] Seguí desde la primera casilla sin marcar. Nunca rehagas lo que ya está tildado.
+
+### 1. CERRAR EL DISEÑO 2 (PR #70, rama dia/2026-12-16-diseno2)
+- [ ] Si NO es entre las 16 y las 22: Actions → base-de-datos → esa rama → prevuelo y aplicar. Esperá el verde y mergeá el PR #70.
+- [ ] Corré escala-5000 contra main sin el PR para saber si ya fallaba. Si falla igual en main, no frena nada: anotalo en LOG.md.
+- [ ] Corré la tanda completa de e2e y barrido sobre main. Lo que falle por el Diseño 2 lo arreglás en dia/<fecha>-d2-arreglos antes de seguir.
+- [ ] PUBLICAR: si existe el secreto VERCEL_DEPLOY_HOOK, Actions → publicar. Verificá que https://pasegym.com/api/salud y https://templegymsalta.com/api/salud muestren el commit nuevo. Si no existe, anotá "FALTA PUBLICAR <commit>" en la lista PARA MATEO de LOG.md y seguí.
+
+### 2. TRAER EL PLAN
+- [ ] Si docs/base/diseno/PLAN.md no está en main: copiá la carpeta C:\Users\consu\proyectos\gym-os\docs\base\diseno completa (PLAN.md, imágenes y moldes) a main, en un commit propio.
+- [ ] El plan manda. Leé ENTERA su sección 0 (reglas y los 30 detalles) antes de cada etapa.
+
+### 3. LAS ETAPAS, EN ESTE ORDEN (los números son los de PLAN.md)
+3 Caja → 5 Para hacer hoy → 6 Socios → 4 Cantina → 7 Planes → 8 Clases → 9 Interesados → 10 Rutinas y apps → 11 Resultado y equipo → 12 App del socio → 2 Pantalla de la puerta y kiosco → 13 TV → 14 Vuelta final.
+
+- [ ] Etapa 3 · Caja
+- [ ] Etapa 5 · Para hacer hoy
+- [ ] Etapa 6 · Socios
+- [ ] Etapa 4 · Cantina
+- [ ] Etapa 7 · Planes
+- [ ] Etapa 8 · Clases
+- [ ] Etapa 9 · Interesados
+- [ ] Etapa 10 · Rutinas y apps
+- [ ] Etapa 11 · Resultado y equipo
+- [ ] Etapa 12 · App del socio
+- [ ] Etapa 2 · Pantalla de la puerta y kiosco
+- [ ] Etapa 13 · TV
+- [ ] Etapa 14 · Vuelta final
+
+Sumá además:
+- [ ] A la Caja (3): el cuadro "Si hoy no puede pagar todo" de la Entrada (pase diario con el precio del plan de pase diario; "transferencia pendiente" como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago).
+- [ ] También a la Caja, lo que quedó de la Parte 1: topes de velocidad en npm run chequeos; mostrar lo último mientras actualiza (la plata siempre se pide de nuevo); loading.tsx con la forma real en cada ruta.
+- [ ] A Para hacer hoy (5): una persona por fila.
+- [ ] La profe con el Inicio nuevo, la sede elegible en el Inicio y "Últimas entradas" que no se esconda: en la etapa que corresponda.
+
+### 4. CADA ETAPA, SIEMPRE IGUAL
+a) Rama dia/<fecha>-eN-<nombre> desde main actualizado. Copiá la etapa textual en PROGRESO.md con una casilla por punto.
+b) Antes de cambiar algo que funciona, una prueba de caracterización.
+c) Que se vea EXACTAMENTE como su imagen y su molde en docs/base/diseno, con capturas hecho-eN-* comparadas. Que cumpla los 30 detalles de la sección 0.2 en cada pantalla, botón por botón.
+d) Permisos en negativo; carreras en todo lo que mueve plata, stock o cupos; reloj fijo.
+e) npm run verificar, e2e y barrido en verde.
+f) Migraciones: prevuelo → aplicar desde Actions (fuera de 16-22). Mergear el PR. Publicar como en el punto 1. Si es entre 16 y 22, dejá el PR listo, seguí con la etapa siguiente desde esa rama, y aplicá, mergeá y publicá todo lo pendiente apenas pasen las 22.
+g) Reporte en LOG.md con QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR, el commit al que se vuelve, y "LISTO, TERMINÉ ETAPA N".
+h) Tildá en PROGRESO y pasá a la siguiente sin esperarme.
+
+### 5. NO FRENAR NUNCA
+- Nunca preguntes. Decidí como programador senior y anotá la decisión en LOG.md.
+- Si algo necesita a Mateo (una clave, un panel, una decisión de plata), anotalo en la lista PARA MATEO de LOG.md, seguí con lo demás y dejá ese pedazo apagado detrás de su llave.
+- Si una prueba falla y no la arreglás en una hora: si NO es de plata ni de permisos, apartala con su motivo escrito y seguí. Si ES de plata o de permisos, esa parte NO se mergea, se reporta, y seguís con la siguiente etapa.
+- Si se corta por límite de uso o por error, al volver retomás desde el punto 0.
+- Decisiones ya tomadas:
+  - peso corporal NO se guarda (solo el peso levantado);
+  - fiado en la cantina NO;
+  - link de pago online NO (va en la profesionalización);
+  - Meta Lead Ads y WhatsApp Cloud API NO se conectan (solo se deja el lugar preparado);
+  - WhatsApp solo por wa.me, de a uno.
+
+### 6. QUE NO SE ROMPA NADA
+- Todo lo nuevo va detrás de su llave: prendida en los [demo], APAGADA en Temple Gym. A Temple no se le cambia ni se le carga nada.
+- Migraciones aditivas e idempotentes (expandir y contraer). Una publicación por etapa, con su commit de vuelta atrás anotado.
+- Después de publicar, abrí pasegym.com con el usuario demo y revisá Inicio, Entrada, Caja y la pantalla de la etapa. Si algo se rompió, volvé al commit anterior, publicá y arreglalo antes de seguir.
+- Nada de salud. Cero hardcodeo. Tokens y componentes reutilizables. No crees .md nuevos fuera de los que ya están.
+- Preparado para la profesionalización, sin hacerla: planes y límites en datos, alta de un gimnasio en una función, estado de la suscripción y origen en datos, eventos, datos exportables por gimnasio.
+
+### 7. FINAL
+- [ ] Cuando la etapa 14 esté terminada, mergeada y publicada: reporte general en LOG.md con todo lo hecho, la lista PARA MATEO y lo que queda para la profesionalización.
+- [ ] Escribí "LISTO, TERMINÉ TODO" y frená el loop.
+
 ## 🌙 Noche 8/12 — encargo de Mateo (copiado acá; si se corta, se retoma desde acá)
 
 **Terminar TODO, publicar cada parte y al final escribir "LISTO, TERMINÉ". Mateo autoriza aplicar migraciones desde Actions, mergear y publicar a cualquier hora. No parar por la hora ni por el largo.**

@@ -1,0 +1,163 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Planes</title><style>
+@font-face{font-family:'BS';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+
+main{gap:10px}
+.g2{display:grid;gap:12px;flex:1;min-height:0}
+.card{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.k{color:var(--mu);font-size:12px;font-weight:800;letter-spacing:.8px}
+.big{font:800 30px/1.05 BS;white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px}
+.sp{margin-left:auto}
+.mut{color:var(--mu)}
+.sm{font-size:12.5px}
+.bt2{height:32px;padding:0 12px;border-radius:16px;background:#2A3845;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bt2.p{background:var(--ac);color:#0B1117}
+.bt2.o{background:transparent;border:2px solid #3A4A58}
+.barh{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.barh i{display:block;height:100%;border-radius:5px;background:var(--ac)}
+.li2{display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid var(--line);font-size:14px}
+.li2:last-child{border-bottom:0}
+.inc{display:flex;flex-wrap:wrap;gap:5px}.inc span{height:24px;padding:0 9px;border-radius:12px;background:var(--bg);font-size:12px;font-weight:600;display:inline-flex;align-items:center}</style></head><body><div class="app"><nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div>
+<div class="gr">PLATA</div>
+<div class="it"><i>💵</i>Caja</div>
+<div class="it on"><i>🏷️</i>Planes y precios</div>
+<div class="it"><i>📈</i>Resultado</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav><main><header style="align-items:center"><div class="row" style="gap:12px"><h1>Planes y precios 🏷️</h1></div>
+<div class="der"><span class="b">📈 Subir precios</span><span class="b p">➕ Nuevo plan</span><span class="red o">?</span></div></header>
+<div class="ch" style="margin:0"><span class="on">Membresías <em>5</em></span><span>🎟️ Pases y packs <em>3</em></span><span>🛒 Productos <em>14</em></span><span>🎁 Promos <em>2</em></span><span>🏢 Por sede</span></div>
+<div class="g2" style="grid-template-columns:minmax(0,1fr) 360px">
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:12px;min-height:0">
+<div class="card pl" style=""><div class="row"><b style="font-size:16px;white-space:nowrap">💪 Full libre</b><span class="sp mut sm" style="white-space:nowrap">142 socios</span></div>
+<div class="row"><span class="big">$25.000</span> <span class="mut sm">por mes</span><span class="sp"><span class="tag" style="background:#123B23;color:var(--ve)">MÁS VENDIDO</span></span></div><div class="inc"><span>Sala libre</span><span>Todas las clases</span><span>Lun a sáb</span></div>
+<div class="row" style="margin-top:auto"><span class="bt2">✏️ Editar</span><span class="bt2 o">Pausar</span><span class="sp mut sm">⋯</span></div></div>
+<div class="card pl" style=""><div class="row"><b style="font-size:16px;white-space:nowrap">🏋️ Musculación</b><span class="sp mut sm" style="white-space:nowrap">98 socios</span></div>
+<div class="row"><span class="big">$22.000</span> <span class="mut sm">por mes</span><span class="sp"></span></div><div class="inc"><span>Sala libre</span><span>Sin clases</span></div>
+<div class="row" style="margin-top:auto"><span class="bt2">✏️ Editar</span><span class="bt2 o">Pausar</span><span class="sp mut sm">⋯</span></div></div>
+<div class="card pl" style=""><div class="row"><b style="font-size:16px;white-space:nowrap">🔥 Funcional 3x</b><span class="sp mut sm" style="white-space:nowrap">52 socios</span></div>
+<div class="row"><span class="big">$20.000</span> <span class="mut sm">por mes</span><span class="sp"></span></div><div class="inc"><span>3 clases por semana</span><span>Reserva en la app</span></div>
+<div class="row" style="margin-top:auto"><span class="bt2">✏️ Editar</span><span class="bt2 o">Pausar</span><span class="sp mut sm">⋯</span></div></div>
+<div class="card pl" style=""><div class="row"><b style="font-size:16px;white-space:nowrap">🌅 Mañana</b><span class="sp mut sm" style="white-space:nowrap">11 socios</span></div>
+<div class="row"><span class="big">$18.000</span> <span class="mut sm">por mes</span><span class="sp"></span></div><div class="inc"><span>Sala de 7 a 13</span><span>Lun a vie</span></div>
+<div class="row" style="margin-top:auto"><span class="bt2">✏️ Editar</span><span class="bt2 o">Pausar</span><span class="sp mut sm">⋯</span></div></div>
+<div class="card pl" style=""><div class="row"><b style="font-size:16px;white-space:nowrap">🎓 Estudiante</b><span class="sp mut sm" style="white-space:nowrap">9 socios</span></div>
+<div class="row"><span class="big">$19.000</span> <span class="mut sm">por mes</span><span class="sp"></span></div><div class="inc"><span>Sala libre</span><span>Con libreta</span></div>
+<div class="row" style="margin-top:auto"><span class="bt2">✏️ Editar</span><span class="bt2 o">Pausar</span><span class="sp mut sm">⋯</span></div></div>
+<div class="card pl" style="opacity:.55"><div class="row"><b style="font-size:16px;white-space:nowrap">☀️ Verano 2x1</b><span class="sp mut sm" style="white-space:nowrap">—</span></div>
+<div class="row"><span class="big">$40.000</span> <span class="mut sm">2 personas</span><span class="sp"></span></div><div class="inc"><span>Ene y feb</span></div>
+<div class="row" style="margin-top:auto"><span class="bt2">✏️ Editar</span><span class="bt2 o">Activar</span><span class="sp mut sm">⋯</span></div></div>
+</div>
+<aside class="card" style="gap:9px">
+<div class="tt"><h2>Subir precios 📈</h2><span>sin hacer cuentas</span></div>
+<div class="row" style="gap:6px"><span class="bt2 ">+5%</span><span class="bt2 p">+10%</span><span class="bt2 ">+15%</span><span class="bt2 ">Monto fijo</span></div>
+<div style="background:var(--bg);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5">
+<div class="row"><span class="mut">Full libre</span><span class="sp">$25.000 → <b style="color:var(--ve)">$27.500</b></span></div>
+<div class="row"><span class="mut">Musculación</span><span class="sp">$22.000 → <b style="color:var(--ve)">$24.200</b></span></div>
+<div class="row"><span class="mut">Funcional 3x</span><span class="sp">$20.000 → <b style="color:var(--ve)">$22.000</b></span></div>
+<div class="row mut sm"><span>+ 2 planes más</span><span class="sp">Redondeo a $500 ✓</span></div></div>
+<div class="k">¿DESDE CUÁNDO?</div>
+<div class="row" style="gap:6px"><span class="bt2 p">Próximo vencimiento</span><span class="bt2">1 de enero</span><span class="bt2">Elegir</span></div>
+<div class="row sm"><span>📲 Avisar a los 312 socios antes</span><span class="sp" style="color:var(--ve);font-weight:800">SÍ</span></div>
+<div style="background:#123B23;border-radius:14px;padding:10px 12px"><div class="mut sm" style="color:#9FE3B5">Vas a cobrar por mes</div><div class="big" style="color:var(--ve)">+$711.000</div><div class="sm" style="color:#9FE3B5">si todos renuevan</div></div>
+<div class="bt2 p" style="height:44px;justify-content:center;font-size:15px;margin-top:auto">Revisar y aplicar</div>
+</aside></div></main></div></body></html>

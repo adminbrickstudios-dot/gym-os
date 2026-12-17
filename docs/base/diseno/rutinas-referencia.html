@@ -1,0 +1,146 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Rutinas</title><style>
+@font-face{font-family:'BS';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-800-normal.woff2)}
+@font-face{font-family:'BS';font-weight:900;src:url(https://cdn.jsdelivr.net/npm/@fontsource/big-shoulders-display@5.0.0/files/big-shoulders-display-latin-900-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:400;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-400-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:500;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-500-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:600;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-600-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:700;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-700-normal.woff2)}
+@font-face{font-family:'Barlow';font-weight:800;src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.0.0/files/barlow-latin-800-normal.woff2)}
+:root{--bg:#0E151C;--card:#18222C;--nav:#0A1016;--tx:#EEF2F5;--mu:#9AAAB8;--ac:#35AE32;--line:#243240;--am:#FBBF24;--ro:#F87171;--ve:#4ADE80}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Barlow,sans-serif}
+.app{width:1366px;height:657px;display:flex;overflow:hidden}
+.d{font-family:BS,sans-serif;text-transform:uppercase;letter-spacing:.3px}
+nav{width:220px;flex:none;background:var(--nav);padding:16px 12px 12px;display:flex;flex-direction:column;gap:1px}
+.logo{font:900 25px BS;margin:0 8px 12px}
+.bus{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border-radius:19px;background:var(--card);color:var(--mu);font-size:14px;margin-bottom:6px}
+.bus span:last-child{margin-left:auto;font-size:11px;font-weight:600}
+.it{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:18px;font-weight:600;font-size:15px}
+.it i{font-style:normal;width:22px;text-align:center;font-size:16px}
+.it.on{background:var(--ac);color:#0B1117;font-weight:700}
+.it b{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--am);color:#1F1300;font-size:12px;display:flex;align-items:center;justify-content:center}
+.gr{margin:10px 12px 2px;font-size:11.5px;font-weight:700;color:var(--mu);letter-spacing:1px}
+.yo{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);font-size:14px;line-height:1.2}
+.yo span:first-child{width:30px;height:30px;border-radius:15px;background:#2A3845;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{flex:1;min-width:0;padding:16px 24px 16px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.fe{margin:0 0 2px;color:var(--mu);font-size:14px;font-weight:500}
+h1{margin:0;font:900 32px/1 BS;text-transform:uppercase}
+.der{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;gap:2px;padding:3px;border-radius:20px;background:var(--card)}
+.seg span{height:32px;padding:0 16px;border-radius:16px;display:inline-flex;align-items:center;font-weight:600;font-size:14px}
+.seg .on{background:var(--tx);color:#0B1117;font-weight:700}
+.pill{height:38px;padding:0 14px;border-radius:19px;background:var(--card);display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.pill em{font-style:normal;color:var(--mu);font-weight:600}
+.red{width:38px;height:38px;border-radius:19px;background:var(--card);display:flex;align-items:center;justify-content:center;position:relative;font-size:15px;font-weight:700}
+.red.o{background:transparent;border:2px solid #3A4A58}
+.red sup{position:absolute;top:-3px;right:-3px;width:16px;height:16px;border-radius:8px;background:var(--ac);color:#0B1117;font:800 10px/16px Barlow;text-align:center}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:12px}
+.caja{background:var(--card);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.inp{display:flex;align-items:center;gap:12px;height:52px;padding:0 5px 0 18px;border-radius:26px;background:var(--bg);border:2px solid var(--ac)}
+.inp .ph{flex:1;color:#6F8091;font-size:18px;font-weight:600}
+.inp .go{height:42px;padding:0 20px;border-radius:21px;background:var(--ac);color:#0B1117;font-weight:800;font-size:16px;display:flex;align-items:center}
+.acc{display:flex;gap:8px;align-items:center}
+.b{height:36px;padding:0 14px;border-radius:18px;border:2px solid #3A4A58;font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.b.p{background:var(--ac);border-color:var(--ac);color:#0B1117}
+.b.g{background:#2A3845;border-color:#2A3845}
+.acc .ed{color:var(--mu);border-style:dashed}
+.acc small{margin-left:auto;color:var(--mu);font-size:12.5px}
+.pasa{border-radius:20px;background:#16A34A;color:#052E14;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pasa .t{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.pasa .g{font:900 42px/.9 BS}
+.pasa .n{font-weight:800;font-size:17px}
+.pasa .s{font-size:12.5px;font-weight:600}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.nu{background:var(--card);border-radius:18px;padding:10px 16px 11px;min-width:0}
+.nu .l{color:var(--mu);font-size:13.5px;font-weight:600}
+.nu .v{font:800 36px/1.05 BS;white-space:nowrap}
+.nu .s{color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nu.am{border:2px solid #5C4710;padding:8px 14px 9px}
+.abajo{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:12px;flex:1;min-height:0}
+.box{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-height:0}
+.tt{display:flex;justify-content:space-between;align-items:baseline}
+.tt h2{margin:0;font:800 20px BS;text-transform:uppercase}
+.tt span{color:var(--mu);font-size:12.5px}
+.tt a{color:var(--ve);font-weight:700;font-size:13.5px}
+.ch{display:flex;gap:6px;margin-bottom:2px}
+.ch span{height:30px;padding:0 11px;border-radius:15px;background:var(--bg);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px}
+.ch span em{font-style:normal;opacity:.65}
+.ch .on{background:var(--tx);color:#0B1117}
+.fi{display:grid;grid-template-columns:18px 22px minmax(0,1fr) 72px 100px;align-items:center;gap:9px;height:40px;padding:0 6px 0 10px;border-radius:12px;font-size:14.5px}
+.fi:nth-child(odd){background:var(--bg)}
+.fi .cb{width:16px;height:16px;border-radius:4px;border:2px solid #4A5B6A}
+.fi .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi .tx span{color:var(--mu)}
+.fi .m{text-align:right;font-weight:700}
+.fi .b{height:32px;justify-content:center;padding:0}
+.pie{display:flex;align-items:center;margin-top:auto}
+.pie a{margin-left:auto;color:var(--ve);font-weight:700;font-size:13.5px}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.sg{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;align-items:center;padding:3px 0 3px 10px;border-left:3px solid #2A3845;font-size:14.5px}
+.sg.on{border-color:var(--ac)}
+.sg .h{font-weight:800;font-size:13px;color:var(--mu)}
+.sg.on .h{color:var(--ve)}
+.sg .x{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg .x span{color:var(--mu);font-size:13.5px}
+.cu{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;background:var(--bg);font-size:13.5px;margin-top:2px}
+.cu .q{flex:1}
+.cu .b{height:30px}
+.en{display:flex;align-items:center;gap:8px;height:30px;font-size:14px}
+.en b{flex:1}
+.en i{font-style:normal;color:var(--mu);font-size:12px}
+.tag{height:22px;padding:0 8px;border-radius:11px;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center}
+.en .hr{color:var(--mu);width:36px;text-align:right}
+
+main{gap:10px}
+.g2{display:grid;gap:12px;flex:1;min-height:0}
+.card{background:var(--card);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0}
+.k{color:var(--mu);font-size:12px;font-weight:800;letter-spacing:.8px}
+.big{font:800 30px/1.05 BS;white-space:nowrap}
+.row{display:flex;align-items:center;gap:8px}
+.sp{margin-left:auto}
+.mut{color:var(--mu)}
+.sm{font-size:12.5px}
+.bt2{height:32px;padding:0 12px;border-radius:16px;background:#2A3845;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.bt2.p{background:var(--ac);color:#0B1117}
+.bt2.o{background:transparent;border:2px solid #3A4A58}
+.barh{height:10px;border-radius:5px;background:var(--bg);overflow:hidden}.barh i{display:block;height:100%;border-radius:5px;background:var(--ac)}
+.li2{display:flex;align-items:center;gap:8px;min-height:34px;border-bottom:1px solid var(--line);font-size:14px}
+.li2:last-child{border-bottom:0}
+nav .it{height:33px}nav .gr{margin:8px 12px 1px}.bi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;font-size:14px}.bi.on{background:#15301C;outline:2px solid var(--ac)}.bi b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ej{display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:12px;font-size:14.5px}.ej:nth-child(odd){background:var(--bg)}
+.pl3{min-width:58px;text-align:center;font-weight:700;font-size:13.5px}</style></head><body><div class="app"><nav>
+<div class="logo">TEMPLE GYM</div>
+<div class="bus">🔍 Buscar socio… <span>Ctrl K</span></div>
+<div class="it"><i>🏠</i>Inicio</div>
+<div class="gr">HOY</div>
+<div class="it"><i>🚪</i>Entrada</div>
+<div class="it"><i>✅</i>Para hacer hoy<b>17</b></div>
+<div class="it"><i>🗓️</i>Clases</div>
+<div class="gr">SOCIOS</div>
+<div class="it"><i>👥</i>Socios</div>
+<div class="it"><i>✨</i>Interesados</div><div class="it on"><i>💪</i>Rutinas</div>
+<div class="gr">PLATA</div>
+<div class="it"><i>💵</i>Caja</div>
+<div class="it"><i>🏷️</i>Planes y precios</div>
+<div class="it"><i>📈</i>Resultado</div><div class="it"><i>🥤</i>Cantina</div>
+<div class="yo"><span>B</span><div><b>Benjamín</b><div style="color:var(--mu)">Dueño · Más ▾</div></div></div>
+</nav><main><header style="align-items:center"><div class="row" style="gap:10px"><h1>Rutinas 💪</h1><div class="seg"><span class="on">Rutinas</span><span>Alumnos</span><span>Ejercicios</span></div></div>
+<div class="der"><span class="b">📋 Duplicar</span><span class="b p">➕ Rutina nueva</span><span class="red o">?</span></div></header>
+<div class="g2" style="grid-template-columns:260px minmax(0,1fr) 300px">
+<section class="card" style="gap:6px"><div class="tt"><h2 style="font-size:17px">Rutinas fijas</h2><span>del gym</span></div><div class="bi on"><span style="font-size:20px">🌱</span><div style="flex:1;min-width:0"><b>Principiante · cuerpo completo</b><div class="mut sm">3 días · 4 semanas · 38 socios</div></div></div><div class="bi"><span style="font-size:20px">💪</span><div style="flex:1;min-width:0"><b>Hipertrofia</b><div class="mut sm">4 días · 6 semanas · 61 socios</div></div></div><div class="bi"><span style="font-size:20px">🍑</span><div style="flex:1;min-width:0"><b>Glúteos y piernas</b><div class="mut sm">3 días · 6 semanas · 44 socios</div></div></div><div class="bi"><span style="font-size:20px">🏋️</span><div style="flex:1;min-width:0"><b>Fuerza 5×5</b><div class="mut sm">3 días · 8 semanas · 12 socios</div></div></div><div class="bi"><span style="font-size:20px">🔥</span><div style="flex:1;min-width:0"><b>Funcional en casa</b><div class="mut sm">sin máquinas · 9 socios</div></div></div><div class="bi"><span style="font-size:20px">🧓</span><div style="flex:1;min-width:0"><b>Más de 60</b><div class="mut sm">2 días · suave · 6 socios</div></div></div><span class="bt2" style="justify-content:center;margin-top:auto">📥 Traer de la biblioteca de Pase</span></section>
+<section class="card">
+<div class="row"><h2 style="margin:0;font:800 22px BS;text-transform:uppercase">🌱 Principiante · cuerpo completo</h2><span class="sp bt2">✏️ Editar</span></div>
+<div class="row" style="gap:6px"><span class="bt2 p" style="height:28px">Día 1</span><span class="bt2 " style="height:28px">Día 2</span><span class="bt2 " style="height:28px">Día 3</span><span class="bt2 " style="height:28px">+ Día</span><span class="sp mut sm">Peso sugerido: % de su máximo, o lo de la última vez</span></div>
+<div><div class="ej"><span class="mut">⋮⋮</span><b style="flex:1">Sentadilla con barra</b><span class="pl3">3 × 10</span><span class="pl3 mut">60%</span><span class="pl3 mut">⏱ 1:30</span><span class="mut">🎬</span><span class="mut">✕</span></div><div class="ej"><span class="mut">⋮⋮</span><b style="flex:1">Press de banca</b><span class="pl3">3 × 10</span><span class="pl3 mut">55%</span><span class="pl3 mut">⏱ 1:30</span><span class="mut">🎬</span><span class="mut">✕</span></div><div class="ej"><span class="mut">⋮⋮</span><b style="flex:1">Remo con mancuerna</b><span class="pl3">3 × 12</span><span class="pl3 mut">—</span><span class="pl3 mut">⏱ 1:00</span><span class="mut">🎬</span><span class="mut">✕</span></div><div class="ej"><span class="mut">⋮⋮</span><b style="flex:1">Press militar sentado</b><span class="pl3">3 × 10</span><span class="pl3 mut">—</span><span class="pl3 mut">⏱ 1:00</span><span class="mut">🎬</span><span class="mut">✕</span></div><div class="ej"><span class="mut">⋮⋮</span><b style="flex:1">Peso muerto rumano</b><span class="pl3">3 × 10</span><span class="pl3 mut">50%</span><span class="pl3 mut">⏱ 1:30</span><span class="mut">🎬</span><span class="mut">✕</span></div><div class="ej"><span class="mut">⋮⋮</span><b style="flex:1">Plancha</b><span class="pl3">3 × 30 s</span><span class="pl3 mut">—</span><span class="pl3 mut">⏱ 0:45</span><span class="mut">🎬</span><span class="mut">✕</span></div></div>
+<div class="row sm"><span class="bt2">➕ Ejercicio</span><span class="bt2">🔗 Hacer superserie</span><span class="sp mut">Arrastrá para ordenar · cada ejercicio tiene video y cómo se hace</span></div>
+</section>
+<aside class="card">
+<div class="tt"><h2 style="font-size:17px">Mandar a…</h2></div>
+<div class="row" style="gap:6px;flex-wrap:wrap"><span class="bt2 " style="height:28px">Una persona</span><span class="bt2 p" style="height:28px">Nuevos del mes · 17</span><span class="bt2 " style="height:28px">Plan Musculación</span><span class="bt2 " style="height:28px">Por objetivo</span></div>
+<div class="sm mut">Les llega a la app y les avisa. Si ya tenían una, la anterior queda en su historial.</div>
+<span class="bt2 p" style="height:38px;justify-content:center">💪 Mandar a 17 socios</span>
+<div class="k" style="margin-top:4px">CÓMO VAN LOS QUE LA TIENEN</div>
+<div class="li2"><b style="flex:1;font-weight:600">Lucía F.</b><span class="mut sm">12 de 12 entrenos</span><span class="tag" style="background:#123B23;color:var(--ve)">TERMINÓ</span></div><div class="li2"><b style="flex:1;font-weight:600">Diego L.</b><span class="mut sm">3 de 12</span><span class="tag" style="background:#3F1515;color:var(--ro)">SE ATRASÓ</span></div><div class="li2"><b style="flex:1;font-weight:600">Camila S.</b><span class="mut sm">8 de 12</span></div><div class="li2"><b style="flex:1;font-weight:600">Bruno S.</b><span class="mut sm">1 de 12</span><span class="tag" style="background:#2E1F4D;color:#C4B5FD">NUEVO</span></div>
+<div class="sm" style="margin-top:auto;color:var(--am)">⏰ 5 socios con la rutina vencida (más de 6 semanas) · Renovar</div>
+</aside></div></main></div></body></html>
