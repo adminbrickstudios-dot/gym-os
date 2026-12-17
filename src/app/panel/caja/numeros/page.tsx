@@ -6,7 +6,8 @@ import { formatearPesos } from "@/lib/formato";
 import { intentar } from "@/lib/panel/intentar";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { sedeActiva } from "@/lib/panel/sede";
-import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLote } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLectura, rpcLote } from "@/lib/panel/servidor";
+import type { Resumen } from "../acciones";
 import { PestanasCaja } from "../PestanasCaja";
 import { MEDIOS_PLANILLA, TIPOS } from "../planilla/tipos";
 import "@/components/d2/d2.css";
@@ -57,11 +58,16 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
     const desde = sp.desde && FECHA.test(sp.desde) && sp.desde <= hasta ? sp.desde : hasta;
     const antes = (dias: number) => new Date(Date.parse(`${hoy}T12:00:00Z`) - dias * 86_400_000).toISOString().slice(0, 10);
     const g = { p_gimnasio_id: panel.gimnasio.id };
-    const [n, turnos, porAprobar] = await rpcLote(
+    const [n, turnos, porAprobar, cajas] = await rpcLote(
       lectura<Numeros>("numeros_caja", { p_sede_id: sede.id, p_desde: desde, p_hasta: hasta }),
       lectura<Turno[]>("historial_caja", { p_sede_id: sede.id, p_limite: 60 }),
       lectura<PorAprobar[] | null>("pagos_por_aprobar", g, true),
+      lectura<{ activa: boolean; turno_id: string | null }[]>("cajas_sede", { p_sede_id: sede.id }),
     );
+    // En el cajón: lo que tendría que haber ahora en las cajas abiertas de la sede (no depende del período).
+    const abiertas = cajas.filter((c) => c.activa && c.turno_id);
+    const resumenes = await Promise.all(abiertas.map((c) => rpcLectura<Resumen>("resumen_caja", { p_turno_id: c.turno_id })));
+    const enCajon = abiertas.length ? resumenes.reduce((s, r) => s + Number(r.esperado), 0) : null;
     const delPeriodo = turnos.filter((t) => diaDe(t.abierto_en) >= desde && diaDe(t.abierto_en) <= hasta);
     const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
     const vaA = (d: string, h: string) => `/panel/caja/numeros?desde=${d}&hasta=${h}${sp.sede ? `&sede=${sp.sede}` : ""}`;
@@ -91,7 +97,7 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
         <div className="cja-grandes">
           <section className="cja-bloque" data-entro={n.entro}><h2>Entró</h2><b>{formatearPesos(n.entro)}</b><small>{contra(Number(n.entro), Number(n.antes.entro))} ({dm(n.antes.desde)} a {dm(n.antes.hasta)})</small></section>
           <section className="cja-bloque" data-salio={n.salio}><h2>Salió</h2><b>{formatearPesos(n.salio)}</b><small>{contra(Number(n.salio), Number(n.antes.salio))}</small></section>
-          <section className="cja-bloque"><h2>Quedó</h2><b>{formatearPesos(Number(n.entro) - Number(n.salio))}</b><small>Entró menos salió en el período</small></section>
+          <section className="cja-bloque" data-en-el-cajon={enCajon ?? ""}><h2>En el cajón</h2><b>{enCajon == null ? "Cerrada" : formatearPesos(enCajon)}</b><small>Ahora. En el período quedó {formatearPesos(Number(n.entro) - Number(n.salio))}</small></section>
         </div>
 
         {porAprobar && porAprobar.length > 0 && (

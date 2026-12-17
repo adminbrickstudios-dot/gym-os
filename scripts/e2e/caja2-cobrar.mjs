@@ -81,6 +81,11 @@ try {
   await rapida.locator("[data-carga-entendida]").waitFor({ timeout: 30000 });
   await rapida.getByRole("button", { name: "Cargar (Enter)" }).click();
   chequear(await aparece(rapida.locator("[data-carga-hecha]", { hasText: "Candado" }), 30000), "carga una venta de producto", "no cargó la venta");
+  await rapida.getByLabel("Carga rápida").fill("ingreso 300 cambio");
+  await rapida.getByRole("button", { name: "Revisar" }).click();
+  await rapida.getByRole("button", { name: "Cargar (Enter)" }).click();
+  await rapida.locator("[data-deshacer-ultimo]").click({ timeout: 30000 });
+  chequear(await aparece(rapida.locator("[data-carga-hecha]", { hasText: "Deshecho" }), 30000), "lo último se puede deshacer", "no deshizo");
   chequear(await d.locator("[data-planilla]").count() === 0, "la recepción no ve la tabla ni los totales", "la recepción ve totales");
 
   const du = await pagina(b, COMPU);
@@ -92,9 +97,12 @@ try {
   await planilla.getByLabel("Buscar en la planilla").fill("candado");
   chequear(await planilla.locator("tbody tr").count() >= 1 && await planilla.locator('[data-fila="retiro"]').count() === 0, "el buscador filtra", "no filtra");
   await capturar(du, "hecho-e3-planilla");
+  const csv = await du.request.get(`${G}/panel/caja/planilla/exportar`);
+  chequear(csv.ok() && /Deshecho: cambio/.test(await csv.text()), "la planilla se exporta a CSV, con lo deshecho a la vista", "no exporta");
 
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "load", timeout: 90000 });
   chequear(await aparece(du.locator('[data-barras="medio"] [data-barra]'), 30000) && Number(await du.locator("[data-entro]").first().getAttribute("data-entro")) > 0, "Números muestra lo que entró, por medio", "Números vacío");
+  chequear(await du.locator('[data-en-el-cajon]:not([data-en-el-cajon=""])').count() === 1, "y lo que hay en el cajón", "sin “En el cajón”");
   chequear(await du.locator("[data-turnos]").count() === 1, "y los turnos del día", "sin turnos");
   await capturar(du, "hecho-e3-numeros", true);
 

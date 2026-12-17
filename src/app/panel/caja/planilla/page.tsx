@@ -48,7 +48,7 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
           </div>
         </header>
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja/planilla" />}
-        <CargaRapida sedeId={sede.id} turnoId={mi.turno?.turno_id ?? null} productos={precios.productos} />
+        <CargaRapida sedeId={sede.id} turnoId={mi.turno?.turno_id ?? null} productos={precios.productos} puedeAnular={ve} />
         {planilla && (
           <>
             <form className="flex flex-wrap items-end gap-2" action="/panel/caja/planilla">
@@ -59,6 +59,7 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
               <label className="text-sm">Desde <input type="date" name="desde" defaultValue={desde} max={hoy} className="campo !min-h-11 !w-auto" /></label>
               <label className="text-sm">Hasta <input type="date" name="hasta" defaultValue={hasta} max={hoy} className="campo !min-h-11 !w-auto" /></label>
               <button type="submit" className="boton !min-h-11">Ver</button>
+              <a className="boton !min-h-11" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>Excel / CSV</a>
             </form>
             <Tabla filas={planilla.filas} zona={panel.gimnasio.zona_horaria} variosDias={desde !== hasta} />
           </>
