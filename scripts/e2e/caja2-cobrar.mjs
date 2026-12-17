@@ -42,7 +42,7 @@ try {
   // La cuota de un socio, por transferencia: lo dice el veredicto.
   await pos.getByRole("button", { name: "Nueva venta" }).click();
   await pos.getByLabel("Buscar socio o producto").fill("Testigo Sin Pago");
-  await pos.locator("[data-socios-hallados] button").first().click();
+  await pos.locator("[data-socios-hallados] button", { hasText: "Testigo Sin Pago" }).first().click();
   await pos.locator('[data-boton-caja="cuota"]').click();
   await pos.getByRole("button", { name: "Transferencia" }).click();
   await pos.locator("[data-cobrar]").click();
