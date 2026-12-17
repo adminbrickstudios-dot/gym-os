@@ -20,6 +20,7 @@
 - 17/12 09:15: Números hecho (numeros_caja, caja/numeros). C.3 (transferencias con foto) queda como lista + link a /panel/transferencias, que ya muestra el comprobante. Falta: B.3-B.6, A.1-A.4, y repasar D.
 - 17/12 10:00: B.6 (deshacer 10 s) y B.5 en CSV (Excel). De B.5 falta el PDF; faltan B.3 y B.4. Números muestra En el cajón.
 - 17/12 10:35: B.3 como nota sobre la venta o el movimiento (20261217150000): lo registrado no se reescribe. Chequeos en verde.
+- 17/12 11:20: "Si hoy no puede pagar todo" en la pantalla Entrada (con caja_2, solo con deuda): pase del día (se cobra y entra) o transferencia pendiente como "Dejar pasar igual". No está en la ventana flotante de entrada.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -59,7 +60,7 @@ Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada v
 - [ ] Etapa 14 · Vuelta final
 
 Sumá además:
-- [ ] A la Caja (3): el cuadro "Si hoy no puede pagar todo" de la Entrada (pase diario con el precio del plan de pase diario; "transferencia pendiente" como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago).
+- [x] A la Caja (3): el cuadro "Si hoy no puede pagar todo" de la Entrada (pase diario con el precio del plan de pase diario; "transferencia pendiente" como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago).
 - [ ] También a la Caja, lo que quedó de la Parte 1: topes de velocidad en npm run chequeos; mostrar lo último mientras actualiza (la plata siempre se pide de nuevo); loading.tsx con la forma real en cada ruta.
 - [ ] A Para hacer hoy (5): una persona por fila.
 - [ ] La profe con el Inicio nuevo, la sede elegible en el Inicio y "Últimas entradas" que no se esconda: en la etapa que corresponda.
@@ -159,7 +160,7 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 
 
 **Sumado por el encargo**
-- [ ] E1. «Si hoy no puede pagar todo» en la Entrada: pase diario con el precio del plan de pase diario; «transferencia pendiente» como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago.
+- [x] E1. «Si hoy no puede pagar todo» en la Entrada: pase diario con el precio del plan de pase diario; «transferencia pendiente» como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago.
 - [ ] E2. Topes de velocidad en npm run chequeos.
 - [ ] E3. Mostrar lo último mientras actualiza (la plata siempre se pide de nuevo).
 - [ ] E4. loading.tsx con la forma real en cada ruta.
