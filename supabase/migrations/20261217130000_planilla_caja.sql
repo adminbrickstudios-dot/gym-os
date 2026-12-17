@@ -22,7 +22,7 @@ begin
           'id', coalesce(p.id, v.id), 'venta_id', v.id, 'en', v.creado_en,
           'tipo', coalesce((select i.tipo from public.venta_items i where i.venta_id = v.id
                              order by array_position(array['cuota','pase','pack','producto','matricula','adicional','otro'], i.tipo) limit 1), 'otro'),
-          'concepto', coalesce((select string_agg(case when i.cantidad > 1 then i.cantidad || ' × ' else '' end || i.descripcion, ', ' order by i.id)
+          'concepto', coalesce((select string_agg(i.descripcion, ', ' order by i.id)
                                   from public.venta_items i where i.venta_id = v.id), 'Venta'),
           'socio', (select trim(s.nombre || ' ' || s.apellido) from public.socios s where s.id = v.socio_id),
           'medio', p.medio, 'monto', coalesce(p.monto, 0),
