@@ -15,6 +15,7 @@
 - Hecho: useCarrito (los 12 recorridos de venta y caja en verde) y Cobrar y vender en /panel/caja con caja_2 (CajaNueva.tsx, CobrarYVender.tsx, caja2-cobrar.mjs).
 - Falta de la parte A: cámara para códigos (1), elegir y ordenar los botones (2), Mercado Pago como medio y máximo de descuento por rol en datos (3), pagos parciales (4). (Ticket 58/80 mm, punto 6: hecho; el PDF y wa.me ya estaban.) (Lo último que cobraste, punto 7: hecho, con ultimas_ventas.) Después Planilla, Números y el extra de la Entrada.
 - 17/12 07:15: el CI prendía el Diseño 2 para todos los recorridos (por eso ~45 rojos en 50003077986); ahora arranca apagado y hay corrida nueva en d2-arreglos.
+- 17/12 08:30: Planilla B.1 y B.2 hechas (planilla_caja, caja/planilla/*). Decisiones: la tabla con totales solo dueño y encargado (arqueo ciego; la recepción carga rápido sin ver totales); "gasto" rápido = retiro del cajón con motivo "Gasto · …" (no entra en Gastos del mes, para no contarlo dos veces). Falta B.3 a B.6.
 
 
 Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada vez que arranca, se lee esto y se sigue desde la primera casilla sin marcar.
@@ -114,8 +115,8 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 - [x] 8. **Vender** sale del menú: vive acá. La ruta vieja redirige.
 
 **B. Planilla (como Excel, pero no es Excel)**
-- [ ] 1. Tabla de movimientos del período: hora, tipo, concepto, socio, medio, monto, quién y ⋯. Se ordena, se filtra por tipo, se busca y tiene fila de totales.
-- [ ] 2. **Carga rápida:** una línea arriba que entiende texto simple sin IA: "agua 2 efectivo", "gasto limpieza 8500", "juan cuota", "retiro 20000 benja". Muestra lo que entendió antes de Enter y se corrige con Tab. El parser va con pruebas unitarias de 40 frases.
+- [x] 1. Tabla de movimientos del período: hora, tipo, concepto, socio, medio, monto, quién y ⋯. Se ordena, se filtra por tipo, se busca y tiene fila de totales.
+- [x] 2. **Carga rápida:** una línea arriba que entiende texto simple sin IA: "agua 2 efectivo", "gasto limpieza 8500", "juan cuota", "retiro 20000 benja". Muestra lo que entendió antes de Enter y se corrige con Tab. El parser va con pruebas unitarias de 40 frases.
 - [ ] 3. Editar en la fila. Solo lo permitido: concepto y nota. Monto y medio NO se editan: se anula y se carga de nuevo. Todo queda en el historial.
 - [ ] 4. **Carga masiva:** pegar desde Excel o subir .xlsx/.csv, con vista previa, filas con error marcadas, Confirmar y Deshacer la importación entera.
 - [ ] 5. Exportar Excel/CSV/PDF ("para el contador").
