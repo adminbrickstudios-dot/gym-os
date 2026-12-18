@@ -7,7 +7,7 @@ do $g$ begin
 end $g$;
 
 alter table public.gastos add column if not exists movimiento_caja_id uuid;
-create unique index if not exists gastos_movimiento on public.gastos (movimiento_caja_id) where movimiento_caja_id is not null;
+create unique index if not exists gastos_movimiento on public.gastos (gimnasio_id, movimiento_caja_id) where movimiento_caja_id is not null;
 
 create or replace function public.gasto_de_caja(p_turno_id uuid, p_monto numeric, p_detalle text) returns uuid
 language plpgsql security definer set search_path = '' as $$
