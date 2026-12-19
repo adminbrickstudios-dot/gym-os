@@ -165,16 +165,27 @@ begin
     'total', (base ->> 'total')::numeric + costo, 'ganancia', (base ->> 'ganancia')::numeric - costo);
 end $$;
 
-revoke all on function public.guardar_combo(uuid, jsonb), public.combos_gimnasio(uuid), public.guardar_precio_cantidad(uuid, int, numeric), public.guardar_vencimiento_producto(uuid, date),
+create or replace function public.productos_cantina_2(p_gimnasio_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform privado.exigir_rol(p_gimnasio_id, array['dueno', 'encargado']);
+  perform privado.exigir_funcion(p_gimnasio_id, 'cantina_2');
+  return coalesce((select jsonb_agg(jsonb_build_object('producto_id', p.id, 'nombre', p.nombre, 'precio', p.precio, 'categoria', p.categoria, 'foto_path', p.foto_path,
+            'codigo_barras', p.codigo_barras, 'vence_en', p.vence_en, 'es_combo', p.es_combo, 'lleva_stock', p.controla_stock,
+            'desde', p.precio_x_cantidad_desde, 'precio_cantidad', p.precio_x_cantidad) order by p.nombre)
+                     from public.productos p where p.gimnasio_id = p_gimnasio_id and p.activo and not p.recurrente), '[]'::jsonb);
+end $$;
+
+revoke all on function public.productos_cantina_2(uuid), public.guardar_combo(uuid, jsonb), public.combos_gimnasio(uuid), public.guardar_precio_cantidad(uuid, int, numeric), public.guardar_vencimiento_producto(uuid, date),
   public.productos_vencen_semana(uuid), public.precios_cantidad(uuid), public.ganancia_mes_2(uuid, date) from public, anon, authenticated;
-grant execute on function public.guardar_combo(uuid, jsonb), public.combos_gimnasio(uuid), public.guardar_precio_cantidad(uuid, int, numeric), public.guardar_vencimiento_producto(uuid, date),
+grant execute on function public.productos_cantina_2(uuid), public.guardar_combo(uuid, jsonb), public.combos_gimnasio(uuid), public.guardar_precio_cantidad(uuid, int, numeric), public.guardar_vencimiento_producto(uuid, date),
   public.productos_vencen_semana(uuid), public.precios_cantidad(uuid), public.ganancia_mes_2(uuid, date) to authenticated, service_role;
 
 do $v$
 declare f text;
 begin
   foreach f in array array['public.guardar_combo(uuid, jsonb)', 'public.combos_gimnasio(uuid)', 'public.guardar_precio_cantidad(uuid, int, numeric)', 'public.guardar_vencimiento_producto(uuid, date)',
-    'public.productos_vencen_semana(uuid)', 'public.precios_cantidad(uuid)', 'public.ganancia_mes_2(uuid, date)'] loop
+    'public.productos_vencen_semana(uuid)', 'public.precios_cantidad(uuid)', 'public.ganancia_mes_2(uuid, date)', 'public.productos_cantina_2(uuid)'] loop
     if not exists (select 1 from pg_proc where oid = f::regprocedure and 'search_path=""' = any (proconfig)) then raise exception 'Verificación: % sin search_path vacío', f; end if;
     if has_function_privilege('anon', f, 'execute') then raise exception 'Verificación: anon puede ejecutar %', f; end if;
   end loop;

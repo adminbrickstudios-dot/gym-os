@@ -8576,6 +8576,9 @@ isOneToOne: false
 "ganancia_mes_2":
 { Args: { "p_gimnasio_id": string; "p_mes"?: string }; Returns: Json
  },
+"productos_cantina_2":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
