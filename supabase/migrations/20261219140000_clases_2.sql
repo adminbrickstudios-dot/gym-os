@@ -33,27 +33,28 @@ begin
   perform privado.exigir_funcion(p_gimnasio_id, 'clases_2');
   if p_desde is null or p_hasta is null or p_hasta < p_desde or p_hasta - p_desde > 400 then raise exception 'El período no es válido' using errcode = '22023'; end if;
   select zona_horaria into zona from public.gimnasios where id = p_gimnasio_id;
-  create temp table if not exists _est_clases (clase_id uuid, actividad text, dow int, hora text, cupo int, anotados int, presentes int, faltas int, profe_id uuid) on commit drop;
-  truncate _est_clases;
-  insert into _est_clases
-  select c.id, a.nombre, extract(isodow from c.inicio at time zone zona)::int, to_char(c.inicio at time zone zona, 'HH24:MI'), c.cupo,
-         (select count(*)::int from public.reservas r where r.clase_id = c.id and r.gimnasio_id = c.gimnasio_id and r.estado = 'confirmada'),
-         (select count(*)::int from public.asistencias x where x.clase_id = c.id and x.gimnasio_id = c.gimnasio_id and x.anulada_en is null),
-         (select count(*)::int from public.reservas r where r.clase_id = c.id and r.gimnasio_id = c.gimnasio_id and r.estado = 'confirmada'
-            and not exists (select 1 from public.asistencias x where x.clase_id = c.id and x.socio_id = r.socio_id and x.anulada_en is null)
-            and not exists (select 1 from public.faltas_perdonadas fp where fp.reserva_id = r.id)),
-         c.profe_id
-  from public.clases c join public.actividades a on a.id = c.actividad_id and a.gimnasio_id = c.gimnasio_id
-  where c.gimnasio_id = p_gimnasio_id and c.cancelada_en is null and c.fin <= now() and (c.inicio at time zone zona)::date between p_desde and p_hasta;
-  select coalesce(jsonb_agg(s order by (s->>'ocupacion')::numeric desc nulls last, s->>'actividad'), '[]'::jsonb) into slots from (
-    select jsonb_build_object('actividad', actividad, 'dow', dow, 'hora', hora, 'clases', count(*), 'cupo', sum(cupo), 'anotados', sum(anotados), 'presentes', sum(presentes), 'faltas', sum(faltas),
-      'ocupacion', case when sum(cupo) > 0 then round(sum(anotados)::numeric / sum(cupo) * 100, 1) end,
-      'sugerencia', case when count(*) >= 3 and sum(cupo) > 0 and sum(anotados)::numeric / sum(cupo) < 0.3 then 'mover'
-                         when count(*) >= 3 and sum(cupo) > 0 and sum(anotados)::numeric / sum(cupo) >= 0.9 then 'llena' end) as s
-    from _est_clases group by actividad, dow, hora) t;
-  select coalesce(jsonb_agg(pf order by (pf->>'presentes')::int desc), '[]'::jsonb) into profes from (
-    select jsonb_build_object('profe_id', e.profe_id, 'profe', coalesce(q.nombre, 'Sin profe'), 'clases', count(*), 'presentes', sum(e.presentes)) as pf
-    from _est_clases e left join public.equipo q on q.id = e.profe_id and q.gimnasio_id = p_gimnasio_id group by e.profe_id, q.nombre) t;
+  with e as materialized (
+    select c.id as clase_id, a.nombre as actividad, extract(isodow from c.inicio at time zone zona)::int as dow, to_char(c.inicio at time zone zona, 'HH24:MI') as hora, c.cupo,
+           (select count(*)::int from public.reservas r where r.clase_id = c.id and r.gimnasio_id = c.gimnasio_id and r.estado = 'confirmada') as anotados,
+           (select count(*)::int from public.asistencias x where x.clase_id = c.id and x.gimnasio_id = c.gimnasio_id and x.anulada_en is null) as presentes,
+           (select count(*)::int from public.reservas r where r.clase_id = c.id and r.gimnasio_id = c.gimnasio_id and r.estado = 'confirmada'
+              and not exists (select 1 from public.asistencias x where x.clase_id = c.id and x.socio_id = r.socio_id and x.anulada_en is null)
+              and not exists (select 1 from public.faltas_perdonadas fp where fp.reserva_id = r.id)) as faltas,
+           c.profe_id
+    from public.clases c join public.actividades a on a.id = c.actividad_id and a.gimnasio_id = c.gimnasio_id
+    where c.gimnasio_id = p_gimnasio_id and c.cancelada_en is null and c.fin <= now() and (c.inicio at time zone zona)::date between p_desde and p_hasta
+  )
+  select
+    coalesce((select jsonb_agg(s order by (s->>'ocupacion')::numeric desc nulls last, s->>'actividad') from (
+      select jsonb_build_object('actividad', actividad, 'dow', dow, 'hora', hora, 'clases', count(*), 'cupo', sum(cupo), 'anotados', sum(anotados), 'presentes', sum(presentes), 'faltas', sum(faltas),
+        'ocupacion', case when sum(cupo) > 0 then round(sum(anotados)::numeric / sum(cupo) * 100, 1) end,
+        'sugerencia', case when count(*) >= 3 and sum(cupo) > 0 and sum(anotados)::numeric / sum(cupo) < 0.3 then 'mover'
+                           when count(*) >= 3 and sum(cupo) > 0 and sum(anotados)::numeric / sum(cupo) >= 0.9 then 'llena' end) as s
+      from e group by actividad, dow, hora) t), '[]'::jsonb),
+    coalesce((select jsonb_agg(pf order by (pf->>'presentes')::int desc) from (
+      select jsonb_build_object('profe_id', e.profe_id, 'profe', coalesce(q.nombre, 'Sin profe'), 'clases', count(*), 'presentes', sum(e.presentes)) as pf
+      from e left join public.equipo q on q.id = e.profe_id and q.gimnasio_id = p_gimnasio_id group by e.profe_id, q.nombre) t), '[]'::jsonb)
+  into slots, profes;
   return jsonb_build_object('horarios', slots, 'profes', profes);
 end $$;
 
