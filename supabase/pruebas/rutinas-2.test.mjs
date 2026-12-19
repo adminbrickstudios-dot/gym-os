@@ -67,8 +67,8 @@ test("objetivos: el socio, el profe y el aislamiento entre clubes", async () => 
   assert.equal(lista.find((x) => x.id === fuerza).puesto_por, "Profe");
   assert.equal(lista.find((x) => x.id === fuerza).cumplido, false);
   // Avance de fuerza y de asistencia.
-  await t.q(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, peso, repeticiones) values ($1,$2,$3,52.5,5)`, [t.g, socio, ej]);
-  await t.q(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, peso, repeticiones, anulado_en) values ($1,$2,$3,90,5,now())`, [t.g, socio, ej]);
+  await t.q(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, peso, repeticiones, anotado_por) values ($1,$2,$3,52.5,5,$4)`, [t.g, socio, ej, u.socio.id]);
+  await t.q(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, peso, repeticiones, anotado_por, anulado_en) values ($1,$2,$3,90,5,$4,now())`, [t.g, socio, ej, u.socio.id]);
   lista = (await como(u.socio.id, () => t.q(`select public.objetivos_de_socio($1) r`, [socio])))[0].r;
   const f = lista.find((x) => x.id === fuerza);
   assert.equal(Number(f.actual), 52.5, "el registro anulado no cuenta"); assert.equal(f.cumplido, true);
