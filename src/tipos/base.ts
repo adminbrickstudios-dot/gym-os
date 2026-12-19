@@ -8654,6 +8654,18 @@ isOneToOne: false
 "recibo_sueldo":
 { Args: { "p_pago_id": string }; Returns: Json
  },
+"cambios_gastos_fijos":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"visto_cambio_gasto_fijo":
+{ Args: { "p_cambio_id": string }; Returns: undefined
+ },
+"morosidad_resultado":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"resultado_todo":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

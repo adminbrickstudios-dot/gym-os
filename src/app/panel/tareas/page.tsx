@@ -7,6 +7,7 @@ import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import { AutomaticasHoy, ChecklistHoy, ConfigurarAutomaticas, type Automatica, type ConfigAuto, type ItemChecklist, type PersonaConfig } from "./Hoy";
 import { PrimerMes, type PasoPrimerMes } from "./PrimerMes";
+import { CambiosGastosFijos, type CambioGastoFijo } from "./CambiosGastosFijos";
 import { FilaTarea, NuevaTarea, type Persona, type Tarea } from "./Tareas";
 import { Icono } from "@/components/ui/Icono";
 
@@ -26,7 +27,7 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
     const todas = gestion && sp.todas === "1";
     const socioId = /^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null;
     // E8: las lecturas en UN viaje a la base (lote_lecturas).
-    const [datos, ficha, auto, checklist, config, primerMes] = await rpcLote(
+    const [datos, ficha, auto, checklist, config, primerMes, cambiosGf] = await rpcLote(
       lectura<{ hoy: string; tareas: Tarea[]; equipo: Persona[] }>("tareas_panel", { p_gimnasio_id: panel.gimnasio.id, p_todas: todas }),
       socioId && rol !== "profe" ? lectura<{ socio: { nombre: string; apellido: string } } | null>("ficha_socio", { p_socio_id: socioId }) : fijo<{ socio: { nombre: string; apellido: string } } | null>(null),
       // El profe no ve la plata ni los socios de la recepción: su pantalla son solo las tareas que le dieron.
@@ -35,6 +36,8 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
       gestion ? lectura<{ automaticas: ConfigAuto[]; equipo: PersonaConfig[] } | null>("tareas_auto_config", { p_gimnasio_id: panel.gimnasio.id }) : fijo<{ automaticas: ConfigAuto[]; equipo: PersonaConfig[] } | null>(null),
       // Vuelta 3: con la llave apagada la base lo niega y queda null (no se muestra nada).
       rol !== "profe" ? lectura<PasoPrimerMes[] | null>("primer_mes_pendientes", { p_gimnasio_id: panel.gimnasio.id }, true) : fijo<PasoPrimerMes[] | null>(null),
+      // Etapa 15 · C13: solo la dueña; con la llave apagada la base lo niega y queda null.
+      rol === "dueno" ? lectura<CambioGastoFijo[] | null>("cambios_gastos_fijos", { p_gimnasio_id: panel.gimnasio.id }, true) : fijo<CambioGastoFijo[] | null>(null),
     );
     const socio = ficha && socioId ? { id: socioId, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim() } : null;
     // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
@@ -46,6 +49,7 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
         <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Lo que hay que hacer hoy: lo que se calcula solo, el checklist y las tareas que anotás vos." />
 
         {rol !== "profe" && (
+          {cambiosGf && cambiosGf.length > 0 && <CambiosGastosFijos items={cambiosGf} />}
           <section aria-labelledby="automaticas" className="mb-10" data-hoy-automaticas={automaticas.length}>
             <h2 id="automaticas" className="titulo text-3xl mb-4"><Icono nombre="rayo" /> Se calcula solo{automaticas.length > 0 ? ` (${automaticas.length})` : ""}</h2>
             {automaticas.length === 0

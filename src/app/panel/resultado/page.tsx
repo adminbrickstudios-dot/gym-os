@@ -17,6 +17,7 @@ import { Icono } from "@/components/ui/Icono";
 import { HorariosPico, type IngresosPorHoraYDia } from "./HorariosPico";
 import { ValorSocio, type ValorDelSocio } from "./ValorSocio";
 import { HistoriaResultado, type Historia } from "./Historia";
+import { MorosidadResultado, TodosLosAnios, type Morosidad, type TodoResultado } from "./Etapa15";
 
 type SiCobras = { total: number | string; vence_hasta_fin_de_mes: { cantidad: number; monto: number | string }; se_debe: { cantidad: number; monto: number | string } };
 
@@ -75,6 +76,8 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
       ? valorLote ?? await rpc<ValorDelSocio>("valor_del_socio", g) : null;
     const mesesVer = sp.meses === "6" ? 6 : 12;
     const historia = panel.yo.rol === "dueno" && nuevas.includes("resultado_2") ? await rpc<Historia>("resultado_historia", { ...g, p_meses: mesesVer }) : null;
+    const moro = nuevas.includes("resultado_2") ? await rpc<Morosidad>("morosidad_resultado", g) : null;
+    const todoAnios = panel.yo.rol === "dueno" && nuevas.includes("resultado_2") ? await rpc<TodoResultado>("resultado_todo", g) : null;
     const anterior = moverMes(r.mes, -1);
     const base = Number(r.anterior_mismo_periodo);
     const cambio = base ? Math.round(((Number(r.cobrado) - base) / base) * 100) : null;
@@ -249,7 +252,9 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
         </section>
         {pico7 && <HorariosPico datos={pico7} />}
         {valorSocio && <ValorSocio datos={valorSocio} />}
+        {moro && <MorosidadResultado m={moro} />}
         {historia && <HistoriaResultado h={historia} meses={mesesVer} />}
+        {todoAnios && <TodosLosAnios t={todoAnios} />}
       </div>
     );
   });
