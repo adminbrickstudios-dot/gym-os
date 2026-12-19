@@ -130,6 +130,10 @@ begin
                      from public.tv_promos p join public.gimnasios g on g.id = p.gimnasio_id where p.gimnasio_id = p_gimnasio_id and p.quitado_en is null), '[]'::jsonb);
 end $$;
 
+-- tv_ajustes aceptaba solo 4 bloques: se amplía el chequeo para «promos» (idempotente; lo que ya estaba guardado sigue cumpliéndolo).
+alter table public.tv_ajustes drop constraint if exists tv_ajustes_bloques_check;
+alter table public.tv_ajustes add constraint tv_ajustes_bloques_check check (bloques <@ array['clase', 'constantes', 'cumples', 'novedades', 'promos'] and cardinality(bloques) >= 1);
+
 -- Los bloques pueden incluir «promos». Misma regla que configurar_tv_bloques, con un bloque más.
 create or replace function public.configurar_tv_bloques_2(p_gimnasio_id uuid, p_tv_id uuid, p_bloques text[], p_noche_desde time default null, p_noche_hasta time default null, p_rotar_segundos int default 12) returns void
 language plpgsql security definer set search_path = '' as $$

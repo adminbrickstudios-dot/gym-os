@@ -48,7 +48,7 @@ test("código de 6 dígitos: la TV lo pide, el equipo lo vincula una sola vez y 
   await como(u.profe, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, $2, $3, 'Sala')`, [t.g, a.codigo, t.sede]), /Sin permiso/));
   await como(u.duena2, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, $2, $3, 'Sala')`, [t.g, a.codigo, t.sede]), /Sin permiso/));
   await como(u.duena2, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, $2, $3, 'Sala')`, [g2, a.codigo, sede2]), /no existe o ya venció/));
-  await como(u.enc, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, $2, $3, 'Sala')`, [t.g, a.codigo, sede2]), /sede de este gimnasio/));
+  await como(u.enc, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, $2, $3, 'Sala')`, [t.g, a.codigo, sede2]), /sede no es de este gimnasio/));
   await como(u.enc, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, $2, $3, '  ')`, [t.g, a.codigo, t.sede]), /nombre/));
   await como(u.enc, () => t.falla(() => t.q(`select public.tv_vincular_codigo($1, '000000x', $2, 'Sala')`, [t.g, t.sede]), /no existe o ya venció/));
   const id = (await como(u.enc, () => t.q(`select public.tv_vincular_codigo($1, $2, $3, 'Sala de spinning') r`, [t.g, a.codigo, t.sede])))[0].r;
