@@ -14,7 +14,18 @@ export async function guardarEjercicio(id: string | null, nombre: string, grupo:
   } catch (e) { return { error: (e as Error).message }; }
 }
 
-export type ItemRutina = { dia: number; ejercicio_id: string; series: number; repeticiones: string; nota?: string | null };
+export type ItemRutina = { dia: number; ejercicio_id: string; series: number; repeticiones: string; nota?: string | null;
+  superserie?: number | null; calentamiento?: boolean; porcentaje_max?: number | null; semana_desde?: number | null; semana_hasta?: number | null };
+
+/** Etapa 15 · C11b (llave rutinas_2): la rutina con superseries, calentamiento, % del máximo y semanas. */
+export async function guardarRutina2(id: string | null, nombre: string, descripcion: string, semanas: number | null, items: ItemRutina[]): Promise<{ error?: string; id?: string }> {
+  const panel = await contextoPanel();
+  try {
+    const rid = await rpc<string>("guardar_rutina_2", { p_gimnasio_id: panel.gimnasio.id, p_id: id, p_nombre: nombre, p_descripcion: descripcion || null, p_semanas: semanas, p_items: items });
+    revalidatePath("/panel/rutinas");
+    return { id: rid };
+  } catch (e) { return { error: (e as Error).message }; }
+}
 
 /** RUT-1: guarda la rutina con sus días y ejercicios (reemplaza los anteriores). */
 export async function guardarRutina(id: string | null, nombre: string, descripcion: string, items: ItemRutina[]): Promise<{ error?: string; id?: string }> {

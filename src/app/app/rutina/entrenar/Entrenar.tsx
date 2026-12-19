@@ -5,8 +5,8 @@ import { Icono } from "@/components/ui/Icono";
 import { enviarSeries, type SerieCola } from "./acciones";
 
 type Item = { ejercicio_id: string; ejercicio: string; grupo: string | null; video_url: string | null; series: number; repeticiones: string; nota: string | null; descanso_seg: number;
-  ultimo: { peso: number | null; repeticiones: number | null } | null; sugerido: { peso: number; texto: string } | null; alternativas: { ejercicio_id: string; nombre: string }[]; dia: number };
-export type DatosEntreno = { rutina: string; dia: number; items: Item[]; hechas: { ejercicio_id: string; serie: number }[] };
+  ultimo: { peso: number | null; repeticiones: number | null } | null; sugerido: { peso: number; texto: string } | null; alternativas: { ejercicio_id: string; nombre: string }[]; dia: number; superserie?: number | null; calentamiento?: boolean };
+export type DatosEntreno = { rutina: string; dia: number; semana?: number; semanas?: number | null; items: Item[]; hechas: { ejercicio_id: string; serie: number }[] };
 type Hecha = { n: number; peso: number | null; reps: number | null };
 
 const CLAVE = (s: string) => `pase.entrenar.cola.${s}`;
@@ -90,11 +90,14 @@ export function Entrenar({ socioId, datos }: { socioId: string; datos: DatosEntr
   return (
     <div className="space-y-4" data-entrenar>
       <div className="flex items-center justify-between gap-2 texto-suave text-sm">
-        <span>{datos.rutina} · Día {datos.dia} · {Math.min(idx + 1, lista.length)} de {lista.length}</span>
+        <span>{datos.rutina} · {datos.semanas ? `Semana ${datos.semana} de ${datos.semanas} · ` : ""}Día {datos.dia} · {Math.min(idx + 1, lista.length)} de {lista.length}</span>
         <span data-entrenar-estado className={enLinea ? "" : "pildora pildora-amarillo"}>{enLinea ? (pendientes ? `Subiendo ${pendientes}…` : "Todo guardado") : `Sin conexión · ${pendientes} para subir`}</span>
       </div>
       <div className="tarjeta p-5 space-y-3">
         <h1 className="titular text-[26px]" data-entrenar-ejercicio>{item.ejercicio}</h1>
+        {(item.calentamiento || item.superserie) && <p className="flex flex-wrap gap-2" data-entrenar-etiquetas>
+          {item.calentamiento && <span className="pildora">Calentamiento</span>}
+          {item.superserie && <span className="pildora">Superserie {item.superserie}: {lista.filter((x) => x.superserie === item.superserie).map((x) => x.ejercicio).join(" + ")}</span>}</p>}
         <p className="texto-suave">{item.series} series de {item.repeticiones}{item.nota ? ` · ${item.nota}` : ""}</p>
         {item.sugerido && <p className="pildora" data-entrenar-sugerido>{item.sugerido.texto}</p>}
         {item.video_url && <a href={item.video_url} target="_blank" rel="noopener noreferrer" className="boton boton-chico">Ver cómo se hace</a>}

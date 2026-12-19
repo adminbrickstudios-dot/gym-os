@@ -8624,6 +8624,12 @@ isOneToOne: false
 "entrenar_serie":
 { Args: { "p_socio_id": string; "p_id": string; "p_dia": number; "p_ejercicio_id": string; "p_serie": number; "p_peso": number | null; "p_repeticiones": number | null }; Returns: boolean
  },
+"guardar_rutina_2":
+{ Args: { "p_gimnasio_id": string; "p_id": string | null; "p_nombre": string; "p_descripcion": string | null; "p_semanas": number | null; "p_items": Json }; Returns: string
+ },
+"rutina_detalle_2":
+{ Args: { "p_rutina_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
