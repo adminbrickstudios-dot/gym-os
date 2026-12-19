@@ -19,7 +19,7 @@ sql(`with r as (insert into public.rutinas (gimnasio_id, nombre) select ${G0}, '
   select r.gimnasio_id, r.id, 1, row_number() over (), e.id, 2, '8-10' from r, public.ejercicios e where e.gimnasio_id = r.gimnasio_id and e.nombre in ('E2E Press','E2E Aperturas') order by e.nombre`);
 sql(`insert into public.rutinas_socio (gimnasio_id, socio_id, rutina_id) select ${G0}, ${SOCIO}, id from public.rutinas where gimnasio_id = ${G0} and nombre = 'E2E Entrenar'`);
 // Última vez de «Aperturas»: 10 repeticiones con 20 kg → la sugerencia sube a 22,5.
-sql(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, peso, repeticiones, momento) select ${G0}, ${SOCIO}, id, 20, 10, now() - interval '3 days' from public.ejercicios where gimnasio_id = ${G0} and nombre = 'E2E Aperturas'`);
+sql(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, peso, repeticiones, momento, anotado_por) select ${G0}, ${SOCIO}, id, 20, 10, now() - interval '3 days', (select usuario_id from public.socios where id = ${SOCIO}) from public.ejercicios where gimnasio_id = ${G0} and nombre = 'E2E Aperturas'`);
 
 const G = GIMNASIO();
 const b = await navegador();
