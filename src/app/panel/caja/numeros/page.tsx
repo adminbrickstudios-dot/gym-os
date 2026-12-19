@@ -10,6 +10,7 @@ import { sedeActiva } from "@/lib/panel/sede";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLectura, rpcLote } from "@/lib/panel/servidor";
 import type { Resumen } from "../acciones";
 import { PestanasCaja } from "../PestanasCaja";
+import { ReabrirCaja } from "../ReabrirCaja";
 import { MEDIOS_PLANILLA, TIPOS } from "../planilla/tipos";
 import "@/components/d2/d2.css";
 
@@ -125,6 +126,7 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
               return (
                 <li key={t.turno_id}>
                   <span>{desde === hasta ? "" : `${dm(diaDe(t.abierto_en))} · `}{t.caja} · {hora(t.abierto_en)}{t.cerrado_en ? ` a ${hora(t.cerrado_en)}` : ""}{t.abierto_por ? ` · ${t.abierto_por}` : ""}</span>
+                  {t.cerrado_en && <ReabrirCaja turnoId={t.turno_id} />}
                   <span className={`pildora ${!t.cerrado_en ? "pildora-azul" : dif == null || dif !== 0 ? "pildora-amarillo" : "pildora-verde"}`}>
                     {!t.cerrado_en ? "Abierta" : dif == null ? "Sin contar" : dif === 0 ? "Justo" : dif > 0 ? `Sobraron ${formatearPesos(dif)}` : `Faltaron ${formatearPesos(-dif)}`}
                   </span>

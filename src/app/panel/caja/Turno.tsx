@@ -5,7 +5,8 @@ import { useState, useTransition, type ReactNode } from "react";
 import { CalculadoraBilletes } from "@/components/panel/CalculadoraBilletes";
 import { linkCompartir, textoCierre } from "@/lib/caja";
 import { formatearPesos, leerMonto } from "@/lib/formato";
-import { abrirCaja, cerrarCaja, moverCaja, type Resumen } from "./acciones";
+import { abrirCaja, abrirCajon, cerrarCaja, moverCaja, type Resumen } from "./acciones";
+import { MotivoDiferencia } from "./MotivoDiferencia";
 import { PorMedio } from "./PorMedio";
 import type { Billetes, CobrosMedio, MovimientosTurno as MovimientosTurnoT } from "./tipos";
 import { MovimientosTurno } from "./MovimientosTurno";
@@ -36,7 +37,8 @@ export function AbrirCaja({ cajaId, nombre, fondoSugerido = 0 }: { cajaId: strin
   );
 }
 
-export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros = null, olvidada = false, vencida = false, pedirBilletes = false, abrirCierre = false, zona, movimientos = null, costado = null, conGasto = false }: {
+export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros = null, olvidada = false, vencida = false, pedirBilletes = false, abrirCierre = false, zona, movimientos = null, costado = null, conGasto = false, pendientes = 0 }: {
+  /** Transferencias de socios sin aprobar: se muestran antes de contar (llave caja_2). */ pendientes?: number;
   /** Llave caja_2: un retiro puede anotarse como gasto del mes. */ conGasto?: boolean;
   turnoId: string; cajaId: string; nombre: string; desde: string; resumen: Resumen | null; cobros?: CobrosMedio[] | null; olvidada?: boolean; vencida?: boolean; pedirBilletes?: boolean;
   /** Cierre para vender (25/11, solo con Pista Semáforo): los movimientos del turno (movimientos_turno) y lo que va al costado (Para aprobar). */
@@ -46,7 +48,7 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
   /** La zona horaria del gimnasio: la hora del cierre que se manda por WhatsApp sale en ella, no en la de la compu. */
   zona: string;
 }) {
-  const [modo, setModo] = useState<"nada" | "ingreso" | "retiro" | "cerrar" | "nuevo">(abrirCierre ? "cerrar" : "nada");
+  const [modo, setModo] = useState<"nada" | "ingreso" | "retiro" | "cerrar" | "nuevo" | "cajon">(abrirCierre ? "cerrar" : "nada");
   const [monto, setMonto] = useState("");
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +58,7 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
   const [billetes, setBilletes] = useState<Billetes | null>(null);
   const [ocupado, empezar] = useTransition();
   const router = useRouter();
+  const [cajonAbierto, setCajonAbierto] = useState<string | null>(null);
   const reiniciar = () => { setModo("nada"); setMonto(""); setMotivo(""); setError(null); setConBilletes(false); setBilletes(null); };
   const usaCalculadora = conBilletes || pedirBilletes;
 
@@ -73,10 +76,12 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
         {cobrosCierre
           ? <div className="mt-6"><PorMedio medios={cobrosCierre} zona={zona} titulo="Lo cobrado en el turno, por medio" /></div>
           : <OtrosMedios r={cierre} />}
+        {dif !== 0 && conGasto && <MotivoDiferencia turnoId={cierre.turno_id} alAnotar={() => undefined} />}
         <div className="flex flex-wrap gap-2 mt-8">
           <button type="button" className="boton boton-principal" onClick={() => router.refresh()}><Icono nombre="ok" /> Listo</button>
           {/* VD-9: el reporte del turno, con SOBRA / FALTA, para ver o mandar. */}
           <Link className="boton" data-ver-reporte href={`/panel/caja/reporte?turno=${cierre.turno_id}`}><Icono nombre="documento" /> Ver el reporte</Link>
+          {conGasto && <Link className="boton" data-imprimir-cierre href={`/panel/caja/reporte?turno=${cierre.turno_id}&imprimir=1`}><Icono nombre="documento" /> Imprimir el cierre</Link>}
           {/* CAJ-2: el cierre, escrito, para mandárselo al dueño. */}
           <a className="boton" data-compartir-cierre target="_blank" rel="noopener noreferrer"
             href={linkCompartir(textoCierre({ ...cierre, caja: nombre, cuando: `${desde.replace(/^Desde las /, "de ").replace(/ · la abrió .*/, "")} a ${new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date())}` }))}>
@@ -146,6 +151,7 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
         <div className="flex flex-wrap gap-2">
           <button type="button" className="boton" onClick={() => setModo("ingreso")}><Icono nombre="mas" /> Entra plata</button>
           <button type="button" className="boton" onClick={() => setModo("retiro")}><Icono nombre="menos" /> Sale plata</button>
+          {conGasto && <button type="button" className="boton" data-abrir-cajon onClick={() => setModo("cajon")}><Icono nombre="candado-abierto" /> Abrir cajón sin venta</button>}
           <button type="button" className="boton boton-principal" onClick={() => setModo("cerrar")}><Icono nombre="candado" /> Cerrar caja</button>
           {resumen && <Link className="boton" data-reporte-x href={`/panel/caja/reporte?turno=${turnoId}`}><Icono nombre="lista" /> Reporte del turno</Link>}
         </div>
@@ -169,8 +175,18 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
           <div className="flex gap-2"><button type="submit" disabled={ocupado} className="boton boton-principal">{ocupado ? "Anotando…" : "Anotar"}</button><button type="button" className="boton" onClick={reiniciar}>Cancelar</button></div>
         </form>
       )}
+      {cajonAbierto && modo === "nada" && <p className="pildora pildora-verde" data-cajon-anotado><Icono nombre="ok" /> Cajón abierto y anotado: {cajonAbierto}</p>}
+      {modo === "cajon" && (
+        <form className="space-y-3" data-cajon-form onSubmit={(e) => { e.preventDefault(); empezar(async () => { const r = await abrirCajon(turnoId, motivo); if (r.error) setError(r.error); else { const m = motivo.trim(); reiniciar(); setCajonAbierto(m); } }); }}>
+          <p className="font-semibold">Abrir el cajón sin hacer una venta</p>
+          <input autoFocus className="campo" placeholder="Para qué (ej: dar vuelto)" maxLength={200} value={motivo} onChange={(e) => setMotivo(e.target.value)} />
+          {error && <p role="alert" className="pildora pildora-rojo"><Icono nombre="alerta" /> {error}</p>}
+          <div className="flex gap-2"><button type="submit" disabled={ocupado || !motivo.trim()} className="boton boton-principal">{ocupado ? "Anotando…" : "Abrir y anotar"}</button><button type="button" className="boton" onClick={reiniciar}>Cancelar</button></div>
+        </form>
+      )}
       {modo === "cerrar" && (
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); empezar(async () => { const r = await cerrarCaja(turnoId, monto, motivo, usaCalculadora ? billetes : null); if (r.error) setError(r.error); else { setCobrosCierre(r.cobros ?? null); setCierre(r.resumen!); } }); }}>
+          {conGasto && pendientes > 0 && <p className="pildora pildora-amarillo !rounded-[var(--radio)] !px-4 !py-3 whitespace-normal" data-pendientes-cierre><Icono nombre="alerta" /> Antes de contar: hay {pendientes} {pendientes === 1 ? "transferencia sin aprobar" : "transferencias sin aprobar"}. <Link href="/panel/transferencias" className="underline">Revisarlas</Link></p>}
           <p className="font-semibold">Contá la plata del cajón y escribí cuánto hay.</p>
           <input autoFocus className="campo !text-2xl !min-h-16" inputMode="decimal" placeholder="$ contado" value={monto} onChange={(e) => setMonto(e.target.value)} readOnly={usaCalculadora} />
           {/* VD-9: la calculadora es opcional (el gimnasio puede exigirla); el total sale solo y la base lo vuelve a sumar. */}

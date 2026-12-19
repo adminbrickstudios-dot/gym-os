@@ -243,6 +243,28 @@ try {
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "networkidle" });
   chequear(await aparece(du.locator("main").getByText("Mercado Pago").first(), 30000), "Números muestra Mercado Pago como medio propio", "Números no lo muestra");
 
+  // D: abrir el cajón sin venta (con motivo), cerrar con diferencia (pide el motivo) y reabrir desde Números.
+  await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
+  await d.locator("[data-abrir-cajon]").first().click();
+  await d.locator("[data-cajon-form] button[type=submit]").waitFor({ timeout: 10000 });
+  chequear(await d.locator("[data-cajon-form] button[type=submit]").isDisabled(), "abrir el cajón sin motivo no se deja", "se dejó abrir el cajón sin motivo");
+  await d.locator("[data-cajon-form] input").fill("Dar vuelto");
+  await d.locator("[data-cajon-form] button[type=submit]").click();
+  chequear(await aparece(d.locator("[data-cajon-anotado]"), 15000), "el cajón abierto sin venta queda anotado", "no se anotó el cajón");
+  await d.getByRole("button", { name: "Cerrar caja" }).first().click();
+  await d.locator('input[placeholder="$ contado"]').fill("1");
+  await d.getByRole("button", { name: "Cerrar con este monto" }).click();
+  chequear(await aparece(d.locator("[data-motivo-diferencia]"), 30000), "cerrar con diferencia pide el motivo", "no pidió el motivo de la diferencia");
+  await d.locator("[data-motivo-diferencia] input").fill("Se dio mal un vuelto");
+  await d.locator("[data-motivo-diferencia] button[type=submit]").click();
+  chequear(await aparece(d.locator("[data-motivo-anotado]"), 15000), "el motivo de la diferencia queda anotado", "no se anotó el motivo");
+  chequear(await d.locator("[data-imprimir-cierre]").count() > 0, "el cierre se puede imprimir", "falta imprimir el cierre");
+  await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "networkidle" });
+  await du.locator("[data-reabrir]").first().click();
+  await du.locator("[data-reabrir-form] input").fill("Faltó cargar un gasto");
+  await du.locator("[data-reabrir-form] button[type=submit]").click();
+  chequear(await aparece(du.locator("[data-turnos] .pildora-azul").first(), 20000), "reabrir la caja cerrada la deja abierta", "la caja no volvió a abrirse");
+
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });

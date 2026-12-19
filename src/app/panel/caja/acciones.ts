@@ -138,3 +138,24 @@ export async function corregirFondo(turnoId: string, monto: number): Promise<{ e
     return {};
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+/** Etapa 3 · D (llave caja_2): abrir el cajón sin venta, con motivo y a nombre de quien lo hace. */
+export async function abrirCajon(turnoId: string, motivo: string): Promise<{ error?: string }> {
+  if (!motivo.trim()) return { error: "Escribí para qué se abre el cajón" };
+  try { await rpc("abrir_cajon", { p_turno_id: turnoId, p_motivo: motivo }); revalidatePath("/panel/caja"); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+
+/** Reabrir una caja cerrada: solo dueño o encargado, con motivo (la base lo exige y deja constancia). */
+export async function reabrirCaja(turnoId: string, motivo: string): Promise<{ error?: string }> {
+  if (!motivo.trim()) return { error: "Escribí por qué se reabre" };
+  try { await rpc("reabrir_caja", { p_turno_id: turnoId, p_motivo: motivo }); revalidatePath("/panel/caja"); revalidatePath("/panel/caja/numeros"); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+
+/** El motivo de una diferencia de cierre: se anota después de contar (la caja es ciega hasta ese momento). */
+export async function anotarMotivoCierre(turnoId: string, motivo: string): Promise<{ error?: string }> {
+  if (!motivo.trim()) return { error: "Escribí el motivo de la diferencia" };
+  try { await rpc("anotar_motivo_cierre", { p_turno_id: turnoId, p_motivo: motivo }); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}
