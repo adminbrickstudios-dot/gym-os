@@ -102,7 +102,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2-ent { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .d2-ent-caja { background: var(--d2-card); border-radius: 20px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .d2-inp { display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 5px 0 18px; border-radius: 26px; background: var(--d2-bg); border: 2px solid var(--d2-ac); }
-.d2-inp input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--d2-tx); font-size: 18px; font-weight: 600; }
+.d2-inp input { align-self: stretch; flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--d2-tx); font-size: 18px; font-weight: 600; }
 .d2-inp input::placeholder { color: var(--d2-mu); opacity: .8; }
 .d2-inp .d2-go { height: 42px; padding: 0 20px; border-radius: 21px; background: var(--d2-ac); color: var(--d2-sobre-ac); font-weight: 800; font-size: 16px; display: flex; align-items: center; border: 0; cursor: pointer; }
 .d2-acc { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -160,7 +160,7 @@ html:not([data-modo="oscuro"]) .d2 {
 .d2-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-height: 0; }
 .d2-izq { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .d2-inp2 { display: flex; align-items: center; gap: 10px; height: 58px; padding: 0 6px 0 18px; border-radius: 29px; background: var(--d2-card); border: 2px solid var(--d2-ac); color: var(--d2-tx); }
-.d2-inp2 .d2-campo { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--d2-tx); font-size: 20px; font-weight: 600; caret-color: var(--d2-tx); }
+.d2-inp2 .d2-campo { align-self: stretch; flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--d2-tx); font-size: 20px; font-weight: 600; caret-color: var(--d2-tx); }
 .d2-inp2 .d2-campo::placeholder { color: var(--d2-mu); opacity: .8; }
 .d2-qr { height: 44px; padding: 0 14px; border-radius: 22px; background: var(--d2-gris); font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 6px; color: var(--d2-tx); border: 0; cursor: pointer; white-space: nowrap; }
 .d2-go2 { height: 44px; padding: 0 20px; border-radius: 22px; background: var(--d2-ac); color: var(--d2-sobre-ac); font-weight: 800; font-size: 16px; display: flex; align-items: center; border: 0; cursor: pointer; white-space: nowrap; }

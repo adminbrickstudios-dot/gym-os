@@ -960,3 +960,8 @@ html[data-semaforo="si"] .puerta-kiosco[data-larga="si"] .puerta-palabra { font-
 html[data-navego] .pantalla-entra { animation: 160ms ease-out backwards pantalla-entra; }
 @keyframes pantalla-entra { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pantalla-entra { animation: none; } }
+
+/* Barra de carga al tocar un link del panel (componente Navegando): arranca al toque y avanza sola hasta que llega la pantalla. */
+.navegando { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 80; background: var(--acento); transform-origin: left; animation: navegando 12s cubic-bezier(.1,.7,.2,1) forwards; pointer-events: none; }
+@keyframes navegando { from { transform: scaleX(.02); } to { transform: scaleX(.92); } }
+@media (prefers-reduced-motion: reduce) { .navegando { animation: none; transform: scaleX(.6); } }
