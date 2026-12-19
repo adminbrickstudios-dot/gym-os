@@ -15,6 +15,7 @@ try {
   await cajas.nth(0).check(); await cajas.nth(1).check();
   await p.locator('[data-accion="cambiar-plan"]').click();
   await p.locator("[data-panel-plan]").waitFor({ timeout: 15000 });
+  await p.locator("[data-plan-lote] option:not([value=\"\"])").first().waitFor({ timeout: 15000 }).catch(() => {});
   const opciones = await p.locator("[data-plan-lote] option").evaluateAll((xs) => xs.map((x) => ({ v: x.value, t: x.textContent })).filter((x) => x.v));
   if (!opciones.length) console.log("PANEL:", (await p.locator("[data-panel-plan]").innerText()).slice(0, 300));
   chequear(opciones.length >= 1, `la dueña ve ${opciones.length} planes para el lote`, "no hay planes para elegir");
