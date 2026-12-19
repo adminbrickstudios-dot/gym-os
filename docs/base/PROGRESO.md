@@ -321,3 +321,13 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 6. Encuesta cada 3 meses: ya existía.
 - [ ] 7. Offline para rutina y QR: PARA MATEO. [ ] Abrir en menos de 1 s: se mide en la etapa 14.
 - [x] Pruebas de base (3), app2.mjs (6 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 12».
+
+## Etapa 2 · Pantalla de la puerta + kiosco (PLAN.md; rama dia/2026-12-19-e2-puerta; llave puerta_2)
+- [x] 1. /puerta/pantalla vinculada con código de 6 dígitos a una sede (nuevo).
+- [x] 2. Estados PASÁ verde/amarillo, UN MOMENTO rojo sin motivo ni deuda, congelado gris, vuelta al reposo (nuevo). [ ] Chips del verde y 300 ms: PARA MATEO.
+- [x] 3. Sonido distinto y pantalla completa con un toque. [ ] Configurar sonido y tiempo por pantalla: PARA MATEO.
+- [x] 4. Kiosco con teclado de DNI y QR: ya existía. [ ] Revisar antirebote de 2 min: PARA MATEO.
+- [ ] 5. QR dinámico cada 30 s firmado: PARA MATEO.
+- [x] 6. Sin conexión: la pantalla lo dice en chico; la copia de la Entrada ya existía.
+- [x] 7. Pruebas: vincular, estados, privacidad del rojo, otro gimnasio sin acceso. [ ] QR viejo rechazado: PARA MATEO.
+- [x] Pruebas de base (3), puerta2.mjs (8 pasos, tablet vertical y 390 px), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 2».

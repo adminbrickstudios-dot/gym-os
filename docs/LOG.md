@@ -20,6 +20,23 @@
 18. **Resultado · aviso de gasto fijo que cambió de monto**: ¿a quién le avisa (dueña, encargado) y en qué pantalla?
 19. **App del socio · contacto de emergencia en la ficha**: ¿lo ve la recepción y el profe en la ficha? Es un dato personal: lo dejé solo para el propio socio hasta que lo decidas.
 20. **App del socio · sin señal**: ¿lo hacemos con service worker (rutina y QR con código de respaldo)? Necesita pruebas en celular real.
+21. **Pantalla de la puerta · 300 ms**: ¿le damos a la pantalla una sesión de solo lectura para usar Realtime (hoy responde en menos de 2 s)?
+22. **Pantalla de la puerta · chips del verde**: ¿qué chips querés (racha, clase de hoy, rutina de hoy, cumpleaños)? Cada uno es un dato más que viaja a un monitor público.
+
+## 2026-12-19 · Etapa 2: Pantalla de la puerta (rama `dia/2026-12-19-e2-puerta`, apilada sobre la 12, llave `puerta_2`, migración 20261219190000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existía (no rehice): el kiosco de la tablet (DNI, QR, habituales, salida), la ventana de entradas en vivo del panel y el color de cada entrada (verde, amarillo, naranja, rojo, gris) que guarda la base.
+- Nuevo, detrás de `puerta_2` (prendida en los demo, apagada en Temple Gym): **`/puerta/pantalla`**, un monitor sin menú ni botones, sin login. Pide un **código de 6 dígitos** que muestra en grande; recepción lo escribe en **Entrada → Pantalla de la puerta**, elige la sede y queda vinculada (se guarda qué pantalla escucha a qué sede). Muestra en pocos segundos lo que pasa en la puerta de su sede: **¡PASÁ!** en verde con el nombre de pila, **¡PASÁ!** en amarillo con «tu cuota vence pronto · podés pagarla desde la app», **UN MOMENTO · acercate a recepción** en rojo y **plan congelado** en gris. En rojo y congelado la base **ni siquiera devuelve** el nombre, el motivo ni montos: no hay forma de que salgan. Vuelve sola al reposo (¡HOLA!, la clase de ahora y cuántos entrenan) a los 12 s. Sonido distinto para pasa / no pasa, pantalla completa con un toque, «sin conexión · última vez HH:MM» en chico si se corta internet. Se puede desvincular desde el panel y el monitor pide un código nuevo.
+- Base: 1 tabla cerrada con RLS (`pantallas_puerta`), 5 funciones (2 anónimas: pedir código y leer estado con una llave secreta guardada solo como hash). 3 pruebas de base (llave, vincular una sola vez, solo equipo del propio club, los estados, el rojo sin motivo ni plata, otro club sin acceso, desvincular corta el acceso); recorrido `puerta2.mjs` de 8 pasos incluyendo tablet vertical (768) y 390 px; barrido: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: nada nuevo.
+**QUÉ CORRÉS VOS**: migración 20261219190000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `puerta_2`; abrir `/puerta/pantalla` en el monitor y vincularlo desde Entrada.
+**SIN ARREGLAR → PARA MATEO**: 1) Los chips del verde (racha, clase y rutina de hoy, cumpleaños): hoy muestra nombre y, si hay aviso, el vencimiento; los chips quedan pendientes. 2) El tiempo de reposo y el sonido por pantalla están en la tabla pero no hay pantalla para cambiarlos (hoy valen 8 s / con sonido). 3) La pantalla pregunta cada 1,5 s (no usa Realtime porque no tiene sesión): el resultado aparece en menos de 2 s, no en 300 ms; para 300 ms hay que darle una sesión de solo lectura a la pantalla. 4) Kiosco: el antirebote de 2 minutos («Ya entraste hace 1 min») y el QR que cambia cada 30 s con código firmado: no se revisaron en esta etapa. 5) Que el rojo de la pantalla salga solo cuando recepción busca a alguien (hoy sale de las entradas registradas; una búsqueda sin entrada no llega).
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó; un monitor físico y los sonidos en un parlante real.
+
+**LISTO, TERMINÉ ETAPA 2**
 
 ## 2026-12-19 · Etapa 12: App del socio completa (rama `dia/2026-12-19-e12-app`, apilada sobre la 11, llave `app_2`, migración 20261219180000 SIN aplicar)
 

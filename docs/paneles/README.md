@@ -97,8 +97,9 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/panel/cupones` | pantalla | 👑 🧭 |  | `cupones_panel`, `desactivar_cupon`, `guardar_cupon`, `planes_gimnasio` |  |
 | `/panel/datos-personales` | pantalla | 👑 🧭 |  | `guardar_politica_privacidad`, `guardar_terminos`, `pedidos_datos_panel`, `politica_privacidad_propia`, `resolver_pedido_datos`, `terminos_propios` |  |
 | `/panel/documentos` | pantalla | 👑 🧭 |  | `archivar_documento`, `documentos_panel`, `firmar_documento`, `firmas_propias_pendientes`, `guardar_documento` | `/panel/socios/` |
-| `/panel/entrada` | pantalla | 👑 🧭 🛎️ | entrada | `activar_emergencia_puerta`, `anular_ingreso`, `apto_socio`, `asignar_plan`, `buscar_socios`, `cerrar_emergencia_puerta`, `config_prueba_gratis`, `config_visita`, `confirmar_invitado`, `copia_entrada`, `cupo_dejar_pasar`, `dar_prueba_gratis`, `descongelar`, `documentos_socio`, `entradas_de_emergencia`, `entrar_con_pin`, `estado_acceso`, `estado_emergencia_puerta`, `eventos_del_dia_socio`, `ficha_socio`, `funciones_nuevas_activas`, `guardar_config_entrada`, `guardar_config_visita`, `guia_entrada`, `habilitar_emergencia_puerta`, `ingresos_del_dia`, `invitados_de_hoy`, `leer_llavero`, `leer_qr`, `notas_y_etiquetas`, `numeros_socio`, `pausas_socio`, `prueba_por_dni`, `registrar_ingreso`, `registrar_invitado`, `registrar_pase_externo`, `registrar_salida`, `sincronizar_sin_internet` | `/panel/ayuda` `/panel/caja` `/panel/entrada/control` `/panel/socios/` `/panel/socios/nuevo` `/panel/vender` |
+| `/panel/entrada` | pantalla | 👑 🧭 🛎️ | entrada | `activar_emergencia_puerta`, `anular_ingreso`, `apto_socio`, `asignar_plan`, `buscar_socios`, `cerrar_emergencia_puerta`, `config_prueba_gratis`, `config_visita`, `confirmar_invitado`, `copia_entrada`, `cupo_dejar_pasar`, `dar_prueba_gratis`, `descongelar`, `documentos_socio`, `entradas_de_emergencia`, `entrar_con_pin`, `estado_acceso`, `estado_emergencia_puerta`, `eventos_del_dia_socio`, `ficha_socio`, `funciones_nuevas_activas`, `guardar_config_entrada`, `guardar_config_visita`, `guia_entrada`, `habilitar_emergencia_puerta`, `ingresos_del_dia`, `invitados_de_hoy`, `leer_llavero`, `leer_qr`, `notas_y_etiquetas`, `numeros_socio`, `pausas_socio`, `prueba_por_dni`, `registrar_ingreso`, `registrar_invitado`, `registrar_pase_externo`, `registrar_salida`, `sincronizar_sin_internet` | `/panel/ayuda` `/panel/caja` `/panel/entrada/control` `/panel/entrada/pantalla` `/panel/socios/` `/panel/socios/nuevo` `/panel/vender` |
 | `/panel/entrada/control` | pantalla | 👑 🧭 | entrada | `alertas_prestamo`, `control_entrada` | `/panel/control` `/panel/socios/` |
+| `/panel/entrada/pantalla` | pantalla | 👑 🧭 🛎️ |  | `desvincular_pantalla_puerta`, `pantallas_puerta_gimnasio`, `vincular_pantalla_puerta` | `/panel/entrada` |
 | `/panel/entrada/ultimas` | acción (POST/GET) |  |  |  |  |
 | `/panel/equipo` | pantalla | 👑 🧭 |  | `cuenta_para_nueva_clave`, `guardar_equipo`, `guardar_equipo_ajuste`, `guardar_foto_equipo`, `guardar_perfil_equipo`, `guardar_permisos_equipo`, `preparar_foto_equipo`, `registrar_clave_entregada` | `/panel/configuracion` `/panel/control` `/panel/equipo/actividad` |
 | `/panel/equipo/actividad` | pantalla | 👑 🧭 |  | `actividad_equipo` | `/panel/control` `/panel/equipo` |
@@ -151,6 +152,7 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/pantalla` | pantalla |  |  |  |  |
 | `/privacidad` | pantalla |  |  | `politica_privacidad_publica` | `/` |
 | `/profe` | acción (POST/GET) |  |  |  |  |
+| `/puerta/pantalla` | pantalla |  |  | `puerta_pantalla_estado`, `puerta_pantalla_nueva` |  |
 | `/recepcion` | acción (POST/GET) |  |  |  |  |
 | `/salir` | acción (POST/GET) |  |  |  |  |
 | `/socio` | acción (POST/GET) |  |  |  |  |
