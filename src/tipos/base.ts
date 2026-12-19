@@ -8504,6 +8504,21 @@ isOneToOne: false
 "guardar_consentimiento_whatsapp":
 { Args: { "p_socio_id": string; "p_acepta": boolean }; Returns: undefined
  },
+"puerta_pantalla_nueva":
+{ Args: { "p_host": string }; Returns: Json
+ },
+"puerta_pantalla_estado":
+{ Args: { "p_token": string }; Returns: Json
+ },
+"vincular_pantalla_puerta":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_sede_id": string; "p_nombre"?: string }; Returns: string
+ },
+"desvincular_pantalla_puerta":
+{ Args: { "p_gimnasio_id": string; "p_id": string }; Returns: undefined
+ },
+"pantallas_puerta_gimnasio":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

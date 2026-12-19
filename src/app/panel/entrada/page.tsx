@@ -1,5 +1,6 @@
 import { Icono } from "@/components/ui/Icono";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { intentar } from "@/lib/panel/intentar";
@@ -123,6 +124,7 @@ export default async function Entrada({ searchParams }: { searchParams: Promise<
       <>
         <Encabezado icono="puerta" titulo="Entrada" bajada="Buscá al socio: te dice si puede entrar y, si no, por qué." />
         <RefrescarAlEntrar gimnasioId={panel.gimnasio.id} />
+        {(await llavePrendida("puerta_2")) && <Link href="/panel/entrada/pantalla" className="boton w-fit" data-ir-pantalla-puerta>Pantalla de la puerta</Link>}
         {/* La sede queda a la vista: dice en qué puerta se está anotando. */}
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/entrada" />}
         <div className="max-w-3xl flex flex-col gap-6" data-entrada-simple>

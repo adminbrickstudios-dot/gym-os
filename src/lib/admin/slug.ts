@@ -3,7 +3,7 @@
 
 /** Nombres que son de la plataforma y no puede tener un gimnasio (colisionarían con rutas o subdominios). */
 export const SLUGS_RESERVADOS = new Set([
-  "www", "admin", "super", "api", "app", "panel", "g", "ingresar", "salir", "auth", "hacete-socio", "i", "kiosco", "tv", "mail", "ftp",
+  "www", "admin", "super", "api", "app", "panel", "g", "ingresar", "salir", "auth", "hacete-socio", "i", "puerta", "kiosco", "tv", "mail", "ftp",
   "dueno", "recepcion", "profe", "socio", "base", "brik", "static", "assets", "demo-box",
 ]);
 
