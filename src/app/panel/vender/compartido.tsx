@@ -13,6 +13,7 @@ export const MEDIOS: { medio: Medio; texto: string }[] = [
   { medio: "transferencia", texto: "Transferencia" },
   { medio: "debito", texto: "Débito" },
   { medio: "credito", texto: "Crédito" },
+  { medio: "mercadopago", texto: "Mercado Pago" },
 ];
 
 /** Se cobró mal: el dueño o el encargado la anulan acá; la recepción pide que la anulen (VEN-6). */
