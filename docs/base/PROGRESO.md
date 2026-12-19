@@ -357,7 +357,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
 - [x] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
 - [x] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
-- [ ] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
+- [x] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
 - [ ] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
 - [ ] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
 - [ ] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
@@ -397,3 +397,8 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - Arrastrar una clase a otro día de la barra la mueve (misma hora, usa `cambiar_clase`; anotados viajan) con cartel «Deshacer» (`deshacer_mover_clase_2`: vuelve a su horario con sus anotados; no se repite). Cancelar el día / feriado (`cancelar_dia_clases`): si el feriado cruza un cierre ya cargado no crea otro, solo cancela lo que quede.
 - «Para hacer hoy» muestra «N anotados de clases canceladas o movidas esperan tu aviso» → `/panel/clases/por-avisar` (WhatsApp por wa.me, respeta «No escribirle»). Base 4/4, e2e 7/7, tsc limpio.
 - Sin verificar: arrastre en pantalla táctil (HTML5 drag no funciona en celulares; ahí queda «Cancelar el día» y el cambio de siempre).
+
+### Etapa 15 · C10 Interesados · migración 20261219260000_interesados_3 (reusa la llave interesados_2)
+- En el alta de mostrador («Anotar uno que preguntó») hay un campo para pegar el mensaje: detecta `[A12]` (sin importar mayúsculas ni espacios) solo si el código es una campaña de este gimnasio, y fija campaña y origen. `campana_de_mensaje`.
+- `interesados_sin_seguimiento`: contactados que no vinieron en 3 días y los que vinieron y no volvieron en 3 días, sin contacto posterior; entran a «Para hacer hoy» (dueño, encargado, recepción) y salen al volver a escribirles. Base 3/3, e2e 4/4, tsc limpio.
+- Interpretación mía de «No vino / no volvió» (el encargo no define los estados): anotada en PARA MATEO.
