@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotonImprimir } from "@/components/panel/BotonImprimir";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { PestanasCaja } from "../PestanasCaja";
@@ -24,7 +25,7 @@ const mover = (d: string, n: number) => { const f = new Date(`${d}T12:00:00Z`); 
  * VD-9 · Reporte de caja. ?turno= : el reporte del turno (X mientras está abierto, el cierre cuando ya cerró).
  * Sin turno: el del día (Z) de la sede, con SOBRA / FALTA en grande y lo que quedó sin contar aparte.
  */
-export default async function Reporte({ searchParams }: { searchParams: Promise<{ turno?: string; dia?: string; sede?: string }> }) {
+export default async function Reporte({ searchParams }: { searchParams: Promise<{ turno?: string; dia?: string; sede?: string; imprimir?: string }> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
@@ -45,6 +46,7 @@ export default async function Reporte({ searchParams }: { searchParams: Promise<
           <section className="recibo-hoja tarjeta p-6 sm:p-8 space-y-6" data-reporte-turno={r.estado} data-veredicto={v.clave} aria-live="polite">
             <div className="flex flex-wrap items-center gap-3">
               <span className="pildora">{ESTADO[r.estado] ?? r.estado}</span>
+              <BotonImprimir auto={sp.imprimir === "1"} texto="Imprimir el reporte" />
               {r.contado_en && r.estado === "contada_despues" && <span className="texto-suave text-sm">La contó {r.cerrado_por ?? "—"} el {cuando(r.contado_en)}</span>}
             </div>
             <p className={`titular text-4xl sm:text-5xl ${v.clave === "falta" ? "text-rojo" : ""}`} data-sobra-falta>{r.estado === "abierto" ? "Todavía abierto" : v.texto}</p>

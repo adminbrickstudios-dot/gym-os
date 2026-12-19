@@ -25,7 +25,7 @@ type Fila =
  * "nuevo socio", "tarea llamar a Pedro"). VD-29: lo que se ofrece sale de las secciones que ve el rol (nada de
  * una lista de permisos aparte) y el intérprete es `lib/panel/comandos.ts`.
  */
-export function Buscador({ secciones, buscaSocios, compacto = false, soloVer = false, puedeCobrar = false, rol }: { secciones: Seccion[]; buscaSocios: boolean; compacto?: boolean; soloVer?: boolean; puedeCobrar?: boolean; rol?: string }) {
+export function Buscador({ secciones, buscaSocios, compacto = false, d2 = false, soloVer = false, puedeCobrar = false, rol }: { secciones: Seccion[]; buscaSocios: boolean; compacto?: boolean; /** Diseño 2: el disparador del menú compacto (pastilla de 38 px). */ d2?: boolean; soloVer?: boolean; puedeCobrar?: boolean; rol?: string }) {
   const [abierto, setAbierto] = useState(false);
   const [texto, setTexto] = useState("");
   const [socios, setSocios] = useState<ResultadoSocio[]>([]);
@@ -135,6 +135,11 @@ export function Buscador({ secciones, buscaSocios, compacto = false, soloVer = f
     <>
       {compacto ? (
         <button ref={disparador} type="button" onClick={() => setAbierto(true)} className="boton !min-h-11 !px-3" aria-label="Buscar"><Icono nombre="buscar" /></button>
+      ) : d2 ? (
+        <button ref={disparador} type="button" onClick={() => setAbierto(true)} className="d2-bus w-full d2-toque" data-buscador-d2>
+          <span><Icono nombre="buscar" /> Buscar socio…</span>
+          <kbd className="ml-auto text-[11px] font-semibold font-sans">Ctrl K</kbd>
+        </button>
       ) : (
         <button ref={disparador} type="button" onClick={() => setAbierto(true)} className="boton w-full !justify-between texto-suave !font-medium">
           <span><Icono nombre="buscar" /> Buscar…</span>

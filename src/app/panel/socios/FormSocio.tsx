@@ -296,7 +296,7 @@ function FormInterno({ socioId, socio, prospectoId, planes = [], puedeCobrar = f
         )}
         {vinculado && <div className="sm:col-span-2"><Mensaje tipo="info">Es {ofrecido?.nombre}: al darlo de alta queda marcado como “se hizo socio”.</Mensaje></div>}
         <Campo nombre="email" etiqueta="Mail" valor={v.email} tipo="email" />
-        {!socioId && <Campo nombre="contrasena_elegida" etiqueta="Contraseña para su app (opcional)" autoComplete="new-password" data-contrasena-socio
+        {!socioId && <Campo nombre="contrasena_elegida" etiqueta="Contraseña para su app (opcional)" valor={estado.valores?.contrasena_elegida} autoComplete="new-password" data-contrasena-socio
           ayuda="Si la escribís (8 letras o más), entra a su app con su mail y esa contraseña, al toque: no se le manda ningún mail. Vacía: le pasás un link para que cree la suya." />}
         <Campo nombre="contacto_emergencia_nombre" etiqueta="Contacto de emergencia" valor={v.contacto_emergencia_nombre} placeholder="Nombre" />
         <Campo nombre="contacto_emergencia_telefono" etiqueta="Teléfono de emergencia" valor={v.contacto_emergencia_telefono} tipo="tel" />

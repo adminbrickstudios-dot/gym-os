@@ -38,14 +38,14 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
     <div {...propsMarca(landing.marca)} className="min-h-dvh">
       <header className="sticky top-0 z-20 bg-[var(--fondo)] border-b border-[var(--borde)]">
         <div className="mx-auto max-w-lg px-4 h-14 flex items-center justify-between">
-          <Link href="/app" className="titulo text-xl flex items-center gap-2 min-w-0">
+          <Link href="/app" className="titulo text-xl flex items-center gap-2 min-w-0 min-h-11">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {logo && <img src={logo} alt="" className="h-8 w-auto max-w-24 flex-none rounded-lg object-contain" />}
             <span className="truncate">{landing.marca.nombre}</span>
           </Link>
           <div className="flex items-center gap-1">
             <span id="ayuda-lugar" />
-            <form action="/salir" method="post"><input type="hidden" name="a" value="socio" /><button className="boton-texto">Salir</button></form>
+            <form action="/salir" method="post"><input type="hidden" name="a" value="socio" /><button className="boton-texto min-h-11 min-w-11">Salir</button></form>
           </div>
         </div>
       </header>

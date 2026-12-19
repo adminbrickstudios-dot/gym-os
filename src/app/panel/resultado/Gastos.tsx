@@ -82,7 +82,7 @@ export function Gastos({ g }: { g: GananciaMes }) {
         <button type="submit" className="boton" disabled={ocupado}>{ocupado ? "Guardando…" : "Agregar"}</button>
       </form>
       {error && <p role="alert" className="pildora pildora-rojo mt-3"><Icono nombre="alerta" /> {error}</p>}
-      <p className="mt-3"><LinkPanel href={`/panel/gastos?mes=${g.mes.slice(0, 7)}`} className="underline">Todos los gastos, fijos, comprobantes y presupuesto →</LinkPanel></p>
+      <p className="mt-3"><LinkPanel href={`/panel/gastos?mes=${g.mes.slice(0, 7)}`} className="underline inline-flex items-center min-h-11">Todos los gastos, fijos, comprobantes y presupuesto →</LinkPanel></p>
     </section>
   );
 }
