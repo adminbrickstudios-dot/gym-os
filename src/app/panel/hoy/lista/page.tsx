@@ -58,7 +58,9 @@ export default async function ParaHacerHoy() {
     }
     const mensajeDe = new Map((avisos ?? []).map((a) => [a.socio_id, a]));
     const filas: FilaHoy[] = [];
-    for (const s of plata.socios ?? []) {
+    // Etapa 5: una persona por fila (si debe y además vence, sale una vez, como deuda: lo que más plata mueve).
+    const unaPorPersona = (xs: Socio[]) => { const vistos = new Set<string>(); return [...xs].sort((x, y) => (x.que === "debe" ? 0 : 1) - (y.que === "debe" ? 0 : 1)).filter((x) => !vistos.has(x.socio_id) && !!vistos.add(x.socio_id)); };
+    for (const s of conExtra ? unaPorPersona(plata.socios ?? []) : plata.socios ?? []) {
       if (extra && s.que === "vence" && sinMolestar.has(s.socio_id)) continue;   // no molestar: todavía no toca volver a avisarle
       const aviso = mensajeDe.get(s.socio_id);
       filas.push({
