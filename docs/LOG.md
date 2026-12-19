@@ -22,6 +22,25 @@
 20. **App del socio · sin señal**: ¿lo hacemos con service worker (rutina y QR con código de respaldo)? Necesita pruebas en celular real.
 21. **Pantalla de la puerta · 300 ms**: ¿le damos a la pantalla una sesión de solo lectura para usar Realtime (hoy responde en menos de 2 s)?
 22. **Pantalla de la puerta · chips del verde**: ¿qué chips querés (racha, clase de hoy, rutina de hoy, cumpleaños)? Cada uno es un dato más que viaja a un monitor público.
+23. **TV · vincular con código**: ¿pasamos `/tv` al código de 6 dígitos como la pantalla de la puerta (hoy usa un link de un solo uso)?
+24. **TV · promos**: ¿querés un bloque de promos propio (precio, vigencia, imagen) o alcanzan las novedades del gimnasio?
+
+## 2026-12-19 · Etapa 13: TV del gimnasio (rama `dia/2026-12-19-e13-tv`, apilada sobre la 2, llave `tv_2`, migración 20261219200000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existía (no rehice): la TV `/tv` sin login, autorizada con un link de un solo uso desde Clases → TV de la sala (guarda el token en una cookie), con sus modos clases y entradas, la clase de ahora y la que sigue, cuánta gente hay adentro y su «sin conexión».
+- Nuevo, detrás de `tv_2` (prendida en los demo, apagada en Temple Gym): la TV **rota bloques** cada 5 a 60 s: la clase de ahora (siempre), **los más constantes del mes** (nombre e inicial del apellido, y los días que vinieron), **cumpleaños de hoy** y **novedades del gimnasio**. Un bloque sin nada para mostrar no se dibuja (por ejemplo, sin cumpleaños no sale). Nunca viaja plata, deuda, plan ni color.
+- **El socio puede salir del ranking** desde su app (Cuenta → «Los más constantes de la TV»): lo guarda la base y desaparece de la TV en la siguiente vuelta; puede volver.
+- **Modo noche / fuera de horario**: desde y hasta una hora, la TV queda en negro con la hora grande. Se configura por TV en Clases → TV de la sala, junto con **qué bloques se muestran** y cada cuánto cambia (solo dueña y encargado).
+- Base: 1 tabla cerrada con RLS (`tv_ajustes`), 1 columna nueva (`sale_ranking`), 5 funciones (1 anónima: `tv_bloques`, por el token de la TV). 3 pruebas de base (sin llave no manda nada; sin plata ni apellido completo; salir del ranking solo el propio socio; modo noche; bloques inválidos; dos clubes sin cruce); recorrido `tv2.mjs` de 8 pasos (TV a 1920, app a 390 px, panel); barrido: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: nada nuevo.
+**QUÉ CORRÉS VOS**: migración 20261219200000 (prevuelo → aplicar, aditiva; necesita la 18 (app_2) aplicada antes porque usa `preferencias_socio`).
+**QUÉ CONFIGURÁS VOS**: prender `tv_2`; autorizar la TV como siempre y elegir los bloques y el horario de noche en Clases → TV de la sala.
+**SIN ARREGLAR → PARA MATEO**: 1) El plan pedía que `/tv` se vincule con un código como la pantalla de la puerta: dejé el link de un solo uso que ya funciona (no lo toqué para no romper las TVs en uso); pasarlo al código es otra etapa. 2) «Promos del gimnasio»: usé las novedades del gimnasio; si querés un bloque de promos aparte (con precio, vigencia, imagen) hay que decidir su contenido. 3) El ranking cuenta días distintos con entrada en el mes; ¿preferís contar clases o rachas? 4) Imagen `tv.png` pendiente de comparar a ojo en un monitor real.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó; una TV física a distancia de lectura.
+
+**LISTO, TERMINÉ ETAPA 13**
 
 ## 2026-12-19 · Etapa 2: Pantalla de la puerta (rama `dia/2026-12-19-e2-puerta`, apilada sobre la 12, llave `puerta_2`, migración 20261219190000 SIN aplicar)
 

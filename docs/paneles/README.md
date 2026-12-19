@@ -31,7 +31,7 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/app/ayuda` | pantalla |  |  | `pestanas_app` | `/app/ayuda/guia` `/app/info` |
 | `/app/ayuda/guia` | pantalla |  |  | `pestanas_app` | `/app/ayuda` |
 | `/app/clases` | pantalla |  |  | `avisos_lugar_socio`, `clases_del_dia`, `horarios_para_turno`, `lugares_clase`, `politica_reservas`, `profes_de_clases`, `turnos_socio`, `wods_socio` | `/app` `/app/yo` |
-| `/app/cuenta` | pantalla |  |  | `guardar_consentimiento_whatsapp`, `guardar_contacto_emergencia`, `mi_seguridad`, `mis_preferencias`, `pedido_baja_socio` | `/app` `/app/mis-datos` `/app/pedir-datos` `/app/yo` `/privacidad` |
+| `/app/cuenta` | pantalla |  |  | `guardar_consentimiento_whatsapp`, `guardar_contacto_emergencia`, `guardar_salir_ranking`, `mi_ranking_tv`, `mi_seguridad`, `mis_preferencias`, `pedido_baja_socio` | `/app` `/app/mis-datos` `/app/pedir-datos` `/app/yo` `/privacidad` |
 | `/app/foto` | acción (POST/GET) |  |  | `foto_propia` |  |
 | `/app/historial` | pantalla |  |  | `mi_historial` | `/app` `/app/recibo/` `/app/yo` |
 | `/app/info` | pantalla |  |  | `info_gimnasio_socio` | `/app` `/app/mensajes/nuevo` |
@@ -89,7 +89,7 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/panel/clases/[id]` | pantalla |  | clases | `cambiar_clase`, `equipo_gimnasio`, `faltas_clase`, `reemplazos_clase` | `/panel/clases` |
 | `/panel/clases/estadisticas` | pantalla | 👑 🧭 | clases | `copiar_semana_clases` |  |
 | `/panel/clases/grilla` | pantalla | 👑 🧭 💪 🛎️ | clases | `actividades_gimnasio`, `agregar_horario`, `cerrar_horario`, `editar_horario`, `equipo_gimnasio`, `guardar_actividad`, `horarios_gimnasio`, `ocupacion_horarios` | `/panel/clases` |
-| `/panel/clases/tv` | pantalla | 👑 🧭 💪 🛎️ | clases | `tvs_panel` |  |
+| `/panel/clases/tv` | pantalla | 👑 🧭 💪 🛎️ | clases | `ajustes_tv_gimnasio`, `configurar_tv_bloques`, `tvs_panel` |  |
 | `/panel/configuracion` | pantalla | 👑 🧭 |  | `anular_cierre`, `apto_config`, `autonomia_socios_estado`, `autorizar_tablet`, `avisar_sin_bloquear_estado`, `cambiar_funcion_nueva`, `cancelar_adhesion_debito`, `cierres_panel`, `config_cierres`, `config_prueba_gratis`, `confirmar_imagen_marca`, `crear_cierre`, `credenciales_mp`, `datos_gimnasio_panel`, `debito_estado`, `espera_plazo_gimnasio`, `estado_pagos_online`, `foto_socio_permitida_gimnasio`, `funciones_nuevas_panel`, `guardar_apto_config`, `guardar_autonomia_socios`, `guardar_avisar_sin_bloquear`, `guardar_compras_app`, `guardar_config_cierres`, `guardar_config_dejar_pasar`, `guardar_configuracion`, `guardar_datos_gimnasio`, `guardar_doble_cobro`, `guardar_espera_plazo`, `guardar_estilo_gimnasio`, `guardar_foto_socio_permitida`, `guardar_horarios_apertura`, `guardar_link_resena`, `guardar_mensaje`, `guardar_mercadopago`, `guardar_meta_visitas`, `guardar_plan_familiar`, `guardar_prueba_gratis`, `guardar_registro_socios`, `guardar_regla_plan`, `guardar_regla_vencimiento`, `guardar_turnos_fijos`, `horarios_apertura_panel`, `mensajes_panel`, `ordenar_fotos`, `preparar_imagen_marca`, `previsualizar_cierre`, `publicar_pagina`, `que_hay_de_nuevo`, `quitar_imagen_marca`, `quitar_mercadopago`, `restaurar_cambio_configuracion`, `restaurar_mensaje`, `revocar_tablet`, `simular_cuota`, `sumar_sede`, `tablets_panel`, `vista_previa_mensaje` | `/panel/datos-personales` `/panel/documentos` `/panel/exportar` `/panel/pagina` `/panel/socios` |
 | `/panel/control` | pantalla | 👑 🧭 | control |  | `/panel/control/exportar` `/panel/entrada/control` `/panel/equipo/actividad` `/panel/socios/` |
 | `/panel/control/exportar` | acción (POST/GET) |  |  | `linea_de_control` |  |
@@ -158,7 +158,7 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/socio` | acción (POST/GET) |  |  |  |  |
 | `/super` | acción (POST/GET) |  |  |  |  |
 | `/terminos` | pantalla |  |  | `terminos_publicos` | `/` |
-| `/tv` | pantalla |  |  | `tv_estado` |  |
+| `/tv` | pantalla |  |  | `tv_bloques`, `tv_estado` |  |
 | `/tv/activar` | acción (POST/GET) |  |  |  |  |
 
 ## Funciones que ninguna pantalla llama

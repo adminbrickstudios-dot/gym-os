@@ -331,3 +331,9 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 6. Sin conexión: la pantalla lo dice en chico; la copia de la Entrada ya existía.
 - [x] 7. Pruebas: vincular, estados, privacidad del rojo, otro gimnasio sin acceso. [ ] QR viejo rechazado: PARA MATEO.
 - [x] Pruebas de base (3), puerta2.mjs (8 pasos, tablet vertical y 390 px), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 2».
+
+## Etapa 13 · TV del gimnasio (PLAN.md; rama dia/2026-12-19-e13-tv; llave tv_2)
+- [x] 1. /tv sin login: ya existía con link de un solo uso. [ ] Vincular con código de 6 dígitos: PARA MATEO.
+- [x] 2. Rota bloques: clase de ahora y la que sigue (ya existía), más constantes del mes con nombre e inicial, cumpleaños y novedades (nuevo); el socio sale del ranking desde su app. [ ] Bloque de promos propio: PARA MATEO.
+- [x] 3. Modo noche / fuera de horario y elegir qué bloques se muestran (nuevo, por TV).
+- [x] Pruebas de base (3), tv2.mjs (8 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 13».
