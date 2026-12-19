@@ -197,7 +197,8 @@ begin
   perform privado.exigir_equipo(g, array['dueno', 'encargado', 'recepcion', 'profe']);
   perform privado.exigir_funcion(g, 'socios_2');
   return jsonb_build_object('nombre', so.contacto_emergencia_nombre, 'telefono', so.contacto_emergencia_telefono,
-                            'hay', so.contacto_emergencia_telefono is not null and so.contacto_emergencia_telefono <> '');
+                            'hay', so.contacto_emergencia_telefono is not null and so.contacto_emergencia_telefono <> '',
+                            'whatsapp_acepta_en', so.whatsapp_acepta_en, 'no_escribirle', so.no_escribirle_en is not null);
 end $$;
 
 revoke all on function public.programar_cambio_plan_lote(uuid, uuid, uuid[]), public.cambios_plan_programados_gimnasio(uuid), public.anular_cambio_plan_programado(uuid, uuid),

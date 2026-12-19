@@ -36,6 +36,7 @@ import { GradosFicha } from "./GradosFicha";
 import { FaltasSocio, type DetalleFaltas } from "./FaltasSocio";
 import { BotonEntradaFicha } from "./BotonEntradaFicha";
 import { ConstanciaBaja, ModeracionFicha } from "./ModeracionFicha";
+import { Socios2Ficha } from "./Socios2Ficha";
 import { Suspense } from "react";
 import { VolverAEntrada } from "@/components/panel/entrada/VolverAEntrada";
 import type { GradosSocio } from "@/lib/clases/grados";
@@ -247,6 +248,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           )}
           {!s.dado_de_baja_en && pedidoBaja && <PedidoBaja socioId={s.id} pedido={pedidoBaja} />}
           {!s.dado_de_baja_en && <Suspense fallback={null}><ModeracionFicha socioId={s.id} zona={zona} /></Suspense>}
+          <Suspense fallback={null}><Socios2Ficha socioId={s.id} rol={panel.yo.rol} zona={zona} sedes={panel.sedes.map((x) => ({ id: x.id, nombre: x.nombre }))} /></Suspense>
           {!s.dado_de_baja_en && panel.yo.rol !== "profe" && (
             <p className="mt-4"><LinkPanel href={`/panel/tareas?socio=${s.id}`} className="boton boton-chico"><Icono nombre="chincheta" /> Anotar una tarea sobre este socio</LinkPanel></p>
           )}

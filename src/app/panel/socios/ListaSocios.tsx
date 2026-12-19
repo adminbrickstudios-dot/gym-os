@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { PuntoEstado } from "@/components/panel/Estado";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { aCsv } from "@/lib/csv";
+import { CambiarPlanLote } from "./CambiarPlanLote";
 import { darDeBajaVarios, etiquetarVarios, sociosSinMensajes } from "./acciones";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { ultimaVez, ultimoDia } from "@/lib/formato";
@@ -50,7 +51,7 @@ export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semafo
   const [varios, setVarios] = useState(false);
   const [elegidos, setElegidos] = useState<Set<string>>(new Set());
   const [columnas, setColumnas] = useState<Columna[]>(POR_DEFECTO);
-  const [panel, setPanel] = useState<"whatsapp" | "etiqueta" | "baja" | null>(null);
+  const [panel, setPanel] = useState<"whatsapp" | "etiqueta" | "baja" | "plan" | null>(null);
   const [motivoBaja, setMotivoBaja] = useState("");
   const [mensaje, setMensaje] = useState("Hola {nombre}! ");
   const [sinMensajes, setSinMensajes] = useState<Set<string>>(new Set());
@@ -112,10 +113,12 @@ export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semafo
             <button type="button" className="boton" data-accion="whatsapp" onClick={abrirWhatsApp}>WhatsApp</button>
             {puedeEtiquetar && <button type="button" className="boton" data-accion="etiqueta" onClick={() => { setPanel("etiqueta"); setMsj(null); }}>Poner etiqueta</button>}
             <button type="button" className="boton" data-accion="exportar" onClick={exportar}>Exportar a Excel</button>
+            {puedeArchivar && <button type="button" className="boton" data-accion="cambiar-plan" onClick={() => { setPanel("plan"); setMsj(null); }}>Cambiar plan</button>}
             {puedeArchivar && <button type="button" className="boton" data-accion="archivar" onClick={() => { setPanel("baja"); setMsj(null); }}>Archivar (dar de baja)</button>}
             <button type="button" className="boton-texto" onClick={() => setElegidos(new Set())}>Sacar la selección</button>
           </div>
           {msj && <Mensaje tipo={msj.tipo}>{msj.texto}</Mensaje>}
+          {panel === "plan" && <CambiarPlanLote ids={marcados.map((f) => f.socio_id)} alTerminar={setMsj} />}
           {panel === "baja" && (
             <div className="space-y-2" data-panel-baja>
               <label className="grid gap-1"><span className="etiqueta">Motivo de la baja (el mismo para los {marcados.length})</span>

@@ -8534,6 +8534,27 @@ isOneToOne: false
 "ajustes_tv_gimnasio":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"programar_cambio_plan_lote":
+{ Args: { "p_gimnasio_id": string; "p_plan_id": string; "p_socios": string[] }; Returns: Json
+ },
+"cambios_plan_programados_gimnasio":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"anular_cambio_plan_programado":
+{ Args: { "p_gimnasio_id": string; "p_id": string }; Returns: undefined
+ },
+"transferir_sede_socio":
+{ Args: { "p_socio_id": string; "p_sede_id": string; "p_motivo"?: string }; Returns: undefined
+ },
+"historial_sede_socio":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"registrar_consentimiento_whatsapp":
+{ Args: { "p_socio_id": string; "p_acepta": boolean }; Returns: undefined
+ },
+"contacto_emergencia_socio":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
