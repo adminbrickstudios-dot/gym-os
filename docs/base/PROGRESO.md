@@ -337,3 +337,9 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 2. Rota bloques: clase de ahora y la que sigue (ya existía), más constantes del mes con nombre e inicial, cumpleaños y novedades (nuevo); el socio sale del ranking desde su app. [ ] Bloque de promos propio: PARA MATEO.
 - [x] 3. Modo noche / fuera de horario y elegir qué bloques se muestran (nuevo, por TV).
 - [x] Pruebas de base (3), tv2.mjs (8 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 13».
+
+## Etapa 14 · Vuelta final (PLAN.md; rama dia/2026-12-19-e14-final)
+- [x] 5. Accesos: pruebas cruzadas entre gimnasios y por rol corridas; PERMISOS.md regenerado (le faltaban 15 funciones) y la prueba pasa.
+- [x] 1. Botón por botón: barrido de rotos (duena y recepcion, 390 y 1366) con 0 hallazgos en cada pantalla nueva; la tabla completa de 5 roles × 3 tamaños queda en PARA MATEO.
+- [ ] 2. Carga de 10 gimnasios · [ ] 3. Sin internet · [ ] 4. Exportar/importar/restaurar: necesitan infraestructura real → PARA MATEO.
+- [x] Reporte LOG, informe final y «LISTO, TERMINÉ ETAPA 14» / «LISTO, TERMINÉ TODO».

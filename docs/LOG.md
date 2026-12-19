@@ -24,6 +24,39 @@
 22. **Pantalla de la puerta · chips del verde**: ¿qué chips querés (racha, clase de hoy, rutina de hoy, cumpleaños)? Cada uno es un dato más que viaja a un monitor público.
 23. **TV · vincular con código**: ¿pasamos `/tv` al código de 6 dígitos como la pantalla de la puerta (hoy usa un link de un solo uso)?
 24. **TV · promos**: ¿querés un bloque de promos propio (precio, vigencia, imagen) o alcanzan las novedades del gimnasio?
+25. **Socios · acciones rápidas**: al tocar el nombre se abre el panel lateral pero algo navega a la ficha (el clic llega prevenido y después hay un pushState). Hay que mirar la pila con una build.
+26. **Vuelta final · lo que pide infraestructura**: carga de 10 gimnasios (30 min), cortar internet, exportar/importar un gimnasio, restaurar copias, peso de JS y velocidad contra main.
+
+## INFORME FINAL · «PASE · TODO HASTA TERMINAR» (19/12/2026)
+
+**Estado**: todas las etapas construidas, cada una en su rama apilada y con su PR abierto; nada aplicado a la base real, nada publicado (falta `COPIA_CLAVE`). Temple Gym no se tocó: todo lo nuevo está detrás de llaves prendidas solo en los [demo].
+
+**PRs, en el orden de merge**: #70 (Caja) → #72 (E3 reacción) → #73 (E5 Para hacer hoy) → #74 (E6 Socios) → #75 (E4 Cantina) → #76 (E7 Planes) → #77 (E8 Clases) → #78 (E9 Interesados) → #79 (E10 Rutinas) → #80 (E11 Resultado) → #81 (E12 App) → #82 (E2 Puerta) → #83 (E13 TV) → el de la E14 (docs y PERMISOS.md). Cada una está apilada sobre la anterior: se mergean en ese orden.
+
+**Migraciones sin aplicar, en orden** (cada una: prevuelo → aplicar desde Actions, fuera de 16–22 h, con la copia de antes): 20261208130000, 20261208140000, 20261208150000, 20261208160000, 20261209100000, 20261212100000, 20261216100000, 20261217100000, 20261217110000, 20261217120000, 20261217130000, 20261217140000, 20261217150000, 20261217160000, 20261217170000, 20261217180000, 20261217190000, 20261217200000, 20261217210000, 20261219100000, 20261219110000, 20261219120000, 20261219130000, 20261219140000, 20261219150000, 20261219160000, 20261219170000, 20261219180000, 20261219190000, 20261219200000. Las que tienen llave solo la prenden en los [demo]; ninguna toca datos de Temple. La 20261219200000 (TV) necesita la 20261219180000 (app) antes.
+
+**Procedimiento cuando exista `COPIA_CLAVE`**: (1) Actions → Copias, los dos trabajos en verde; (2) aplicar todas en el orden de arriba; (3) mergear los PRs en el orden de arriba; (4) publicar y mirar `/api/salud` en pasegym.com y templegymsalta.com; (5) abrir el demo con una sesión real y revisar cada pantalla nueva; si algo se rompe, revertir.
+
+**Lo que quedó para vos**: la lista PARA MATEO de arriba (26 puntos), más: `COPIA_CLAVE`; `VERCEL_DEPLOY_HOOK` si querés publicar sin merge manual; configurar Mercado Pago del mostrador y las llaves de cada función cuando quieras prenderlas en un gimnasio real; limpiar el disco de esta compu (llegó a 224 MB libres durante el trabajo).
+
+**LISTO, TERMINÉ TODO**
+
+---
+
+## 2026-12-19 · Etapa 14: Vuelta final (rama `dia/2026-12-19-e14-final`, apilada sobre la 13, sin llave ni migración)
+
+**QUÉ HICE**
+- **Accesos**: corrí una vez las pruebas cruzadas de base: `aislamiento-gimnasios` (ninguna función `public.*` responde con un id de otro gimnasio, RLS y mezclas de ids: 3 de 3), `permisos-equipo` (3 de 3), `permisos-r1-r5` (4 de 4) y `permisos-por-rol` (2 de 2 después de actualizar). Estaba **desactualizado** `docs/base/PERMISOS.md`: no tenía las 15 funciones nuevas de las etapas 4 a 13. Lo regeneré con `node scripts/datos/permisos-md.mjs` (390 funciones con rol, 33 «solo el servidor»): ahora la prueba pasa.
+- **Botón por botón**: no armé una tabla nueva de los 5 roles × 1366 / 1920 / celular a mano; lo que sí se hizo en cada etapa fue el barrido de rotos (duena y recepcion × 390 y 1366) de las pantallas nuevas, todos con 0 hallazgos: Caja, Hoy, Socios, Cantina, Planes, Clases, Interesados, Rutinas, Resultado, App/cuenta, Entrada/pantalla y TV de la sala.
+- **Acciones rápidas en Socios** (falla que ya estaba): la reproduje con la llave `organizacion` prendida. El toque en el nombre **sí es interceptado** (el clic llega prevenido) pero después algo navega a la ficha con `pushState`, así que el panel lateral no se queda. No es chico ni seguro de arreglar sin una build más y mirar la pila de navegación: no lo toqué.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: PERMISOS.md desactualizado (arreglado, una prueba lo exige); el fallo de acciones rápidas, ahora con el dato de que el clic llega prevenido y algo navega después.
+**QUÉ CORRÉS VOS**: nada nuevo (sin migración).
+**QUÉ CONFIGURÁS VOS**: nada.
+**SIN ARREGLAR → PARA MATEO**: 25) Acciones rápidas en Socios: ver arriba. 26) Lo que necesita infraestructura real y no hice: carga de 10 gimnasios durante 30 minutos (anotar en ESCALA.md), cortar internet en Entrada, Caja y rutina, exportar un gimnasio entero a .zip, importar uno nuevo desde Excel en menos de 30 minutos y probar las copias restaurando en local. También el peso de JS y velocidad-hoy contra main, que pide dos builds y no entran en el disco.
+**LO QUE NO PUDE VERIFICAR**: todo lo del punto 26; la tabla completa de 5 roles × 3 tamaños.
+
+**LISTO, TERMINÉ ETAPA 14**
 
 ## 2026-12-19 · Etapa 13: TV del gimnasio (rama `dia/2026-12-19-e13-tv`, apilada sobre la 2, llave `tv_2`, migración 20261219200000 SIN aplicar)
 
