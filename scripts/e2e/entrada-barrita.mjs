@@ -8,7 +8,7 @@
 //   node scripts/e2e/entrada-barrita.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { saltarSiDiseno2, CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -63,6 +63,7 @@ const hayVentana = (r) => r.locator("[data-ventana-entrada]").count().then((n) =
 const cerrarTodo = async (r) => { await r.keyboard.press("Escape"); await r.waitForTimeout(250); if (await hayVentana(r)) { await r.keyboard.press("Escape"); await r.waitForTimeout(300); } };
 
 const b = await navegador();
+await saltarSiDiseno2(b, "con diseno_2 prendida la barrita del Inicio es la caja de Entrada del molde (diseno2-inicio); este recorrido fija la de siempre con la llave apagada");
 try {
   // ══════════ COMPU (1440 y 1280) ══════════
   for (const ancho of [1440, 1280]) {

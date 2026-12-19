@@ -61,7 +61,9 @@ before(async () => {
     select $1, $2, s.id, now() - ((g * 3 + (random() * 40)::int) || ' hours')::interval, 'recepcion', 'entro', 'verde', 'al_dia', 'ok'
       from (select id from public.socios where gimnasio_id = $1 and apellido like 'Escala%' and dado_de_baja_en is null) s,
            generate_series(1, 4) g`, [t.g, t.sede]);
-  await t.q(`analyze public.socios`); await t.q(`analyze public.coberturas`); await t.q(`analyze public.suscripciones`); await t.q(`analyze public.ingresos`);
+  // Todas las tablas, no solo las sembradas: con estadísticas viejas (restos confirmados por otras pruebas de la corrida) el planificador elegía
+  // otro plan y numeros_inicio pasaba de 73 a 595 ms sin que cambiara ninguna consulta. En producción las mantiene autovacuum.
+  await t.q(`analyze`);
 });
 // ESCALA_DEJAR=1: no revierte (para mirar los planes con EXPLAIN a mano en una base descartable). Sin eso, todo se revierte.
 after(async () => { if (!t) return; if (process.env.ESCALA_DEJAR) { await t.db.query("commit"); await t.db.end(); } else await t.cerrar(); });

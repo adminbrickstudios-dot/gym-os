@@ -14,12 +14,21 @@ import { linkWhatsappSocio } from "@/lib/whatsapp";
 import { marcarAvisado } from "../avisos/acciones";
 import { aprobar } from "../transferencias/acciones";
 import { marcarTarea } from "../tareas/acciones";
-import { deshacerUltimoHecho, tildarHecho } from "./acciones";
+import { deshacerUltimoHecho, guardarNoMolestar, tildarHecho } from "./acciones";
+import { RespuestaAviso } from "./RespuestaAviso";
 
 export type FilaHoy = {
   clave: string; tipo: "cobrar" | "vencen" | "transferencias" | "interesados" | "tareas"; titulo: string; linea: string; monto: number;
   socioId?: string; telefono?: string | null; mensaje?: string | null; avisoClave?: string; avisoReferencia?: string | null; cobrar?: boolean;
   pagoId?: string; coincide?: boolean; tareaId?: string; manual?: boolean;
+  /** Etapa 5 (hoy_2): etiquetas de la fila, de quién es la tarea y si lleva «¿Qué te dijo?». */
+  etiquetas?: string[]; de?: { para_rol: string; para_nombre: string; mia: boolean }; conRespuesta?: boolean;
+};
+export type ExtraHoy = {
+  no_molestar_dias: number; recuperado: number | string;
+  avisados: { socio_id: string; hace_dias: number }[];
+  respuestas: { socio_id: string; resultado: string; fecha_promesa: string | null; vuelve_en: string | null }[];
+  tareas: { id: string; para_rol: string; para_nombre: string; mia: boolean }[];
 };
 export type HechoHoy = { referencia: string; texto: string; en: string; quien: string | null; manual: boolean; puedo_deshacer: boolean };
 
@@ -36,9 +45,11 @@ const POR_GRUPO = 10;
 const NOMBRE: Record<FilaHoy["tipo"], string> = { cobrar: "para cobrar", vencen: "que vencen hoy", transferencias: "transferencias", interesados: "interesados", tareas: "tareas" };
 const ICONO: Record<FilaHoy["tipo"], string> = { cobrar: "plata", vencen: "reloj-arena", transferencias: "banco", interesados: "hoja", tareas: "lista" };
 
-export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; total: number; hechos: HechoHoy[]; zona: string }) {
+export function ListaHoy({ filas, total, hechos, zona, extra, puedeAjustar = false }: { filas: FilaHoy[]; total: number; hechos: HechoHoy[]; zona: string; extra?: ExtraHoy; puedeAjustar?: boolean }) {
   const router = useRouter();
   const [filtro, setFiltro] = useState<FilaHoy["tipo"] | "todo">("todo");
+  const [de, setDe] = useState<"todos" | "yo" | "recepcion" | "dueno">("todos");   // etapa 5: filtro «De» (de quién es cada tarea)
+  const [dias, setDias] = useState(String(extra?.no_molestar_dias ?? 3));
   const [msj, setMsj] = useState<string | null>(null);
   const [ocupado, empezar] = useTransition();
   const [avisando, setAvisando] = useState<number | null>(null);
@@ -96,7 +107,8 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
     setIdas((s) => sacar(s, p.clave)); setSaliendo((s) => sacar(s, p.clave));
     setAviso(null);
   };
-  const visibles = filas.filter((f) => !idas.has(f.clave));
+  const deQuien = (f: FilaHoy) => de === "todos" || f.tipo !== "tareas" || !f.de || (de === "yo" ? f.de.mia : f.de.para_rol === de);
+  const visibles = filas.filter((f) => !idas.has(f.clave) && deQuien(f));
   const cuenta = (t: FilaHoy["tipo"] | "todo") => (t === "todo" ? visibles.length : visibles.filter((f) => f.tipo === t).length);
   const vistas = filtro === "todo" ? visibles : visibles.filter((f) => f.tipo === filtro);
   const indice = new Map<string, number>();
@@ -129,6 +141,10 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
         </div>
         <p className="text-right"><span className="numero text-4xl" style={{ color: "var(--ok)" }} data-resueltas={resueltas}>{resueltas} de {filas.length + resueltas}</span>
           <span className="block texto-suave text-sm">resueltas{entraron ? ` · ${entraron} ${entraron === 1 ? "cobro" : "cobros"}` : ""}</span></p>
+        {extra && Number(extra.recuperado) > 0 && (
+          <p className="text-right" data-plata-recuperada={Number(extra.recuperado)}><span className="numero text-4xl" style={{ color: "var(--ok)" }}>{formatearPesos(Number(extra.recuperado))}</span>
+            <span className="block texto-suave text-sm">plata recuperada hoy</span></p>
+        )}
       </section>
 
       {/* 29/11: en el celular, una sola línea que se corre de costado (eran tres renglones antes de la lista). */}
@@ -139,6 +155,14 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
           </button>
         ))}
       </nav>
+      {extra && filas.some((f) => f.tipo === "tareas") && (
+        <nav className="pestanas" aria-label="Tareas de" data-filtro-de>
+          <span className="texto-suave self-center px-2">Tareas de:</span>
+          {([["todos", "Todos"], ["yo", "Yo"], ["recepcion", "Recepción"], ["dueno", "Dueño"]] as const).map(([v, t]) => (
+            <button key={v} type="button" className="pestana min-h-11" aria-pressed={de === v} onClick={() => setDe(v)} data-de={v}>{t}</button>
+          ))}
+        </nav>
+      )}
       {msj && <p role="alert" className="mensaje mensaje-error">{msj}</p>}
 
       <div className="grid gap-5 lg:grid-cols-[1fr_20rem]">
@@ -160,15 +184,17 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
                 return (
                   <li key={f.clave} className={`tarjeta fila${saliendo.has(f.clave) ? " fila-se-va" : ""} flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]${(indice.get(f.clave) ?? 0) >= POR_GRUPO && !abiertos.has(f.tipo) ? " max-lg:hidden" : ""}`} data-fila-hoy={f.tipo}>
                     {f.manual
-                      ? <input type="checkbox" className="size-6 flex-none" aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar />
+                      ? (extra ? <label className="flex-none inline-flex size-11 items-center justify-center"><input type="checkbox" className="size-6" aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar /></label> : <input type="checkbox" className="size-6 flex-none" aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar />)
                       : <span className="size-6 flex-none" aria-hidden />}
                     <span className="text-2xl" aria-hidden><Icono nombre={ICONO[f.tipo]} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-lg">{f.socioId ? <NombreSocio id={f.socioId} className="font-semibold text-lg hover:underline">{f.titulo}</NombreSocio> : f.titulo}</span>
                       {f.linea && <span className={`block text-sm ${f.coincide === false ? "font-semibold" : "texto-suave"}`} style={f.coincide === false ? { color: "var(--atencion)" } : undefined} data-coincide={f.coincide === undefined ? undefined : f.coincide ? "si" : "no"}>{f.linea}</span>}
+                      {f.etiquetas && f.etiquetas.length > 0 && <span className="flex flex-wrap gap-1.5 mt-1" data-etiquetas-hoy>{f.etiquetas.map((e) => <span key={e} className="pildora text-sm">{e}</span>)}</span>}
                     </span>
                     {f.monto > 0 && <span className="numero text-xl">{formatearPesos(f.monto)}</span>}
                     {(f.tipo === "cobrar" || f.tipo === "vencen") && f.socioId && f.cobrar && <BotonCobrar socioId={f.socioId} origen="otro" cuota className="boton boton-principal">Cobrar</BotonCobrar>}
+                    {f.conRespuesta && f.socioId && (f.tipo === "cobrar" || f.tipo === "vencen") && extra && <RespuestaAviso socioId={f.socioId} nombre={f.titulo.replace(/ (vence hoy|debe)$/, "")} diasPorDefecto={extra.no_molestar_dias} />}
                     {(f.tipo === "cobrar" || f.tipo === "vencen") && wa && <button type="button" className="boton" onClick={() => avisar(f)} data-whatsapp-hoy>WhatsApp</button>}
                     {f.tipo === "transferencias" && f.pagoId && (f.coincide
                       ? <button type="button" className="boton boton-principal" disabled={aprobando === f.clave} onClick={() => void aprobarYa(f)} data-aprobar-hoy>{aprobando === f.clave ? "Aprobando…" : "Aprobar"}</button>
@@ -206,6 +232,16 @@ export function ListaHoy({ filas, total, hechos, zona }: { filas: FilaHoy[]; tot
             )}
             {deshacible && <button type="button" className="boton w-full" disabled={ocupado} onClick={() => hacer(deshacerUltimoHecho)} data-deshacer-ultimo>Deshacer el último</button>}
           </section>
+          {extra && puedeAjustar && (
+            <section className="tarjeta p-4 space-y-2" aria-labelledby="no-molestar" data-no-molestar>
+              <h2 id="no-molestar" className="titulo text-xl">No molestar</h2>
+              <p className="texto-suave text-sm">Al que ya se le avisó no vuelve a aparecer en Avisar hasta pasados estos días.</p>
+              <div className="flex gap-2 items-center">
+                <input type="number" min={0} max={60} className="campo w-24" value={dias} onChange={(e) => setDias(e.target.value)} aria-label="Días de no molestar" data-no-molestar-dias />
+                <button type="button" className="boton min-h-11" disabled={ocupado} onClick={() => hacer(() => guardarNoMolestar(Number(dias)))} data-no-molestar-guardar>Guardar</button>
+              </div>
+            </section>
+          )}
           <section className="tarjeta p-4" aria-labelledby="como-se-arma">
             <h2 id="como-se-arma" className="titulo text-xl">Cómo se arma</h2>
             <p className="texto-suave">Cobrar es lo que se debe; Avisar, lo que vence hoy; Aprobar, las transferencias; Contestar, los interesados. Primero lo que deja plata. Lo que resolvés se va y tenés unos segundos para deshacerlo.</p>

@@ -3,10 +3,11 @@
 // invitados, la caja del turno, la emergencia y el control de la puerta. Esc la cierra, y lo de adentro sigue ahí al volver a abrirla.
 // Dueña y recepción, compu y celular, como lo ve la gente (conMasDeEntrada: false).
 //   node scripts/e2e/inicio-entrada.mjs   (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
+import { saltarSiDiseno2, CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
+await saltarSiDiseno2(b, "con diseno_2 prendida el Inicio y la Entrada son los del molde (diseno2-inicio y diseno2-entrada); este recorrido fija los de siempre con la llave apagada");
 try {
   for (const [quien, mail] of [["dueña", "duena@ejemplo.invalid"], ["recepción", "recepcion@ejemplo.invalid"]]) {
     for (const [nombre, vista] of [["compu", COMPU], ["celular", CELU]]) {

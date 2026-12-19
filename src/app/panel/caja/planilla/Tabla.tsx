@@ -1,0 +1,84 @@
+"use client";
+// Etapa 3 · B.1: la tabla de movimientos. Se ordena, se filtra por tipo, se busca y suma lo que se ve. Sin viajes: todo sobre las filas que ya vinieron.
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Notas } from "@/components/panel/Notas";
+import { formatearPesos } from "@/lib/formato";
+import { MEDIOS_PLANILLA, TIPOS, type Fila } from "./tipos";
+
+const sinTildes = (s: string) => s.toLocaleLowerCase("es").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const COLUMNAS = [["en", "Hora"], ["tipo", "Tipo"], ["concepto", "Concepto"], ["socio", "Socio"], ["medio", "Medio"], ["monto", "Monto"], ["quien", "Quién"]] as const;
+type Columna = (typeof COLUMNAS)[number][0];
+
+export function Tabla({ filas, zona, variosDias }: { filas: Fila[]; zona: string; variosDias: boolean }) {
+  const router = useRouter();
+  const [anotando, setAnotando] = useState<string | null>(null);
+  const [tipo, setTipo] = useState("");
+  const [texto, setTexto] = useState("");
+  const [orden, setOrden] = useState<{ col: Columna; asc: boolean }>({ col: "en", asc: false });
+  const hora = useMemo(() => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(variosDias ? { day: "2-digit", month: "2-digit" } : {}) }), [zona, variosDias]);
+  const vistas = useMemo(() => {
+    const q = sinTildes(texto.trim());
+    return filas
+      .filter((f) => (!tipo || f.tipo === tipo) && (!q || sinTildes(`${f.concepto} ${f.notas.join(" ")} ${f.socio ?? ""} ${f.quien ?? ""} ${MEDIOS_PLANILLA[f.medio ?? ""] ?? ""}`).includes(q)))
+      .sort((a, b) => {
+        const x = a[orden.col] ?? "", y = b[orden.col] ?? "";
+        const n = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es");
+        return orden.asc ? n : -n;
+      });
+  }, [filas, tipo, texto, orden]);
+  const suman = vistas.filter((f) => f.cuenta);
+  const entro = suman.reduce((n, f) => n + (f.monto > 0 ? Number(f.monto) : 0), 0);
+  const salio = suman.reduce((n, f) => n + (f.monto < 0 ? -Number(f.monto) : 0), 0);
+  const tipos = [...new Set(filas.map((f) => f.tipo))];
+
+  return (
+    <section className="cja-planilla" data-planilla>
+      <div className="flex flex-wrap gap-2">
+        <input className="campo !min-h-11 flex-1 min-w-40" type="search" aria-label="Buscar en la planilla" placeholder="Buscar concepto, socio o quién…" value={texto} onChange={(e) => setTexto(e.target.value)} />
+        <select className="campo !min-h-11 !w-auto" aria-label="Filtrar por tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+          <option value="">Todo</option>
+          {tipos.map((x) => <option key={x} value={x}>{TIPOS[x] ?? x}</option>)}
+        </select>
+        {/* B.5: el PDF es la impresión del navegador ("Guardar como PDF"): sale lo que se ve, ya filtrado y ordenado. */}
+        <button type="button" className="boton !min-h-11" data-pdf-planilla onClick={() => window.print()}>PDF / imprimir</button>
+      </div>
+      <div className="cja-tabla">
+        <table>
+          <thead>
+            <tr>{COLUMNAS.map(([col, titulo]) => (
+              <th key={col} aria-sort={orden.col === col ? (orden.asc ? "ascending" : "descending") : "none"} data-col={col}>
+                <button type="button" onClick={() => setOrden((o) => ({ col, asc: o.col === col ? !o.asc : col !== "en" && col !== "monto" }))}>{titulo}{orden.col === col ? (orden.asc ? " ↑" : " ↓") : ""}</button>
+              </th>
+            ))}</tr>
+          </thead>
+          <tbody>
+            {vistas.map((f) => (
+              <tr key={f.id} data-fila={f.tipo} data-anulada={f.anulada || undefined}>
+                <td data-col="en">{hora.format(new Date(f.en))}</td>
+                <td data-col="tipo">{TIPOS[f.tipo] ?? f.tipo}</td>
+                <td data-col="concepto">{f.concepto}{f.anulada && <span className="pildora pildora-rojo ml-2">Anulada</span>}{f.pendiente && <span className="pildora pildora-azul ml-2">Por aprobar</span>}
+                  {f.notas.map((n, i) => <span key={i} className="cja-nota" data-nota-fila>{n}</span>)}
+                  {anotando === f.id
+                    ? <Notas abierta sobre={f.venta_id ? "venta" : "movimiento_caja"} id={f.venta_id ?? f.id} alCambiar={() => router.refresh()} />
+                    : <button type="button" className="cja-anotar" onClick={() => setAnotando(f.id)} data-anotar>Nota</button>}
+                </td>
+                <td data-col="socio">{f.socio}</td>
+                <td data-col="medio">{f.medio ? MEDIOS_PLANILLA[f.medio] ?? f.medio : "A cuenta"}</td>
+                <td data-col="monto" className="numero">{formatearPesos(f.monto)}</td>
+                <td data-col="quien">{f.quien}</td>
+              </tr>
+            ))}
+            {vistas.length === 0 && <tr><td colSpan={7} className="texto-suave">No hay movimientos con ese filtro.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <p className="cja-totales" data-totales>
+        <span>{vistas.length} {vistas.length === 1 ? "renglón" : "renglones"}</span>
+        <span>Entró <b data-entro={entro}>{formatearPesos(entro)}</b></span>
+        <span>Salió <b data-salio={salio}>{formatearPesos(salio)}</b></span>
+        <span>Quedó <b>{formatearPesos(entro - salio)}</b></span>
+      </p>
+    </section>
+  );
+}

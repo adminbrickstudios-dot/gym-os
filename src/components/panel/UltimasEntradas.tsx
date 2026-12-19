@@ -4,6 +4,8 @@ import { LinkPanel } from "@/components/panel/LinkPanel";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { ultimasEntradas } from "@/app/panel/inicio-acciones";
 import { Icono } from "@/components/ui/Icono";
+import { EtiquetaEstado } from "@/components/d2/componentes";
+import { venceDe } from "@/lib/puerta";
 import { EVENTO_ENTRADAS_NUEVAS } from "@/components/panel/entradas-vivo";
 import { EVENTO_ABRIR_PANEL_SOCIO } from "@/components/panel/PanelSocioLateral";
 
@@ -16,7 +18,7 @@ const VIA: Record<string, string> = { recepcion: "recepción", qr_socio: "QR", q
 const CADA_MS = 60_000;   // E5: lo nuevo llega por el oído de la puerta (Realtime); esto es solo la red de seguridad
 
 /** VD-12b: las últimas entradas de hoy, en vivo (se renueva al instante cuando entra alguien —evento del oído de la puerta, Realtime— y, de red de seguridad, cada 60 s mientras la pestaña se ve). */
-export function UltimasEntradas({ iniciales, zona, semaforo = false }: { iniciales: EntradaVivo[]; zona: string; semaforo?: boolean }) {
+export function UltimasEntradas({ iniciales, zona, semaforo = false, d2 = false }: { iniciales: EntradaVivo[]; zona: string; semaforo?: boolean; /** Diseño 2: filas del molde, con la etiqueta de estado. */ d2?: boolean }) {
   const [lista, setLista] = useState(iniciales);
   const [falloRenovar, setFalloRenovar] = useState(false);
   useEffect(() => {
@@ -39,7 +41,25 @@ export function UltimasEntradas({ iniciales, zona, semaforo = false }: { inicial
       {lista.length === 0 ? (
         <p className="texto-suave text-lg">Todavía no entró nadie hoy. Cuando entren, las ves acá. <Icono nombre="puerta" /></p>
       ) : (
-        semaforo ? (
+        d2 ? (
+          <div className="d2-en-lista">
+            {lista.map((x) => {
+              const bien = x.resultado === "entro" || x.resultado === "entro_modo_aviso";
+              const vence = venceDe(x.color, x.texto);
+              const etq = x.resultado === "rechazado" ? <EtiquetaEstado clave="no_paso" /> : x.resultado === "forzado" ? <EtiquetaEstado clave="dejo_pasar" />
+                : bien && x.color === "verde" ? <EtiquetaEstado clave="al_dia" /> : vence ? <EtiquetaEstado clave="vence" texto={vence.toUpperCase()} /> : <EtiquetaEstado clave="vence" texto={x.texto.toUpperCase().slice(0, 18)} />;
+              return (
+                <div key={x.ingreso_id} data-entrada-vivo={x.resultado} className="d2-en">
+                  <b><LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="truncate" textoClassName="truncate"
+                    alTocar={(ev) => { if (document.documentElement.dataset.panelSocioMontado === "si") { ev.preventDefault(); window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_PANEL_SOCIO, { detail: { socioId: x.socio_id } })); } }}>{x.socio}</LinkPanel></b>
+                  <i>{({ qr_socio: "QR", qr_pared: "QR", recepcion: "DNI", kiosco: "Tablet", nfc: "Llavero", molinete: "Molinete" } as Record<string, string>)[x.via] ?? x.via}</i>
+                  {etq}
+                  <span className="d2-hr">{hora(x.momento)}</span>
+                </div>
+              );
+            })}
+          </div>
+        ) : semaforo ? (
           // Pista Semáforo (inicio-panel.png): nombre, por dónde entró, la etiqueta del resultado y la hora. La etiqueta es la palabra del color.
           <ul className="inicio-semaforo-filas">
             {lista.map((x) => {

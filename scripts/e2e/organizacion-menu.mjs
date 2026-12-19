@@ -15,7 +15,10 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await ir(d, "/panel");
-  if (!LLAVE) {
+  // Diseño 2 (16/12): con la llave diseno_2 el menú es el nuevo de 220 px (lo cubre diseno2-menu); este recorrido fija el menú en bloques de siempre.
+  const conDiseno2 = await d.locator("[data-diseno-2=si]").count() > 0;
+  if (conDiseno2) ok("con diseno_2 prendida el menú es el nuevo (lo prueba diseno2-menu); el menú en bloques se prueba con la llave apagada");
+  else if (!LLAVE) {
     // ── Llave apagada: nada cambia ──
     chequear(await d.locator("[data-menu-bloques]").count() === 0, "llave apagada: el menú es el de siempre", "llave apagada: apareció el menú en bloques");
     for (const vieja of ["/panel/avisos", "/panel/vencen-hoy", "/panel/socios", "/panel/retencion", "/panel/gastos", "/panel/configuracion"]) {
