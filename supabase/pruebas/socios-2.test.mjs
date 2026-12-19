@@ -15,7 +15,7 @@ async function como(uid, fn) {
   try { return await fn(); } finally { await t.db.query("reset role").catch(() => {}); await t.q(`select set_config('request.jwt.claims', '', false)`).catch(() => {}); }
 }
 const llave = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1,'socios_2',$2,now(),now()) on conflict (gimnasio_id, clave) do update set activa = excluded.activa`, [gym ?? t.g, si]);
-const plan = async (gym, nombre) => (await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, duracion_meses) values ($1,'membresia',$2,1) returning id`, [gym, nombre]))[0].id;
+const plan = async (gym, nombre) => (await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, duracion_meses, renovacion) values ($1,'membresia',$2,1,'continua') returning id`, [gym, nombre]))[0].id;
 async function socio(gym, nombre, planId, diasDeCobertura) {
   const id = (await t.q(`insert into public.socios (gimnasio_id, nombre, apellido, telefono) values ($1,$2,'Prueba','+54387' || floor(random()*9000000+1000000)::int) returning id`, [gym, nombre]))[0].id;
   if (planId) {
