@@ -51,18 +51,20 @@ test("permisos: sin llave, recepción, profe y otro gimnasio no configuran", asy
 
 test("apagado por defecto: el amigo paga y no pasa nada", async () => {
   await pagar(amigo);
-  await t.q(`update public.coberturas set creado_en = now() - interval '1 day' where socio_id = $1`, [amigo]);
   const r = await como(u.duena.id, async () => (await t.q(`select public.beneficio_referido($1) r`, [t.g]))[0].r);
   assert.equal(r.modo, "apagado"); assert.equal(r.otorgados.length, 0);
 });
 
-test("días gratis: lo que pagó antes de prender no cuenta; el próximo amigo sí, una sola vez", async () => {
+test("días gratis: lo que pagó antes de prender no cuenta; después sí, una sola vez", async () => {
   await como(u.duena.id, () => t.q(`select public.guardar_beneficio_referido($1,'dias',7)`, [t.g]));
+  // Dentro de una transacción el reloj no avanza: se simula que el beneficio se prendió mañana (el pago de arriba queda antes).
+  await t.q(`update public.referido_beneficio_config set activado_en = now() + interval '1 day' where gimnasio_id = $1`, [t.g]);
   let r = await como(u.duena.id, async () => (await t.q(`select public.beneficio_referido($1) r`, [t.g]))[0].r);
   assert.equal(r.otorgados.length, 0, "el pago anterior al beneficio no cuenta");
   await prospecto(ref2, amigo2);
   const antes = (await t.q(`select max(hasta) h from public.coberturas where socio_id = $1`, [ref2]))[0].h;
   await pagar(amigo2);
+  await t.q(`update public.referido_beneficio_config set activado_en = now() - interval '1 hour' where gimnasio_id = $1`, [t.g]);
   r = await como(u.rec.id, async () => (await t.q(`select public.beneficios_referido_socio($1) r`, [ref2]))[0].r);
   assert.equal(r.length, 1); assert.equal(r[0].tipo, "dias");
   await como(u.rec.id, async () => await t.q(`select public.beneficios_referido_socio($1)`, [ref2]));
