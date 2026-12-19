@@ -33,6 +33,7 @@ async function revisar(p, rol, tam, ruta, red) {
   const m = await p.evaluate((esCelu) => {
     const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && s.opacity !== "0"; };
     const dentroDeScroll = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (/(auto|scroll)/.test(s.overflowX) && a.scrollWidth > a.clientWidth) return true; } return false; };
+    const centroVisible = (x, y, e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const st = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(st.overflowX + st.overflowY)) { const q = a.getBoundingClientRect(); if (x < q.left || x > q.right || y < q.top || y > q.bottom) return false; } } return true; };
     const o = { blanco: document.body.innerText.trim().length < 20, ancho: document.documentElement.scrollWidth - window.innerWidth, cortados: [], fuera: [], tapados: [], chicos: [], vacioSinAccion: false };
     const todos = [...document.querySelectorAll("main *, header *")].filter(vis);
     for (const e of todos) {
@@ -43,9 +44,9 @@ async function revisar(p, rol, tam, ruta, red) {
     }
     const toques = [...document.querySelectorAll("main button, main a[href], main [role=tab], main input:not([type=hidden]), main select, main textarea, header button, header a[href]")].filter(vis);
     for (const e of toques) {
-      const r = e.getBoundingClientRect(), etiqueta = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || e.tagName).trim().slice(0, 30);
+      const esCaja = e.tagName === "INPUT" && /checkbox|radio/.test(e.type); const r = (esCaja && e.closest("label") ? e.closest("label") : e).getBoundingClientRect(), etiqueta = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || e.tagName).trim().slice(0, 30);
       const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
-      if (r.top >= 0 && r.bottom <= window.innerHeight) { const t = document.elementFromPoint(x, y); if (t && t !== e && !e.contains(t) && !t.contains(e)) o.tapados.push(`${etiqueta} (tapado por ${t.tagName.toLowerCase()}${t.className ? "." + String(t.className).split(" ")[0] : ""})`); }
+      if (r.top >= 0 && r.bottom <= window.innerHeight && centroVisible(x, y, e)) { const t = document.elementFromPoint(x, y); if (t && getComputedStyle(t).pointerEvents !== "none" && !e.closest("label")?.contains(t) && t !== e && !e.contains(t) && !t.contains(e)) o.tapados.push(`${etiqueta} (tapado por ${t.tagName.toLowerCase()}${t.className ? "." + String(t.className).split(" ")[0] : ""})`); }
       const enLinea = e.tagName === "A" && e.closest("p, li, span, small, td") && e.parentElement && e.parentElement.childNodes.length > 1;
       if (esCelu && (r.height < 43.5 || r.width < 43.5) && !enLinea && !e.closest("[data-barra], .sr-only")) o.chicos.push(`${etiqueta} ${Math.round(r.width)}×${Math.round(r.height)}`);
     }

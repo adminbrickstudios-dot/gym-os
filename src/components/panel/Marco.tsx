@@ -119,10 +119,10 @@ export async function Encabezado({ icono, emoji, titulo, bajada, accion, volver,
     <div className="flex flex-wrap items-end justify-between gap-4 mb-6" data-encabezado>
       <div className="min-w-0 pr-14 enc-texto">
         {/* Vuelta grande 29/11 · ítem 2: siempre se vuelve a Manejo (cada sección, salvo las que traen su propio "Volver"). */}
-        {!volver && <Link href="/panel/manejo" className="inline-flex items-center min-h-9 texto-suave hover:text-[var(--texto)] mb-2 text-[15px]" data-volver-manejo>← Manejo</Link>}
+        {!volver && <Link href="/panel/manejo" className="inline-flex items-center min-h-11 min-w-11 texto-suave hover:text-[var(--texto)] mb-1 text-[15px]" data-volver-manejo>← Manejo</Link>}
         {volver && (volverAlOrigen
           ? <VolverAlOrigen href={volver.href} texto={volver.texto} />
-          : <Link href={volver.href} className="inline-block texto-suave hover:text-[var(--texto)] mb-4">← {volver.texto}</Link>)}
+          : <Link href={volver.href} className="inline-flex items-center min-h-11 min-w-11 texto-suave hover:text-[var(--texto)] mb-2">← {volver.texto}</Link>)}
         {/* DISENO: título de pantalla de 28 px; el ícono va al lado, del tamaño del título y en el acento (no 36 px arriba). */}
         <h1 className="titular text-[28px] flex items-center gap-2.5">
           {(icono ?? emoji) && <span className="text-[var(--acento)] flex-none enc-icono" aria-hidden><Icono nombre={icono ?? emoji} sistema /></span>}
