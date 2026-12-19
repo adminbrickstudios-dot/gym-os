@@ -18,7 +18,7 @@ const llave = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gi
 async function nuevoSocio(gym, planId) {
   const id = (await t.q(`insert into public.socios (gimnasio_id, nombre, apellido, telefono) values ($1,'S','Prueba','+54387' || floor(random()*9000000+1000000)::int) returning id`, [gym]))[0].id;
   const sid = (await t.q(`insert into public.suscripciones (gimnasio_id, socio_id, plan_id, inicio) values ($1,$2,$3, now() - interval '5 days') returning id`, [gym, id, planId]))[0].id;
-  await t.q(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, ancla_dia, motivo) values ($1,$2,$3, now() - interval '5 days', now() + interval '25 days', 'pago', 1, 'prueba')`, [gym, sid, id]);
+  await t.q(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, ancla_dia, motivo) values ($1,$2,$3, now() - interval '5 days', now() + interval '25 days', 'traspaso', 1, 'prueba')`, [gym, sid, id]);
   return id;
 }
 
