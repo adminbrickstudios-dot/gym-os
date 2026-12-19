@@ -47,3 +47,12 @@ export async function consentimientoWhatsapp(socioId: string, acepta: boolean): 
   try { await rpc("registrar_consentimiento_whatsapp", { p_socio_id: socioId, p_acepta: acepta }); revalidatePath(`/panel/socios/${socioId}`); return {}; }
   catch (e) { return { error: (e as Error).message }; }
 }
+
+/** Para la ficha rápida (también la ve el profe). Sin la llave o sin permiso devuelve null: la ficha rápida sigue como siempre. */
+export async function contactoEmergencia(socioId: string): Promise<{ nombre: string | null; telefono: string | null } | null> {
+  try {
+    if (!(await llavePrendida("socios_2"))) return null;
+    const r = await rpc<{ nombre: string | null; telefono: string | null; hay: boolean }>("contacto_emergencia_socio", { p_socio_id: socioId }, { lectura: true });
+    return r.hay ? { nombre: r.nombre, telefono: r.telefono } : null;
+  } catch { return null; }
+}
