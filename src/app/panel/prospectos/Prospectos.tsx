@@ -6,7 +6,7 @@ import { useActionState, useEffect, useRef, useState, useTransition } from "reac
 import { Mensaje } from "@/components/ui/Mensaje";
 import { fechaCorta } from "@/lib/formato";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
-import { agregarProspecto, anotarPaso, cambiarEstado } from "./acciones";
+import { agregarProspecto, anotarPaso, cambiarEstado, detectarCampana } from "./acciones";
 import { MOTIVOS, ORIGEN } from "./periodos";
 import { Icono } from "@/components/ui/Icono";
 
@@ -20,7 +20,8 @@ const ESTADOS: [Prospecto["estado"], string][] = [["nuevo", "Nuevos"], ["contact
 
 type Filtro = Prospecto["estado"] | "hoy";
 
-export function Prospectos({ lista, zona, puedeAltas, pagina = null, embudo = false }: { lista: Prospecto[]; zona: string; puedeAltas: boolean; pagina?: string | null; embudo?: boolean }) {
+export function Prospectos({ lista, zona, puedeAltas, pagina = null, embudo = false, pegar = false }: { lista: Prospecto[]; zona: string; puedeAltas: boolean; pagina?: string | null; embudo?: boolean; pegar?: boolean }) {
+  const [detectada, setDetectada] = useState<{ codigo: string; nombre: string; origen: string } | null>(null);
   const [filtro, setFiltro] = useState<Filtro>(() => (embudo && lista.some((p) => p.escribir_hoy) ? "hoy" : "nuevo"));
   const [sinInteres, setSinInteres] = useState<string | null>(null);
   const [origenAlta, setOrigenAlta] = useState("recepcion");
@@ -57,6 +58,13 @@ export function Prospectos({ lista, zona, puedeAltas, pagina = null, embudo = fa
         ? <button type="button" className="boton" onClick={() => setAgregar(true)}><Icono nombre="mas" /> Anotar uno que preguntó</button>
         : (
           <form ref={form} action={accionAlta} className="tarjeta p-5 grid gap-3 sm:grid-cols-2" data-form-prospecto>
+            {pegar && (
+              <div className="sm:col-span-2 space-y-1" data-pegar-mensaje>
+                <label className="block space-y-1"><span className="etiqueta">Mensaje que mandó (opcional: pegalo y se detecta la campaña)</span>
+                  <textarea className="campo min-h-16" maxLength={500} data-mensaje-pegado onChange={async (e) => setDetectada(await detectarCampana(e.target.value))} /></label>
+                {detectada && <p className="texto-suave text-sm" data-campana-detectada>Viene de la campaña «{detectada.nombre}» ({detectada.codigo}).</p>}
+                {detectada && <><input type="hidden" name="campana_detectada" value={detectada.codigo} /><input type="hidden" name="origen_detectado" value={detectada.origen} /></>}
+              </div>)}
             <label className="block space-y-1"><span className="etiqueta">Nombre</span><input name="nombre" required maxLength={80} className="campo" autoFocus /></label>
             <label className="block space-y-1"><span className="etiqueta">WhatsApp</span><input name="telefono" required type="tel" placeholder="387 555 1234" className="campo" /></label>
             <label className="block space-y-1"><span className="etiqueta">DNI (si lo tenés)</span><input name="dni" inputMode="numeric" maxLength={12} placeholder="Solo números" className="campo" /></label>

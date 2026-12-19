@@ -8612,6 +8612,12 @@ isOneToOne: false
 "avisar_anotados_clase":
 { Args: { "p_clase_id": string; "p_texto": string }; Returns: Json
  },
+"campana_de_mensaje":
+{ Args: { "p_gimnasio_id": string; "p_texto": string }; Returns: Json
+ },
+"interesados_sin_seguimiento":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

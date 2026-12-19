@@ -225,9 +225,13 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
     const conAvisos = porAvisar && porAvisar.length > 0
       ? [...paraHacer, { clave: "avisar_anotados", emoji: "campana", texto: `${porAvisar.reduce((a, x) => a + x.anotados, 0)} anotados de clases canceladas o movidas esperan tu aviso`, cantidad: porAvisar.length, href: "/clases/por-avisar" }]
       : paraHacer;
-    const paraHacerTodo = vencenCantina && vencenCantina.length > 0
-      ? [...conAvisos, { clave: "vencen_cantina", emoji: "alerta", texto: `${vencenCantina.length} ${vencenCantina.length === 1 ? "producto de la cantina vence" : "productos de la cantina vencen"} en 7 días o menos`, cantidad: vencenCantina.length, href: "/cantina?pestana=combos" }]
+    const sinSeg = ["dueno", "encargado", "recepcion"].includes(rol) && (await llavePrendida("interesados_2")) ? (await rpcLote(lectura<{ prospecto_id: string; motivo: string }[] | null>("interesados_sin_seguimiento", g, true)))[0] : null;
+    const conSeg = sinSeg && sinSeg.length > 0
+      ? [...conAvisos, { clave: "interesados_sin_seguimiento", emoji: "mensaje", texto: `${sinSeg.filter((x) => x.motivo === "no_vino").length} interesados no vinieron y ${sinSeg.filter((x) => x.motivo === "no_volvio").length} no volvieron: escribirles`, cantidad: sinSeg.length, href: "/prospectos" }]
       : conAvisos;
+    const paraHacerTodo = vencenCantina && vencenCantina.length > 0
+      ? [...conSeg, { clave: "vencen_cantina", emoji: "alerta", texto: `${vencenCantina.length} ${vencenCantina.length === 1 ? "producto de la cantina vence" : "productos de la cantina vencen"} en 7 días o menos`, cantidad: vencenCantina.length, href: "/cantina?pestana=combos" }]
+      : conSeg;
     const hacerHoy = paraHacerTodo.filter((x) => rutaDisponible(`/panel${x.href}`, rol, panel.secciones_apagadas));
     const verEntradas = rol !== "profe" && rutaDisponible("/panel/entrada", rol, panel.secciones_apagadas);
     const reponer = productos.filter((p) => p.activo && stock[p.producto_id] && (stock[p.producto_id].stock <= 0

@@ -66,7 +66,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           {["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("interesados_2")) && <Link href="/panel/prospectos/campanas" className="boton" data-ir-campanas>Campañas</Link>}
           {embudo && <Embudo datos={embudo.datos} periodo={embudo.periodo} base="/panel/socios?vista=interesados" />}
           {herramientas && <Herramientas orden={herramientas.orden} />}
-          <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} />
+          <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} pegar={await llavePrendida("interesados_2")} />
           {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
         </>
       );
