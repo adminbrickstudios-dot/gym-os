@@ -28,7 +28,7 @@ begin
   perform privado.exigir_funcion(p_gimnasio_id, 'puerta_2');
   if not exists (select 1 from public.socios s where s.id = p_socio_id and s.gimnasio_id = p_gimnasio_id) then raise exception 'Sin permiso o socio inexistente' using errcode = '42501'; end if;
   -- Solo si de verdad no puede pasar (la base decide, no quien pregunta).
-  v_puede := coalesce((public.estado_acceso(p_socio_id, p_sede_id) ->> 'puede')::boolean, false);
+  v_puede := coalesce((public.estado_acceso(p_socio_id, p_sede_id)).puede, false);
   if v_puede then return; end if;
   if exists (select 1 from public.puerta_rojos r where r.gimnasio_id = p_gimnasio_id and r.sede_id = p_sede_id and r.socio_id = p_socio_id and r.momento > now() - interval '8 seconds') then return; end if;
   insert into public.puerta_rojos (gimnasio_id, sede_id, socio_id) values (p_gimnasio_id, p_sede_id, p_socio_id);
