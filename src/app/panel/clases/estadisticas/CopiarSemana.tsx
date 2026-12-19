@@ -4,8 +4,8 @@ import { Mensaje } from "@/components/ui/Mensaje";
 import { copiarSemana } from "./acciones";
 
 export function CopiarSemana({ sedeId, lunes }: { sedeId: string; lunes: { valor: string; texto: string }[] }) {
-  const [desde, setDesde] = useState(lunes[0]?.valor ?? "");
-  const [hacia, setHacia] = useState(lunes[1]?.valor ?? "");
+  const [desde, setDesde] = useState(lunes[1]?.valor ?? "");
+  const [hacia, setHacia] = useState(lunes[2]?.valor ?? "");
   const [ocupado, empezar] = useTransition();
   const [msj, setMsj] = useState<{ tipo: "exito" | "error"; texto: string } | null>(null);
   const enviar = () => empezar(async () => {
