@@ -39,6 +39,7 @@ export default async function Vender({ searchParams }: { searchParams: Promise<{
       <>
         <Encabezado icono="carrito" titulo="Vender" bajada="Cuotas, pases, packs y productos. El precio lo pone el sistema."
           accion={<BotonPin gimnasioId={panel.gimnasio.id} volver="/panel/vender" operador={operador} />} />
+        {(panel.yo.rol === "dueno" || panel.yo.rol === "encargado") && (await llavePrendida("cantina")) && <p><a href="/panel/cantina" className="boton boton-chico min-h-11" data-ir-cantina>Cantina: reponer, mermas y ganancia</a></p>}
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/vender" />}
         <Carrito sedeId={sede.id} turnoId={turno} socioInicial={socio} preciosIniciales={precios} conCuota={!!socio && sp.cuota === "1"} desdeEntrada={sp.desde === "entrada"}
           puedeAnular={panel.yo.rol === "dueno" || panel.yo.rol === "encargado"} stockInicial={stock}

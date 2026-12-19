@@ -8423,6 +8423,30 @@ isOneToOne: false
 "hoy_extra":
 { Args: { "p_gimnasio_id": string }; Returns: Json
                            },
+"lista_proveedores_cantina":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"guardar_proveedor_cantina":
+{ Args: { "p_gimnasio_id": string; "p_id": string | null; "p_nombre": string; "p_telefono": string | null; "p_contacto": string | null; "p_que_compro": string | null; "p_dias_entrega": number | null }; Returns: string
+ },
+"registrar_merma":
+{ Args: { "p_producto_id": string; "p_cantidad": number; "p_causa": string; "p_motivo"?: string | null }; Returns: number
+ },
+"llego_mercaderia":
+{ Args: { "p_producto_id": string; "p_cantidad": number; "p_costo_unitario": number; "p_proveedor_id"?: string | null }; Returns: Json
+ },
+"pedido_sugerido_cantina":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"cantina_resumen":
+{ Args: { "p_gimnasio_id": string; "p_desde": string; "p_hasta": string }; Returns: Json
+ },
+"aplicar_lista_precios":
+{ Args: { "p_gimnasio_id": string; "p_items": Json }; Returns: Json
+ },
+"deshacer_lista_precios":
+{ Args: { "p_lote_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
