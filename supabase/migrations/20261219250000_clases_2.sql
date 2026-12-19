@@ -94,7 +94,7 @@ end $$;
 -- Cancelar un día entero (o un feriado) aunque ya haya cierres cargados: si el feriado no cruza otro cierre se carga como cierre; si cruza, solo se cancelan las clases que queden.
 create or replace function public.cancelar_dia_clases(p_gimnasio_id uuid, p_dia date, p_motivo text, p_feriado boolean default false, p_sede_id uuid default null) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare zona text; ini timestamptz; fin timestamptz; hay_cierre boolean; creado boolean := false; cid uuid; r record; n int := 0; anotados int := 0; k int;
+declare zona text; v_ini timestamptz; v_fin timestamptz; hay_cierre boolean; creado boolean := false; cid uuid; r record; n int := 0; anotados int := 0; k int;
 begin
   perform privado.exigir_equipo(p_gimnasio_id, array['dueno', 'encargado']);
   perform privado.exigir_funcion(p_gimnasio_id, 'clases_2');
@@ -102,11 +102,11 @@ begin
   if length(trim(coalesce(p_motivo, ''))) = 0 then raise exception 'Escribí el motivo: les llega a los anotados' using errcode = '22023'; end if;
   if p_sede_id is not null and not exists (select 1 from public.sedes s where s.id = p_sede_id and s.gimnasio_id = p_gimnasio_id) then raise exception 'Esa sede no es de este gimnasio' using errcode = '42501'; end if;
   select g.zona_horaria into zona from public.gimnasios g where g.id = p_gimnasio_id;
-  ini := privado.medianoche(p_dia, zona); fin := privado.medianoche(p_dia + 1, zona);
-  if fin <= now() then raise exception 'Ese día ya pasó' using errcode = '22023'; end if;
-  select exists (select 1 from public.cierres k2 where k2.gimnasio_id = p_gimnasio_id and k2.anulado_en is null and (k2.sede_id is null or p_sede_id is null or k2.sede_id = p_sede_id) and k2.desde < fin and k2.hasta > ini) into hay_cierre;
+  v_ini := privado.medianoche(p_dia, zona); v_fin := privado.medianoche(p_dia + 1, zona);
+  if v_fin <= now() then raise exception 'Ese día ya pasó' using errcode = '22023'; end if;
+  select exists (select 1 from public.cierres k2 where k2.gimnasio_id = p_gimnasio_id and k2.anulado_en is null and (k2.sede_id is null or p_sede_id is null or k2.sede_id = p_sede_id) and k2.desde < v_fin and k2.hasta > v_ini) into hay_cierre;
   if p_feriado and not hay_cierre then cid := public.crear_cierre(p_gimnasio_id, p_dia, p_dia + 1, trim(p_motivo), null, p_sede_id); creado := true; end if;
-  for r in select c.id from public.clases c where c.gimnasio_id = p_gimnasio_id and c.cancelada_en is null and c.inicio >= greatest(ini, now()) and c.inicio < fin and (p_sede_id is null or c.sede_id = p_sede_id) order by c.inicio loop
+  for r in select c.id from public.clases c where c.gimnasio_id = p_gimnasio_id and c.cancelada_en is null and c.inicio >= greatest(v_ini, now()) and c.inicio < v_fin and (p_sede_id is null or c.sede_id = p_sede_id) order by c.inicio loop
     select count(*) into k from public.reservas x where x.clase_id = r.id and x.estado <> 'cancelada';
     perform privado.cancelar_clase(r.id, trim(p_motivo), false, cid);
     n := n + 1; anotados := anotados + k;
