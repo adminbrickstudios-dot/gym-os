@@ -129,7 +129,7 @@ Caja, lo que falta:
 - [x] D: contar por billete y cerrar con diferencia y motivo.
 - [x] D: reabrir y cerrar el turno de otro (solo dueño/encargado).
 - [ ] Las 8 pruebas obligatorias.
-- [ ] E2 topes de velocidad. - [ ] E3 mostrar lo último mientras actualiza. - [ ] E4 loading.tsx con la forma real.
+- [x] E2 topes de velocidad. - [x] E3 mostrar lo último mientras actualiza. - [x] E4 loading.tsx con la forma real.
 - [x] Los gastos cargados en la Caja aparecen UNA sola vez en el Resultado del mes.
 
 **D. Barrido de rotos** (al terminar CADA etapa; completo en la 14). Ampliar e2e:barrido: cada rol (dueño, encargado, recepción, profe, socio), TODAS las pantallas en 390, 768, 1366×657 y 1920, TODOS los botones, links, pestañas, chips, menús ⋯ y campos. Falla si: un botón no hace nada visible en <300 ms; error de consola o 4xx/5xx no buscado; scroll horizontal, texto o número cortado, algo fuera de pantalla; botón o campo tapado (botón verde flotante); toque <44 px en el celular; pantalla en blanco, cargando sin fin o sin «volver»; estado vacío sin su acción. Todo se arregla en la misma etapa; la lista va al LOG.
@@ -210,9 +210,9 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 
 **Sumado por el encargo**
 - [x] E1. «Si hoy no puede pagar todo» en la Entrada: pase diario con el precio del plan de pase diario; «transferencia pendiente» como Dejar pasar igual con motivo, mismo cupo y sin crear pago; sin link de pago.
-- [ ] E2. Topes de velocidad en npm run chequeos.
-- [ ] E3. Mostrar lo último mientras actualiza (la plata siempre se pide de nuevo).
-- [ ] E4. loading.tsx con la forma real en cada ruta.
+- [x] E2. Topes de velocidad en npm run chequeos.
+- [x] E3. Mostrar lo último mientras actualiza (la plata siempre se pide de nuevo).
+- [x] E4. loading.tsx con la forma real en cada ruta.
 
 **Control (0.3)**
 - [ ] Capturas hecho-e3-* en 1366×657 y 390, comparadas.
