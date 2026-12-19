@@ -50,6 +50,7 @@ export default async function RutinaSocio({ searchParams }: { searchParams: Prom
         <div className="tarjeta p-4 space-y-3" data-rutina-hoy={diaHoy}>
           <p className="titulo text-2xl">{esHoy ? `Hoy te toca el Día ${diaHoy}` : `Hoy te toca el Día ${diaHoy} (estás viendo el Día ${dia})`}</p>
           {!esHoy && <Link href={`/app/rutina${q()}`} className="boton">Ver el de hoy</Link>}
+          {conObjetivos && <Link href={`/app/rutina/entrenar${q()}`} className="boton boton-principal w-full min-h-14" data-ir-entrenar><Icono nombre="pesa" /> Entrenar ahora</Link>}
           <MarcarDia socioId={s.socio_id} dia={diaHoy} hecho={!!r.hoy?.hecho} />
         </div>
         {dias.length > 1 && (

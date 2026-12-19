@@ -53,7 +53,8 @@ begin
   select * into v_rs from public.rutinas_socio where socio_id = p_socio_id and quitada_en is null;
   if not found then raise exception 'No tenés una rutina asignada.' using errcode = '22023'; end if;
   select max(x.series) into v_series from public.rutina_ejercicios x where x.rutina_id = v_rs.rutina_id and x.dia = p_dia and x.ejercicio_id = p_ejercicio_id;
-  if v_series is null then raise exception 'Ese ejercicio no está en tu rutina.' using errcode = '22023'; end if;
+  -- Un ejercicio cambiado por otro del mismo gimnasio se anota igual (no cuenta como serie de la rutina).
+  if v_series is null and not exists (select 1 from public.ejercicios e where e.id = p_ejercicio_id and e.gimnasio_id = v_g) then raise exception 'Ese ejercicio no es de este gimnasio.' using errcode = '22023'; end if;
   if p_serie is null or p_serie < 1 or p_serie > 30 then raise exception 'Esa serie no existe' using errcode = '22023'; end if;
   select z.zona_horaria into v_zona from public.gimnasios z where z.id = v_g;
   v_hoy := (now() at time zone v_zona)::date;
@@ -65,7 +66,7 @@ begin
     if v_dueno is distinct from p_socio_id then raise exception 'Sin permiso' using errcode = '42501'; end if;
     return false;   -- ya estaba: no se duplica
   end if;
-  if p_serie <= v_series then
+  if v_series is not null and p_serie <= v_series then
     insert into public.rutina_series_hechas (gimnasio_id, socio_id, rutina_id, dia, ejercicio_id, serie, fecha) values (v_g, p_socio_id, v_rs.rutina_id, p_dia, p_ejercicio_id, p_serie, v_hoy)
     on conflict (gimnasio_id, socio_id, rutina_id, dia, ejercicio_id, serie, fecha) do nothing;
   end if;

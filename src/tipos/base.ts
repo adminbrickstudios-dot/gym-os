@@ -8618,6 +8618,12 @@ isOneToOne: false
 "interesados_sin_seguimiento":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"entrenar_datos":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"entrenar_serie":
+{ Args: { "p_socio_id": string; "p_id": string; "p_dia": number; "p_ejercicio_id": string; "p_serie": number; "p_peso": number | null; "p_repeticiones": number | null }; Returns: boolean
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
