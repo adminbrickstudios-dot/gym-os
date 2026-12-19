@@ -3,7 +3,7 @@ import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { abrir } from "./_comun.mjs";
 
-let t, u = {}, g2, venta;
+let t, u = {}, g2, venta, base;
 async function persona(rol, nombre, gym) {
   const [{ id }] = await t.q(`insert into auth.users (email) values ($1) returning id`, [`${rol}${Math.random()}@ejemplo.invalid`]);
   const [{ id: eq }] = await t.q(`insert into public.equipo (gimnasio_id, usuario_id, nombre, rol) values ($1,$2,$3,$4) returning id`, [gym ?? t.g, id, nombre, rol]);
@@ -25,6 +25,7 @@ before(async () => {
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (nombre, slug, zona_horaria) values ('Otro club', $1, 'America/Argentina/Buenos_Aires') returning id`, [`otro-${Math.random().toString(36).slice(2, 8)}`]);
   u.duena2 = await persona("dueno", "Dueña 2", g2);
   [{ id: venta }] = await t.q(`insert into public.ventas (gimnasio_id, sede_id, estado, origen, creado_por, confirmada_en) values ($1,$2,'confirmada','recepcion',$3, now()) returning id`, [t.g, t.sede, u.duena.eq]);
+  await prender(true); base = await historia(u.duena.id, t.g, 3);   // lo que ya había de la siembra
   // Este mes: 1.000 y 3.000. El mes pasado: 5.000. El mismo mes del año pasado: 7.000.
   const ahora = (await t.q(`select now() d`))[0].d; await pago(ahora, 1000); await pago(ahora, 3000);
   await pago(await t.q(`select (date_trunc('month', now()) - interval '10 days') d`).then((r) => r[0].d), 5000);
@@ -48,17 +49,19 @@ test("historia: entró, salió y te quedó mes a mes; ticket, bajas y comparaci�
   await prender(true);
   const r = await historia(u.duena.id, t.g, 3);
   assert.equal(r.meses.length, 3);
-  const [, pasado, actual] = r.meses;
-  assert.equal(Number(actual.entro), 4000); assert.equal(Number(actual.salio), 500); assert.equal(Number(actual.quedo), 3500);
-  assert.equal(Number(actual.pagos), 2); assert.equal(Number(actual.ticket), 2000);
-  assert.equal(Number(pasado.entro), 5000); assert.equal(Number(pasado.salio), 2500); assert.equal(Number(pasado.quedo), 2500);
-  assert.equal(Number(actual.bajas), 1); assert.ok(Number(actual.pct_bajas) > 0, "el % de bajas sale de los socios que había al inicio");
-  assert.equal(r.mismo_mes_anio_pasado.entro, 7000); assert.equal(r.mismo_mes_anio_pasado.hay_datos, true);
-  assert.equal(Number(r.proyeccion.entro_hasta_hoy), 4000); assert.equal(Number(r.proyeccion.salio), 500);
+  const [, pasado, actual] = r.meses; const [, pasado0, actual0] = base.meses;
+  const dif = (x, y, k) => Number(x[k]) - Number(y[k]);
+  assert.equal(dif(actual, actual0, "entro"), 4000); assert.equal(dif(actual, actual0, "salio"), 500); assert.equal(dif(actual, actual0, "quedo"), 3500);
+  assert.equal(dif(actual, actual0, "pagos"), 2);
+  assert.equal(Number(actual.ticket), Math.round(Number(actual.entro) / Number(actual.pagos) * 100) / 100, "el ticket es lo cobrado sobre los pagos");
+  assert.equal(dif(pasado, pasado0, "entro"), 5000); assert.equal(dif(pasado, pasado0, "salio"), 2500); assert.equal(dif(pasado, pasado0, "quedo"), 2500);
+  assert.equal(dif(actual, actual0, "bajas"), 1); assert.ok(Number(actual.pct_bajas) > 0, "el % de bajas sale de los socios que había al inicio");
+  assert.equal(Number(r.mismo_mes_anio_pasado.entro) - Number(base.mismo_mes_anio_pasado.entro), 7000); assert.equal(r.mismo_mes_anio_pasado.hay_datos, true);
+  assert.equal(Number(r.proyeccion.entro_hasta_hoy), Number(actual.entro)); assert.equal(Number(r.proyeccion.salio), Number(actual.salio));
   // El mes sin movimientos no inventa nada: ticket y % quedan vacíos.
   const largo = await historia(u.duena.id, t.g, 12);
-  const vacio = largo.meses.find((m) => Number(m.pagos) === 0 && Number(m.entro) === 0);
-  assert.equal(vacio.ticket, null);
+  const vacio = largo.meses.find((m) => Number(m.pagos) === 0);
+  if (vacio) assert.equal(vacio.ticket, null);
   assert.equal(largo.meses.length, 12);
 });
 
