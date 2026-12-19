@@ -20,8 +20,14 @@ try {
   await fila.locator("[data-guardar-cantidad]").click();
   await p.locator("[data-cantina2-ok]").waitFor({ timeout: 15000 }).then(() => ok(`precio por cantidad guardado en ${precioTxt}`), () => falla("no se guardó el precio por cantidad"));
   const dia = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
-  await fila.locator("[data-vence]").fill(dia);
-  await fila.locator("[data-guardar-vence]").click();
+  // El aviso solo sale si hay stock: se anota el vencimiento en varios productos (alguno lleva stock en el demo).
+  const n = Math.min(await p.locator("[data-fila-c2]").count(), 6);
+  for (let i = 0; i < n; i++) {
+    const f2 = p.locator("[data-fila-c2]").nth(i);
+    await f2.locator("[data-vence]").fill(dia);
+    await f2.locator("[data-guardar-vence]").click();
+    await p.getByText(/Vencimiento de .* guardado/).first().waitFor({ timeout: 15000 }).catch(() => {});
+  }
   await p.getByText(/Vencimiento de .* guardado/).waitFor({ timeout: 15000 }).then(() => ok("vencimiento guardado"), () => falla("no se guardó el vencimiento"));
   await p.goto(`${G}/panel`);
   await p.getByText(/de la cantina vence/).first().waitFor({ timeout: 30000 }).then(() => ok("Para hacer hoy avisa del vencimiento"), async () => falla(`Para hacer hoy no avisa del vencimiento`));
