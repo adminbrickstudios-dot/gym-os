@@ -8645,6 +8645,15 @@ isOneToOne: false
 "ritmo_objetivos":
 { Args: { "p_socio_id": string }; Returns: Json
  },
+"pagar_sueldo":
+{ Args: { "p_gimnasio_id": string; "p_persona_id": string; "p_mes": string; "p_monto": number; "p_medio": string; "p_motivo": string; "p_turno_id": string | null; "p_clave": string; "p_tipo"?: string }; Returns: string
+ },
+"anular_sueldo":
+{ Args: { "p_pago_id": string; "p_motivo": string; "p_turno_id"?: string | null }; Returns: undefined
+ },
+"recibo_sueldo":
+{ Args: { "p_pago_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

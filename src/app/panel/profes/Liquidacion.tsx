@@ -23,7 +23,8 @@ const dia = (iso: string) => iso.slice(8, 10) + "/" + iso.slice(5, 7);
 const reglaTexto = (r: FilaProfe["regla"]) => (!r ? null : r.modo === "ninguna" ? "No se le paga" : r.modo === "comision" ? `${String(r.monto).replace(".", ",")} % ${MODO.comision}` : `${formatearPesos(r.monto)} ${MODO[r.modo] ?? r.modo}`);
 const vacia = (x: PersonaEquipo): FilaProfe => ({ profe_id: x.equipo_id, nombre: x.nombre, rol: x.rol, activo: x.activo, regla: null, clases: 0, presentes: 0, horas_clases: 0, horas_cargadas: null, total: 0, pagado: 0, pendiente: 0, sin_regla: false });
 
-export function Liquidacion({ mes, profes, esDueno, turnoId, encargadoVe, hoy, equipo = [] }: {
+export function Liquidacion({ mes, profes, esDueno, turnoId, encargadoVe, hoy, equipo = [], sueldos2 = false }: {
+  sueldos2?: boolean;
   mes: string; profes: FilaProfe[]; esDueno: boolean; turnoId: string | null; encargadoVe: boolean | null; hoy: string; equipo?: PersonaEquipo[];
 }) {
   // Sumar a alguien del equipo que todavía no figura (recepción, encargado…): aparece su tarjeta para ponerle cómo se le paga.
@@ -38,7 +39,7 @@ export function Liquidacion({ mes, profes, esDueno, turnoId, encargadoVe, hoy, e
         <div><p className="texto-suave text-sm">Falta pagar</p><p className="numero text-3xl" data-pendiente>{formatearPesos(pendiente)}</p></div>
       </section>
       <ul className="space-y-4">
-        {[...profes, ...sumados.filter((x) => !profes.some((p) => p.profe_id === x.profe_id))].map((p) => <Tarjeta key={p.profe_id} p={p} mes={mes} esDueno={esDueno} turnoId={turnoId} hoy={hoy} />)}
+        {[...profes, ...sumados.filter((x) => !profes.some((p) => p.profe_id === x.profe_id))].map((p) => <Tarjeta key={p.profe_id} p={p} mes={mes} esDueno={esDueno} turnoId={turnoId} hoy={hoy} sueldos2={sueldos2} />)}
       </ul>
       {esDueno && faltan.length > 0 && (
         <label className="flex flex-wrap items-center gap-2" data-sumar-persona>
@@ -70,7 +71,7 @@ function Ajuste({ encargadoVe }: { encargadoVe: boolean }) {
 
 type Panel = null | "regla" | "horas" | "pagar" | "adelanto" | "datos" | "detalle";
 
-function Tarjeta({ p, mes, esDueno, turnoId, hoy }: { p: FilaProfe; mes: string; esDueno: boolean; turnoId: string | null; hoy: string }) {
+function Tarjeta({ p, mes, esDueno, turnoId, hoy, sueldos2 }: { p: FilaProfe; mes: string; esDueno: boolean; turnoId: string | null; hoy: string; sueldos2: boolean }) {
   const [panel, setPanel] = useState<Panel>(null);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
@@ -157,13 +158,13 @@ function Tarjeta({ p, mes, esDueno, turnoId, hoy }: { p: FilaProfe; mes: string;
             <label className="space-y-1"><span className="etiqueta">Monto ($)</span><input className="campo" inputMode="decimal" name="monto" value={pago.monto} onChange={(e) => setPago({ ...pago, monto: e.target.value })} /></label>
             <label className="space-y-1"><span className="etiqueta">Cómo</span>
               <select className="campo" name="medio" value={pago.medio} onChange={(e) => setPago({ ...pago, medio: e.target.value })}>{Object.entries(MEDIO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="space-y-1"><span className="etiqueta">Nota (alias, comprobante…)</span><input className="campo" name="nota" maxLength={120} value={pago.nota} onChange={(e) => setPago({ ...pago, nota: e.target.value })} /></label>
-            <button type="submit" className="boton boton-principal" disabled={ocupado || !pago.monto.trim() || (pago.medio === "efectivo" && !turnoId)}>Registrar el pago</button>
+            <label className="space-y-1"><span className="etiqueta">{sueldos2 ? "Motivo (obligatorio)" : "Nota (alias, comprobante…)"}</span><input className="campo" name="nota" maxLength={120} value={pago.nota} onChange={(e) => setPago({ ...pago, nota: e.target.value })} /></label>
+            <button type="submit" className="boton boton-principal" disabled={ocupado || !pago.monto.trim() || (sueldos2 && pago.nota.trim().length < 3) || (pago.medio === "efectivo" && !turnoId)}>Registrar el pago</button>
           </form>
           {pago.medio === "efectivo" && (turnoId
             ? <p className="texto-tenue text-sm">En efectivo, la plata sale de tu caja abierta y queda anotada como retiro.</p>
             : <Mensaje tipo="aviso">Para pagar en efectivo abrí tu turno de caja: la plata sale de ahí. <a className="underline" href="/panel/caja">Ir a Caja</a></Mensaje>)}
-          <ListaPagos detalle={detalle} turnoId={turnoId} correr={correr} />
+          <ListaPagos detalle={detalle} turnoId={turnoId} correr={correr} recibo={sueldos2} />
         </div>
       )}
 
@@ -173,8 +174,8 @@ function Tarjeta({ p, mes, esDueno, turnoId, hoy }: { p: FilaProfe; mes: string;
           <label className="space-y-1"><span className="etiqueta">Monto ($)</span><input className="campo" inputMode="decimal" name="monto" aria-label="Monto del adelanto" value={adel.monto} onChange={(e) => setAdel({ ...adel, monto: e.target.value })} /></label>
           <label className="space-y-1"><span className="etiqueta">Cómo</span>
             <select className="campo" name="medio" value={adel.medio} onChange={(e) => setAdel({ ...adel, medio: e.target.value })}>{Object.entries(MEDIO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-          <label className="space-y-1"><span className="etiqueta">Nota (opcional)</span><input className="campo" name="nota" maxLength={120} value={adel.nota} onChange={(e) => setAdel({ ...adel, nota: e.target.value })} /></label>
-          <button type="submit" className="boton boton-principal" disabled={ocupado || !adel.monto.trim() || (adel.medio === "efectivo" && !turnoId)}>Dar el adelanto</button>
+          <label className="space-y-1"><span className="etiqueta">{sueldos2 ? "Motivo (obligatorio)" : "Nota (opcional)"}</span><input className="campo" name="nota" maxLength={120} value={adel.nota} onChange={(e) => setAdel({ ...adel, nota: e.target.value })} /></label>
+          <button type="submit" className="boton boton-principal" disabled={ocupado || !adel.monto.trim() || (sueldos2 && adel.nota.trim().length < 3) || (adel.medio === "efectivo" && !turnoId)}>Dar el adelanto</button>
           <p className="texto-tenue text-sm sm:col-span-4">Queda con la fecha de hoy y se descuenta de lo que se le debe en el mes. Puede ser más de lo que lleva sumado: lo de más queda a cuenta.</p>
         </form>
       )}
@@ -231,13 +232,14 @@ function ListaHoras({ detalle, correr, soloVer }: { detalle: Detalle | null; cor
   );
 }
 
-function ListaPagos({ detalle, turnoId, correr, soloVer }: { detalle: Detalle | null; turnoId: string | null; correr: Correr; soloVer?: boolean }) {
+function ListaPagos({ detalle, turnoId, correr, soloVer, recibo }: { detalle: Detalle | null; turnoId: string | null; correr: Correr; soloVer?: boolean; recibo?: boolean }) {
   if (!detalle || detalle.pagos.length === 0) return null;
   return (
     <div><p className="etiqueta mb-1">Pagos</p>
       <ul className="space-y-1 text-sm">{detalle.pagos.map((x) => (
         <li key={x.id} className="flex flex-wrap items-center gap-2" data-pago={x.anulado_en ? "anulado" : "vigente"}>
           <span className={x.anulado_en ? "line-through texto-tenue" : ""}>{x.tipo === "adelanto" ? "Adelanto · " : ""}{fechaHumana(x.pagado_en)} · {formatearPesos(x.monto)} · {MEDIO[x.medio]} · {x.pagado_por}{x.nota ? ` · ${x.nota}` : ""}</span>
+          {recibo && <a className="underline texto-suave" href={`/panel/profes/recibo?id=${x.id}`} download data-recibo-sueldo>Recibo</a>}
           {x.anulado_en ? <span className="texto-tenue">anulado: {x.anulado_motivo}</span> : !soloVer && (
             <AnularConMotivo pregunta="¿Por qué anulás este pago?" onAnular={(m) => correr(() => anularPago(x.id, m, turnoId), "Pago anulado.")} />)}
         </li>
