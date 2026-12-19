@@ -127,7 +127,7 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/panel/prospectos/exportar` | acción (POST/GET) |  |  | `mi_orden_listas`, `prospectos_panel` |  |
 | `/panel/pt` | pantalla |  | pt | `agenda_pt`, `cancelar_sesion_pt`, `cargar_franjas_pt`, `guardar_config_pt`, `guardar_pack_pt`, `marcar_sesion_pt`, `pt_socio`, `quitar_franja_pt`, `reservar_sesion_pt` | `/panel/socios/` |
 | `/panel/recibo/[venta]` | pantalla | 👑 🧭 🛎️ |  | `recibo_venta` | `/panel` |
-| `/panel/resultado` | pantalla | 👑 🧭 |  | `anular_gasto`, `cargar_gasto`, `ingresos_por_hora_y_dia`, `repetir_gastos`, `valor_del_socio` | `/panel/gastos` `/panel/resultado/exportar` `/panel/socios/` |
+| `/panel/resultado` | pantalla | 👑 🧭 |  | `anular_gasto`, `cargar_gasto`, `ingresos_por_hora_y_dia`, `repetir_gastos`, `resultado_historia`, `valor_del_socio` | `/panel/gastos` `/panel/resultado/exportar` `/panel/socios/` |
 | `/panel/resultado/exportar` | acción (POST/GET) |  |  | `exportar_mes` |  |
 | `/panel/resumen` | pantalla | 👑 🧭 |  | `resumen_dueno` | `/panel/caja/historial` |
 | `/panel/retencion` | pantalla | 👑 🧭 🛎️ | retencion | `ex_socios`, `registrar_contacto` |  |

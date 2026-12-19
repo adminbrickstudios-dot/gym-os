@@ -16,6 +16,23 @@
 14. **Interesados · aviso a los 3 días**: ¿«no vino / no volvió» entra a Para hacer hoy con la llave hoy_2 o aparte?
 15. **Rutinas · lo grande que falta** (editor completo, «Mandar a…», pantalla Entrenar sin señal, más de 60 plantillas, app del profe): ¿en qué orden las hago?
 16. **Rutinas · videos**: ¿tenés videos propios o una licencia? No se copió ninguno de terceros.
+17. **Resultado · sueldos y «Pagar»**: ¿sueldo por hora, por clase o fijo, y «Pagar» saca de la caja? Es plata y permisos: no lo armo sin tu decisión.
+18. **Resultado · aviso de gasto fijo que cambió de monto**: ¿a quién le avisa (dueña, encargado) y en qué pantalla?
+
+## 2026-12-19 · Etapa 11: Resultado y equipo (rama `dia/2026-12-19-e11-resultado`, apilada sobre la 10, llave `resultado_2`, migración 20261219170000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): entró / salió / te quedó del mes, comparación con el mes anterior, por categoría y por plan, gastos únicos y fijos que se repiten cada mes, presupuesto contra lo real, valor del socio, tasa de cobro, deuda con socios, horarios pico, motivos de baja; equipo con fichaje por PIN, horas y clases, adelantos y recibo.
+- Nuevo, detrás de `resultado_2` (prendida en los demo, apagada en Temple Gym), solo para la dueña y solo lectura (no mueve plata ni permisos): sección **Mes a mes** en Resultado: tabla y barras de los últimos **6 o 12 meses** (entró, salió, te quedó, pagos), la **proyección del cierre del mes** (a igual ritmo, solo si hay al menos 3 días y cobros), **el mismo mes del año pasado** con el % de diferencia (solo si hay datos de ese año), **ticket promedio** y **socios que se fueron por mes** (cantidad y % de los que había al inicio). Lo que no tiene datos no se dibuja.
+- Base: 1 función (`resultado_historia`), sin tablas. 3 pruebas de base (llave, solo dueña, cifras contra lo sembrado, mes sin movimiento sin inventar ticket, dos clubes); recorrido `resultado2.mjs` de 5 pasos, donde la cifra del mes se compara contra la suma directa de la base; barrido: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: el link «Todos los gastos, fijos, comprobantes y presupuesto» de Resultado tenía un toque de 43 px: arreglado.
+**QUÉ CORRÉS VOS**: migración 20261219170000 (prevuelo → aplicar, aditiva, solo una función).
+**QUÉ CONFIGURÁS VOS**: prender `resultado_2`.
+**SIN ARREGLAR → PARA MATEO**: 1) «Período completo con todos los años» (hoy máximo 36 meses en la función; la pantalla muestra 6 o 12). 2) Aviso cuando un gasto fijo cambió de monto (hoy no se avisa). 3) Cuánto deja un socio en toda su vida y los motivos de baja por mes: ya existen por separado en Resultado, no se juntaron. 4) Morosidad como indicador propio (hoy está «deuda con socios»). 5) Exportar «para el contador» con una hoja por mes (hoy hay exportar del mes y de gastos). 6) Equipo y sueldos: sueldo por hora/clase/fijo, «Pagar» desde la caja que quede en Resultado y permisos por persona: no se tocó (mueve plata y permisos: no se arma sin tu decisión).
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó; la proyección con meses reales de un gimnasio de verdad.
+
+**LISTO, TERMINÉ ETAPA 11**
 
 ## 2026-12-19 · Etapa 10: Rutinas y apps (rama `dia/2026-12-19-e10-rutinas`, apilada sobre la 9, llave `rutinas_2`, migración 20261219160000 SIN aplicar)
 

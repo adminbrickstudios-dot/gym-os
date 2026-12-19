@@ -304,3 +304,12 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] Peso corporal: no se guarda (regla de datos de salud).
 - [ ] App del profe (clase de ahora, clases del mes): PARA MATEO.
 - [x] Pruebas de base (3), rutinas2.mjs (9 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 10».
+
+## Etapa 11 · Resultado y equipo (PLAN.md; rama dia/2026-12-19-e11-resultado; llave resultado_2)
+- [x] 1. Entró/salió/te quedó y comparación con el mes anterior: ya existían. [x] Mismo mes del año pasado (nuevo). [ ] Período completo todos los años: PARA MATEO.
+- [x] 2. En qué se fue por categoría, gastos fijos automáticos y presupuesto contra lo real: ya existían. [ ] Aviso si cambió el monto: PARA MATEO.
+- [x] 3. Te quedó en los últimos 6 o 12 meses y proyección del cierre (nuevo).
+- [x] 4. Ticket promedio y socios que se fueron por mes (nuevo); ingresos por plan, valor del socio y motivos de baja ya existían. [ ] Morosidad propia: PARA MATEO.
+- [ ] 5. Exportar para el contador con hoja por mes: PARA MATEO.
+- [ ] 6. Equipo y sueldos (sueldo, «Pagar», permisos por persona): mueve plata y permisos, PARA MATEO; fichaje, horas y recibo ya existían.
+- [x] Pruebas de base (3), resultado2.mjs (5 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 11».
