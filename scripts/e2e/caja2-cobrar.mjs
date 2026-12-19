@@ -98,8 +98,10 @@ try {
   chequear(await planilla.locator("tbody tr").count() >= 1 && await planilla.locator('[data-fila="retiro"]').count() === 0, "el buscador filtra", "no filtra");
   await capturar(du, "hecho-e3-planilla");
   // En la página (el nombre demo.localhost solo lo resuelve el navegador).
-  const csv = await du.evaluate(async () => { const r = await fetch("/panel/caja/planilla/exportar"); return { ok: r.ok, texto: await r.text() }; });
+  const csv = await du.evaluate(async () => { const r = await fetch("/panel/caja/planilla/exportar?formato=csv"); return { ok: r.ok, texto: await r.text() }; });
   chequear(csv.ok && /Deshecho: cambio/.test(csv.texto), "la planilla se exporta a CSV, con lo deshecho a la vista", "no exporta");
+  const xl = await du.evaluate(async () => { const r = await fetch("/panel/caja/planilla/exportar"); const b = new Uint8Array(await r.arrayBuffer()); return { ok: r.ok, tipo: r.headers.get("content-type"), pk: b[0] === 0x50 && b[1] === 0x4b }; });
+  chequear(xl.ok && xl.pk && /spreadsheetml/.test(xl.tipo ?? ""), "la planilla se exporta a Excel (.xlsx)", `no exporta Excel: ${JSON.stringify(xl)}`);
 
   // Nota en la fila: lo registrado no se reescribe, la corrección queda encima.
   await planilla.getByLabel("Buscar en la planilla").fill("");

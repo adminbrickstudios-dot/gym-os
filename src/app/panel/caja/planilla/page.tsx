@@ -61,7 +61,8 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
               <label className="text-sm">Desde <input type="date" name="desde" defaultValue={desde} max={hoy} className="campo !min-h-11 !w-auto" /></label>
               <label className="text-sm">Hasta <input type="date" name="hasta" defaultValue={hasta} max={hoy} className="campo !min-h-11 !w-auto" /></label>
               <button type="submit" className="boton !min-h-11">Ver</button>
-              <a className="boton !min-h-11" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>Excel / CSV</a>
+              <a className="boton !min-h-11" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>Excel</a>
+              <a className="boton !min-h-11" data-exportar-csv href={`/panel/caja/planilla/exportar?formato=csv&desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>CSV</a>
             </form>
             <Tabla filas={planilla.filas} zona={panel.gimnasio.zona_horaria} variosDias={desde !== hasta} />
           </>
