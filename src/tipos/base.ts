@@ -7002,12 +7002,12 @@ isOneToOne: false
                            },
 "gimnasio_por_host":
 { Args: { "p_host": string }; Returns: {
-              "color_acento": string,"color_fondo": string,"estilo": string,"favicon_path": string,"gimnasio_id": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
+              "color_acento": string,"color_fondo": string,"llaves": string[],"estilo": string,"favicon_path": string,"gimnasio_id": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
             }[]
                            },
 "gimnasio_por_slug":
 { Args: { "p_slug": string }; Returns: {
-              "color_acento": string,"color_fondo": string,"estilo": string,"favicon_path": string,"gimnasio_id": string,"host": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
+              "color_acento": string,"color_fondo": string,"llaves": string[],"estilo": string,"favicon_path": string,"gimnasio_id": string,"host": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
             }[]
                            },
 "grados_panel":
@@ -8386,6 +8386,33 @@ isOneToOne: false
                            },
 "ventas_socio":
 { Args: { "p_limite"?: number,"p_socio_id": string }; Returns: Json
+                           },
+"numeros_caja":
+{ Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
+                           },
+"planilla_caja":
+{ Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
+                           },
+"gasto_de_caja":
+{ Args: { "p_detalle": string,"p_monto": number,"p_turno_id": string }; Returns: string
+                           },
+"deshacer_gasto_de_caja":
+{ Args: { "p_movimiento_id": string }; Returns: undefined
+                           },
+"codigos_productos":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_codigo_producto":
+{ Args: { "p_codigo": string,"p_gimnasio_id": string,"p_producto_id": string }; Returns: undefined
+                           },
+"botones_caja":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_botones_caja":
+{ Args: { "p_gimnasio_id": string,"p_ocultos": Json,"p_orden": Json }; Returns: undefined
+                           },
+"ultimas_ventas":
+{ Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
 "ver_mensajes_equipo":
 { Args: { "p_gimnasio_id": string }; Returns: boolean

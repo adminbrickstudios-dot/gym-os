@@ -11,7 +11,7 @@ const suscribir = (cb: () => void) => { window.addEventListener(EVENTO_ORIGEN, c
 const leer = () => { try { return sessionStorage.getItem(CLAVE_ORIGEN) ?? ""; } catch { return ""; } };
 
 /** `href`/`texto`: adónde sube sin origen (“← Socios”). */
-export function VolverAlOrigen({ href, texto, className = "inline-block texto-suave hover:text-[var(--texto)] mb-4" }: { href: string; texto: string; className?: string }) {
+export function VolverAlOrigen({ href, texto, className = "inline-flex items-center min-h-11 min-w-11 texto-suave hover:text-[var(--texto)] mb-2" }: { href: string; texto: string; className?: string }) {
   const pathname = usePathname();
   const crudo = useSyncExternalStore(suscribir, leer, () => "");
   const origen = useMemo(() => (crudo ? origenPara(pathname, crudo) : null), [crudo, pathname]);

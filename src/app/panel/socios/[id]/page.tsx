@@ -9,6 +9,7 @@ import { VolverAlOrigen } from "@/components/panel/VolverAlOrigen";
 import { colorVar, PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
 import { fechaCorta, formatearCelular, formatearPesos } from "@/lib/formato";
 import { intentar } from "@/lib/panel/intentar";
+import { saldoPendiente } from "@/lib/saldo";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
 import { headers } from "next/headers";
 import { FichaNumeros, type Historia, type NumerosFicha } from "@/components/panel/organizacion/FichaNumeros";
@@ -134,6 +135,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     return (
       <div className="space-y-10">
         {sp.sin_plan && !f.membresia && <p role="alert" className="pildora pildora-amarillo whitespace-normal"><Icono nombre="alerta" /> Quedó dado de alta, pero el plan no se pudo asignar: asignalo con “<Icono nombre="etiqueta" /> Asignar plan”.</p>}
+        {saldoPendiente(v.avisos) && <p className="pildora pildora-amarillo whitespace-normal" data-saldo-pendiente><Icono nombre="plata" /> Saldo pendiente {saldoPendiente(v.avisos)}</p>}
         <header>
           {sp.desde === "entrada"
             ? <VolverAEntrada socioId={s.id} nombre={`${s.nombre} ${s.apellido}`.trim()} />

@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { rutaDisponible } from "@/lib/panel/secciones";
 import { BotonPin, type OperadorActual } from "@/components/panel/BotonPin";
 import { Encabezado } from "@/components/panel/Marco";
 import { SelectorSede } from "@/components/panel/SelectorSede";
@@ -18,6 +21,8 @@ export default async function Vender({ searchParams }: { searchParams: Promise<{
     const panel = await contextoPanel();
     exigirSeccion(panel, "vender");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
+    // Caja nueva (llave caja_2): Vender vive en Caja; la dirección vieja lleva allá con lo que traía.
+    if ((await llavePrendida("caja_2")) && rutaDisponible("/panel/caja", panel.yo.rol, panel.secciones_apagadas)) redirect(`/panel/caja?${new URLSearchParams(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === "string"))}`);
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
     // E8: todo en UN viaje a la base (lote_lecturas).
     const [precios, miCaja, ficha, stock, operador] = await rpcLote(
