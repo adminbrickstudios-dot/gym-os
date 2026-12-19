@@ -45,7 +45,8 @@ async function revisar(p, rol, tam, ruta, red) {
     }
     const toques = [...document.querySelectorAll("main button, main a[href], main [role=tab], main input:not([type=hidden]), main select, main textarea, header button, header a[href]")].filter((e) => vis(e) && !cerrado(e) && !e.closest(".sr-only"));
     for (const e of toques) {
-      const esCaja = e.tagName === "INPUT" && /checkbox|radio/.test(e.type); const r = (esCaja && e.closest("label") ? e.closest("label") : e).getBoundingClientRect(), etiqueta = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || e.tagName).trim().slice(0, 30);
+      const esCaja = e.tagName === "INPUT" && /checkbox|radio/.test(e.type); if (!esCelu || true) e.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      const r = (esCaja && e.closest("label") ? e.closest("label") : e).getBoundingClientRect(), etiqueta = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || e.tagName).trim().slice(0, 30);
       const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
       if (r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth && centroVisible(x, y, e)) { const t = document.elementFromPoint(x, y); if (t && getComputedStyle(t).pointerEvents !== "none" && !e.closest("label")?.contains(t) && t !== e && !e.contains(t) && !t.contains(e)) o.tapados.push(`${etiqueta} (tapado por ${t.tagName.toLowerCase()}${t.className ? "." + String(t.className).split(" ")[0] : ""}) [${e.outerHTML.slice(0, 90).replace(/\s+/g, " ")}] sobre [${t.outerHTML.slice(0, 90).replace(/\s+/g, " ")}] pos=${Math.round(x)},${Math.round(y)}`); }
       const enLinea = e.tagName === "A" && e.closest("p, li, span, small, td") && e.parentElement && e.parentElement.childNodes.length > 1;
