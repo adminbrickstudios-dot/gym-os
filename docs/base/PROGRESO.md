@@ -223,3 +223,9 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 
 ---
 Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en `docs/base/historia/PROGRESO-hasta-16-12.md`.
+
+### 9. ADENDA DE MATEO (19/12) — memoria
+- [ ] Pruebas de pantallas con 1 o 2 workers a la vez y no más de UNA build en paralelo.
+- [ ] Si una corrida se corta por memoria, seguir de a un recorrido.
+- [ ] Al terminar cada corrida, cerrar las builds y los servidores que queden abiertos (pkill next/supabase-local/mp-simulado).
+- [ ] Seguir sin frenar con todas las etapas.
