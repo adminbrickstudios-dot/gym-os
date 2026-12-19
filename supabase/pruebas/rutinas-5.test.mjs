@@ -42,8 +42,8 @@ test("grupo: se ve a quiénes les llega y se les asigna; los demás no", async (
 });
 
 test("plan y clase", async () => {
-  [{ id: plan }] = await t.q(`insert into public.planes (gimnasio_id, nombre) values ($1,'Plan T5') returning id`, [t.g]).catch(() => [{ id: null }]);
-  if (plan) {
+  [{ id: plan }] = await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, duracion_meses, renovacion) values ($1,'membresia','Plan T5',1,'continua') returning id`, [t.g]);
+  {
     await t.q(`insert into public.suscripciones (gimnasio_id, socio_id, plan_id, inicio) values ($1,$2,$3,current_date)`, [t.g, s.c, plan]);
     const l = (await como(u.duena.id, () => t.q(`select public.destinos_rutina($1,'plan',$2) r`, [t.g, plan])))[0].r;
     assert.deepEqual(l.map((x) => x.nombre), ["Caro"]);
