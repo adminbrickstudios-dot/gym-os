@@ -10,5 +10,5 @@ console.log(await p.evaluate(async () => { const c = await caches.keys(); const 
 console.log(await p.evaluate(async()=>(await (await caches.open("pase-offline-v1")).keys()).map(x=>x.url).filter(u=>!u.includes("_next")).join(",")));
 await p.context().setOffline(true);
 const t0=Date.now();
-try{ await p.goto("${G}/app",{waitUntil:"commit",timeout:15000}); console.log("commit",Date.now()-t0); await p.waitForLoadState("domcontentloaded",{timeout:15000}); console.log("dcl",Date.now()-t0, (await p.title()), (await p.locator("main").count())); }catch(e){console.log("ERR",Date.now()-t0,e.message.slice(0,200));}
+try{ await p.goto(G + "/app",{waitUntil:"commit",timeout:15000}); console.log("commit",Date.now()-t0); await p.waitForLoadState("domcontentloaded",{timeout:15000}); console.log("dcl",Date.now()-t0, (await p.title()), (await p.locator("main").count())); }catch(e){console.log("ERR",Date.now()-t0,e.message.slice(0,200));}
 await b.close();
