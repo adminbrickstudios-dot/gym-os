@@ -9,7 +9,7 @@ const G0 = "(select id from public.gimnasios where slug = 'demo')";
 const SOCIO = "(select s.id from public.socios s join auth.users u on u.id = s.usuario_id where u.email = 'socio@ejemplo.invalid')";
 sql(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'rutinas_2', true, now(), now() from public.gimnasios where slug = 'demo' on conflict (gimnasio_id, clave) do update set activa = true`);
 // Rutina propia del e2e, asignada al socio de prueba (se limpia lo anterior de este e2e).
-sql(`delete from public.registros_ejercicio where socio_id = ${SOCIO}; delete from public.rutina_series_hechas where socio_id = ${SOCIO}; update public.rutinas_socio set quitada_en = now() where socio_id = ${SOCIO} and quitada_en is null`);
+sql(`update public.registros_ejercicio set anulado_en = now() where socio_id = ${SOCIO} and anulado_en is null; delete from public.rutina_series_hechas where socio_id = ${SOCIO}; update public.rutinas_socio set quitada_en = now() where socio_id = ${SOCIO} and quitada_en is null`);
 sql(`insert into public.ejercicios (gimnasio_id, nombre, grupo) select ${G0}, x, 'pecho' from unnest(array['E2E Press','E2E Aperturas','E2E Fondos']) x where not exists (select 1 from public.ejercicios e where e.gimnasio_id = ${G0} and e.nombre = x)`);
 sql(`delete from public.rutina_ejercicios where rutina_id in (select id from public.rutinas where gimnasio_id = ${G0} and nombre = 'E2E Entrenar')`);
 sql(`delete from public.rutinas_socio where rutina_id in (select id from public.rutinas where gimnasio_id = ${G0} and nombre = 'E2E Entrenar')`);
@@ -48,7 +48,7 @@ try {
   // Al volver la conexión sube y no duplica; reintentar el envío no suma de más.
   await p.context().setOffline(false);
   await p.evaluate(() => window.dispatchEvent(new Event("online")));
-  const cuenta = () => Number(sql(`select count(*) from public.registros_ejercicio where socio_id = ${SOCIO} and momento > now() - interval '1 hour'`));
+  const cuenta = () => Number(sql(`select count(*) from public.registros_ejercicio where socio_id = ${SOCIO} and anulado_en is null and momento > now() - interval '1 hour'`));
   for (let i = 0; i < 20 && cuenta() < 2; i++) await p.waitForTimeout(1000);
   console.log("cola en el celular:", await p.evaluate(() => Object.entries(localStorage).filter(([k]) => k.includes("entrenar")).map(([k, v]) => v).join("|").slice(0, 300)));
   chequear(cuenta() === 2, "al volver la conexión subieron las 2 series, sin duplicar", `en la base hay ${cuenta()} registros nuevos y debían ser 2`);
