@@ -39,7 +39,7 @@ try {
   await aparece(tv.locator("[data-tv=lista]"), 30000);
   await tv.locator("[data-tv-bloque=constantes]").waitFor({ timeout: 40000 });
   const ranking = await tv.locator("[data-tv-bloque=constantes]").innerText();
-  chequear(ranking.includes(nombreSocio) && !/\$|deuda|debe/i.test(ranking), `los más constantes muestran «${nombreSocio}» (nombre e inicial) sin plata`, `el bloque dijo: ${ranking.slice(0, 120)}`);
+  chequear(ranking.includes(nombreSocio) && !/\$|deuda|debe/i.test(ranking), `los más constantes muestran «${nombreSocio}» (nombre e inicial) sin plata`, `el bloque dijo: ${JSON.stringify(ranking).slice(0, 300) + " esperado " + nombreSocio}`);
   await capturar(tv, "hecho-e13-tv-constantes", true);
   await tv.locator("[data-tv-bloque=novedades]").waitFor({ timeout: 40000 });
   chequear(/E2E TV: clase gratis el sábado/.test(await tv.locator("[data-tv-bloque=novedades]").innerText()), "las novedades del gimnasio rotan en la TV", "no apareció la novedad");
