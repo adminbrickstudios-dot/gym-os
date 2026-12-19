@@ -28,8 +28,10 @@ try {
   await limpiar();
   tvId = (await db.query(`insert into public.pantallas_tv (gimnasio_id, sede_id, nombre, token_hash, modo, creado_por) values ($1,$2,'E2E TV', encode(extensions.digest($3,'sha256'),'hex'), 'clases', $4) returning id`, [gid, sede, TOKEN, equipo])).rows[0].id;
   // Situación real: el socio entró hoy dos veces en días... y hay una novedad vigente.
+  // Un día de entrada por cada día del mes hasta hoy: así es el más constante del gimnasio (la base demo ya tiene gente con 15-16 días).
   await db.query(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto)
-    values ($1,$2,$3, now() - interval '1 minute', 'recepcion','entro','verde','e2e tv','e2e tv')`, [gid, sede, socio]);
+    select $1,$2,$3, (date_trunc('month', now() at time zone 'America/Argentina/Buenos_Aires') + make_interval(days => n, hours => 6)) at time zone 'America/Argentina/Buenos_Aires', 'recepcion','entro','verde','e2e tv','e2e tv'
+      from generate_series(0, 18) n where (date_trunc('month', now() at time zone 'America/Argentina/Buenos_Aires') + make_interval(days => n, hours => 6)) at time zone 'America/Argentina/Buenos_Aires' < now()`, [gid, sede, socio]);
   await db.query(`insert into public.novedades_gimnasio (gimnasio_id, texto, desde, hasta, creado_por) values ($1,'E2E TV: clase gratis el sábado', now() - interval '1 day', now() + interval '2 days', $2)`, [gid, equipo]);
   const nombreSocio = (await db.query(`select trim(nombre || ' ' || coalesce(left(nullif(apellido,''),1) || '.', '')) n from public.socios where id = $1`, [socio])).rows[0].n;
 
