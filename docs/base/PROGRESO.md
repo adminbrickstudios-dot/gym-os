@@ -242,3 +242,15 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 9. Lo que no se hizo pasa a mañana con «de ayer» (tareas vencidas).
 - [x] Una persona por fila (A de la adenda).
 - [x] Capturas hecho-e5-* (las genera scripts/e2e/hoy2.mjs), lista 0.2, barrido de rotos (0 hallazgos con las llaves prendidas), recorridos hoy2 y organizacion-hoy verdes, reporte LOG y «LISTO, TERMINÉ ETAPA 5». (velocidad-hoy: 3,5-4,2 s medido en WSL contra 1,5 s; la pantalla no cambia con la llave —va por cabecera— y no se midió contra main: anotado en LOG. acciones-rapidas: pertenece a Socios, etapa 6.)
+
+## Etapa 6 · Socios + ficha (copiada de docs/base/diseno/PLAN.md; rama dia/2026-12-19-e6-socios, apilada sobre e5; llave socios_2)
+- [x] 1. Lista con filtros con número (al día, vencen, deben, en pausa, sin plan, nuevos, bajas, por plan, por etiqueta) y selección múltiple con avisar (WhatsApp), etiquetar y exportar: ya existían. Nuevo: «Archivar» (dar de baja en lote, con un motivo) solo dueño/encargado.
+- [ ] Cambiar plan en lote: NO se hace (mueve plata: va a PARA MATEO, decisión de producto).
+- [x] 2. Ficha con pestañas (Resumen, Pagos, Asistencia, Notas) y link propio: ya existía. Nuevo: sin números repetidos y con las acciones juntas.
+- [x] 3. Acciones: Cobrar, WhatsApp, Pausar, Cambiar plan, Dar de baja y Reactivar existían. Transferir de sede: no existe (PARA MATEO: ¿se transfiere el vencimiento y la deuda?).
+- [x] 4. Alta en 30 segundos con duplicados por DNI o teléfono: existía. Nuevo (etapa 3): todos los errores juntos y la contraseña no se borra.
+- [x] 5. Importar desde Excel con vista previa y deshacer: existía.
+- [x] 6. Grupo familiar con responsable de pago: existía (Familia.tsx, grupo_familiar).
+- [ ] 7. Consentimiento para WhatsApp: hoy es «No escribirle» (marca contraria). Un consentimiento explícito es una decisión legal: PARA MATEO.
+- [x] 8. Etiquetas libres por gimnasio: existían.
+- [ ] Capturas hecho-e6-*, lista 0.2, barrido de rotos, reporte LOG y «LISTO, TERMINÉ ETAPA 6».
