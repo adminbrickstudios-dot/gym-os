@@ -17,6 +17,9 @@ async function qr(momento) {
   await t.q(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: socioUsuario, role: "authenticated" })]);
   try { return (await t.q(`select public.mi_qr($1, $2, $3) q`, [t.g, t.ctx.socios.al_dia, momento]))[0].q.codigo; } finally { await t.q(`reset role`); }
 }
+let tablet;
+const sembrar = (seg, color = 'verde') => t.q(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto, dispositivo_id) values ($1,$2,$3, now() - $4 * interval '1 second', 'kiosco', 'entro', $5, 'ok', 'ok', $6)`, [t.g, t.sede, t.ctx.socios.al_dia, seg, color, tablet]);
+const anularTodo = () => t.q(`update public.ingresos set anulado_en = now(), anulado_motivo = 'prueba' where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]);
 const hace = (seg) => t.q(`select (now() - $1 * interval '1 second')::text m`, [seg]).then((r) => r[0].m);
 
 before(async () => {
@@ -30,6 +33,7 @@ before(async () => {
   await t.q(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: dueno, role: "authenticated" })]);
   token = (await t.q(`select public.autorizar_tablet($1, $2, 'Puerta') r`, [t.g, t.sede]))[0].r.token;
   await t.q(`reset role`);
+  tablet = (await t.q(`select id from public.dispositivos where gimnasio_id = $1 limit 1`, [t.g]))[0].id;
   // otro gimnasio con su tablet y su socio
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (slug, nombre) values ('prueba-kiosco-2-otro', 'Otro') returning id`);
   const [{ id: sede2 }] = await t.q(`insert into public.sedes (gimnasio_id, nombre) values ($1, 'S2') returning id`, [g2]);
@@ -46,27 +50,25 @@ after(async () => t && t.cerrar());
 
 test("antirrebote: el segundo toque en 2 minutos no anota otra entrada y dice «ya entraste hace…»", async () => {
   await llave(true);
-  const a = await entrar(token, "30111222");
-  assert.ok(!a.antirrebote);
+  await anularTodo();
+  await sembrar(5);                                  // entró hace 5 segundos por esta tablet
   const antes = (await t.q(`select count(*)::int n from public.ingresos where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]))[0].n;
   const b = await entrar(token, "30.111.222");
-  assert.equal(b.antirrebote, true); assert.equal(b.repetido, true);
+  assert.equal(b.antirrebote, true, JSON.stringify(b)); assert.equal(b.repetido, true);
   assert.match(b.texto, /Ya entraste hace menos de 1 min/);
   assert.equal((await t.q(`select count(*)::int n from public.ingresos where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]))[0].n, antes, "no se anotó otra entrada");
-  // pasado un minuto y medio: sigue sin duplicar y dice «hace 1 min»
-  await t.q(`update public.ingresos set momento = now() - interval '90 seconds' where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]);
+  await anularTodo(); await sembrar(90);
   const c = await entrar(token, "30111222");
-  assert.match(c.texto, /Ya entraste hace 1 min/);
-  // pasados 3 minutos ya no es antirrebote: lo resuelve el kiosco de siempre (misma visita, sin duplicar)
-  await t.q(`update public.ingresos set momento = now() - interval '3 minutes' where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]);
+  assert.match(c.texto, /Ya entraste hace 1 min/, JSON.stringify(c));
+  await anularTodo(); await sembrar(180);            // 3 minutos: ya no es antirrebote
   const dd = await entrar(token, "30111222");
-  assert.ok(!dd.antirrebote);
+  assert.ok(!dd.antirrebote, JSON.stringify(dd));
   assert.equal(dd.repetido, true);
 });
 
 test("sin la llave es el kiosco de siempre (no hay antirrebote)", async () => {
   await llave(false);
-  await t.q(`update public.ingresos set momento = now() - interval '10 seconds' where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]);
+  await anularTodo(); await sembrar(10);
   const r = await entrar(token, "30111222");
   assert.ok(!r.antirrebote);
   assert.match(r.texto, /Ya entraste a las/);
@@ -74,7 +76,7 @@ test("sin la llave es el kiosco de siempre (no hay antirrebote)", async () => {
 });
 
 test("el QR firmado: vale en su ventana de 30 s, una sola vez; uno viejo se rechaza", async () => {
-  await t.q(`update public.ingresos set anulado_en = now(), anulado_motivo = 'prueba' where socio_id = $1 and anulado_en is null`, [t.ctx.socios.al_dia]);
+  await anularTodo();
   const ahora = (await t.q(`select now()::text n`))[0].n;
   const c1 = await qr(ahora);
   const c2 = await qr(await hace(-30));   // el de la ventana siguiente: distinto del primero
