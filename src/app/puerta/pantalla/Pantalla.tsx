@@ -35,19 +35,21 @@ export function PantallaPuerta() {
   useEffect(() => {
     token.current = window.localStorage.getItem(LLAVE);
     let vivo = true;
-    const vuelta = async () => {
-      if (!vivo) return;
-      if (!token.current) { await vincular(); return; }
+    // Devuelve true si la base contestó bien (entonces se vuelve a esperar de inmediato); false si falló (se reintenta a los 1,5 s).
+    const vuelta = async (): Promise<boolean> => {
+      if (!vivo) return true;
+      if (!token.current) { await vincular(); return false; }
       const r: Awaited<ReturnType<typeof esperarPantalla>> = await esperarPantalla(token.current, visto.current ?? "").catch(() => ({ error: "sin red" }));
-      if (!vivo) return;
-      if (r.sinVinculo) { window.localStorage.removeItem(LLAVE); token.current = null; setEstado(null); await vincular(); return; }
-      if (r.error || !r.estado) { setSinConexion(new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })); return; }
+      if (!vivo) return true;
+      if (r.sinVinculo) { window.localStorage.removeItem(LLAVE); token.current = null; setEstado(null); await vincular(); return false; }
+      if (r.error || !r.estado) { setSinConexion(new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })); return false; }
       setSinConexion(null); setEstado(r.estado);
       const u = r.estado.ultimo;
       if (u && u.id !== visto.current) { visto.current = u.id; if (r.estado.sonido) pitido(u.estado); }
+      return true;
     };
     // La base espera el cambio (hasta 8 s) y contesta al instante: la pantalla se entera en décimas de segundo. Si falla, reintenta a los 1,5 s.
-    void (async () => { while (vivo) { const antes = Date.now(); await vuelta(); if (Date.now() - antes < 400) await new Promise((x) => setTimeout(x, 1500)); } })();
+    void (async () => { while (vivo) { const bien = await vuelta(); if (!bien) await new Promise((x) => setTimeout(x, 1500)); } })();
     return () => { vivo = false; };
   }, [vincular]);
 
