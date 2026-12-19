@@ -6,6 +6,7 @@ import { COMPU, GIMNASIO, chequear, entrar, navegador, ok, pagina, falla, result
 
 const sql = (q) => execFileSync("psql", ["-h", process.env.PGHOST ?? "127.0.0.1", "-U", process.env.PGUSER ?? "postgres", "-d", "gymos_pruebas", "-Atc", q], { env: { ...process.env, PGPASSWORD: process.env.PGPASSWORD ?? "postgres" } }).toString().trim();
 const G0 = "(select id from public.gimnasios where slug = 'demo')";
+sql(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'interesados_2', true, now(), now() from public.gimnasios where slug = 'demo' on conflict (gimnasio_id, clave) do update set activa = true`);
 sql(`insert into public.campanas_interesados (gimnasio_id, codigo, nombre, canal) select ${G0}, 'E2E12', 'Campaña de prueba', 'instagram' on conflict do nothing`);
 // Un interesado contactado hace 5 días que no vino: se arma la historia sin el disparador (que anotaría «ahora»).
 sql(`alter table public.prospectos disable trigger prospecto_anota_hecho; with p as (insert into public.prospectos (gimnasio_id, nombre, telefono, origen, estado) select ${G0}, 'Interesado Olvidado', '+543875' || floor(random()*9000000+1000000)::int, 'recepcion', 'contactado' returning id, gimnasio_id) insert into public.prospectos_eventos (gimnasio_id, prospecto_id, tipo, momento) select gimnasio_id, id, 'contactado', now() - interval '5 days' from p; alter table public.prospectos enable trigger prospecto_anota_hecho`);
