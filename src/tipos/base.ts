@@ -8585,6 +8585,18 @@ isOneToOne: false
 "cobrar_adelantado":
 { Args: { "p_socio_id": string; "p_sede_id": string; "p_meses": number; "p_medio": string; "p_turno_caja_id"?: string }; Returns: Json
  },
+"guardar_beneficio_referido":
+{ Args: { "p_gimnasio_id": string; "p_modo": string; "p_valor": number }; Returns: undefined
+ },
+"beneficio_referido":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"beneficios_referido_socio":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"guardar_promo":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_tipo": string; "p_valor": number; "p_desde": string; "p_hasta": string; "p_tope_usos"?: number; "p_planes"?: string[] }; Returns: string
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
