@@ -86,7 +86,7 @@ test("el QR firmado: vale en su ventana de 30 s, una sola vez; uno viejo se rech
   const ok = await entrar(token, c1);
   assert.equal(ok.nombre, "Testigo");
   await comoTablet(() => t.falla(() => t.q(`select public.kiosco_entrar_2($1, $2)`, [token, c1]), /ya se usó/));
-  const falso = c2.slice(0, -1) + (c2.endsWith("0") ? "1" : "0");
+  const falso = c1.slice(0, -1) + (c1.endsWith("0") ? "1" : "0");
   await comoTablet(() => t.falla(() => t.q(`select public.kiosco_entrar_2($1, $2)`, [token, falso]), /no es válido/));
 });
 
