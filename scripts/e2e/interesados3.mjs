@@ -15,7 +15,7 @@ const b = await navegador();
 try {
   const p = await pagina(b, COMPU, { conLateral: true });
   await entrar(p, "recepcion@ejemplo.invalid");
-  await p.goto(`${G}/panel/socios`);
+  await p.goto(`${G}/panel/socios?vista=interesados`);
   await p.getByRole("button", { name: /Anotar uno que preguntó/ }).click({ timeout: 40000 });
   await p.locator("[data-mensaje-pegado]").fill("Hola, vengo por [e2e12] quiero info");
   await p.locator("[data-campana-detectada]").waitFor({ timeout: 20000 }).then(() => ok("pegar el mensaje detecta la campaña"), () => falla("no detectó la campaña"));
