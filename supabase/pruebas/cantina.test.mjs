@@ -7,8 +7,8 @@ import { abrir } from "./_comun.mjs";
 let t, u = {}, agua, alfajor, g2, productoAjeno;
 async function persona(rol, nombre, gym) {
   const [{ id }] = await t.q(`insert into auth.users (email) values ($1) returning id`, [`${rol}${Math.random()}@ejemplo.invalid`]);
-  await t.q(`insert into public.equipo (gimnasio_id, usuario_id, nombre, rol) values ($1,$2,$3,$4)`, [gym ?? t.g, id, nombre, rol]);
-  return { id };
+  const [{ id: eq }] = await t.q(`insert into public.equipo (gimnasio_id, usuario_id, nombre, rol) values ($1,$2,$3,$4) returning id`, [gym ?? t.g, id, nombre, rol]);
+  return { id, eq };
 }
 async function como(usuario, fn) {
   await t.db.query("set role authenticated");
@@ -27,8 +27,8 @@ before(async () => {
   [{ id: alfajor }] = await t.q(`insert into public.productos (gimnasio_id, nombre, precio, costo, controla_stock, stock_minimo) values ($1,'Alfajor',500,250,true,2) returning id`, [t.g]);
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (nombre, slug, zona_horaria) values ('Otro club', $1, 'America/Argentina/Buenos_Aires') returning id`, [`otro-${Math.random().toString(36).slice(2, 8)}`]);
   [{ id: productoAjeno }] = await t.q(`insert into public.productos (gimnasio_id, nombre, precio, costo, controla_stock) values ($1,'Ajeno',900,500,true) returning id`, [g2]);
-  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,10,'entrada',$3)`, [t.g, agua, u.duena.id]);
-  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,10,'entrada',$3)`, [t.g, alfajor, u.duena.id]);
+  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,10,'entrada',$3)`, [t.g, agua, u.duena.eq]);
+  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,10,'entrada',$3)`, [t.g, alfajor, u.duena.eq]);
 });
 after(async () => t && t.cerrar());
 
@@ -77,7 +77,7 @@ test("merma: baja el stock, guarda causa y costo, y nunca deja negativo", async 
   await como(u.duena.id, () => t.q(`select public.registrar_merma($1, 15, 'consumo_interno')`, [alfajor]));
   assert.equal(await stock(alfajor), -5);
   await t.q(`update public.productos set permite_stock_negativo = false where id = $1`, [alfajor]);
-  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,5,'entrada',$3)`, [t.g, alfajor, u.duena.id]);
+  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,5,'entrada',$3)`, [t.g, alfajor, u.duena.eq]);
 });
 
 test("llegó mercadería: costo promedio ponderado, historial y proveedor", async () => {
@@ -99,7 +99,7 @@ test("llegó mercadería: costo promedio ponderado, historial y proveedor", asyn
 
 test("pedido sugerido: lo que bajó del mínimo, con el último proveedor", async () => {
   await prender(true);
-  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,-8,'conteo',$3)`, [t.g, alfajor, u.duena.id]);   // queda en 2 (mínimo 2)
+  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,-8,'conteo',$3)`, [t.g, alfajor, u.duena.eq]);   // queda en 2 (mínimo 2)
   const ped = (await como(u.duena.id, () => t.q(`select public.pedido_sugerido_cantina($1) p`, [t.g])))[0].p;
   const a = ped.find((x) => x.producto_id === alfajor);
   assert.ok(a, "el alfajor está en el pedido");
