@@ -133,7 +133,7 @@ begin
   p := privado.plantillas_pase() -> p_clave;
   if p is null then raise exception 'Esa rutina no está en la biblioteca' using errcode = '22023'; end if;
   if exists (select 1 from public.rutinas r where r.gimnasio_id = p_gimnasio_id and r.nombre = p->>'nombre') then raise exception 'Ya trajiste esta rutina' using errcode = '22023'; end if;
-  insert into public.rutinas (gimnasio_id, nombre, descripcion, creado_por) values (p_gimnasio_id, p->>'nombre', p->>'descripcion', e.usuario_id) returning id into rid;
+  insert into public.rutinas (gimnasio_id, nombre, descripcion, creado_por) values (p_gimnasio_id, p->>'nombre', p->>'descripcion', e.id) returning id into rid;
   for it in select * from jsonb_array_elements(p->'items') loop
     select x.id into eid from public.ejercicios x where x.gimnasio_id = p_gimnasio_id and lower(x.nombre) = lower(it->>1) order by x.activo desc limit 1;
     if eid is null then
