@@ -1,6 +1,7 @@
 "use client";
 // La lógica del carrito de Vender (plata, stock, cupón, doble cobro, caja): una sola, para el Carrito de siempre y la Caja nueva.
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { esFalloDeRed, guardarVenta } from "../caja/sin-conexion";
 import { buscarSociosRapido, type ResultadoSocio } from "@/app/panel/acciones";
 import { formatearPesos, leerMonto } from "@/lib/formato";
 import { cajaParaCobrar, cobrar, preciosPara, registrarUsoCupon, validarCupon, type CajaCobro, type Venta } from "./acciones";
@@ -118,8 +119,19 @@ export function useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, precio
     const items = armarItems(lineas);
     // VD-34: la misma operación lleva la misma clave hasta que se cobra; un reintento no cobra dos veces.
     claveOperacion.current ??= crypto.randomUUID();
-    const r = await cobrar({ sedeId, socioId: socio?.socio_id ?? null, turnoId, items, pagos, claveOperacion: claveOperacion.current,
-      ...(doble && lineas.some((l) => l.tipo === "cuota") ? { confirmarDoble: true, motivoDoble: doble.motivo.trim() } : {}) });
+    const datos = { sedeId, socioId: socio?.socio_id ?? null, turnoId, items, pagos, claveOperacion: claveOperacion.current,
+      ...(doble && lineas.some((l) => l.tipo === "cuota") ? { confirmarDoble: true, motivoDoble: doble.motivo.trim() } : {}) };
+    let r: Awaited<ReturnType<typeof cobrar>>;
+    try { r = await cobrar(datos); }
+    catch (e) {
+      // Sin internet: la venta queda guardada en este aparato con su clave y se manda sola al volver (la base no la cobra dos veces).
+      if (!esFalloDeRed(e, navigator.onLine)) throw e;
+      guardarVenta(localStorage, { clave: claveOperacion.current, en: new Date().toISOString(), resumen: lineas.map((l) => (l.cantidad > 1 ? `${l.cantidad} × ${l.nombre}` : l.nombre)).join(", "), datos });
+      window.dispatchEvent(new Event("gymos-cola-caja"));
+      claveOperacion.current = null; setLineas([]); setDoble(null);
+      setError("Sin internet: la venta quedó guardada y se manda sola al volver. No la cargues de nuevo.");
+      return;
+    }
     if (r.codigo === "ya_cobrada") { setDoble({ texto: r.error ?? "Esta cuota ya se cobró hace un momento.", abierto: false, motivo: "" }); return; }
     if (r.error) setError(r.error);
     else {

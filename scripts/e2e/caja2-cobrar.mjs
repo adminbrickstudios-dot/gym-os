@@ -242,6 +242,16 @@ try {
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "networkidle" });
   chequear(await aparece(du.locator("main").getByText("Mercado Pago").first(), 30000), "Números muestra Mercado Pago como medio propio", "Números no lo muestra");
 
+  // Ventas sin conexión: quedan guardadas, se avisan y se mandan solas al volver internet.
+  await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
+  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  await d.context().setOffline(true);
+  await pos.locator("[data-cobrar]:not([disabled])").click();
+  chequear(await aparece(d.locator("[data-ventas-sin-mandar]"), 15000), "sin internet la venta queda guardada y avisada", "la venta sin internet no quedó guardada");
+  await d.context().setOffline(false);
+  await d.evaluate(() => window.dispatchEvent(new Event("online")));
+  chequear(await aparece(d.locator('[data-ventas-sin-mandar="0"], .cja-sinred .pildora-verde'), 30000), "al volver internet la venta se manda sola", "la venta guardada no se mandó");
+
   // D: abrir el cajón sin venta (con motivo), cerrar con diferencia (pide el motivo) y reabrir desde Números.
   await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
   await d.getByRole("button", { name: /Plata · Cerrar caja/ }).first().click();

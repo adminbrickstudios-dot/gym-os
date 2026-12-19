@@ -15,6 +15,7 @@ import type { PreciosVenta } from "../vender/tipos";
 import type { Resumen } from "./acciones";
 import type { Botones } from "./botones";
 import { CobrarYVender } from "./CobrarYVender";
+import { VentasSinMandar } from "./VentasSinMandar";
 import { ParaRevisar } from "./ParaRevisar";
 import { PestanasCaja } from "./PestanasCaja";
 import { AbrirCaja, TurnoAbierto } from "./Turno";
@@ -83,6 +84,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
         </div>
       </header>
       {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja" />}
+      <VentasSinMandar sedeId={sede.id} />
       <CobrarYVender sedeId={sede.id} turnoId={miCaja.turno_id} socioInicial={socio} preciosIniciales={precios} conCuota={!!socio && sp.cuota === "1"} desdeEntrada={sp.desde === "entrada"}
         puedeAnular={ve} botonesIniciales={botones} codigosIniciales={codigos} stockInicial={stock} sinProductos={panel.yo.rol === "recepcion" && !panel.permisos.recepcion_vende_productos} />
       {ventas.length > 0 && (

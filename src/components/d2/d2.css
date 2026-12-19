@@ -353,3 +353,6 @@ html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, htm
 .cja-reabrir { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
 .cja-reabrir .campo { flex: 1 1 200px; min-width: 0; }
 .cja-bloque li:has(.cja-reabrir) { flex-wrap: wrap; }
+.cja-sinred { display: grid; gap: 8px; padding: 12px 16px; border-radius: 18px; background: var(--d2-card); }
+.cja-sinred ul { display: grid; gap: 6px; }
+.cja-sinred li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; font-size: 14px; }
