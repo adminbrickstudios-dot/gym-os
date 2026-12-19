@@ -346,9 +346,9 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 
 ## ETAPA 15 · LO QUE QUEDÓ (encargo del 19/12)
 Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida en [demo], apagada en Temple).
-- [ ] A. Disco mirado antes de cada corrida (8,5 GB libres al arrancar; nada que borrar)
+- [x] A. Disco mirado antes de cada corrida (8,5 GB libres al arrancar; nada que borrar)
 - [ ] B. Publicar apenas exista COPIA_CLAVE (hoy solo SUPABASE_DB_URL)
-- [ ] C1. Socios, acciones rápidas: el panel lateral se queda abierto (pushState)
+- [x] C1. Socios, acciones rápidas: el panel lateral se queda abierto (pushState)
 - [ ] C2. Cambiar plan en lote: empieza en el próximo vencimiento, sin cobrar
 - [ ] C3. Transferir de sede: vencimiento, deuda e historial viajan; queda quién y cuándo
 - [ ] C4. WhatsApp: "No escribirle" bloquea; consentimiento con fecha en la ficha; "Avisar a los N" saltea

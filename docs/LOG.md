@@ -24,7 +24,7 @@
 22. **Pantalla de la puerta · chips del verde**: ¿qué chips querés (racha, clase de hoy, rutina de hoy, cumpleaños)? Cada uno es un dato más que viaja a un monitor público.
 23. **TV · vincular con código**: ¿pasamos `/tv` al código de 6 dígitos como la pantalla de la puerta (hoy usa un link de un solo uso)?
 24. **TV · promos**: ¿querés un bloque de promos propio (precio, vigencia, imagen) o alcanzan las novedades del gimnasio?
-25. **Socios · acciones rápidas**: al tocar el nombre se abre el panel lateral pero algo navega a la ficha (el clic llega prevenido y después hay un pushState). Hay que mirar la pila con una build.
+25. **Socios · acciones rápidas** (RESUELTO en la etapa 15): no era un bug de la app. La prueba `acciones-rapidas.mjs` no pedía `conLateral: true` y el arnés marcaba los links de ficha como ficha completa. Con eso corregido, 18 pasos en verde.
 26. **Vuelta final · lo que pide infraestructura**: carga de 10 gimnasios (30 min), cortar internet, exportar/importar un gimnasio, restaurar copias, peso de JS y velocidad contra main.
 
 ## INFORME FINAL · «PASE · TODO HASTA TERMINAR» (19/12/2026)
