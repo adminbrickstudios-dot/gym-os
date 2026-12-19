@@ -29,6 +29,10 @@
 
 **LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó (falta COPIA_CLAVE). Comparación visual de capturas `hecho-e3-*` contra el molde: las capturas se generan en el recorrido pero la comparación fue por estructura, no pixel a pixel.
 
+**MEDICIÓN DE REACCIÓN AL TOQUE (pedida por Mateo, 19/12, build de producción local, sin otra corrida, 5 veces cada una):** antes «← Manejo» 1366: 252 ms máx., 390: 222 ms; «Para hacer hoy» 1366: 456 ms. Causa: el primer cambio visible era la pantalla nueva. Arreglo: barra de carga que arranca en el toque (Navegando.tsx, con las llaves diseno_2 o caja_2; Temple no la tiene). Después: «← Manejo» 25-39 ms (1366) y 25-117 ms (390); «Para hacer hoy» 23-57 ms (1366) y 42-102 ms (390). Barrido final duena/recepción 390 y 1366: solo quedan los botones «Hecho» de 24×24 de Para hacer hoy (etapa 5).
+
+**LISTO, TERMINÉ ETAPA 3** (pasa al PR; kiosco 390/tablet vertical queda para la etapa 2 y la ficha sin números repetidos para la etapa 6).
+
 ## 2026-12-17 · PASE: arreglos del Diseño 2
 QUÉ HICE: la llave diseno_2 viaja con la dirección (sin viaje extra a la base); Mensajes en el menú de recepción; logo y botones de 44 px en el celular; las pruebas viejas corren con la llave apagada y las diseno2-* la prenden solas.
 LO QUE ENCONTRÉ SIN PEDIRTELO: escala-5000 medía 595 ms en numeros_inicio por estadísticas viejas (restos de otras pruebas), no por una consulta; ahora analiza todas las tablas antes de medir (89 ms).

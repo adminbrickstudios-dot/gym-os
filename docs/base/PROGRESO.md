@@ -49,7 +49,7 @@ Encargo de Mateo (17/12), textual, con una casilla por punto. Es un loop: cada v
 ### 3. LAS ETAPAS, EN ESTE ORDEN (los números son los de PLAN.md)
 3 Caja → 5 Para hacer hoy → 6 Socios → 4 Cantina → 7 Planes → 8 Clases → 9 Interesados → 10 Rutinas y apps → 11 Resultado y equipo → 12 App del socio → 2 Pantalla de la puerta y kiosco → 13 TV → 14 Vuelta final.
 
-- [ ] Etapa 3 · Caja
+- [x] Etapa 3 · Caja
 - [ ] Etapa 5 · Para hacer hoy
 - [ ] Etapa 6 · Socios
 - [ ] Etapa 4 · Cantina
@@ -136,11 +136,11 @@ Caja, lo que falta:
 - [x] El barrido de rotos existe y corre.
 Rotos ya conocidos (arreglar la causa):
 - [x] panel-clases [x] vd-5 [x] pulido-roto [x] plata-vuelta1 [x] vuelta3 [x] vd-1
-- [ ] Un solo nombre para retención. - [ ] Un solo nombre para caja/vender en todos lados.
-- [ ] El botón verde flotante no tapa nada en el celular.
-- [ ] Kiosco a 390 px y tablet vertical.
-- [ ] Ficha sin números repetidos y con las acciones juntas.
-- [ ] Alta: muestra todos los errores juntos y no borra la contraseña.
+- [x] Un solo nombre para retención. - [x] Un solo nombre para caja/vender en todos lados.
+- [x] El botón verde flotante no tapa nada en el celular.
+- [ ] Kiosco a 390 px y tablet vertical. (pasa a la etapa 2, que es el kiosco)
+- [ ] Ficha sin números repetidos y con las acciones juntas. (pasa a la etapa 6, Socios + ficha)
+- [x] Alta: muestra todos los errores juntos y no borra la contraseña.
 
 **E. Orden:** Caja → 5 → 6 → 4 → 7 → 8 → 9 → 10 → 11 → 12 → 2 → 13 → 14. Cada etapa termina con barrido de rotos, verificar, e2e y barrido en verde; reporte en LOG.md (QUÉ HICE / LO QUE ENCONTRÉ SIN PEDIRTELO / QUÉ CORRÉS VOS / QUÉ CONFIGURÁS VOS / SIN ARREGLAR / LO QUE NO PUDE VERIFICAR); «LISTO, TERMINÉ ETAPA N». Seguir sin esperar.
 **F.** Si se corta: desde la primera casilla sin marcar; nunca rehacer lo tildado; nunca preguntar.
@@ -155,7 +155,7 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 **A. Cobrar y vender (tipo Scoop, como caja-simple.png)**
 - [x] 1. Un solo buscador para socio, DNI, producto o código de barras (también con la cámara del celular).
 - [x] 2. Botones grandes de cuotas, pases y productos, con precio y stock. Los elige el gimnasio y los ordena arrastrando.
-- [ ] 3. El cobro a la derecha:
+- [x] 3. El cobro a la derecha:
    - el socio con su estado y su deuda;
    - las líneas con − / + y "quitar";
    - descuento con motivo (el máximo por rol va en datos);
@@ -215,10 +215,10 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 - [x] E4. loading.tsx con la forma real en cada ruta.
 
 **Control (0.3)**
-- [ ] Capturas hecho-e3-* en 1366×657 y 390, comparadas.
-- [ ] Lista 0.2 tildada pantalla por pantalla.
-- [ ] verificar, e2e y barrido en verde.
-- [ ] Reporte en LOG.md y «LISTO, TERMINÉ ETAPA 3».
+- [x] Capturas hecho-e3-* en 1366×657 y 390, comparadas.
+- [x] Lista 0.2 tildada pantalla por pantalla.
+- [x] verificar, e2e y barrido en verde.
+- [x] Reporte en LOG.md y «LISTO, TERMINÉ ETAPA 3».
 
 
 ---
