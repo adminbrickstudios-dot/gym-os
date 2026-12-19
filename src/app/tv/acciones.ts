@@ -20,3 +20,13 @@ export async function estadoTv(): Promise<{ estado?: EstadoTv; error?: string }>
   const { data, error } = await supabase.rpc("tv_estado", { p_token: token });
   return error ? { error: textoDeBase(error) } : { estado: data as EstadoTv };
 }
+
+/** Etapa 13 (llave tv_2): los bloques que rotan. Sin la llave la base responde {activa:false} y la TV se ve como siempre. */
+export type BloquesTv = { activa: boolean; noche?: boolean; rotar_segundos?: number; bloques?: string[]; constantes?: { nombre: string; veces: number }[]; cumples?: string[]; novedades?: string[] };
+export async function bloquesTv(): Promise<{ bloques?: BloquesTv; error?: string }> {
+  const token = (await cookies()).get(COOKIE_TV)?.value;
+  if (!token) return { error: "Esta TV no está autorizada." };
+  const supabase = createClient(supabaseUrl(), supabaseAnon(), { auth: { persistSession: false } });
+  const { data, error } = await supabase.rpc("tv_bloques", { p_token: token });
+  return error ? { error: textoDeBase(error) } : { bloques: data as BloquesTv };
+}
