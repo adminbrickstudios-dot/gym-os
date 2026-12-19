@@ -10,13 +10,18 @@ export type PlantillaPase = { clave: string; nombre: string; descripcion: string
 export function Biblioteca({ plantillas }: { plantillas: PlantillaPase[] }) {
   const router = useRouter();
   const [ocupado, empezar] = useTransition();
+  const [buscar, setBuscar] = useState("");
+  const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const visibles = plantillas.filter((p) => norm(`${p.nombre} ${p.descripcion}`).includes(norm(buscar.trim())));
   const [msj, setMsj] = useState<{ tipo: "exito" | "error"; texto: string } | null>(null);
   return (
     <section className="space-y-3" data-biblioteca-pase>
       <h2 className="titulo text-3xl">Biblioteca de Pase</h2>
-      <p className="texto-suave">Rutinas listas para traer a tu gimnasio. Después las editás como cualquier otra.</p>
+      <p className="texto-suave">{plantillas.length} rutinas listas para traer a tu gimnasio. Después las editás como cualquier otra, y en cada ejercicio podés pegar el link de tu propio video.</p>
+      {plantillas.length > 8 && <input className="campo max-w-md" type="search" value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar: glúteos, casa, fuerza, 3 días…" aria-label="Buscar en la biblioteca" data-buscar-biblioteca />}
+      {visibles.length === 0 && <p className="texto-suave">Ninguna rutina coincide con esa búsqueda.</p>}
       <ul className="grid gap-3 sm:grid-cols-2">
-        {plantillas.map((p) => (
+        {visibles.map((p) => (
           <li key={p.clave} className="tarjeta p-4 space-y-2" data-plantilla-pase={p.clave}>
             <p className="font-semibold text-lg">{p.nombre}</p>
             <p className="texto-suave">{p.descripcion}</p>
