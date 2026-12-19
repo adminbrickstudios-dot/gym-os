@@ -8642,6 +8642,9 @@ isOneToOne: false
 "mis_clases_profe":
 { Args: { "p_gimnasio_id": string; "p_mes": string | null }; Returns: Json
  },
+"ritmo_objetivos":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
