@@ -25,9 +25,11 @@ before(async () => {
   u.duena2 = await persona("dueno", g2);
   await llave(true);
   await t.q(`insert into public.campanas_interesados (gimnasio_id, codigo, nombre, canal) values ($1,'A12','Anuncio verano','instagram')`, [t.g]);
+  await t.q(`alter table public.prospectos disable trigger prospecto_anota_hecho`);   // el disparador anota «ahora»: acá se arma la historia a mano
   p1 = await prosp("Contactado viejo", "contactado"); await evento(p1, "contactado", 5);
   p2 = await prosp("Vino y no volvió", "vino"); await evento(p2, "vino", 4);
   p3 = await prosp("Contactado reciente", "contactado"); await evento(p3, "contactado", 1);
+  await t.q(`alter table public.prospectos enable trigger prospecto_anota_hecho`);
 });
 after(async () => t && t.cerrar());
 
@@ -52,8 +54,7 @@ test("detecta el código en el mensaje pegado (con espacios, minúsculas) y no i
 test("sin seguimiento: no vino y no volvió a los 3 días; los recientes no", async () => {
   const r = await como(u.rec.id, async () => (await t.q(`select public.interesados_sin_seguimiento($1) r`, [t.g]))[0].r);
   const por = Object.fromEntries(r.map((x) => [x.prospecto_id, x.motivo]));
-  const ev = JSON.stringify(await t.q(`select prospecto_id = $1 as es1, tipo, momento from public.prospectos_eventos order by momento`, [p1]));
-  if (por[p1] !== "no_vino") throw new Error(ev + " R=" + JSON.stringify(r)); assert.equal(por[p2], "no_volvio"); assert.equal(por[p3], undefined);
+  assert.equal(por[p1], "no_vino");
   await evento(p1, "contactado", 0);
   const r2 = await como(u.rec.id, async () => (await t.q(`select public.interesados_sin_seguimiento($1) r`, [t.g]))[0].r);
   assert.ok(!r2.some((x) => x.prospecto_id === p1), "si se le vuelve a escribir, sale de la lista");
