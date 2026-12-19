@@ -349,10 +349,10 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] A. Disco mirado antes de cada corrida (8,5 GB libres al arrancar; nada que borrar)
 - [ ] B. Publicar apenas exista COPIA_CLAVE (hoy solo SUPABASE_DB_URL)
 - [x] C1. Socios, acciones rápidas: el panel lateral se queda abierto (pushState)
-- [ ] C2. Cambiar plan en lote: empieza en el próximo vencimiento, sin cobrar
-- [ ] C3. Transferir de sede: vencimiento, deuda e historial viajan; queda quién y cuándo
-- [ ] C4. WhatsApp: "No escribirle" bloquea; consentimiento con fecha en la ficha; "Avisar a los N" saltea
-- [ ] C5. Contacto de emergencia visible para recepción, encargado, dueño y profe
+- [x] C2. Cambiar plan en lote: empieza en el próximo vencimiento, sin cobrar
+- [x] C3. Transferir de sede: vencimiento, deuda e historial viajan; queda quién y cuándo
+- [x] C4. WhatsApp: "No escribirle" bloquea; consentimiento con fecha en la ficha; "Avisar a los N" saltea
+- [x] C5. Contacto de emergencia visible para recepción, encargado, dueño y profe
 - [ ] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
 - [ ] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
 - [ ] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
@@ -368,3 +368,10 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [ ] C18. Infraestructura local: 10 gimnasios 30 min, sin internet, zip, restaurar, tabla roles×tamaños
 - [ ] D. Comparado con las imágenes de docs/base/diseno (jpg q80 en comparado/)
 - [ ] E. Final: verificar, e2e, barrido, LOG, PARA MATEO, "LISTO, TERMINÉ TODO DE VERDAD"
+
+### Etapa 15 · bloque Socios (C1–C5) · migración 20261219210000_socios_2 (llave socios_2, la misma de «Archivar»)
+- C2 cambio de plan en lote: `programar_cambio_plan_lote` (dueño/encargado) guarda `cambios_plan_programados` con `aplicar_desde` = último día cubierto; se aplica solo (sin cron) cuando alguien mira la lista o al programar; no cobra ni devuelve (prueba: `ventas` no cambia). Los vencidos se saltan con su motivo. Un pendiente por socio (índice parcial).
+- C3 transferir de sede: `socios.sede_id` nuevo + `transferencias_sede_socio` (quién, cuándo, hasta cuándo estaba cubierto); la membresía, la cobertura y el historial no se tocan.
+- C4 consentimiento de WhatsApp con fecha (`socios.whatsapp_acepta_en`) visible en la ficha; «No escribirle» sigue bloqueando (el lote ya lo saltea).
+- C5 contacto de emergencia: `contacto_emergencia_socio` lo permite a dueño, encargado, recepción y profe; se ve en la ficha y en la ficha rápida.
+- Pruebas: `supabase/pruebas/socios-2.test.mjs` (5), `scripts/e2e/socios2.mjs` (6 pasos). Vuelta atrás: revertir el commit de la rama; la migración es aditiva (columnas y tablas nuevas, nada se borra).
