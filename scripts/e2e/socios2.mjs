@@ -33,7 +33,8 @@ try {
   await p.getByText(/Aceptó que le escribamos el/).waitFor({ timeout: 15000 }).then(() => ok("el consentimiento de WhatsApp queda con fecha"), () => falla("el consentimiento no quedó con fecha"));
   await p.context().close();
 
-  for (const [mail, vista, ve] of [["recepcion@ejemplo.invalid", CELU, true]]   // el profe no abre la ficha: el permiso del profe se prueba en la base (socios-2.test.mjs)) {
+  // El profe no abre la ficha: su permiso se prueba en la base (socios-2.test.mjs).
+  for (const [mail, vista, ve] of [["recepcion@ejemplo.invalid", CELU, true ]]) {
     const q = await pagina(b, vista);
     await entrar(q, mail);
     await q.goto(`${G}${href}`);
