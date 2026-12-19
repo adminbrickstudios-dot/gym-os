@@ -277,3 +277,10 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 7. Subir precios con vista previa y deshacer: ya existía.
 - [x] 8. Historial de precios por plan: nuevo.
 - [x] Pruebas de base (5), planes2.mjs (7 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 7».
+
+## Etapa 8 · Clases (PLAN.md; rama dia/2026-12-19-e8-clases; llave clases_2)
+- [x] 1-5. Grilla, Hoy, clase fija/única, reemplazo, lista de espera, cancelar con aviso, reglas de reserva y bloqueo por faltas, clase de prueba: ya existían.
+- [x] Copiar semana (nuevo).
+- [ ] Cancelar día y feriado; arrastrar para mover con Deshacer: PARA MATEO.
+- [x] 6. Estadísticas: ocupación por clase y horario, las que se llenan y las que no (sugerir mover), faltas, presentes por profe.
+- [x] Pruebas de base (4), clases2.mjs (7 pasos), barrido 0 hallazgos (toques de 44 px de la grilla arreglados), reporte LOG y «LISTO, TERMINÉ ETAPA 8».

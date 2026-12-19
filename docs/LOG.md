@@ -10,6 +10,23 @@
 8. **Cantina · mermas como gasto**: hoy suman como pérdida en Ventas, no en Gastos; ¿que bajen también el resultado del mes?
 9. **Planes · aplicar el descuento por pago adelantado al cobrar** (3/6/12 meses): hoy solo queda cargado; ¿lo aplico y cómo se muestra?
 10. **Planes · «traé un amigo» y promos con fecha desde**: tocan el cobro; ¿qué beneficio para cada uno?
+11. **Clases · arrastrar para mover con Deshacer**: mueve reservas de gente; ¿se avisa a los anotados cuando se mueve?
+12. **Clases · cancelar día y feriado**: ¿los armo sobre los cierres que ya existen?
+
+## 2026-12-19 · Etapa 8: Clases (rama `dia/2026-12-19-e8-clases`, apilada sobre la 7, llave `clases_2`, migración 20261219140000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): semana en grilla y vista Hoy, clase fija o única con sala/cupo/profe, reemplazo de profe, anotados y presentes, cancelar clase con aviso, lista de espera automática, reglas de reserva y bloqueo por faltas, clase de prueba, ocupación por horario.
+- Nuevo, detrás de `clases_2` (prendida en los demo, apagada en Temple Gym): pantalla **Estadísticas** (`/panel/clases/estadisticas`, dueño y encargado): ocupación por clase y horario, las que se llenan y las casi vacías con la sugerencia de moverlas, faltas, y presentes por profe para pagar; y **Copiar semana** (pasa las clases únicas a otra semana sin duplicar ni copiar las canceladas).
+- Base: 2 funciones, sin tablas nuevas. 4 pruebas de base (llave, permisos de recepción y profe, dos clubes, estadísticas, copiar sin duplicar); recorrido `clases2.mjs` de 7 pasos; barrido de Clases, Estadísticas y Grilla: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: la grilla de clases tenía toques menores a 44 px («← Clases» y los «Editar» de cada actividad): arreglado. El recorrido halló que mandaba un nombre de argumento mal (`p_hasta` por `p_hacia`): arreglado.
+**QUÉ CORRÉS VOS**: migración 20261219140000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `clases_2`.
+**SIN ARREGLAR → PARA MATEO**: 1) Arrastrar una clase para moverla con Deshacer: no se hizo (la grilla es delicada y mueve reservas de gente). 2) «Cancelar día» y «Feriado» desde Clases: no se hicieron; ¿se apoyan en los cierres que ya existen? 3) Reglas «horas antes para reservar y cancelar»: ya existen en Política de reservas; no se tocaron. 4) Las estadísticas cuentan las clases ya dadas por día de la semana y hora; con pocas semanas de datos las sugerencias (3 clases mínimo) no aparecen.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 8**
 
 ## 2026-12-19 · Etapa 7: Planes y precios (rama `dia/2026-12-19-e7-planes`, apilada sobre la 4, llave `planes_2`, migración 20261219130000 SIN aplicar)
 
