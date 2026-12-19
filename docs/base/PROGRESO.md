@@ -353,7 +353,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C3. Transferir de sede: vencimiento, deuda e historial viajan; queda quién y cuándo
 - [x] C4. WhatsApp: "No escribirle" bloquea; consentimiento con fecha en la ficha; "Avisar a los N" saltea
 - [x] C5. Contacto de emergencia visible para recepción, encargado, dueño y profe
-- [ ] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
+- [x] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
 - [ ] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
 - [ ] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
 - [ ] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
@@ -375,3 +375,11 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - C4 consentimiento de WhatsApp con fecha (`socios.whatsapp_acepta_en`) visible en la ficha; «No escribirle» sigue bloqueando (el lote ya lo saltea).
 - C5 contacto de emergencia: `contacto_emergencia_socio` lo permite a dueño, encargado, recepción y profe; se ve en la ficha y en la ficha rápida.
 - Pruebas: `supabase/pruebas/socios-2.test.mjs` (5), `scripts/e2e/socios2.mjs` (6 pasos). Vuelta atrás: revertir el commit de la rama; la migración es aditiva (columnas y tablas nuevas, nada se borra).
+
+### Etapa 15 · C6 Cantina · migración 20261219220000_cantina_2 (llave cantina_2, nueva; prendida en [demo], apagada en reales)
+- Combos: `combos_componentes` + `guardar_combo`; `privado.stock_producto` resta lo que consumen los combos vendidos (se devuelve al anular). NO se tocó `privado.vender`: un combo no frena la venta si falta un componente (el stock queda negativo): anotado en PARA MATEO.
+- Precio por cantidad: `guardar_precio_cantidad` + `precios_cantidad`; el carrito del mostrador lo aplica como descuento de la línea («Precio por cantidad») y lo que escribe la persona manda. Ojo: el tope de descuento de recepción también lo alcanza (PARA MATEO). Sin e2e del carrito (solo la base).
+- Vencimiento: `guardar_vencimiento_producto` + `productos_vencen_semana` (7 días, avisa en Para hacer hoy a dueño y encargado).
+- Conteo con cámara (BarcodeDetector del navegador; si no existe, lo dice). Foto y categoría en la tarjeta de la cantina.
+- Mermas: `ganancia_mes_2` suma el costo de las mermas a los gastos del Resultado, una sola vez, y muestra la línea «Mermas»; con la llave apagada es igual a `ganancia_mes`.
+- Pruebas: `supabase/pruebas/cantina-2.test.mjs` (5), `scripts/e2e/cantina2.mjs` (5 pasos), typecheck limpio.
