@@ -8,6 +8,7 @@ import { errorSiHaySalud } from "@/lib/salud";
 import { sedeActiva } from "@/lib/panel/sede";
 import { conflictoDe } from "@/lib/panel/version";
 import { origenDe } from "@/lib/urls";
+import { llavePrendida } from "@/lib/panel/llaves";
 
 export type EstadoForm = {
   error?: string; destino?: string; valores?: Record<string, string>; version?: string;
@@ -22,9 +23,10 @@ const CAMPOS = ["nombre", "apellido", "dni", "telefono", "email", "fecha_nacimie
 export async function guardarSocio(socioId: string | null, _: EstadoForm, form: FormData): Promise<EstadoForm> {
   const panel = await contextoPanel();
   const datos = Object.fromEntries(CAMPOS.map((c) => [c, String(form.get(c) ?? "").trim()]));
+  // Si algo falla, el formulario vuelve con TODO lo escrito (también la contraseña elegida: no se borra y se vuelve a tipear).
+  const volver = () => ({ ...datos, contrasena_elegida: socioId ? "" : String(form.get("contrasena_elegida") ?? "").trim() });
   // VD-46H: no se guardan datos de salud en las notas.
   const sal = errorSiHaySalud(datos.notas);
-  if (sal) return { error: sal, valores: datos };
   // Los teléfonos van como los escribió (387 15 555-1234, 011…): los normaliza la base.
   const prospecto = socioId ? "" : String(form.get("prospecto") ?? "");
   // Alta en un paso (SOC-13): el plan y, si se eligió, ir directo a cobrar.
@@ -34,19 +36,20 @@ export async function guardarSocio(socioId: string | null, _: EstadoForm, form: 
   const cobrar = !pasado && !!plan && form.get("despues") === "cobrar";
   // U2: quien lo da de alta puede escribirle la contraseña (no se manda ningún mail). Se valida antes de guardar nada.
   const contrasena = socioId ? "" : String(form.get("contrasena_elegida") ?? "").trim();
-  if (contrasena && !datos.email) return { error: "Para ponerle contraseña hace falta su mail.", valores: datos };
-  if (contrasena && contrasena.length < 8) return { error: "La contraseña tiene que tener 8 letras o más.", valores: datos };
+  // Todos los errores juntos (no de a uno): quien carga los ve en un solo aviso y corrige de una vez.
+  const errores = [sal, contrasena && !datos.email ? "Para ponerle contraseña hace falta su mail." : null, contrasena && contrasena.length < 8 ? "La contraseña tiene que tener 8 letras o más." : null].filter((e): e is string => !!e);
+  if (errores.length) return { error: errores.join(" "), valores: volver() };
   let id: string;
   // VD-34: si otra persona tocó la ficha desde que se abrió, se avisa en vez de pisarla.
   if (socioId) {
     const c = await conflictoDe(panel.gimnasio.id, "socios", socioId, String(form.get("version") ?? ""));
-    if (c) return { error: c.error, version: c.version, valores: datos };
+    if (c) return { error: c.error, version: c.version, valores: volver() };
   }
   let pagosPasados: unknown[] = [];
   if (pasado) {
-    if (!plan) return { error: "Para cargar un alta en el pasado elegí el plan.", valores: datos };
+    if (!plan) return { error: "Para cargar un alta en el pasado elegí el plan.", valores: volver() };
     try { pagosPasados = JSON.parse(String(form.get("pagos_pasados") || "[]")); if (!Array.isArray(pagosPasados)) throw new Error("x"); }
-    catch { return { error: "Los pagos anteriores no se entendieron: volvé a cargarlos.", valores: datos }; }
+    catch { return { error: "Los pagos anteriores no se entendieron: volvé a cargarlos.", valores: volver() }; }
   }
   try {
     if (pasado) {
@@ -65,7 +68,7 @@ export async function guardarSocio(socioId: string | null, _: EstadoForm, form: 
     }
     revalidatePath("/panel/socios");
   } catch (e) {
-    return { error: (e as Error).message, valores: datos };
+    return { error: (e as Error).message, valores: volver() };
   }
   // Desde un Interesado ya no se redirige desde el servidor (esa vuelta perdía la sesión en Actions): el cliente sigue solo,
   // y la página del alta tolera que el Interesado ya sea socio mientras se vuelve a dibujar.
@@ -339,4 +342,23 @@ export async function darPrecioAcordado(socioId: string, monto: number, desde: s
 export async function anularPrecioAcordado(socioId: string, id: string): Promise<{ error?: string }> {
   try { await rpc("anular_precio_acordado", { p_id: id }); revalidatePath(`/panel/socios/${socioId}`); return {}; }
   catch (e) { return { error: (e as Error).message }; }
+}
+
+/** Etapa 6 (llave socios_2) · «Archivar»: dar de baja a los elegidos, con un motivo para todos. Solo dueño y encargado (la base lo exige en cada baja).
+ *  Una baja no borra nada: queda en el historial y se deshace dando de alta de nuevo. Cada socio es su propia baja: si una falla, las otras siguen. */
+export async function darDeBajaVarios(ids: string[], motivo: string): Promise<{ hechos: number; fallaron: { id: string; error: string }[]; error?: string }> {
+  if (!(await llavePrendida("socios_2"))) return { hechos: 0, fallaron: [], error: "Esta función no está prendida para este gimnasio." };
+  const limpio = motivo.trim();
+  if (limpio.length < 3) return { hechos: 0, fallaron: [], error: "Escribí el motivo de la baja." };
+  const sal = errorSiHaySalud(limpio);
+  if (sal) return { hechos: 0, fallaron: [], error: sal };
+  if (ids.length === 0 || ids.length > 100) return { hechos: 0, fallaron: [], error: "Elegí entre 1 y 100 socios." };
+  let hechos = 0; const fallaron: { id: string; error: string }[] = [];
+  for (const id of new Set(ids)) {
+    try { await rpc("dar_de_baja", { p_socio_id: id, p_motivo: limpio }); hechos++; }
+    catch (e) { fallaron.push({ id, error: (e as Error).message }); }
+  }
+  revalidatePath("/panel/socios");
+  if (hechos === 0 && fallaron.length > 0) return { hechos, fallaron, error: fallaron[0].error };
+  return { hechos, fallaron };
 }

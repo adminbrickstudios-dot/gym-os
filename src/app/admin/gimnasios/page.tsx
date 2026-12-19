@@ -14,7 +14,7 @@ const SALUD = [["rojo", "Urgente"], ["amarillo", "Atención"], ["verde", "Todo b
 const ABONO = [["al_dia", "Al día"], ["por_vencer", "Por vencer"], ["vencido", "Vencido"], ["sin_abono", "Sin abono / prueba"]] as const;
 const PILDORA = { rojo: "pildora-rojo", amarillo: "pildora-amarillo", verde: "pildora-verde" } as const;
 type Parametros = { q?: string; salud?: string; abono?: string; plan?: string; desde?: string; hasta?: string; ciudad?: string; modulo?: string; bajas?: string };
-const MODULOS = [["clases", "Clases"], ["caja", "Caja"], ["vender", "Vender"], ["rutinas", "Rutinas"], ["retencion", "Retención"], ["transferencias", "Transferencias"], ["pt", "Turnos de entrenador"]] as const;
+const MODULOS = [["clases", "Clases"], ["caja", "Caja"], ["vender", "Cobrar y vender"], ["rutinas", "Rutinas"], ["retencion", "Retención"], ["transferencias", "Transferencias"], ["pt", "Turnos de entrenador"]] as const;
 const fechaValida = (s?: string) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null);
 
 /** SA-2: la lista de gimnasios con buscador, filtros, favoritos y botones directos por fila. */

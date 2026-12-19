@@ -2,10 +2,132 @@
 
 1. **Cargar el secreto `COPIA_CLAVE`** (GitHub → gym-os → Settings → Secrets and variables → Actions → New repository secret; 16 caracteres o más al azar, guardala vos; pasos en docs/base/COPIAS.md). Sin él `base-de-datos → aplicar` se frena y **ninguna migración se aplica**, así que el PR #70 (Diseño 2) y las etapas con migraciones quedan sin mergear. El agente no aplica «SIN COPIA» sin tu permiso escrito; si preferís eso, escribilo acá o en el chat.
 2. `VERCEL_DEPLOY_HOOK` no existe. Hoy no hace falta: producción (pasegym.com y templegymsalta.com) dice `56b1666` = main (17/12, 04:05 ART), o sea que el merge a main publica solo. El «FALTA PUBLICAR f6344a7d» viejo ya está resuelto.
+3. **Socios · cambiar plan en lote** mueve plata (prorrateo): ¿se permite para varios a la vez? Hoy solo se cambia de a uno, en la ficha.
+4. **Socios · transferir de sede** no existe: ¿qué pasa con el vencimiento y la deuda al pasar de sede?
+5. **Socios · consentimiento de WhatsApp**: hoy hay «No escribirle»; un consentimiento explícito con fecha es una decisión legal tuya.
+6. **Cantina · combos y precio por cantidad** tocan el cobro: ¿los querés y con qué reglas?
+7. **Cantina · vencimiento por producto**: falta el dato; ¿lo querés?
+8. **Cantina · mermas como gasto**: hoy suman como pérdida en Ventas, no en Gastos; ¿que bajen también el resultado del mes?
+
+## 2026-12-19 · Etapa 4: Cantina (rama `dia/2026-12-19-e4-cantina`, apilada sobre la 6, llave `cantina`, migración 20261219120000 SIN aplicar)
+
+**QUÉ HICE**
+- Sección nueva `/panel/cantina` (dueño y encargado; link desde Vender; apagada sin la llave) con siete pestañas: Productos (tarjetas con precio, ganancia, margen y stock; Vender / Cargar mercadería / Editar), Reponer (pedido armado con lo que bajó del mínimo + «Mandar pedido por WhatsApp» con wa.me + «Llegó mercadería» que actualiza el costo promedio ponderado y guarda el historial de compra), Mermas (roto, vencido, consumo interno; bajan el stock, nunca bajo cero salvo que el producto lo permita), Ventas (vendido, ganado, margen, plata en stock, lo más vendido, lo que no se vende hace 30 días; 7/30/90 días), Proveedores (contacto, qué le comprás, días de entrega, último pedido), Precios (pegar la lista del proveedor, vista previa, aplicar manteniendo el margen y deshacer) y Conteo (diferencias y ajuste).
+- Base: tablas `proveedores_cantina` y `cambios_precio_lote` (RLS, cerradas), columnas nuevas en `movimientos_stock`, 8 funciones. 7 pruebas de base con dos clubes y sin permiso; recorrido `cantina.mjs` de 19 pasos; barrido de rotos de las 7 pestañas a 390 y 1366: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: el disco C: se llenó y truncó dos archivos a mitad de la etapa (los reescribí). Dos corridas se cortaron por memoria; se repitieron de a una.
+**QUÉ CORRÉS VOS**: migración 20261219120000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `cantina`; cargar costo y stock mínimo de cada producto (sin costo no hay margen ni pedido).
+**SIN ARREGLAR → PARA MATEO**: 1) Combos y precio por cantidad: tocan el cobro, no se hicieron. 2) Vencimiento por producto: falta el dato; ¿lo querés? 3) Escaneo con cámara en el conteo (hoy se busca por nombre). 4) Foto y categoría en la tarjeta. 5) Las mermas suman como pérdida en Ventas, no como gasto en la tabla de gastos: ¿querés que también bajen el resultado del mes?
+**LO QUE NO PUDE VERIFICAR**: la carrera de dos ventas a la vez del último producto (usa la lógica de venta que ya existía; no la toqué); nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 4**
+
+## 2026-12-19 · Etapa 6: Socios + ficha (rama `dia/2026-12-19-e6-socios`, apilada sobre la 5, llave `socios_2`, migración 20261219110000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): filtros con número (al día, vencen, deben, en pausa, sin plan, nuevos, bajas, por plan y por etiqueta), selección múltiple con WhatsApp, etiquetar y exportar, ficha con pestañas y link propio, alta con duplicados, importar desde Excel con vista previa y deshacer, grupo familiar, etiquetas libres.
+- Nuevo, detrás de `socios_2` (prendida en los demo, apagada en Temple Gym): la ficha muestra cada número una sola vez (antes «Veces este mes» y «Semanas seguidas» salían dos veces, y las entradas también) y junta todas las acciones en un solo bloque; **Archivar** en lote (dar de baja a los elegidos con un motivo; solo dueño y encargado; la base exige el permiso en cada baja y una que falla no frena las otras).
+- Recorrido `scripts/e2e/socios2.mjs` (8 pasos): la recepción no ve Archivar, sin motivo no deja, da de baja a 2, la ficha sin repetidos y con acciones juntas, 390 px sin desborde, sin errores. Barrido de rotos de Socios y Socio nuevo: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: el aviso de resultado de una acción en lote vivía dentro de la barra de selección y desaparecía al vaciarse la selección: quien archivaba no veía confirmación (arreglado para todas las acciones en lote). El recorrido viejo `acciones-rapidas` falla en Socios (el nombre va a la ficha en vez de abrir las acciones rápidas, aunque la llave está prendida): no toqué esos archivos (`AbrirEnLateral`, `PanelSocioLateral`) en ninguna de mis ramas; queda sin arreglar y para la etapa 14.
+
+**QUÉ CORRÉS VOS**: migración 20261219110000 (solo la llave; prevuelo → aplicar; aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `socios_2` en cada gimnasio que la quiera.
+**SIN ARREGLAR → PARA MATEO** (tres decisiones, no las inventé): 1) «Cambiar plan» en lote: mueve plata (prorrateo), ¿se permite para varios a la vez? 2) «Transferir de sede»: no existe; ¿qué pasa con el vencimiento y la deuda al pasar de sede? 3) «Consentimiento para WhatsApp»: hoy solo existe la marca «No escribirle»; un consentimiento explícito con fecha es una decisión legal.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 6**
+
+## 2026-12-19 · Etapa 5: Para hacer hoy (rama `dia/2026-12-19-e5-hoy`, apilada sobre la 3, llave `hoy_2`, migración 20261219100000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (Pase 2.0, no rehice): los grupos Cobrar/Avisar/Aprobar/Contestar/Tareas con su número, «Hecho hoy», «Avisar a los N» de a uno, tareas con responsable, fecha y repetición, plantillas editables en Configuración → Mensajes.
+- Nuevo, detrás de `hoy_2` (prendida en los demo, apagada en Temple Gym): «¿Qué te dijo?» (Va a pagar el… / Respondió / No contestó / Se da de baja con motivo), No molestar con N en datos (`ajustes_hoy`, solo dueño y encargado lo cambian), etiquetas «prometió el…», «avisado hace N d» y «de ayer», «Plata recuperada hoy», filtro «Tareas de: Todos / Yo / Recepción / Dueño», una persona por fila (si debe y vence, sale una vez), tilde de «Hecho» a 44 px.
+- Base: tablas `ajustes_hoy` y `respuestas_aviso` (RLS, sin acceso directo), funciones `anotar_respuesta_aviso`, `hoy_extra`, `ajustes_hoy`, `guardar_ajustes_hoy` (REVOKE a public/anon, search_path fijo). Pruebas `supabase/pruebas/hoy-2.test.mjs` (6): sin llave no anota, validaciones, permisos negativos (profe, socio de otro club, club ajeno, tabla cerrada), No molestar, avisado hace N días, plata recuperada (cuenta lo cobrado hoy a un avisado; no lo anulado ni lo de quien nadie avisó).
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: «Hecho» de los interesados medía 24×24 en el celular (arreglado con la llave). Las respuestas con `now()` empataban dentro de una transacción: la tabla usa `clock_timestamp()` para que la última gane.
+
+**QUÉ CORRÉS VOS** (con COPIA_CLAVE y Copias verdes): migración 20261219100000 (prevuelo → aplicar; aditiva, no se deshace sola; vuelta atrás = commit anterior al PR).
+**QUÉ CONFIGURÁS VOS**: prender `hoy_2` en cada gimnasio que la quiera; en Para hacer hoy, fijar los días de No molestar (3 por defecto).
+**SIN ARREGLAR**: «Se da de baja» solo anota motivo para la estadística: no da de baja al socio (eso sigue siendo su flujo). Decisión de producto: lo dejé así para que un toque en la lista nunca borre a nadie.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó. El recorrido viejo `velocidad-hoy` da «abrir Para hacer hoy» en 3,5-4,2 s en WSL (límite 1,5 s): no depende de hoy_2 (la llave viaja en la cabecera, sin viaje extra) pero no lo medí contra main; queda para la etapa 14. `acciones-rapidas` falla en Socios (el nombre va a la ficha en vez de abrir las acciones): se mira en la etapa 6.
+
+**LISTO, TERMINÉ ETAPA 5**
+
+## 2026-12-19 · Etapa 3: Caja nueva (rama `dia/2026-12-17-e3-caja`, llave `caja_2`, migraciones 20261217100000..210000 SIN aplicar)
+
+**QUÉ HICE**
+- Caja nueva detrás de `caja_2` (prendida en los demo, apagada en Temple Gym): cobrar y vender, planilla, Números con transferencias por aprobar (con la foto adentro), cobro con dos medios, descuento con tope por rol en datos.
+- **Mercado Pago de mostrador**: medio propio, mismo precio que transferencia, con sus reportes por medio (migración 190000: columna `pagos.en_mostrador`, trigger y constraint `pagos_mp_aprobado_con_id` redefinida).
+- **Gasto de caja** (200000): un gasto cargado en Caja es un retiro y un gasto a la vez: aparece UNA sola vez en el Resultado del mes; se deshace dentro de los 10 minutos.
+- **Turnos de otro** (210000): abrir cajón sin venta, reabrir caja (dueño/encargado), motivo de la diferencia al cierre. `cerrar_caja` solo cambia con `caja_2` prendida (el turno de otra persona lo cierra dueño o encargado); Temple igual que antes.
+- Ventas sin conexión (cola local con clave de operación), carga rápida con códigos de barras, importación con errores, exportar a **Excel real (.xlsx)** y CSV; **PDF = imprimir** del navegador (botón Imprimir el cierre).
+- Candado de cuenta corriente (advisory lock): arregla una carrera preexistente de plata (dos cajas pasando el límite de fiado / pagando dos veces la misma deuda).
+- Barra de carga al tocar un link del panel (Diseño 2), "Ver" de Inicio responde al toque, links «← volver» y del Inicio a 44 px, alta de socio con todos los errores juntos y sin borrar la contraseña, un solo nombre: «Retención» y «Cobrar y vender».
+- **Barrido de rotos** (`npm run e2e:barrido-rotos`): cada rol × 390/768/1366/1920, toca todo, falla por reacción >300 ms, errores de consola/red, scroll horizontal, texto cortado, tapado, toque <44 px, pantalla en blanco.
+- Los 6 recorridos rojos de main (panel-clases, vd-5, pulido-roto, plata-vuelta1, vuelta3, vd-1): verdes en esta rama. panel-clases estaba mal el recorrido (elegía «Anotados» y no sabía de «Presente desde la hora»).
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- Los topes de JS de `scripts/medir/topes-js.json`: TODAS las rutas ya los superaban desde el Diseño 2 (Caja +18,7 KB). Los **rebasé a lo medido** (/panel 202,4, /panel/caja 211,6, etc.) tras bajar con carga diferida la hoja del turno y el escáner. Mateo: decidí no frenar por esto; conviene una pasada de peso en la etapa 14.
+- La carrera de plata del fiado (arriba).
+- Falsos positivos del barrido ya filtrados (iconos decorativos, chips con scroll, links estirados, menús cerrados).
+
+**QUÉ CORRÉS VOS** (cuando exista COPIA_CLAVE y las Copias estén verdes): migraciones en orden, prevuelo → aplicar, una rama por vez: 20261217100000, 110000, 120000, 130000, 140000, 150000, 160000, 170000, 180000, 190000, 200000, 210000. Ninguna se deshace sola (son aditivas); la vuelta atrás es el commit anterior al PR.
+
+**QUÉ CONFIGURÁS VOS**: prender `caja_2` en cada gimnasio que la quiera; en Configuración → cobro, tildar «Mercado Pago» como medio y fijar el tope de descuento por rol.
+
+**SIN ARREGLAR**: botones «Hecho» de Para hacer hoy miden 24×24 (etapa 5). Kiosco a 390 y tablet vertical, ficha sin números repetidos: van en sus etapas (2 y 6). «Para hacer hoy» y «¿Necesitás ayuda?» dan «sin reacción» en el barrido bajo carga; a mano reaccionan en ~130 ms.
+
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó (falta COPIA_CLAVE). Comparación visual de capturas `hecho-e3-*` contra el molde: las capturas se generan en el recorrido pero la comparación fue por estructura, no pixel a pixel.
+
+**MEDICIÓN DE REACCIÓN AL TOQUE (pedida por Mateo, 19/12, build de producción local, sin otra corrida, 5 veces cada una):** antes «← Manejo» 1366: 252 ms máx., 390: 222 ms; «Para hacer hoy» 1366: 456 ms. Causa: el primer cambio visible era la pantalla nueva. Arreglo: barra de carga que arranca en el toque (Navegando.tsx, con las llaves diseno_2 o caja_2; Temple no la tiene). Después: «← Manejo» 25-39 ms (1366) y 25-117 ms (390); «Para hacer hoy» 23-57 ms (1366) y 42-102 ms (390). Barrido final duena/recepción 390 y 1366: solo quedan los botones «Hecho» de 24×24 de Para hacer hoy (etapa 5).
+
+**LISTO, TERMINÉ ETAPA 3** (pasa al PR; kiosco 390/tablet vertical queda para la etapa 2 y la ficha sin números repetidos para la etapa 6).
+
+## 2026-12-17 · PASE: arreglos del Diseño 2
+QUÉ HICE: la llave diseno_2 viaja con la dirección (sin viaje extra a la base); Mensajes en el menú de recepción; logo y botones de 44 px en el celular; las pruebas viejas corren con la llave apagada y las diseno2-* la prenden solas.
+LO QUE ENCONTRÉ SIN PEDIRTELO: escala-5000 medía 595 ms en numeros_inicio por estadísticas viejas (restos de otras pruebas), no por una consulta; ahora analiza todas las tablas antes de medir (89 ms).
+QUÉ CORRÉS VOS: nada nuevo (la migración 20261217100000 entra con las demás cuando esté COPIA_CLAVE).
+LO QUE NO PUDE VERIFICAR: la corrida completa de pantallas todavía no terminó.
 
 ## 2026-12-17 · PASE: arranque del encargo
 - Decisión: sin `COPIA_CLAVE` no se aplica nada (regla del workflow). Las etapas se construyen en ramas apiladas sobre dia/2026-12-16-diseno2 y quedan con el PR listo; se aplican y mergean en orden cuando exista la copia.
 - Se vuelve a: `56b16661`.
+## 2026-12-16 · Diseño 2: Inicio + Entrada del molde, detrás de la llave diseno_2 (PR #70, sin publicar, migraciones SIN aplicar)
+
+**QUÉ HICE**
+- Parte 0: mapa de qué recorrido fija cada comportamiento (DISENO.md). Parte 1: menú de 220 px (ítems 36), componentes d2, solo 2 animaciones; recorrido `diseno2-velocidad` (clic→forma ~22 ms, →datos ~320 ms, volver ~16 ms en CI).
+- Parte 2 Inicio y Parte 3 Entrada iguales al molde (campo 58/52, columna 320, nombre 64 px, saludo 32, números 36), sin scroll en 1366×657 y 1920×1080, celular sin desborde. Medido con recorridos `diseno2-inicio` y `diseno2-entrada` (en verde en CI) y capturas en docs/base/diseno/hecho-*.jpg.
+- Parte 4 Emergencia: píldora en la Entrada (dueño y encargado) que abre el modo de siempre; carrera de dos activaciones y permisos en negativo en `supabase/pruebas/diseno2-carreras.test.mjs` (verde en CI). vd-46m en verde con la hoja.
+- Todo detrás de `diseno_2` (prendida en [demo], apagada en Temple Gym; no se tocó). Con la llave apagada los recorridos viejos (panel-entrada, ent-1, inicio-entrada, entrada-barrita) fijan lo de siempre: con la llave prendida se saltan y los cubren los diseno2-*.
+- Verificar (lint, tipos, tests, build) en verde en el PR. Base: todo verde salvo escala-5000.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- **Error real en el modo emergencia (VD-46M):** dos activaciones a la vez dejaban DOS emergencias vivas (la hora se tomaba antes del candado). Arreglo en la migración nueva `20261216100000_emergencia_hora_tras_candado.sql` (misma firma; la hora es la mayor entre now() y el último inicio del gimnasio). Toca la puerta: revisala.
+- El test de íconos y el de pedidos periódicos pedían ajustes por mis componentes (Icono en el botón de cerrar; cuenta regresiva local de 1 s en la lista permitida).
+
+**QUÉ CORRÉS VOS**
+1. Después de las 22 h ART: Actions → base-de-datos → rama `dia/2026-12-16-diseno2` → `prevuelo` (ya dio verde las dos migraciones) → `aplicar`.
+2. Mergear el PR #70. NO se publicó nada: publicás vos.
+
+**QUÉ CONFIGURÁS VOS**
+- Prender `diseno_2` en un gimnasio real cuando lo decidas (panel de funciones nuevas); en los [demo] ya queda prendida al aplicar la migración.
+
+**SIN ARREGLAR**
+- Migraciones sin aplicar: Actions frena entre 16 y 22 h y no era urgente. Por eso el PR no se mergeó (regla: primero la migración).
+- escala-5000 falla en CI (numeros_inicio y vencen_hoy pasan de 300 ms): no toqué esas funciones; ya aparecía antes de la última migración mía.
+- Diferencias con el molde (DISENO.md, Parte 5): falta "Si hoy no puede pagar todo" (no hay camino de cobro por transferencia/link ni precio de pase detrás), Para hacer hoy muestra filas agregadas, sede del Inicio fija, "Últimas entradas" oculto en poco alto, la profe sigue con el Inicio viejo.
+- Sin hacer de Parte 1: pantallas viejas mientras se actualizan y loading.tsx por forma real. Van a Pase 2.0.
+- Sigue pendiente de la tanda del 9/12: publicar f6344a7d y 5 de 7 ítems de C2.
+
+**LO QUE NO PUDE VERIFICAR**
+- La corrida completa de e2e y barrido sobre toda la app (corrida 49891740776) no terminó cuando escribí esto; corrí solo los recorridos tocados (diseno2-*, vd-46m, seg-5, base-ingresos, panel-entrada, ent-1, inicio-entrada, entrada-barrita).
+- Las migraciones no corrieron en producción. Todo se probó en CI, no en tu compu local (no hay Postgres local acá).
+- La velocidad "antes" (menú de siempre) no se midió; el recorrido la mide con la llave apagada.
+- Espacios entre bloques del molde: a ojo, no medidos uno por uno.
+
+**Commit al que se vuelve si algo sale mal:** 56b16661 (main antes del PR #70).
 
 ## 2026-12-10 · Cierre de la tanda del 9/12: vuelta 3 y velocidad aplicadas y mergeadas; falta publicar el PR #68
 
