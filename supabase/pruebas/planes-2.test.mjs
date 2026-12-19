@@ -20,7 +20,7 @@ const prender = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (
 before(async () => {
   t = await abrir("prueba-planes-2");
   u.duena = await persona("dueno", "Dueña"); u.enc = await persona("encargado", "Enc"); u.rec = await persona("recepcion", "Rec");
-  [{ id: plan }] = await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, activo, orden, duracion_meses, renovacion, todas_las_sedes, matricula) values ($1,'membresia','Plan Full',true,1,1,'continua',true,5000) returning id`, [t.g]);
+  [{ id: plan }] = await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, activo, orden, duracion_meses, renovacion, todas_las_sedes, matricula) values ($1,'membresia','Plan E7',true,1,1,'continua',true,5000) returning id`, [t.g]);
   await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,20000, now() - interval '60 days', $3)`, [t.g, plan, u.duena.eq]);
   await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,25000, now() - interval '10 days', $3)`, [t.g, plan, u.duena.eq]);
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (nombre, slug, zona_horaria) values ('Otro club', $1, 'America/Argentina/Buenos_Aires') returning id`, [`otro-${Math.random().toString(36).slice(2, 8)}`]);
@@ -50,11 +50,11 @@ test("duplicar: queda inactivo, con otro nombre, con el precio vigente y sin toc
   await prender(true);
   const [{ n }] = await como(u.enc.id, () => t.q(`select public.duplicar_plan($1) n`, [plan]));
   const [c] = await t.q(`select nombre, activo, matricula::numeric m, visible_en_landing v from public.planes where id = $1`, [n]);
-  assert.equal(c.nombre, "Plan Full (copia)"); assert.equal(c.activo, false); assert.equal(Number(c.m), 5000); assert.equal(c.v, false);
+  assert.equal(c.nombre, "Plan E7 (copia)"); assert.equal(c.activo, false); assert.equal(Number(c.m), 5000); assert.equal(c.v, false);
   const precios = await t.q(`select monto::numeric m from public.precios_plan where plan_id = $1`, [n]);
   assert.equal(precios.length, 1); assert.equal(Number(precios[0].m), 25000);
   const [{ n: n2 }] = await como(u.duena.id, () => t.q(`select public.duplicar_plan($1) n`, [plan]));
-  assert.equal((await t.q(`select nombre from public.planes where id = $1`, [n2]))[0].nombre, "Plan Full (copia 2)");
+  assert.equal((await t.q(`select nombre from public.planes where id = $1`, [n2]))[0].nombre, "Plan E7 (copia 2)");
   assert.equal((await t.q(`select count(*)::int c from public.precios_plan where plan_id = $1`, [plan]))[0].c, 2, "el original no cambió");
 });
 
