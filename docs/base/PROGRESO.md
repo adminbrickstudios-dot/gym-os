@@ -363,7 +363,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
 - [x] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
 - [x] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
-- [ ] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
+- [x] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
 - [ ] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
 - [ ] C18. Infraestructura local: 10 gimnasios 30 min, sin internet, zip, restaurar, tabla roles×tamaños
 - [ ] D. Comparado con las imágenes de docs/base/diseno (jpg q80 en comparado/)
@@ -422,3 +422,6 @@ Avisos con los tiempos del gimnasio (vence 1–15 días, clase 10–240 min, rac
 
 ### C15 Puerta (llave puerta_2 reutilizada; migración 20261219360000)
 Chips verdes = racha (2+ semanas) y clase de hoy; ya no se manda «al día hasta» ni «tu cuota vence pronto» (nada de plata ni plan). Reposo (3–60 s) y sonido se cambian en Entrada → Pantalla de la puerta. La pantalla ya no pregunta cada 1,5 s: la base ESPERA el cambio (puerta_pantalla_esperar, hasta 8 s) y contesta al instante → medido 86–133 ms de la entrada a la pantalla (sin Realtime ni token nuevo: sin superficie de seguridad nueva). Rojo también cuando recepción abre a alguien que no puede pasar (veredicto → avisar_puerta_rojo, solo si estado_acceso dice que no puede; probado en base, NO con e2e de la búsqueda en el mostrador). Pruebas: base 5/5, e2e puerta3 4/4, regresión puerta2 verde (salvo un aviso de Next «negative time stamp» en /ingresar, ya existente), tsc limpio.
+
+### C16 Kiosco (llave nueva kiosco_2; migración 20261219370000)
+kiosco_entrar_2: si el mismo socio toca otra vez en la MISMA tablet antes de 2 minutos no se anota otra entrada y dice «Ya entraste hace 1 min» (candado por socio, igual que registrar_ingreso); sin la llave devuelve exactamente lo de kiosco_entrar. El QR firmado de 30 s ya existía (mi_qr/validar_qr): ahora hay PRUEBA de que cambia cada 30 s, uno de hace 2 min se rechaza («venció»), uno ya usado se rechaza («ya se usó») y uno adulterado también; el de otro gimnasio no sirve en la tablet ajena. Pruebas: base 4/4, e2e kiosco2 4/4 (dos toques reales en la tablet), tsc limpio. No se probó en una tablet física.
