@@ -294,3 +294,13 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 6. Convertir en socio: ya existía.
 - [x] 7. Punto de entrada de Meta/WhatsApp Cloud anotado, sin conectar.
 - [x] Pruebas de base (4), interesados2.mjs (9 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 9».
+
+## Etapa 10 · Rutinas y apps (PLAN.md; rama dia/2026-12-19-e10-rutinas; llave rutinas_2)
+- [x] Rutinas fijas, editor básico, asignar, alumnos con avance, ejercicios propios: ya existían.
+- [x] Biblioteca de Pase: 5 plantillas con un clic (nuevo). [ ] Las más de 60: PARA MATEO.
+- [ ] Editor con superseries/calentamiento/% del máximo/semanas; «Mandar a…» por grupos: PARA MATEO.
+- [ ] Pantalla Entrenar (cronómetro, descanso, discos, sin señal, progresión): PARA MATEO.
+- [x] Mi progreso: entrenos, racha y récords ya existían; objetivos de fuerza, asistencia y propios, y los que pone el profe diciendo quién (nuevo). [ ] «A este ritmo llegás en…»: PARA MATEO.
+- [x] Peso corporal: no se guarda (regla de datos de salud).
+- [ ] App del profe (clase de ahora, clases del mes): PARA MATEO.
+- [x] Pruebas de base (3), rutinas2.mjs (9 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 10».

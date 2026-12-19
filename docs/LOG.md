@@ -14,6 +14,26 @@
 12. **Clases · cancelar día y feriado**: ¿los armo sobre los cierres que ya existen?
 13. **Interesados · pegar el mensaje de WhatsApp con el código**: ¿lo ponemos como campo en el alta del mostrador (pegás y Pase detecta [A12])?
 14. **Interesados · aviso a los 3 días**: ¿«no vino / no volvió» entra a Para hacer hoy con la llave hoy_2 o aparte?
+15. **Rutinas · lo grande que falta** (editor completo, «Mandar a…», pantalla Entrenar sin señal, más de 60 plantillas, app del profe): ¿en qué orden las hago?
+16. **Rutinas · videos**: ¿tenés videos propios o una licencia? No se copió ninguno de terceros.
+
+## 2026-12-19 · Etapa 10: Rutinas y apps (rama `dia/2026-12-19-e10-rutinas`, apilada sobre la 9, llave `rutinas_2`, migración 20261219160000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): rutinas y plantillas del gimnasio con días, ejercicios y series × reps; editor; asignar a uno o a varios; progreso del equipo (veces en 30 días, toca cambiar); ejercicios propios con video; en la app del socio: rutina por día, marcar serie y día, anotar peso, marcas y racha.
+- Nuevo, detrás de `rutinas_2` (prendida en los demo, apagada en Temple Gym):
+  - **Biblioteca de Pase** en Rutinas (dueño y encargado): 5 rutinas listas (principiante, hipertrofia, glúteos y piernas, fuerza 5×5, funcional en casa) que se traen con un clic, con sus ejercicios; si el ejercicio ya existe (por nombre) se reusa; no se trae dos veces.
+  - **Objetivos del socio**: de fuerza (ejercicio y kg, con barra y «cumplido»), de asistencia (veces por semana, avance de la semana con entrenos y clases) y propios en texto. Los pone el socio en «Mis objetivos» de la app, o el profe, la encargada o la dueña desde el progreso del socio; los del equipo dicen quién los puso. Se quitan (queda registro).
+- Base: tabla cerrada con RLS (`objetivos_socio`) y 5 funciones. 3 pruebas de base (llave, permisos de recepción y profe, dos clubes, socio ajeno, registros anulados que no cuentan); recorrido `rutinas2.mjs` de 9 pasos; barrido de Rutinas y de la app: 0 hallazgos.
+- No se guarda peso corporal ni nada de salud.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: la cabecera de toda la app del socio tenía toques de menos de 44 px (el nombre del gimnasio y «Salir»): arreglado.
+**QUÉ CORRÉS VOS**: migración 20261219160000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `rutinas_2`.
+**SIN ARREGLAR → PARA MATEO**: esta etapa es enorme y se hizo lo más valioso. No se hizo: 1) la biblioteca de «más de 60» plantillas (hoy 5; ¿las armás vos o las redacto?); 2) el editor con superseries, calentamiento, peso sugerido (% del máximo), descanso y duración en semanas; 3) «Mandar a…» por plan, objetivo, etiqueta o nuevos del mes con aviso a la app; 4) la pantalla «Entrenar» (cronómetro, descanso automático, tabla serie/antes/kg/reps, calculadora de discos, sin señal con subida sin duplicar, progresión automática, saltear/cambiar/quitar); 5) videos/animaciones propios o con licencia (no se copió ninguno); 6) «a este ritmo llegás en…» en los objetivos; 7) la app del profe con su clase de ahora y sus clases del mes. Cada punto es una etapa chica; ¿cuáles priorizás?
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó; el uso real en un celular sin señal no existe todavía.
+
+**LISTO, TERMINÉ ETAPA 10**
 
 ## 2026-12-19 · Etapa 9: Interesados y redes (rama `dia/2026-12-19-e9-interesados`, apilada sobre la 8, llave `interesados_2`, migración 20261219150000 SIN aplicar)
 
