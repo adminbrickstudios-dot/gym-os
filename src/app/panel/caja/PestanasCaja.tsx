@@ -8,11 +8,15 @@ const PESTANAS = [
   ["reporte", "/panel/caja/reporte", "lista", "Cierre del día"], ["registro", "/panel/caja/registro", "buscar", "Registro"],
 ] as const;
 
-export function PestanasCaja({ activa, sede, ve }: { activa: (typeof PESTANAS)[number][0]; sede?: string; ve: boolean }) {
-  if (!ve) return null;
+/** Caja nueva (llave caja_2): Cobrar y vender y Planilla primero; la recepción ve esas dos (carga, sin totales). */
+const NUEVAS = [["hoy", "/panel/caja", "plata", "Cobrar y vender"], ["planilla", "/panel/caja/planilla", "grilla", "Planilla"]] as const;
+
+export function PestanasCaja({ activa, sede, ve, nueva = false }: { activa: (typeof PESTANAS)[number][0] | "planilla" | "numeros"; sede?: string; ve: boolean; nueva?: boolean }) {
+  if (!ve && !nueva) return null;
+  const lista = nueva ? [...NUEVAS, ...(ve ? [["numeros", "/panel/caja/numeros", "lista", "Números"] as const, ...PESTANAS.slice(1)] : [])] : PESTANAS;
   return (
     <nav className="pestanas mb-5" aria-label="Caja" data-pestanas-caja>
-      {PESTANAS.map(([clave, ruta, icono, texto]) => (
+      {lista.map(([clave, ruta, icono, texto]) => (
         <Link key={clave} href={`${ruta}${sede ? `?sede=${sede}` : ""}`} className="pestana" aria-current={activa === clave ? "page" : undefined} data-pestana-caja={clave}>
           <Icono nombre={icono} /> {texto}
         </Link>

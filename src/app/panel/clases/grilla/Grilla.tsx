@@ -37,7 +37,7 @@ export function Grilla({ actividades, horarios, sedes, profes, hoy, soloLectura 
                 <Icono nombre={a.emoji ?? "calendario"} /> {a.nombre} <span className="texto-tenue">· {a.activa ? `${a.horarios} horarios` : "apagada"}</span>
               </span>
             ) : <button key={a.actividad_id} type="button" onClick={() => setActEdit({ id: a.actividad_id, nombre: a.nombre, emoji: a.emoji ?? "", activa: a.activa })}
-              className={`pildora !text-base !py-2 !px-4 ${a.activa ? "" : "opacity-50"}`} aria-label={`Editar ${a.nombre}`}>
+              className={`pildora !text-base !py-2 !px-4 min-h-11 inline-flex items-center ${a.activa ? "" : "opacity-50"}`} aria-label={`Editar ${a.nombre}`}>
               <Icono nombre={a.emoji ?? "calendario"} /> {a.nombre} <span className="texto-tenue">· {a.activa ? `${a.horarios} horarios` : "apagada"}</span>
             </button>
           ))}

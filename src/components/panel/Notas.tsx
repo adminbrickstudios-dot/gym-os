@@ -5,7 +5,7 @@ import { Icono } from "@/components/ui/Icono";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { notas, type RespuestaNotas } from "./notas-acciones";
 
-export function Notas({ sobre, id }: { sobre: "clase" | "turno_caja" | "gasto"; id: string }) {
+export function Notas({ sobre, id, alCambiar, abierta = false }: { sobre: "clase" | "turno_caja" | "gasto" | "venta" | "movimiento_caja"; id: string; alCambiar?: () => void; abierta?: boolean }) {
   const [r, setR] = useState<RespuestaNotas>({});
   const [texto, setTexto] = useState("");
   const [pendiente, empezar] = useTransition();
@@ -13,9 +13,10 @@ export function Notas({ sobre, id }: { sobre: "clase" | "turno_caja" | "gasto"; 
     const x = await notas(sobre, id, cambio);
     setR((antes) => (x.error ? { ...antes, error: x.error } : x));
     if (!x.error && cambio?.agregar != null) setTexto("");
+    if (!x.error && cambio) alCambiar?.();
   });
   return (
-    <details className="mt-3 w-full" data-notas={sobre} onToggle={(e) => { if (e.currentTarget.open && !r.notas) pedir(); }}>
+    <details className="mt-3 w-full" data-notas={sobre} open={abierta || undefined} onToggle={(e) => { if (e.currentTarget.open && !r.notas) pedir(); }}>
       <summary className="boton boton-chico list-none cursor-pointer inline-flex"><Icono nombre="lista" /> Notas del equipo</summary>
       <div className="mt-3 space-y-2">
         {r.notas?.map((n) => (

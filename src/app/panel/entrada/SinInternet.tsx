@@ -17,7 +17,7 @@ const guardar = (k: string, v: unknown) => { try { if (v == null) localStorage.r
  * corta internet, se busca en la copia y se anota "entró" solo a los que la
  * copia dice que pueden. Al volver, se registra todo con la base decidiendo.
  */
-export function SinInternet({ sedeId, zona }: { sedeId: string; zona: string }) {
+export function SinInternet({ sedeId, zona, d2 = false }: { sedeId: string; zona: string; /** Diseño 2: el aviso de la copia es una píldora de la cabecera; el panel de "sin internet" sigue siendo el de siempre. */ d2?: boolean }) {
   const K = { prendido: `gymos.sin-internet.prendido.${sedeId}`, copia: `gymos.sin-internet.copia.${sedeId}`, cola: `gymos.sin-internet.cola.${sedeId}` };
   const [listo, setListo] = useState(false);
   const [prendido, setPrendido] = useState(false);
@@ -137,7 +137,19 @@ export function SinInternet({ sedeId, zona }: { sedeId: string; zona: string }) 
           </Mensaje>
         </div>
       )}
-      {!offline && (
+      {!offline && d2 && (prendido ? (
+        <details className="d2-desplegable" data-copia-pildora>
+          <summary className="d2-st d2-toque" data-copia={copia?.socios.length ?? 0}><Icono nombre="senal" linea /> Sin internet: <em>{copia ? `lista guardada ${hora(copia.generada_en)}` : "bajando…"}</em></summary>
+          <div className="d2-menu-flota">
+            <span className="d2-menu-dato">{copia ? `${copia.socios.length} socios para cuando se corte internet` : "Bajando la copia…"}</span>
+            <button type="button" className="d2-pildora d2-toque" onClick={() => setManual(true)}>Usarla ahora</button>
+            <button type="button" className="d2-pildora d2-toque" onClick={() => prender(false)}>Apagar en esta compu</button>
+          </div>
+        </details>
+      ) : (
+        <button type="button" className="d2-st d2-toque" data-prender-copia onClick={() => prender(true)}><Icono nombre="senal" linea /> Sin internet: <em>guardar una copia</em></button>
+      ))}
+      {!offline && !d2 && (
         <p className="order-last text-sm texto-suave flex flex-wrap items-center gap-x-3 gap-y-1">
           {prendido ? <>
             <span data-copia={copia?.socios.length ?? 0}><Icono nombre="prohibido" /> Copia para cuando se corte internet: {copia ? `${hora(copia.generada_en)} · ${copia.socios.length} socios` : "bajando…"}</span>

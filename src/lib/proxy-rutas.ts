@@ -28,6 +28,7 @@ export type AccionGimnasio =
 
 export function accionDeGimnasio(resto: string | null): AccionGimnasio {
   if (!resto) return { accion: "raiz" };
+  if (/^\/i\/[A-Za-z][A-Za-z0-9]{1,11}$/.test(resto)) return { accion: "publica", ruta: resto };   // Etapa 9: el link de una campaña
   const r = PUBLICAS_DEL_GIMNASIO.find((p) => resto === p);
   if (r) return { accion: "publica", ruta: r };
   return { accion: "redirigir", ruta: resto };
