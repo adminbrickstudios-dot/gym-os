@@ -137,7 +137,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
       {/* Pase 2.0 · organización: la llave viaja con la dirección (el proxy la resolvió con el gimnasio): no es un viaje más. */}
       <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2} cajaNueva={cajaNueva}>
         <FranjaMantenimiento />
-        {d2 && <Suspense fallback={null}><Navegando /></Suspense>}
+        {(d2 || cajaNueva) && <Suspense fallback={null}><Navegando /></Suspense>}
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantallaPanel ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
         {children}
