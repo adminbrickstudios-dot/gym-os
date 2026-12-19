@@ -48,8 +48,9 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
       <>
         <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Lo que hay que hacer hoy: lo que se calcula solo, el checklist y las tareas que anotás vos." />
 
+        {cambiosGf && cambiosGf.length > 0 && <CambiosGastosFijos items={cambiosGf} />}
+
         {rol !== "profe" && (
-          {cambiosGf && cambiosGf.length > 0 && <CambiosGastosFijos items={cambiosGf} />}
           <section aria-labelledby="automaticas" className="mb-10" data-hoy-automaticas={automaticas.length}>
             <h2 id="automaticas" className="titulo text-3xl mb-4"><Icono nombre="rayo" /> Se calcula solo{automaticas.length > 0 ? ` (${automaticas.length})` : ""}</h2>
             {automaticas.length === 0
