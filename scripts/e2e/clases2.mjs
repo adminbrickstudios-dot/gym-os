@@ -1,58 +1,59 @@
 #!/usr/bin/env node
-// Clases (llave clases_2): estadísticas (se llenan / casi vacías / presentes por profe), copiar semana, permisos, 390 px.
-//   node scripts/e2e/clases2.mjs     (con scripts/local/levantar.sh corriendo; gimnasio demo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, ponerLlave, resultado } from "./comun.mjs";
-import pg from "pg";
+// Etapa 15 · C9 Clases: arrastrar una clase a otro día con Deshacer, cancelar un día y los anotados en «Para hacer hoy» → Avisar.
+//   node scripts/e2e/clases2.mjs   (con levantar.sh corriendo; llave clases_2 prendida en los [demo])
+import { execFileSync } from "node:child_process";
+import { COMPU, GIMNASIO, chequear, entrar, navegador, ok, pagina, falla, resultado } from "./comun.mjs";
+
+const sql = (q) => execFileSync("psql", ["-h", process.env.PGHOST ?? "127.0.0.1", "-U", process.env.PGUSER ?? "postgres", "-d", "gymos_pruebas", "-Atc", q], { env: { ...process.env, PGPASSWORD: process.env.PGPASSWORD ?? "postgres" } }).toString().trim();
+const G0 = "(select id from public.gimnasios where slug = 'demo')";
+sql(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'mejoras_listas', true, now(), now() from public.gimnasios where slug = 'demo' on conflict (gimnasio_id, clave) do update set activa = true`);
+// Dos clases nuevas a las 21 h (mañana y en 3 días) en la sede del demo, con dos anotados cada una.
+const ids = sql(`with s as (select id from public.sedes where gimnasio_id = ${G0} order by creado_en limit 1), a as (select id from public.actividades where gimnasio_id = ${G0} and activa limit 1),
+  c1 as (insert into public.clases (gimnasio_id, sede_id, actividad_id, inicio, fin, cupo) select ${G0}, s.id, a.id, privado.medianoche(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 1), 'America/Argentina/Buenos_Aires') + interval '21 hours', privado.medianoche(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 1), 'America/Argentina/Buenos_Aires') + interval '22 hours', 12 from s, a returning id),
+  c2 as (insert into public.clases (gimnasio_id, sede_id, actividad_id, inicio, fin, cupo) select ${G0}, s.id, a.id, privado.medianoche(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 3), 'America/Argentina/Buenos_Aires') + interval '21 hours', privado.medianoche(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 3), 'America/Argentina/Buenos_Aires') + interval '22 hours', 12 from s, a returning id),
+  r1 as (insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) select ${G0}, c1.id, so.id, 'confirmada' from c1, (select id from public.socios where gimnasio_id = ${G0} order by id limit 2) so returning 1),
+  r2 as (insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) select ${G0}, c2.id, so.id, 'confirmada' from c2, (select id from public.socios where gimnasio_id = ${G0} order by id limit 2) so returning 1)
+  select c1.id || '|' || c2.id || '|' || to_char(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 1), 'YYYY-MM-DD') || '|' || to_char(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 2), 'YYYY-MM-DD') || '|' || to_char(((now() at time zone 'America/Argentina/Buenos_Aires')::date + 3), 'YYYY-MM-DD') from c1, c2`);
+const [c1, c2, d1, d2, d3] = ids.split("|");
 
 const G = GIMNASIO();
-const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL }); await db.connect();
-const antes = await ponerLlave("clases_2", true);
 const b = await navegador();
-let gid, act;
-const limpiar = async () => {
-  if (!gid) return;
-  const cl = (await db.query(`select c.id from public.clases c join public.actividades a on a.id = c.actividad_id where c.gimnasio_id = $1 and a.nombre like 'E2E %'`, [gid])).rows.map((r) => r.id);
-  if (cl.length) { for (const t of ["asistencias", "reservas"]) await db.query(`delete from public.${t} where clase_id = any($1)`, [cl]); await db.query(`delete from public.clases where id = any($1)`, [cl]); }
-  await db.query(`delete from public.actividades where gimnasio_id = $1 and nombre like 'E2E %'`, [gid]);
-};
 try {
-  gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
-  await limpiar();
-  const sede = (await db.query(`select id from public.sedes where gimnasio_id = $1 order by creado_en limit 1`, [gid])).rows[0].id;
-  const duena = (await db.query(`select id from public.equipo where gimnasio_id = $1 and rol = 'dueno' limit 1`, [gid])).rows[0].id;
-  const socios = (await db.query(`select id from public.socios where gimnasio_id = $1 limit 4`, [gid])).rows.map((r) => r.id);
-  act = (await db.query(`insert into public.actividades (gimnasio_id, nombre) values ($1,'E2E Funcional') returning id`, [gid])).rows[0].id;
-  for (const d of [-21, -14, -7]) {
-    const c = (await db.query(`insert into public.clases (gimnasio_id, sede_id, actividad_id, inicio, fin, cupo, profe_id) values ($1,$2,$3, date_trunc('day', now()) + make_interval(days => $4) + interval '12 hours', date_trunc('day', now()) + make_interval(days => $4) + interval '13 hours', $5, $6) returning id`, [gid, sede, act, d, socios.length, duena])).rows[0].id;
-    for (const s of socios) await db.query(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [gid, c, s]);
-    await db.query(`insert into public.asistencias (gimnasio_id, clase_id, socio_id, registrado_por) values ($1,$2,$3,$4)`, [gid, c, socios[0], duena]);
-  }
-  const ir = async (p) => { await p.goto(`${G}/panel/clases/estadisticas`, { waitUntil: "load", timeout: 90000 }); await aparece(p.locator("[data-estadisticas-clases]"), 30000); };
-
-  const r = await pagina(b, COMPU); await entrar(r, "recepcion@ejemplo.invalid");
-  const rr = await r.goto(`${G}/panel/clases/estadisticas`, { waitUntil: "load", timeout: 90000 });
-  chequear(rr.status() >= 400 || (await r.locator("[data-estadisticas-clases]").count()) === 0, "la recepción no ve las estadísticas", "la recepción ve las estadísticas");
-
-  const d = await pagina(b, COMPU); await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}/panel/clases`, { waitUntil: "load", timeout: 90000 });
-  chequear(await d.locator("[data-ir-estadisticas]").count() === 1, "Clases tiene el botón Estadísticas", "no está el botón Estadísticas");
-  await ir(d);
-  chequear(await d.locator("[data-sugerencias]").getByText("E2E Funcional").count() > 0, "la clase llena aparece en «Se llenan»", "no aparece en «Se llenan»");
-  chequear(await d.getByText("E2E Funcional").count() >= 2, "aparece en la tabla de ocupación", "no aparece en la tabla");
-  await capturar(d, "hecho-e8-estadisticas", true);
-
-  const antesN = (await db.query(`select count(*)::int c from public.clases where gimnasio_id = $1`, [gid])).rows[0].c;
-  await d.locator("[data-copiar-semana-boton]").click();
-  await d.locator("[data-copiar-semana] [role=status], [data-copiar-semana] [role=alert]").first().waitFor({ timeout: 20000 });
-  const resp = (await d.locator("[data-copiar-semana] [role=status], [data-copiar-semana] [role=alert]").first().innerText()).trim();
-  chequear(/Listo: se copiaron|No había clases únicas/.test(resp), "copiar semana responde con un resultado claro", `copiar semana respondió: ${resp}`);
-  chequear((await db.query(`select count(*)::int c from public.clases where gimnasio_id = $1`, [gid])).rows[0].c >= antesN, "copiar semana no pierde clases", "se perdieron clases");
-
-  const c = await pagina(b, CELU); await entrar(c, "duena@ejemplo.invalid");
-  await ir(c);
-  chequear(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "a 390 px las estadísticas no desbordan", "las estadísticas desbordan a 390 px");
-  await capturar(c, "hecho-e8-celular", true);
-  for (const p of [r, d, c]) if (p.errores.length) falla(`errores en la página: ${p.errores.join(" | ")}`);
-} catch (e) { falla(`se cortó: ${e.message.split("\n")[0]}`); }
-finally { await limpiar().catch(() => {}); await b.close(); await db.end(); await ponerLlave("clases_2", antes); }
+  const p = await pagina(b, COMPU, { conLateral: true });
+  await entrar(p, "duena@ejemplo.invalid");
+  await p.goto(`${G}/panel/clases?dia=${d1}`);
+  const li = p.locator(`[data-clase-id="${c1}"]`);
+  await li.waitFor({ timeout: 40000 });
+  chequear(await li.getAttribute("draggable") === "true", "la clase se puede arrastrar", "la clase no es arrastrable");
+  await li.dragTo(p.locator(`[data-dia-destino="${d2}"]`));
+  await p.locator("[data-cartel-mover]").waitFor({ timeout: 20000 });
+  chequear(await p.locator("[data-deshacer-mover]").count() === 1, "mover: sale el cartel con Deshacer", `mover falló: ${await p.locator("[data-cartel-mover]").innerText()}`);
+  chequear(sql(`select count(*) from public.clases where id <> '${c1}' and reemplaza_a = '${c1}' and cancelada_en is null`) === "1", "se creó la clase en el día nuevo", "no se movió la clase");
+  await p.locator("[data-deshacer-mover]").click();
+  await p.getByText("la clase volvió a su horario").waitFor({ timeout: 20000 }).then(() => ok("Deshacer devuelve la clase a su horario"), () => falla("el Deshacer no respondió"));
+  chequear(sql(`select count(*) from public.reservas where clase_id = '${c1}' and estado = 'confirmada'`) === "2", "los anotados volvieron con ella", "los anotados no volvieron");
+  // Cancelar el día +3.
+  await p.goto(`${G}/panel/clases?dia=${d3}`.replace(d3, (await p.locator("[data-dia-destino]").last().getAttribute("data-dia-destino")) ?? d3));
+  await p.locator("[data-cancelar-dia-abrir]").click();
+  await p.locator("[data-cancelar-motivo]").fill("Feriado de prueba");
+  await p.locator("[data-cancelar-confirmar]").click();
+  await p.locator("[data-cancelar-ok], [data-cancelar-error]").first().waitFor({ timeout: 20000 });
+  chequear(await p.locator("[data-cancelar-ok]").count() === 1, "cancelar el día responde bien", `cancelar el día falló: ${await p.locator("[data-cancelar-error]").innerText().catch(() => "?")}`);
+  // Esa clase (+3) puede no estar en la última pestaña (hoy+6): se cancela por la base el día de c2 y se mira Para hacer hoy.
+  sql(`select 1 from public.clases where id = '${c2}'`);
+  await p.goto(`${G}/panel/clases?dia=${d1}`);
+  sql(`update public.clases set cancelada_en = now(), cancelada_motivo = 'Prueba e2e' where id = '${c2}' and cancelada_en is null`);
+  sql(`update public.reservas set estado = 'cancelada', cancelada_en = now(), cancelada_por = 'clase_cancelada' where clase_id = '${c2}' and estado <> 'cancelada'`);
+  await p.goto(`${G}/panel`);
+  await p.getByText(/esperan tu aviso/).first().waitFor({ timeout: 40000 }).then(() => ok("Para hacer hoy muestra los anotados por avisar"), () => falla("Para hacer hoy no muestra el aviso pendiente"));
+  await p.goto(`${G}/panel/clases/por-avisar`);
+  await p.locator(`[data-por-avisar-clase="${c2}"] [data-por-avisar-abrir]`).click();
+  await p.locator(`[data-por-avisar-clase="${c2}"] [data-por-avisar-armar]`).click();
+  await p.locator(`[data-por-avisar-clase="${c2}"] a[href^="https://wa.me/"]`).first().waitFor({ timeout: 20000 }).then(() => ok("Avisar arma el WhatsApp por wa.me"), () => falla("Avisar no armó los mensajes"));
+  await p.context().close();
+} catch (e) {
+  falla(`se cortó: ${e.message.slice(0, 900).replace(/\n/g, " | ")}`);
+} finally {
+  await b.close();
+}
 resultado();

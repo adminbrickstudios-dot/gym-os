@@ -221,9 +221,13 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
     const novedadesGymOS = novedadesGymOSTodas ?? [];
     // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
     const vencenCantina = (rol === "dueno" || rol === "encargado") && (await llavePrendida("cantina_2")) ? (await rpcLote(lectura<{ producto_id: string; nombre: string; vencido: boolean }[] | null>("productos_vencen_semana", g, true)))[0] : null;
-    const paraHacerTodo = vencenCantina && vencenCantina.length > 0
-      ? [...paraHacer, { clave: "vencen_cantina", emoji: "alerta", texto: `${vencenCantina.length} ${vencenCantina.length === 1 ? "producto de la cantina vence" : "productos de la cantina vencen"} en 7 días o menos`, cantidad: vencenCantina.length, href: "/cantina?pestana=combos" }]
+    const porAvisar = ["dueno", "encargado", "recepcion"].includes(rol) && (await llavePrendida("clases_2")) ? (await rpcLote(lectura<{ clase_id: string; anotados: number }[] | null>("clases_por_avisar", g, true)))[0] : null;
+    const conAvisos = porAvisar && porAvisar.length > 0
+      ? [...paraHacer, { clave: "avisar_anotados", emoji: "campana", texto: `${porAvisar.reduce((a, x) => a + x.anotados, 0)} anotados de clases canceladas o movidas esperan tu aviso`, cantidad: porAvisar.length, href: "/clases/por-avisar" }]
       : paraHacer;
+    const paraHacerTodo = vencenCantina && vencenCantina.length > 0
+      ? [...conAvisos, { clave: "vencen_cantina", emoji: "alerta", texto: `${vencenCantina.length} ${vencenCantina.length === 1 ? "producto de la cantina vence" : "productos de la cantina vencen"} en 7 días o menos`, cantidad: vencenCantina.length, href: "/cantina?pestana=combos" }]
+      : conAvisos;
     const hacerHoy = paraHacerTodo.filter((x) => rutaDisponible(`/panel${x.href}`, rol, panel.secciones_apagadas));
     const verEntradas = rol !== "profe" && rutaDisponible("/panel/entrada", rol, panel.secciones_apagadas);
     const reponer = productos.filter((p) => p.activo && stock[p.producto_id] && (stock[p.producto_id].stock <= 0

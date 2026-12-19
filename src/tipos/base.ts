@@ -8597,6 +8597,21 @@ isOneToOne: false
 "guardar_promo":
 { Args: { "p_gimnasio_id": string; "p_codigo": string; "p_tipo": string; "p_valor": number; "p_desde": string; "p_hasta": string; "p_tope_usos"?: number; "p_planes"?: string[] }; Returns: string
  },
+"mover_clase_2":
+{ Args: { "p_clase_id": string; "p_inicio": string }; Returns: Json
+ },
+"deshacer_mover_clase_2":
+{ Args: { "p_movimiento_id": string }; Returns: Json
+ },
+"cancelar_dia_clases":
+{ Args: { "p_gimnasio_id": string; "p_dia": string; "p_motivo": string; "p_feriado"?: boolean; "p_sede_id"?: string | null }; Returns: Json
+ },
+"clases_por_avisar":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"avisar_anotados_clase":
+{ Args: { "p_clase_id": string; "p_texto": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
