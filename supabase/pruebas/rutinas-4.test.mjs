@@ -36,13 +36,13 @@ after(async () => t && t.cerrar());
 
 test("permisos: sin llave, recepción y otro gimnasio dan error; datos fuera de rango también", async () => {
   await prender(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /no está prendida/));
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /no está prendida/));
   await prender(true);
-  await como(u.rec.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /Sin permiso/));
-  await como(u.duena2.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /Sin permiso/));
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'R', null, 4, $2)`, [t.g, JSON.stringify(items({ b: { porcentaje_max: 500 } }))]), /porcentaje/));
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'R', null, 4, $2)`, [t.g, JSON.stringify(items({ b: { semana_desde: 3, semana_hasta: 2 } }))]), /semanas/));
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'R', null, 2, $2)`, [t.g, JSON.stringify(items())]), /semana que la rutina no tiene/));
+  await como(u.rec.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /Sin permiso/));
+  await como(u.duena2.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /Sin permiso/));
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items({ b: { porcentaje_max: 500 } }))]), /porcentaje/));
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items({ b: { semana_desde: 3, semana_hasta: 2 } }))]), /semanas/));
+  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 2, $2)`, [t.g, JSON.stringify(items())]), /semana que la rutina no tiene/));
   assert.equal((await t.q(`select count(*)::int c from public.rutinas where gimnasio_id = $1`, [t.g]))[0].c, 0, "no quedó nada a medias");
 });
 
@@ -74,7 +74,6 @@ test("Entrenar: semana actual filtra ejercicios y el % del máximo da el peso", 
   await t.q(`update public.rutinas_socio set asignada_en = now() - interval '15 days' where socio_id = $1`, [socio]);
   d = await como(u.us, async () => (await t.q(`select public.entrenar_datos($1) r`, [socio]))[0].r);
   assert.equal(d.semana, 3);
-  assert.deepEqual(d.items.map((x) => x.ejercicio), ["Sentadilla T4", "Remo T4"].slice(0, 0).concat(d.items.map((x) => x.ejercicio)));
   assert.ok(!d.items.some((x) => x.porcentaje_max), "el de 80 % ya no está");
   assert.ok(d.items.some((x) => x.ejercicio === "Remo T4"));
   // Pasadas las semanas de la rutina se queda en la última.
