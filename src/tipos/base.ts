@@ -8411,6 +8411,18 @@ isOneToOne: false
 "guardar_botones_caja":
 { Args: { "p_gimnasio_id": string,"p_ocultos": Json,"p_orden": Json }; Returns: undefined
                            },
+"ajustes_hoy":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_ajustes_hoy":
+{ Args: { "p_gimnasio_id": string,"p_no_molestar_dias": number }; Returns: undefined
+                           },
+"anotar_respuesta_aviso":
+{ Args: { "p_dias"?: number,"p_fecha"?: string,"p_gimnasio_id": string,"p_motivo"?: string,"p_resultado": string,"p_socio_id": string }; Returns: string
+                           },
+"hoy_extra":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

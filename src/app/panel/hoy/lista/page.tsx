@@ -8,7 +8,8 @@ import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
-import { ListaHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { ListaHoy, type ExtraHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
 import { PrimerMes, type PasoPrimerMes } from "../../tareas/PrimerMes";
 
 type Socio = { socio_id: string; nombre: string; telefono: string | null; que: "vence" | "debe"; monto: number | string; plan: string | null };
@@ -17,13 +18,25 @@ type Aviso = { socio_id: string; nombre: string; telefono: string | null; clave:
 type Interesado = { id: string; nombre: string; telefono: string; estado: string; interes: string | null; mensaje: string; creado_en: string; escribir_hoy?: string | null };
 type Tarea = { id: string; que: string; dia: string; mia: boolean; hecha_en: string | null; socio: string | null };
 
+/** Etiquetas de la fila (etapa 5): «prometió el 24/12», «avisado hace 2 d». */
+function etiquetasDe(socioId: string, promesa: Map<string, string>, hace: Map<string, number>): string[] {
+  const e: string[] = [];
+  const p = promesa.get(socioId);
+  if (p) e.push(`prometió el ${p.slice(8, 10)}/${p.slice(5, 7)}`);
+  const h = hace.get(socioId);
+  if (h != null) e.push(h === 0 ? "avisado hoy" : `avisado hace ${h} d`);
+  return e;
+}
+
 export default async function ParaHacerHoy() {
   return intentar(async () => {
     const panel = await contextoPanel();
     const { rol } = panel.yo;
     const g = { p_gimnasio_id: panel.gimnasio.id };
+    // Etapa 5 (llave hoy_2): lo que la lista suma. Sin la llave, la de siempre.
+    const conExtra = await llavePrendida("hoy_2");
     const ve = (ruta: string) => rutaDisponible(ruta, rol, panel.secciones_apagadas);
-    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes] = await rpcLote(
+    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra] = await rpcLote(
       lectura<PlataEnJuegoDatos & { socios: Socio[] }>("plata_en_juego", g),
       ve("/panel/transferencias") ? lectura<Transferencia[]>("transferencias_a_revisar", g) : fijo<Transferencia[]>([]),
       ve("/panel/avisos") ? lectura<Aviso[]>("bandeja_avisos", g, true) : fijo<Aviso[] | null>([]),
@@ -31,10 +44,22 @@ export default async function ParaHacerHoy() {
       lectura<{ hoy: string; tareas: Tarea[] }>("tareas_panel", g),
       lectura<{ hechos: HechoHoy[] }>("hecho_hoy", g),
       lectura<PasoPrimerMes[] | null>("primer_mes_pendientes", g, true),
+      conExtra ? lectura<ExtraHoy>("hoy_extra", g) : fijo<ExtraHoy | null>(null),
     );
+    const hoyISO = tareas.hoy;
+    const sinMolestar = new Set<string>();   // no molestar: al avisado hace menos de N días, al que no contestó (hasta su vuelta) y al que prometió pagar más adelante
+    const promesa = new Map<string, string>(), haceDias = new Map<string, number>();
+    if (extra) {
+      for (const a of extra.avisados) { haceDias.set(a.socio_id, a.hace_dias); if (a.hace_dias < extra.no_molestar_dias) sinMolestar.add(a.socio_id); }
+      for (const r of extra.respuestas) {
+        if (r.resultado === "no_contesto" && r.vuelve_en && r.vuelve_en > hoyISO) sinMolestar.add(r.socio_id);
+        if (r.resultado === "va_a_pagar" && r.fecha_promesa) { promesa.set(r.socio_id, r.fecha_promesa); if (r.fecha_promesa > hoyISO) sinMolestar.add(r.socio_id); }
+      }
+    }
     const mensajeDe = new Map((avisos ?? []).map((a) => [a.socio_id, a]));
     const filas: FilaHoy[] = [];
     for (const s of plata.socios ?? []) {
+      if (extra && s.que === "vence" && sinMolestar.has(s.socio_id)) continue;   // no molestar: todavía no toca volver a avisarle
       const aviso = mensajeDe.get(s.socio_id);
       filas.push({
         clave: `${s.que}:${s.socio_id}`, tipo: s.que === "vence" ? "vencen" : "cobrar", socioId: s.socio_id, monto: Number(s.monto),
@@ -42,6 +67,7 @@ export default async function ParaHacerHoy() {
         titulo: s.que === "vence" ? `${s.nombre} vence hoy` : `${s.nombre} debe`,
         linea: s.plan ?? "", telefono: s.telefono, mensaje: aviso?.mensaje ?? null, avisoClave: aviso?.clave ?? (s.que === "vence" ? "por_vencer" : "vencido"),
         avisoReferencia: aviso?.referencia ?? null, cobrar: ve("/panel/vender"),
+        etiquetas: extra ? etiquetasDe(s.socio_id, promesa, haceDias) : undefined, conRespuesta: !!extra,
       });
     }
     for (const t of transferencias) {
@@ -57,7 +83,8 @@ export default async function ParaHacerHoy() {
       filas.push({ clave: `interesado:${p.id}`, tipo: "interesados", monto: 0, titulo, linea: p.interes ?? "Sin plan todavía", telefono: p.telefono, mensaje: p.mensaje, manual: true });
     }
     for (const t of tareas.tareas.filter((x) => x.mia && !x.hecha_en && x.dia <= tareas.hoy)) {
-      filas.push({ clave: `tarea:${t.id}`, tipo: "tareas", monto: 0, titulo: t.que, linea: t.socio ? `Con ${t.socio}` : "Tarea", tareaId: t.id });
+      filas.push({ clave: `tarea:${t.id}`, tipo: "tareas", monto: 0, titulo: t.que, linea: t.socio ? `Con ${t.socio}` : "Tarea", tareaId: t.id,
+        etiquetas: extra ? [...(t.dia < tareas.hoy ? ["de ayer"] : [])] : undefined, de: extra?.tareas.find((x) => x.id === t.id) });
     }
     // Primero lo que deja plata (DISENO.md: "ordenada por plata en juego"), después el resto en su orden.
     filas.sort((a, b) => b.monto - a.monto);
@@ -65,7 +92,7 @@ export default async function ParaHacerHoy() {
       <>
         <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Cobrar, Avisar, Aprobar y Contestar, cada uno con su número. Primero lo que deja plata." />
         {primerMes && <PrimerMes pasos={primerMes} puedeCobrar={ve("/panel/vender")} />}
-        <ListaHoy filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} />
+        <ListaHoy filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} extra={extra ?? undefined} puedeAjustar={rol === "dueno" || rol === "encargado"} />
       </>
     );
   });
