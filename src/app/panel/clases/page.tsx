@@ -56,6 +56,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
           accion={<span className="flex flex-wrap gap-2">
             <Link href="/panel/clases/grilla" className="boton">{["dueno", "encargado"].includes(panel.yo.rol) ? "Armar la grilla" : "Ver la grilla"}</Link>
             {["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("clases_2")) && <Link href="/panel/clases/estadisticas" className="boton" data-ir-estadisticas><Icono nombre="tendencia" /> Estadísticas</Link>}
+            {activas?.includes("rutinas_2") && <Link href="/panel/clases/mis-clases" className="boton" data-ir-mis-clases><Icono nombre="calendario" /> Mis clases</Link>}
             <Link href="/panel/clases/tv" className="boton" data-ir-tv><Icono nombre="pantalla" /> TV de la sala</Link>
             <Link href="/panel/grados" className="boton" data-ir-grados><Icono nombre="pesa" /> Grados</Link>
           </span>} />

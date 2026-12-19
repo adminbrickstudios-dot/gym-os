@@ -8639,6 +8639,9 @@ isOneToOne: false
 "opciones_mandar_rutina":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"mis_clases_profe":
+{ Args: { "p_gimnasio_id": string; "p_mes": string | null }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
