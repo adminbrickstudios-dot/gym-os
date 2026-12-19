@@ -22,3 +22,12 @@ export async function guardarWhatsapp(socioId: string, acepta: boolean): Promise
     return {};
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+export async function guardarSalirRanking(socioId: string, sale: boolean): Promise<{ error?: string }> {
+  try {
+    if (!(await llavePrendida("tv_2"))) return { error: "Esta función no está prendida en tu gimnasio." };
+    await rpc("guardar_salir_ranking", { p_socio_id: socioId, p_sale: sale });
+    revalidatePath("/app/cuenta");
+    return {};
+  } catch (e) { return { error: (e as Error).message }; }
+}

@@ -8519,6 +8519,21 @@ isOneToOne: false
 "pantallas_puerta_gimnasio":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"tv_bloques":
+{ Args: { "p_token": string }; Returns: Json
+ },
+"guardar_salir_ranking":
+{ Args: { "p_socio_id": string; "p_sale": boolean }; Returns: undefined
+ },
+"mi_ranking_tv":
+{ Args: { "p_socio_id": string }; Returns: boolean
+ },
+"configurar_tv_bloques":
+{ Args: { "p_gimnasio_id": string; "p_tv_id": string; "p_bloques": string[]; "p_noche_desde"?: string; "p_noche_hasta"?: string; "p_rotar_segundos"?: number }; Returns: undefined
+ },
+"ajustes_tv_gimnasio":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

@@ -11,6 +11,7 @@ import { Icono } from "@/components/ui/Icono";
 import { AvisoClaveSocio } from "../AvisoClaveSocio";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { MisPreferencias, type Preferencias } from "./MisPreferencias";
+import { SalirRanking } from "./SalirRanking";
 
 export const metadata: Metadata = { title: "Mi membresía" };
 
@@ -22,6 +23,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
     if (yo.elegir || !yo.socio) return <p className="texto-suave">Elegí primero <Link href="/app" className="underline">qué socio sos</Link>.</p>;
     const s = yo.socio;
     const q = yo.socios.length > 1 ? `?socio=${s.socio_id}` : "";
+    const saleRanking = (await llavePrendida("tv_2")) ? await rpc<boolean>("mi_ranking_tv", { p_socio_id: s.socio_id }) : null;
     const preferencias = (await llavePrendida("app_2")) ? await rpc<Preferencias>("mis_preferencias", { p_socio_id: s.socio_id }) : null;
     const [baja, usuario, seguridad] = await Promise.all([
       rpc<{ motivo: string; pedido_en: string; codigo?: string } | null>("pedido_baja_socio", { p_socio_id: s.socio_id }),
@@ -37,6 +39,7 @@ export default async function Cuenta({ searchParams }: { searchParams: Promise<{
         {yo.plan && <p className="texto-suave text-lg"><Icono nombre="etiqueta" /> {yo.plan.nombre}</p>}
         {yo.plan ? <PedirPausa socioId={s.socio_id} hoy={hoy} /> : <p className="texto-suave">No tenés una membresía mensual para pausar.</p>}
         {preferencias && <MisPreferencias socioId={s.socio_id} p={preferencias} />}
+        {saleRanking !== null && <SalirRanking socioId={s.socio_id} sale={saleRanking} />}
         <CrearContrasena email={usuario.data.user?.email || null} tieneContrasena={seguridad.tiene_contrasena} />
         {/* VD-33b: dónde está abierta mi cuenta y cerrar las demás. */}
         <Sesiones sesiones={seguridad.sesiones} zona={yo.zona!} />
