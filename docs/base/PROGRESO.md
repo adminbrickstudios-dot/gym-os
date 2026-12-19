@@ -354,7 +354,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C4. WhatsApp: "No escribirle" bloquea; consentimiento con fecha en la ficha; "Avisar a los N" saltea
 - [x] C5. Contacto de emergencia visible para recepción, encargado, dueño y profe
 - [x] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
-- [ ] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
+- [x] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
 - [ ] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
 - [ ] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
 - [ ] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
@@ -383,3 +383,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - Conteo con cámara (BarcodeDetector del navegador; si no existe, lo dice). Foto y categoría en la tarjeta de la cantina.
 - Mermas: `ganancia_mes_2` suma el costo de las mermas a los gastos del Resultado, una sola vez, y muestra la línea «Mermas»; con la llave apagada es igual a `ganancia_mes`.
 - Pruebas: `supabase/pruebas/cantina-2.test.mjs` (5), `scripts/e2e/cantina2.mjs` (5 pasos), typecheck limpio.
+
+### Etapa 15 · C7 Pago adelantado · migración 20261219230000_pago_adelantado (usa la llave planes_2 de los descuentos)
+- `cobrar_adelantado` arma la venta como `privado.cobrar_cuota` (cuotas × precio − descuento del plan) y la confirma con `privado.confirmar_venta`, sin tocarlos; `opciones_adelantado` lista 3/6/12 con total y ahorro. Candado: lock por socio + una sola vez mientras el adelanto siga vigente (tabla `pagos_adelantados`, RLS cerrada).
+- Ficha del socio: bloque «Pago adelantado» (recepción, encargado, dueño). Efectivo exige caja abierta. Pruebas: base 4/4 (otro gimnasio, profe, meses inválidos, total, cobertura, candado), e2e 5/5. La carrera de dos cobros simultáneos está cubierta por el lock + chequeo, pero la prueba de base corre en una sola conexión (no hay prueba con dos conexiones reales).
