@@ -356,7 +356,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
 - [x] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
 - [x] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
-- [ ] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
+- [x] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
 - [ ] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
 - [ ] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
 - [ ] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
@@ -392,3 +392,8 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - Beneficio configurable por el dueño (apagado / días gratis / % como cupón de un uso, `AMIGO…`); se otorga cuando el amigo (prospecto con `referido_por`, ya socio) tiene su primera cuota paga, solo si pagó desde que se prendió; una vez por amigo (unique). Se otorga «cuando alguien mira» (Cupones o ficha del referente): no hay cron ni se tocó el cobro. Días = cobertura `cortesia` («Traé un amigo: …»).
 - Promos: `cupones.desde_en`, `guardar_promo` (dueño; desde y hasta inclusive) y `validar_cupon` ahora rechaza «todavía no empezó» (los cupones viejos no cambian).
 - UI: Cupones → «Traé un amigo» y «Promo con fechas»; ficha del referente → «Por traer amigos». Base 5/5; e2e 5/5.
+
+### Etapa 15 · C9 Clases · migración 20261219250000_clases_2 (reusa la llave clases_2 que ya existía; prendida en [demo])
+- Arrastrar una clase a otro día de la barra la mueve (misma hora, usa `cambiar_clase`; anotados viajan) con cartel «Deshacer» (`deshacer_mover_clase_2`: vuelve a su horario con sus anotados; no se repite). Cancelar el día / feriado (`cancelar_dia_clases`): si el feriado cruza un cierre ya cargado no crea otro, solo cancela lo que quede.
+- «Para hacer hoy» muestra «N anotados de clases canceladas o movidas esperan tu aviso» → `/panel/clases/por-avisar` (WhatsApp por wa.me, respeta «No escribirle»). Base 4/4, e2e 7/7, tsc limpio.
+- Sin verificar: arrastre en pantalla táctil (HTML5 drag no funciona en celulares; ahí queda «Cancelar el día» y el cambio de siempre).
