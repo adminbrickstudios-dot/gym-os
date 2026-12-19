@@ -360,7 +360,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
 - [x] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
 - [x] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
-- [ ] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
+- [x] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
 - [ ] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
 - [ ] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
 - [ ] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
@@ -413,3 +413,6 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 
 ### C12 Sueldos (llave sueldos_2; migración 20261219330000)
 Reusé reglas fijo/por hora/por clase, pagar_profe y adelanto_equipo (sin tocarlos). Nuevas: pagar_sueldo (solo dueño, motivo obligatorio, clave anti-duplicado, candado por persona, deja UN gasto «sueldos» atado al mismo retiro de caja), anular_sueldo (deshace pago y gasto), recibo_sueldo + ruta /panel/profes/recibo (HTML descargable). Prueba de base 4/4 (otro gimnasio y encargado/recepción dan error, misma clave dos veces = uno, pago de más rechazado sin gasto); e2e 4/4; tsc limpio. Sin permisos nuevos. Pendiente aplicar (sin COPIA_CLAVE).
+
+### C13 Resultado (llave resultado_2 ya existente; migración 20261219340000)
+Nuevas: resultado_todo (todos los años, mes a mes + total por año), morosidad_resultado (socios que deben, monto, % — de cobros_pendientes «debe»), tabla gastos_fijos_cambios + trigger (aviso al crear, terminar o cambiar monto de un gasto fijo) con cambios_gastos_fijos / visto_cambio_gasto_fijo (Para hacer hoy, solo dueña, «Entendido» da error si ya estaba visto), ruta /panel/resultado/exportar-xlsx (.xlsx real, hoja Resumen + una por mes, src/lib/xlsx-libro.ts; xlsx.ts de la caja intacto). Prueba de base 4/4, e2e 6/6, tsc limpio. Pendiente aplicar.
