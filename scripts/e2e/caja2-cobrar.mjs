@@ -238,13 +238,13 @@ try {
   await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
   await pos.getByRole("button", { name: "Mercado Pago" }).click();
   await pos.locator("[data-cobrar]:not([disabled])").click();
-  if (!(await aparece(pos.locator("[data-cobrado]"), 8000))) console.log("DEBUG:", (await pos.innerText()).replace(/\s+/g, " ").slice(-400));
   chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "se cobra con Mercado Pago en el mostrador", "no cobró con Mercado Pago");
   await du.goto(`${G}/panel/caja/numeros`, { waitUntil: "networkidle" });
   chequear(await aparece(du.locator("main").getByText("Mercado Pago").first(), 30000), "Números muestra Mercado Pago como medio propio", "Números no lo muestra");
 
   // D: abrir el cajón sin venta (con motivo), cerrar con diferencia (pide el motivo) y reabrir desde Números.
   await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
+  await d.getByRole("button", { name: /Plata · Cerrar caja/ }).first().click();
   await d.locator("[data-abrir-cajon]").first().click();
   await d.locator("[data-cajon-form] button[type=submit]").waitFor({ timeout: 10000 });
   chequear(await d.locator("[data-cajon-form] button[type=submit]").isDisabled(), "abrir el cajón sin motivo no se deja", "se dejó abrir el cajón sin motivo");
