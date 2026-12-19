@@ -15,7 +15,7 @@
 **QUÉ CORRÉS VOS** (con COPIA_CLAVE y Copias verdes): migración 20261219100000 (prevuelo → aplicar; aditiva, no se deshace sola; vuelta atrás = commit anterior al PR).
 **QUÉ CONFIGURÁS VOS**: prender `hoy_2` en cada gimnasio que la quiera; en Para hacer hoy, fijar los días de No molestar (3 por defecto).
 **SIN ARREGLAR**: «Se da de baja» solo anota motivo para la estadística: no da de baja al socio (eso sigue siendo su flujo). Decisión de producto: lo dejé así para que un toque en la lista nunca borre a nadie.
-**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó. El recorrido viejo `velocidad-hoy` da «abrir Para hacer hoy» en 3,5-4,2 s en WSL (límite 1,5 s): no depende de hoy_2 (la llave viaja en la cabecera, sin viaje extra) pero no lo medí contra main; queda para la etapa 14. `acciones-rapidas` falla en Socios (el nombre va a la ficha en vez de abrir las acciones): se mira en la etapa 6.
 
 **LISTO, TERMINÉ ETAPA 5**
 

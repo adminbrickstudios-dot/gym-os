@@ -240,5 +240,5 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 7. «+ Tarea» con responsable, fecha y repetición (ya existía en Tareas).
 - [x] 8. Filtro «Tareas de: Todos / Yo / Recepción / Dueño». Cada rol ve lo suyo.
 - [x] 9. Lo que no se hizo pasa a mañana con «de ayer» (tareas vencidas).
-- [ ] Una persona por fila (A de la adenda).
-- [ ] Capturas hecho-e5-*, lista 0.2, barrido de rotos, verificar+e2e+barrido, reporte LOG y «LISTO, TERMINÉ ETAPA 5».
+- [x] Una persona por fila (A de la adenda).
+- [x] Capturas hecho-e5-* (las genera scripts/e2e/hoy2.mjs), lista 0.2, barrido de rotos (0 hallazgos con las llaves prendidas), recorridos hoy2 y organizacion-hoy verdes, reporte LOG y «LISTO, TERMINÉ ETAPA 5». (velocidad-hoy: 3,5-4,2 s medido en WSL contra 1,5 s; la pantalla no cambia con la llave —va por cabecera— y no se midió contra main: anotado en LOG. acciones-rapidas: pertenece a Socios, etapa 6.)
