@@ -2,6 +2,25 @@
 
 1. **Cargar el secreto `COPIA_CLAVE`** (GitHub → gym-os → Settings → Secrets and variables → Actions → New repository secret; 16 caracteres o más al azar, guardala vos; pasos en docs/base/COPIAS.md). Sin él `base-de-datos → aplicar` se frena y **ninguna migración se aplica**, así que el PR #70 (Diseño 2) y las etapas con migraciones quedan sin mergear. El agente no aplica «SIN COPIA» sin tu permiso escrito; si preferís eso, escribilo acá o en el chat.
 2. `VERCEL_DEPLOY_HOOK` no existe. Hoy no hace falta: producción (pasegym.com y templegymsalta.com) dice `56b1666` = main (17/12, 04:05 ART), o sea que el merge a main publica solo. El «FALTA PUBLICAR f6344a7d» viejo ya está resuelto.
+3. **Socios · cambiar plan en lote** mueve plata (prorrateo): ¿se permite para varios a la vez? Hoy solo se cambia de a uno, en la ficha.
+4. **Socios · transferir de sede** no existe: ¿qué pasa con el vencimiento y la deuda al pasar de sede?
+5. **Socios · consentimiento de WhatsApp**: hoy hay «No escribirle»; un consentimiento explícito con fecha es una decisión legal tuya.
+
+## 2026-12-19 · Etapa 6: Socios + ficha (rama `dia/2026-12-19-e6-socios`, apilada sobre la 5, llave `socios_2`, migración 20261219110000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): filtros con número (al día, vencen, deben, en pausa, sin plan, nuevos, bajas, por plan y por etiqueta), selección múltiple con WhatsApp, etiquetar y exportar, ficha con pestañas y link propio, alta con duplicados, importar desde Excel con vista previa y deshacer, grupo familiar, etiquetas libres.
+- Nuevo, detrás de `socios_2` (prendida en los demo, apagada en Temple Gym): la ficha muestra cada número una sola vez (antes «Veces este mes» y «Semanas seguidas» salían dos veces, y las entradas también) y junta todas las acciones en un solo bloque; **Archivar** en lote (dar de baja a los elegidos con un motivo; solo dueño y encargado; la base exige el permiso en cada baja y una que falla no frena las otras).
+- Recorrido `scripts/e2e/socios2.mjs` (8 pasos): la recepción no ve Archivar, sin motivo no deja, da de baja a 2, la ficha sin repetidos y con acciones juntas, 390 px sin desborde, sin errores. Barrido de rotos de Socios y Socio nuevo: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: el aviso de resultado de una acción en lote vivía dentro de la barra de selección y desaparecía al vaciarse la selección: quien archivaba no veía confirmación (arreglado para todas las acciones en lote). El recorrido viejo `acciones-rapidas` falla en Socios (el nombre va a la ficha en vez de abrir las acciones rápidas, aunque la llave está prendida): no toqué esos archivos (`AbrirEnLateral`, `PanelSocioLateral`) en ninguna de mis ramas; queda sin arreglar y para la etapa 14.
+
+**QUÉ CORRÉS VOS**: migración 20261219110000 (solo la llave; prevuelo → aplicar; aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `socios_2` en cada gimnasio que la quiera.
+**SIN ARREGLAR → PARA MATEO** (tres decisiones, no las inventé): 1) «Cambiar plan» en lote: mueve plata (prorrateo), ¿se permite para varios a la vez? 2) «Transferir de sede»: no existe; ¿qué pasa con el vencimiento y la deuda al pasar de sede? 3) «Consentimiento para WhatsApp»: hoy solo existe la marca «No escribirle»; un consentimiento explícito con fecha es una decisión legal.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 6**
 
 ## 2026-12-19 · Etapa 5: Para hacer hoy (rama `dia/2026-12-19-e5-hoy`, apilada sobre la 3, llave `hoy_2`, migración 20261219100000 SIN aplicar)
 

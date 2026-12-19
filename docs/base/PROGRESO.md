@@ -253,4 +253,4 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 6. Grupo familiar con responsable de pago: existía (Familia.tsx, grupo_familiar).
 - [ ] 7. Consentimiento para WhatsApp: hoy es «No escribirle» (marca contraria). Un consentimiento explícito es una decisión legal: PARA MATEO.
 - [x] 8. Etiquetas libres por gimnasio: existían.
-- [ ] Capturas hecho-e6-*, lista 0.2, barrido de rotos, reporte LOG y «LISTO, TERMINÉ ETAPA 6».
+- [x] Capturas hecho-e6-* (las genera socios2.mjs), lista 0.2, barrido de rotos (0 hallazgos), reporte LOG y «LISTO, TERMINÉ ETAPA 6». Cambiar plan en lote, transferir de sede y consentimiento WhatsApp quedan en PARA MATEO.
