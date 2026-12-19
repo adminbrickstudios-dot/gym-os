@@ -53,7 +53,7 @@ test("sin seguimiento: no vino y no volvió a los 3 días; los recientes no", as
   const r = await como(u.rec.id, async () => (await t.q(`select public.interesados_sin_seguimiento($1) r`, [t.g]))[0].r);
   const por = Object.fromEntries(r.map((x) => [x.prospecto_id, x.motivo]));
   const ev = JSON.stringify(await t.q(`select prospecto_id = $1 as es1, tipo, momento from public.prospectos_eventos order by momento`, [p1]));
-  assert.equal(por[p1], "no_vino", ev + JSON.stringify(r)); assert.equal(por[p2], "no_volvio"); assert.equal(por[p3], undefined);
+  if (por[p1] !== "no_vino") throw new Error(ev + " R=" + JSON.stringify(r)); assert.equal(por[p2], "no_volvio"); assert.equal(por[p3], undefined);
   await evento(p1, "contactado", 0);
   const r2 = await como(u.rec.id, async () => (await t.q(`select public.interesados_sin_seguimiento($1) r`, [t.g]))[0].r);
   assert.ok(!r2.some((x) => x.prospecto_id === p1), "si se le vuelve a escribir, sale de la lista");
