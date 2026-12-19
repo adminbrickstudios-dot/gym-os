@@ -229,3 +229,16 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [ ] Si una corrida se corta por memoria, seguir de a un recorrido.
 - [ ] Al terminar cada corrida, cerrar las builds y los servidores que queden abiertos (pkill next/supabase-local/mp-simulado).
 - [ ] Seguir sin frenar con todas las etapas.
+
+## Etapa 5 · Para hacer hoy (copiada de docs/base/diseno/PLAN.md; rama dia/2026-12-19-e5-hoy, apilada sobre e3; llave hoy_2)
+- [x] 1. Grupos Cobrar, Avisar, Aprobar, Contestar y Tareas con chips con número (ya existían, Pase 2.0). «Hechos hoy»: el costado «Hecho hoy». Lo que más plata mueve va primero.
+- [x] 2. Fila con tilde (a 44 px), nombre, motivo, etiquetas (prometió el…, de ayer, avisado hace N d), monto y botón directo.
+- [x] 3. Panel del mensaje: plantillas editables por gimnasio (Configuración → Mensajes, ya existían); «Abrir WhatsApp» abre wa.me; «¿Qué te dijo?» con Va a pagar el… / Respondió / No contestó (vuelve en N días) / Se da de baja (motivo).
+- [x] 4. No molestar: no vuelve a Avisar hasta N días después del último aviso (N en datos: ajustes_hoy; solo dueño y encargado lo cambian).
+- [x] 5. «Avisar a los N»: abre los wa.me de a uno con «Siguiente» (ya existía).
+- [x] 6. «Plata recuperada hoy»: lo cobrado hoy de lo que estaba en juego (socios avisados o con promesa).
+- [x] 7. «+ Tarea» con responsable, fecha y repetición (ya existía en Tareas).
+- [x] 8. Filtro «Tareas de: Todos / Yo / Recepción / Dueño». Cada rol ve lo suyo.
+- [x] 9. Lo que no se hizo pasa a mañana con «de ayer» (tareas vencidas).
+- [ ] Una persona por fila (A de la adenda).
+- [ ] Capturas hecho-e5-*, lista 0.2, barrido de rotos, verificar+e2e+barrido, reporte LOG y «LISTO, TERMINÉ ETAPA 5».
