@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const fecha = new Intl.DateTimeFormat("es-AR", { dateStyle: "long", timeZone: panel.gimnasio.zona_horaria }).format(new Date(r.pagado_en));
   const mes = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${r.mes}T12:00:00Z`));
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recibo ${esc(r.numero)}</title>
-<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem;color:#111}h1{font-size:1.4rem;margin:0}dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}dt{color:#555}dd{margin:0;font-weight:600}.monto{font-size:1.8rem;margin:1rem 0}.anulado{color:#b00020;font-weight:700}</style></head><body>
+<style>body{font-family:system-ui,sans-serif;max-width:560px;margin:2rem auto;padding:0 1rem}h1{font-size:1.4rem;margin:0}dl{display:grid;grid-template-columns:auto 1fr;gap:.4rem 1rem}dt{opacity:.7}dd{margin:0;font-weight:600}.monto{font-size:1.8rem;margin:1rem 0}.anulado{font-weight:700;border:2px solid currentColor;display:inline-block;padding:.1rem .6rem}</style></head><body>
 <h1>${esc(r.gimnasio)}</h1><p>Recibo N.º ${esc(r.numero)} · ${r.tipo === "adelanto" ? "Adelanto de sueldo" : "Pago de sueldo"}</p>
 ${r.anulado ? `<p class="anulado">ANULADO: ${esc(r.anulado_motivo ?? "")}</p>` : ""}
 <p class="monto">${esc(plata)}</p>

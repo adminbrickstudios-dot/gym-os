@@ -55,8 +55,8 @@ export function PantallaPuerta() {
 
   const pantallaCompleta = () => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => {}); };
   const u = estado?.vinculada ? estado.ultimo : null;
-  const clase = u?.estado === "pasa" ? "bg-[var(--exito,#16a34a)] text-white" : u?.estado === "pasa_aviso" ? "bg-[var(--aviso,#f59e0b)] text-black"
-    : u?.estado === "no_pasa" ? "bg-[var(--peligro,#dc2626)] text-white" : u?.estado === "congelado" ? "bg-[var(--tarjeta-alta,#6b7280)] text-white" : "bg-[var(--fondo)] text-[var(--texto)]";
+  const clase = u?.estado === "pasa" ? "bg-[var(--ok)] text-white" : u?.estado === "pasa_aviso" ? "bg-[var(--atencion)] text-black"
+    : u?.estado === "no_pasa" ? "bg-[var(--no)] text-white" : u?.estado === "congelado" ? "bg-[var(--tarjeta-alta)] text-white" : "bg-[var(--fondo)] text-[var(--texto)]";
 
   return (
     <main onClick={pantallaCompleta} className={`min-h-dvh grid place-items-center p-6 text-center select-none transition-colors duration-200 ${clase}`} data-puerta-pantalla data-estado={u?.estado ?? (estado?.vinculada ? "reposo" : "sin_vincular")}>
