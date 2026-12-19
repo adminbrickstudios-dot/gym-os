@@ -60,7 +60,7 @@ begin
   -- Solo el precio vigente de cada combinación (sede, medio, día), con fecha de hoy.
   insert into public.precios_plan (gimnasio_id, plan_id, sede_id, monto, vigente_desde, medio_pago, pago_hasta_dia, creado_por)
   select distinct on (coalesce(sede_id, '00000000-0000-0000-0000-000000000000'::uuid), coalesce(medio_pago, ''), coalesce(pago_hasta_dia, 0))
-         gimnasio_id, nuevo, sede_id, monto, clock_timestamp(), medio_pago, pago_hasta_dia, eid
+         gimnasio_id, nuevo, sede_id, monto, clock_timestamp(), medio_pago, pago_hasta_dia, auth.uid()
   from public.precios_plan where plan_id = pl.id and vigente_desde <= now()
   order by coalesce(sede_id, '00000000-0000-0000-0000-000000000000'::uuid), coalesce(medio_pago, ''), coalesce(pago_hasta_dia, 0), vigente_desde desc;
   return nuevo;
@@ -77,7 +77,7 @@ begin
   perform privado.exigir_funcion(pl.gimnasio_id, 'planes_2');
   return coalesce((select jsonb_agg(jsonb_build_object('desde', h.vigente_desde, 'monto', h.monto, 'medio_pago', h.medio_pago, 'sede_id', h.sede_id,
       'sede', s.nombre, 'quien', e.nombre) order by h.vigente_desde desc, h.creado_en desc)
-    from public.precios_plan h left join public.sedes s on s.id = h.sede_id left join public.equipo e on e.id = h.creado_por
+    from public.precios_plan h left join public.sedes s on s.id = h.sede_id left join public.equipo e on e.usuario_id = h.creado_por and e.gimnasio_id = h.gimnasio_id
     where h.plan_id = pl.id and h.gimnasio_id = pl.gimnasio_id), '[]'::jsonb);
 end $$;
 

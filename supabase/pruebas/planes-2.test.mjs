@@ -21,8 +21,8 @@ before(async () => {
   t = await abrir("prueba-planes-2");
   u.duena = await persona("dueno", "Dueña"); u.enc = await persona("encargado", "Enc"); u.rec = await persona("recepcion", "Rec");
   [{ id: plan }] = await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, activo, orden, duracion_meses, renovacion, todas_las_sedes, matricula) values ($1,'membresia','Plan E7',true,1,1,'continua',true,5000) returning id`, [t.g]);
-  await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,20000, now() - interval '60 days', $3)`, [t.g, plan, u.duena.eq]);
-  await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,25000, now() - interval '10 days', $3)`, [t.g, plan, u.duena.eq]);
+  await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,20000, now() - interval '60 days', $3)`, [t.g, plan, u.duena.id]);
+  await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,25000, now() - interval '10 days', $3)`, [t.g, plan, u.duena.id]);
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (nombre, slug, zona_horaria) values ('Otro club', $1, 'America/Argentina/Buenos_Aires') returning id`, [`otro-${Math.random().toString(36).slice(2, 8)}`]);
   [{ id: planAjeno }] = await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, activo, orden, duracion_meses, renovacion, todas_las_sedes) values ($1,'membresia','Ajeno',true,1,1,'continua',true) returning id`, [g2]);
 });
