@@ -51,7 +51,7 @@ create table if not exists public.respuestas_aviso (
   fecha_promesa date,
   vuelve_en     date,
   motivo        text check (motivo is null or length(trim(motivo)) between 3 and 200),
-  creado_en     timestamptz not null default now(),
+  creado_en     timestamptz not null default clock_timestamp(),
   creado_por    uuid not null,
   unique (gimnasio_id, id),
   foreign key (gimnasio_id, socio_id) references public.socios (gimnasio_id, id),
