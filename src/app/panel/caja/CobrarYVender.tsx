@@ -16,7 +16,8 @@ import { DeshacerVenta, MandarComprobante, VerRecibo } from "../vender/compartid
 import { descuentoConvenio, errorDescuento, precioUnitario, type Linea, type Medio, type PreciosVenta } from "../vender/tipos";
 import { guardarBotones, guardarCodigo } from "./botones-acciones";
 import { mover, ordenar, type Botones } from "./botones";
-import { Escaner } from "./Escaner";
+import dynamic from "next/dynamic";
+const Escaner = dynamic(() => import("./Escaner").then((m) => m.Escaner), { ssr: false });
 import { useCarrito, type Socio } from "../vender/useCarrito";
 
 const ICONO_MEDIO: Record<Medio, string> = { efectivo: "plata", transferencia: "repetir", debito: "tarjeta", credito: "tarjeta", mercadopago: "celular", cuenta_corriente: "lista" };

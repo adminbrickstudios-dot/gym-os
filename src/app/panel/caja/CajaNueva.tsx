@@ -16,9 +16,9 @@ import type { Resumen } from "./acciones";
 import type { Botones } from "./botones";
 import { CobrarYVender } from "./CobrarYVender";
 import { VentasSinMandar } from "./VentasSinMandar";
-import { ParaRevisar } from "./ParaRevisar";
+import { ParaRevisar } from "./TurnoDiferido";
 import { PestanasCaja } from "./PestanasCaja";
-import { AbrirCaja, TurnoAbierto } from "./Turno";
+import { AbrirCaja, TurnoAbierto } from "./TurnoDiferido";
 import type { CobrosMedio, ConfigCaja, MiTurno, ParaRevisar as ParaRevisarT } from "./tipos";
 import "@/components/d2/d2.css";
 
