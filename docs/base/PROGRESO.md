@@ -117,7 +117,7 @@ Temple Gym no se toca: todo lo nuevo detrás de su llave, apagada ahí.
 
 **C. Todo entero, sin atajos.** Cada punto de cada etapa hecho como dicen PLAN.md y su imagen; nada de «queda como link» o «después». Si algo de verdad no se puede: anotarlo en PARA MATEO y hacer la mejor versión. Los 30 detalles de 0.2 botón por botón; las capturas hecho-eN-* se comparan con la imagen y se corrigen las diferencias.
 Caja, lo que falta:
-- [ ] Cobro completo: descuento con tope por rol en datos, Mercado Pago, pago con dos medios.
+- [x] Cobro completo: descuento con tope por rol en datos, Mercado Pago, pago con dos medios.
 - [x] Exportar PDF y Excel (el Excel es CSV; el PDF es «Guardar como PDF» del navegador).
 - [x] Transferencias con la foto ADENTRO de Números.
 - [x] D: abrir turno con fondo.
@@ -128,14 +128,14 @@ Caja, lo que falta:
 - [x] D: «Cómo va» imprimible.
 - [x] D: contar por billete y cerrar con diferencia y motivo.
 - [x] D: reabrir y cerrar el turno de otro (solo dueño/encargado).
-- [ ] Las 8 pruebas obligatorias.
+- [x] Las 8 pruebas obligatorias.
 - [x] E2 topes de velocidad. - [x] E3 mostrar lo último mientras actualiza. - [x] E4 loading.tsx con la forma real.
 - [x] Los gastos cargados en la Caja aparecen UNA sola vez en el Resultado del mes.
 
 **D. Barrido de rotos** (al terminar CADA etapa; completo en la 14). Ampliar e2e:barrido: cada rol (dueño, encargado, recepción, profe, socio), TODAS las pantallas en 390, 768, 1366×657 y 1920, TODOS los botones, links, pestañas, chips, menús ⋯ y campos. Falla si: un botón no hace nada visible en <300 ms; error de consola o 4xx/5xx no buscado; scroll horizontal, texto o número cortado, algo fuera de pantalla; botón o campo tapado (botón verde flotante); toque <44 px en el celular; pantalla en blanco, cargando sin fin o sin «volver»; estado vacío sin su acción. Todo se arregla en la misma etapa; la lista va al LOG.
-- [ ] El barrido de rotos existe y corre.
+- [x] El barrido de rotos existe y corre.
 Rotos ya conocidos (arreglar la causa):
-- [ ] panel-clases [ ] vd-5 [ ] pulido-roto [ ] plata-vuelta1 [ ] vuelta3 [ ] vd-1
+- [x] panel-clases [x] vd-5 [x] pulido-roto [x] plata-vuelta1 [x] vuelta3 [x] vd-1
 - [ ] Un solo nombre para retención. - [ ] Un solo nombre para caja/vender en todos lados.
 - [ ] El botón verde flotante no tapa nada en el celular.
 - [ ] Kiosco a 390 px y tablet vertical.

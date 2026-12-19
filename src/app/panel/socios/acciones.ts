@@ -22,9 +22,10 @@ const CAMPOS = ["nombre", "apellido", "dni", "telefono", "email", "fecha_nacimie
 export async function guardarSocio(socioId: string | null, _: EstadoForm, form: FormData): Promise<EstadoForm> {
   const panel = await contextoPanel();
   const datos = Object.fromEntries(CAMPOS.map((c) => [c, String(form.get(c) ?? "").trim()]));
+  // Si algo falla, el formulario vuelve con TODO lo escrito (también la contraseña elegida: no se borra y se vuelve a tipear).
+  const volver = () => ({ ...datos, contrasena_elegida: socioId ? "" : String(form.get("contrasena_elegida") ?? "").trim() });
   // VD-46H: no se guardan datos de salud en las notas.
   const sal = errorSiHaySalud(datos.notas);
-  if (sal) return { error: sal, valores: datos };
   // Los teléfonos van como los escribió (387 15 555-1234, 011…): los normaliza la base.
   const prospecto = socioId ? "" : String(form.get("prospecto") ?? "");
   // Alta en un paso (SOC-13): el plan y, si se eligió, ir directo a cobrar.
@@ -34,19 +35,20 @@ export async function guardarSocio(socioId: string | null, _: EstadoForm, form: 
   const cobrar = !pasado && !!plan && form.get("despues") === "cobrar";
   // U2: quien lo da de alta puede escribirle la contraseña (no se manda ningún mail). Se valida antes de guardar nada.
   const contrasena = socioId ? "" : String(form.get("contrasena_elegida") ?? "").trim();
-  if (contrasena && !datos.email) return { error: "Para ponerle contraseña hace falta su mail.", valores: datos };
-  if (contrasena && contrasena.length < 8) return { error: "La contraseña tiene que tener 8 letras o más.", valores: datos };
+  // Todos los errores juntos (no de a uno): quien carga los ve en un solo aviso y corrige de una vez.
+  const errores = [sal, contrasena && !datos.email ? "Para ponerle contraseña hace falta su mail." : null, contrasena && contrasena.length < 8 ? "La contraseña tiene que tener 8 letras o más." : null].filter((e): e is string => !!e);
+  if (errores.length) return { error: errores.join(" "), valores: volver() };
   let id: string;
   // VD-34: si otra persona tocó la ficha desde que se abrió, se avisa en vez de pisarla.
   if (socioId) {
     const c = await conflictoDe(panel.gimnasio.id, "socios", socioId, String(form.get("version") ?? ""));
-    if (c) return { error: c.error, version: c.version, valores: datos };
+    if (c) return { error: c.error, version: c.version, valores: volver() };
   }
   let pagosPasados: unknown[] = [];
   if (pasado) {
-    if (!plan) return { error: "Para cargar un alta en el pasado elegí el plan.", valores: datos };
+    if (!plan) return { error: "Para cargar un alta en el pasado elegí el plan.", valores: volver() };
     try { pagosPasados = JSON.parse(String(form.get("pagos_pasados") || "[]")); if (!Array.isArray(pagosPasados)) throw new Error("x"); }
-    catch { return { error: "Los pagos anteriores no se entendieron: volvé a cargarlos.", valores: datos }; }
+    catch { return { error: "Los pagos anteriores no se entendieron: volvé a cargarlos.", valores: volver() }; }
   }
   try {
     if (pasado) {
@@ -65,7 +67,7 @@ export async function guardarSocio(socioId: string | null, _: EstadoForm, form: 
     }
     revalidatePath("/panel/socios");
   } catch (e) {
-    return { error: (e as Error).message, valores: datos };
+    return { error: (e as Error).message, valores: volver() };
   }
   // Desde un Interesado ya no se redirige desde el servidor (esa vuelta perdía la sesión en Actions): el cliente sigue solo,
   // y la página del alta tolera que el Interesado ya sea socio mientras se vuelve a dibujar.
