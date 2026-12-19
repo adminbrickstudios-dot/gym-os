@@ -55,11 +55,11 @@ begin
 end $$;
 
 create or replace function public.mi_ranking_tv(p_socio_id uuid) returns boolean
-language plpgsql stable security definer set search_path = '' as $
+language plpgsql stable security definer set search_path = '' as $$
 begin
   perform privado.exigir_mi_socio(p_socio_id);
   return coalesce((select p.sale_ranking from public.preferencias_socio p where p.socio_id = p_socio_id), false);
-end $;
+end $$;
 
 -- El gimnasio elige qué bloques muestra cada TV y el horario de noche (la pantalla se apaga y queda la hora).
 create or replace function public.configurar_tv_bloques(p_gimnasio_id uuid, p_tv_id uuid, p_bloques text[], p_noche_desde time default null, p_noche_hasta time default null, p_rotar_segundos int default 12) returns void
