@@ -124,7 +124,7 @@ begin
   if n <> 1 then raise exception 'No se pudo guardar' using errcode = '22023'; end if;
 end $$;
 
--- Lo que vence en los próximos 7 días (o ya venció) y todavía tiene stock: va a «Para hacer hoy».
+-- Lo que vence en los próximos 7 días (o ya venció) y todavía tiene stock (los que no llevan stock avisan siempre): va a «Para hacer hoy».
 create or replace function public.productos_vencen_semana(p_gimnasio_id uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare hoy date;
@@ -133,8 +133,8 @@ begin
   perform privado.exigir_funcion(p_gimnasio_id, 'cantina_2');
   select privado.dia_local(now(), g.zona_horaria) into hoy from public.gimnasios g where g.id = p_gimnasio_id;
   return coalesce((select jsonb_agg(jsonb_build_object('producto_id', x.id, 'nombre', x.nombre, 'vence_en', x.vence_en, 'stock', x.stock, 'vencido', x.vence_en < hoy) order by x.vence_en, x.nombre)
-                     from (select p.id, p.nombre, p.vence_en, privado.stock_producto(p.id) as stock from public.productos p
-                            where p.gimnasio_id = p_gimnasio_id and p.activo and p.vence_en is not null and p.vence_en <= hoy + 7) x where x.stock > 0), '[]'::jsonb);
+                     from (select p.id, p.nombre, p.vence_en, privado.stock_producto(p.id) as stock, p.controla_stock as lleva from public.productos p
+                            where p.gimnasio_id = p_gimnasio_id and p.activo and p.vence_en is not null and p.vence_en <= hoy + 7) x where x.stock > 0 or not x.lleva), '[]'::jsonb);
 end $$;
 
 -- Los precios por cantidad, para que el carrito del mostrador aplique el descuento (lo ve quien vende).
