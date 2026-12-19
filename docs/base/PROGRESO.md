@@ -355,7 +355,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C5. Contacto de emergencia visible para recepción, encargado, dueño y profe
 - [x] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
 - [x] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
-- [ ] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
+- [x] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
 - [ ] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
 - [ ] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
 - [ ] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
@@ -387,3 +387,8 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 ### Etapa 15 · C7 Pago adelantado · migración 20261219230000_pago_adelantado (usa la llave planes_2 de los descuentos)
 - `cobrar_adelantado` arma la venta como `privado.cobrar_cuota` (cuotas × precio − descuento del plan) y la confirma con `privado.confirmar_venta`, sin tocarlos; `opciones_adelantado` lista 3/6/12 con total y ahorro. Candado: lock por socio + una sola vez mientras el adelanto siga vigente (tabla `pagos_adelantados`, RLS cerrada).
 - Ficha del socio: bloque «Pago adelantado» (recepción, encargado, dueño). Efectivo exige caja abierta. Pruebas: base 4/4 (otro gimnasio, profe, meses inválidos, total, cobertura, candado), e2e 5/5. La carrera de dos cobros simultáneos está cubierta por el lock + chequeo, pero la prueba de base corre en una sola conexión (no hay prueba con dos conexiones reales).
+
+### Etapa 15 · C8 Traé un amigo y promos con fechas · migración 20261219240000_trae_amigo (llave trae_amigo, prendida en [demo], apagada en reales)
+- Beneficio configurable por el dueño (apagado / días gratis / % como cupón de un uso, `AMIGO…`); se otorga cuando el amigo (prospecto con `referido_por`, ya socio) tiene su primera cuota paga, solo si pagó desde que se prendió; una vez por amigo (unique). Se otorga «cuando alguien mira» (Cupones o ficha del referente): no hay cron ni se tocó el cobro. Días = cobertura `cortesia` («Traé un amigo: …»).
+- Promos: `cupones.desde_en`, `guardar_promo` (dueño; desde y hasta inclusive) y `validar_cupon` ahora rechaza «todavía no empezó» (los cupones viejos no cambian).
+- UI: Cupones → «Traé un amigo» y «Promo con fechas»; ficha del referente → «Por traer amigos». Base 5/5; e2e 5/5.
