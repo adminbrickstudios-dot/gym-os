@@ -3,10 +3,11 @@
 // "Elegir varios" prende las casillas; con socios elegidos aparece la barra de acciones. Las columnas que se ven se recuerdan en este navegador.
 import Link from "next/link";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { PuntoEstado } from "@/components/panel/Estado";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { aCsv } from "@/lib/csv";
-import { etiquetarVarios, sociosSinMensajes } from "./acciones";
+import { darDeBajaVarios, etiquetarVarios, sociosSinMensajes } from "./acciones";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { ultimaVez, ultimoDia } from "@/lib/formato";
 import { venceDe } from "@/lib/puerta";
@@ -44,16 +45,18 @@ function accionFila(s: FilaSocio): "cobrar" | "whatsapp" | "ver" {
 }
 
 /** `esteMes`: Pase 2.0 · organización (socios.png), las veces que vino este mes cada socio (numeros_fila_socio, en el mismo viaje). Sin la llave, no viene. */
-export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semaforo = false, zona, esteMes }: { filas: FilaSocio[]; etiquetas: { id: string; nombre: string }[]; puedeEtiquetar: boolean; semaforo?: boolean; zona?: string; esteMes?: Record<string, { veces_mes: number } | null> | null }) {
+export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semaforo = false, zona, esteMes, puedeArchivar = false }: { puedeArchivar?: boolean; filas: FilaSocio[]; etiquetas: { id: string; nombre: string }[]; puedeEtiquetar: boolean; semaforo?: boolean; zona?: string; esteMes?: Record<string, { veces_mes: number } | null> | null }) {
   const filas = useMemo(() => deLaBase.map((f) => (f.fuera_de_horario ? { ...f, color: "gris", texto: "Fuera de su horario" } : f)), [deLaBase]);
   const [varios, setVarios] = useState(false);
   const [elegidos, setElegidos] = useState<Set<string>>(new Set());
   const [columnas, setColumnas] = useState<Columna[]>(POR_DEFECTO);
-  const [panel, setPanel] = useState<"whatsapp" | "etiqueta" | null>(null);
+  const [panel, setPanel] = useState<"whatsapp" | "etiqueta" | "baja" | null>(null);
+  const [motivoBaja, setMotivoBaja] = useState("");
   const [mensaje, setMensaje] = useState("Hola {nombre}! ");
   const [sinMensajes, setSinMensajes] = useState<Set<string>>(new Set());
   const [etiqueta, setEtiqueta] = useState("");
   const [msj, setMsj] = useState<{ tipo: "exito" | "error"; texto: string } | null>(null);
+  const router = useRouter();
   const [ocupado, empezar] = useTransition();
 
   useEffect(() => {
@@ -108,9 +111,20 @@ export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semafo
             <button type="button" className="boton" data-accion="whatsapp" onClick={abrirWhatsApp}>WhatsApp</button>
             {puedeEtiquetar && <button type="button" className="boton" data-accion="etiqueta" onClick={() => { setPanel("etiqueta"); setMsj(null); }}>Poner etiqueta</button>}
             <button type="button" className="boton" data-accion="exportar" onClick={exportar}>Exportar a Excel</button>
+            {puedeArchivar && <button type="button" className="boton" data-accion="archivar" onClick={() => { setPanel("baja"); setMsj(null); }}>Archivar (dar de baja)</button>}
             <button type="button" className="boton-texto" onClick={() => setElegidos(new Set())}>Sacar la selección</button>
           </div>
           {msj && <Mensaje tipo={msj.tipo}>{msj.texto}</Mensaje>}
+          {panel === "baja" && (
+            <div className="space-y-2" data-panel-baja>
+              <label className="grid gap-1"><span className="etiqueta">Motivo de la baja (el mismo para los {marcados.length})</span>
+                <input className="campo" value={motivoBaja} maxLength={200} onChange={(e) => setMotivoBaja(e.target.value)} data-baja-motivo /></label>
+              <p className="texto-suave text-sm">No se borra nada: queda en el historial de cada uno y se deshace dándolo de alta de nuevo.</p>
+              <button type="button" className="boton boton-principal min-h-11" disabled={ocupado || motivoBaja.trim().length < 3} data-baja-confirmar
+                onClick={() => empezar(async () => { const r = await darDeBajaVarios(marcados.map((f) => f.socio_id), motivoBaja); setMsj(r.error ? { tipo: "error", texto: r.error } : { tipo: "exito", texto: `Listo: ${r.hechos} dados de baja${r.fallaron.length ? `, ${r.fallaron.length} no se pudieron (${r.fallaron[0].error})` : ""}.` }); if (!r.error) { setMotivoBaja(""); setPanel(null); setElegidos(new Set()); router.refresh(); } })}>
+                {ocupado ? "Dando de baja…" : `Dar de baja a ${marcados.length}`}</button>
+            </div>
+          )}
           {panel === "whatsapp" && (
             <div className="space-y-2" data-panel-whatsapp>
               <label className="grid gap-1"><span className="etiqueta">Mensaje (usá {"{nombre}"} para el primer nombre)</span>

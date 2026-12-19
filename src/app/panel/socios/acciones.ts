@@ -8,6 +8,7 @@ import { errorSiHaySalud } from "@/lib/salud";
 import { sedeActiva } from "@/lib/panel/sede";
 import { conflictoDe } from "@/lib/panel/version";
 import { origenDe } from "@/lib/urls";
+import { llavePrendida } from "@/lib/panel/llaves";
 
 export type EstadoForm = {
   error?: string; destino?: string; valores?: Record<string, string>; version?: string;
@@ -341,4 +342,23 @@ export async function darPrecioAcordado(socioId: string, monto: number, desde: s
 export async function anularPrecioAcordado(socioId: string, id: string): Promise<{ error?: string }> {
   try { await rpc("anular_precio_acordado", { p_id: id }); revalidatePath(`/panel/socios/${socioId}`); return {}; }
   catch (e) { return { error: (e as Error).message }; }
+}
+
+/** Etapa 6 (llave socios_2) · «Archivar»: dar de baja a los elegidos, con un motivo para todos. Solo dueño y encargado (la base lo exige en cada baja).
+ *  Una baja no borra nada: queda en el historial y se deshace dando de alta de nuevo. Cada socio es su propia baja: si una falla, las otras siguen. */
+export async function darDeBajaVarios(ids: string[], motivo: string): Promise<{ hechos: number; fallaron: { id: string; error: string }[]; error?: string }> {
+  if (!(await llavePrendida("socios_2"))) return { hechos: 0, fallaron: [], error: "Esta función no está prendida para este gimnasio." };
+  const limpio = motivo.trim();
+  if (limpio.length < 3) return { hechos: 0, fallaron: [], error: "Escribí el motivo de la baja." };
+  const sal = errorSiHaySalud(limpio);
+  if (sal) return { hechos: 0, fallaron: [], error: sal };
+  if (ids.length === 0 || ids.length > 100) return { hechos: 0, fallaron: [], error: "Elegí entre 1 y 100 socios." };
+  let hechos = 0; const fallaron: { id: string; error: string }[] = [];
+  for (const id of new Set(ids)) {
+    try { await rpc("dar_de_baja", { p_socio_id: id, p_motivo: limpio }); hechos++; }
+    catch (e) { fallaron.push({ id, error: (e as Error).message }); }
+  }
+  revalidatePath("/panel/socios");
+  if (hechos === 0 && fallaron.length > 0) return { hechos, fallaron, error: fallaron[0].error };
+  return { hechos, fallaron };
 }
