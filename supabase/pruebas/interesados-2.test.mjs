@@ -26,9 +26,9 @@ before(async () => {
   t = await abrir("prueba-interesados-2");
   u.duena = await persona("dueno", "Dueña"); u.enc = await persona("encargado", "Enc"); u.rec = await persona("recepcion", "Rec");
   host = `e9-${Math.random().toString(36).slice(2, 8)}.localhost`; host2 = `e9b-${Math.random().toString(36).slice(2, 8)}.localhost`;
-  await t.q(`insert into public.dominios_gimnasio (gimnasio_id, host) values ($1,$2)`, [t.g, host]).catch(async (e) => { throw e; });
+  await t.q(`insert into public.dominios_gimnasio (gimnasio_id, host, tipo) values ($1,$2,'subdominio')`, [t.g, host]);
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (nombre, slug, zona_horaria) values ('Otro club', $1, 'America/Argentina/Buenos_Aires') returning id`, [`otro-${Math.random().toString(36).slice(2, 8)}`]);
-  await t.q(`insert into public.dominios_gimnasio (gimnasio_id, host) values ($1,$2)`, [g2, host2]);
+  await t.q(`insert into public.dominios_gimnasio (gimnasio_id, host, tipo) values ($1,$2,'subdominio')`, [g2, host2]);
 });
 after(async () => t && t.cerrar());
 
