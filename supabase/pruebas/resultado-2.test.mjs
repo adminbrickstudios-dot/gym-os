@@ -32,7 +32,7 @@ before(async () => {
   // Gastos: único del mes pasado 2.000 y un fijo de 500 desde el mes pasado (sigue vigente).
   await t.q(`insert into public.gastos (gimnasio_id, mes, categoria, monto, creado_por, fecha) values ($1, (date_trunc('month', now()) - interval '1 month')::date, 'otros', 2000, $2, current_date)`, [t.g, u.duena.eq]);
   await t.q(`insert into public.gastos_fijos (gimnasio_id, categoria, monto, desde, creado_por) values ($1, 'servicios', 500, (date_trunc('month', now()) - interval '1 month')::date, $2)`, [t.g, u.duena.eq]);
-  await t.q(`insert into public.socios (gimnasio_id, nombre, telefono, creado_en, dado_de_baja_en) values ($1,'Baja Test','+54387555' || floor(random()*9000+1000)::int, now() - interval '90 days', now())`, [t.g]);
+  await t.q(`insert into public.socios (gimnasio_id, nombre, telefono, creado_en, dado_de_baja_en, motivo_baja) values ($1,'Baja Test','+54387555' || floor(random()*9000+1000)::int, now() - interval '90 days', now(), 'otro')`, [t.g]);
 });
 after(async () => t && t.cerrar());
 
