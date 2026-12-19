@@ -13,7 +13,7 @@ try {
     await p.context().grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
     await entrar(p, mail);
     for (const ruta of ["/panel/bloque/socios?pestana=socios", "/panel/bloque/hoy?pestana=hoy"]) {
-      await p.goto(`${G}${ruta}`);
+      await p.goto(`${G}${ruta}`).catch(async () => { await p.waitForTimeout(1000); await p.goto(`${G}${ruta}`); });   // el toque anterior puede dejar una navegación en curso
       await p.locator("main h1").first().waitFor({ timeout: 30000 });
       // El primer link a una ficha (/panel/socios/<id>, sin sub-pantalla: no "Nuevo socio" ni "Importar").
       const hrefs = await p.locator('main a[href^="/panel/socios/"]:not([data-ficha-completa])').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
