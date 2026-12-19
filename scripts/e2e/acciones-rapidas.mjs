@@ -9,7 +9,7 @@ const b = await navegador();
 try {
   for (const [mail, vista] of [["duena@ejemplo.invalid", COMPU], ["recepcion@ejemplo.invalid", CELU]]) {
     const quien = `${mail.split("@")[0]} (${vista.width}px)`;
-    const p = await pagina(b, vista);
+    const p = await pagina(b, vista, { conLateral: true });
     await p.context().grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
     await entrar(p, mail);
     for (const ruta of ["/panel/bloque/socios?pestana=socios", "/panel/bloque/hoy?pestana=hoy"]) {
