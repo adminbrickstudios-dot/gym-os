@@ -4,10 +4,11 @@
 // buscar con foco; escribir con el veredicto abierto arranca otra búsqueda
 // (el lector de DNI sigue andando); suena distinto por color y se apaga.
 //   npm run e2e:ent-1            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { saltarSiDiseno2, CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
+await saltarSiDiseno2(b, "con diseno_2 prendida la Entrada es la del molde (diseno2-entrada); este recorrido fija la de siempre con la llave apagada");
 async function primero(p, estado) {
   await p.goto(`${G}/panel/socios?estado=${estado}`);
   const a = p.locator('main ul a[href^="/panel/socios/"]').first();

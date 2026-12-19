@@ -6,7 +6,9 @@ export type PrimeraCuota = {
   /** "11 días de 30", "gratis hasta el 01/12", "mes entero, cubre hasta el 01/01". */
   texto: string; lista_entera: number | null;
 };
-export type Medio ="efectivo" | "transferencia" | "debito" | "credito" | "cuenta_corriente";
+export type Medio ="efectivo" | "transferencia" | "debito" | "credito" | "mercadopago" | "cuenta_corriente";
+/** Con qué precio se cobra: Mercado Pago (mostrador) vale lo mismo que transferencia, como en la base. "A cuenta" no tiene precio propio. */
+export const medioDePrecio = (m: Medio | null) => (m === "mercadopago" ? "transferencia" as const : m === "cuenta_corriente" ? null : m);
 export type PreciosVenta = {
   tope_descuento: number | null;
   /** Medios que acepta el gimnasio para cobrar acá (sin Caja, sin efectivo). */
@@ -47,8 +49,8 @@ export type Linea = {
 export function precioUnitario(l: Linea, medio: Medio | null): number | null {
   if (l.precio_fijo != null) return l.precio_fijo;
   if (!l.precios) return null;
-  // "A cuenta" no tiene precio propio: rige el de lista.
-  return (medio && medio !== "cuenta_corriente" ? l.precios[medio] : null) ?? l.precios.lista;
+  const m = medioDePrecio(medio);
+  return (m ? l.precios[m] : null) ?? l.precios.lista;
 }
 
 /** Ítem 11: tipo "precio" = precio acordado con el socio (la cuota sale a ese valor); etiqueta = cómo se muestra (si no, "Convenio …"). */
