@@ -8447,6 +8447,18 @@ isOneToOne: false
 "deshacer_lista_precios":
 { Args: { "p_lote_id": string }; Returns: Json
  },
+"duplicar_plan":
+{ Args: { "p_plan_id": string }; Returns: string
+ },
+"historial_precios_plan":
+{ Args: { "p_plan_id": string }; Returns: Json
+ },
+"descuentos_adelantado_plan":
+{ Args: { "p_plan_id": string }; Returns: Json
+ },
+"guardar_descuento_adelantado":
+{ Args: { "p_plan_id": string; "p_meses": number; "p_porcentaje": number | null }; Returns: undefined
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
