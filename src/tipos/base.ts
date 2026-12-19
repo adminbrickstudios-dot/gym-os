@@ -8463,7 +8463,7 @@ isOneToOne: false
 { Args: { "p_gimnasio_id": string; "p_desde": string; "p_hasta": string }; Returns: Json
  },
 "copiar_semana_clases":
-{ Args: { "p_gimnasio_id": string; "p_sede_id": string; "p_desde": string; "p_hasta": string }; Returns: number
+{ Args: { "p_gimnasio_id": string; "p_sede_id": string; "p_desde": string; "p_hacia": string }; Returns: number
  },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
