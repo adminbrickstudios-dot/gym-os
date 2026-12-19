@@ -8,6 +8,23 @@
 6. **Cantina · combos y precio por cantidad** tocan el cobro: ¿los querés y con qué reglas?
 7. **Cantina · vencimiento por producto**: falta el dato; ¿lo querés?
 8. **Cantina · mermas como gasto**: hoy suman como pérdida en Ventas, no en Gastos; ¿que bajen también el resultado del mes?
+9. **Planes · aplicar el descuento por pago adelantado al cobrar** (3/6/12 meses): hoy solo queda cargado; ¿lo aplico y cómo se muestra?
+10. **Planes · «traé un amigo» y promos con fecha desde**: tocan el cobro; ¿qué beneficio para cada uno?
+
+## 2026-12-19 · Etapa 7: Planes y precios (rama `dia/2026-12-19-e7-planes`, apilada sobre la 4, llave `planes_2`, migración 20261219130000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): editor de planes con precio, período, horarios, clases por semana, sedes, matrícula, pausar/activar; aumento de precios con vista previa y deshacer; cupones; precios acordados por persona; plan privado; convenios.
+- Nuevo, detrás de `planes_2` (prendida en los demo, apagada en Temple Gym): pestañas de Planes y precios (Membresías/pases/packs, Productos, Promos, Subir precios); por plan: **Duplicar** (queda inactivo, con sedes, actividades y el precio vigente), **historial de precios** (quién y desde cuándo) y **descuento por pago adelantado** de 3/6/12 meses (solo dueña, hasta 50%).
+- Base: tabla `descuentos_adelantado` (RLS, cerrada) y 4 funciones. 5 pruebas de base (llave, permisos, dos clubes, duplicar, historial, adelantado); recorrido `planes2.mjs` (7 pasos verdes); barrido de Planes, Aumento y Cupones: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: la corrida se cortó una vez por memoria; se repitió sola. El borrado de datos de prueba del recorrido fallaba por una clave foránea (arreglado en el script).
+**QUÉ CORRÉS VOS**: migración 20261219130000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `planes_2`; cargar los descuentos por adelantado que quieras.
+**SIN ARREGLAR → PARA MATEO**: 1) El descuento por pago adelantado queda como dato: aplicarlo al cobrar toca la plata, no se hizo. 2) «Traé un amigo» y promos con fecha desde: tocan el cobro, no se hicieron. 3) «Planes y precios» como entrada propia de PLATA en el menú: el menú es fijo, no se tocó. 4) Packs con vencimiento y pase diario por horario ya existen en el plan; no se rehicieron.
+**LO QUE NO PUDE VERIFICAR**: la limpieza corregida del recorrido no se volvió a correr con build; nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 7**
 
 ## 2026-12-19 · Etapa 4: Cantina (rama `dia/2026-12-19-e4-cantina`, apilada sobre la 6, llave `cantina`, migración 20261219120000 SIN aplicar)
 

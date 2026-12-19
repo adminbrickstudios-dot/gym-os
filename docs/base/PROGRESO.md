@@ -266,3 +266,14 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 7. Conteo de stock con diferencias (sin cámara: PARA MATEO).
 - [x] 8. Pruebas: 7 de base (dos clubes, permisos, merma, costo promedio, lista) y cantina.mjs 19 pasos; barrido 0 hallazgos.
 - [x] Reporte LOG y «LISTO, TERMINÉ ETAPA 4».
+
+## Etapa 7 · Planes y precios (PLAN.md; rama dia/2026-12-19-e7-planes; llave planes_2)
+- [x] 1. Pestañas de Planes y precios.
+- [x] 2. Plan: editor completo ya existía; duplicar nuevo.
+- [x] 3. Plan personalizado para una persona (precios acordados, ya existía).
+- [x] 4. Pago adelantado 3/6/12 con descuento: cargado en datos (aplicarlo al cobrar: PARA MATEO).
+- [x] 5. Packs y pase diario: ya existían.
+- [ ] 6. «Traé un amigo» y fecha desde en promos: PARA MATEO (tocan el cobro). Cupones y tope de usos ya existían.
+- [x] 7. Subir precios con vista previa y deshacer: ya existía.
+- [x] 8. Historial de precios por plan: nuevo.
+- [x] Pruebas de base (5), planes2.mjs (7 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 7».

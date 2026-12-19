@@ -10,7 +10,8 @@ const antes = await ponerLlave("planes_2", true);
 const b = await navegador();
 try {
   const [{ id: gid }] = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows;
-  await db.query(`delete from public.planes where gimnasio_id = $1 and nombre like '% (copia%'`, [gid]).catch(() => {});
+  const borrarCopias = async () => { const ids = (await db.query(`select id from public.planes where gimnasio_id = $1 and nombre like '% (copia%'`, [gid])).rows.map((r) => r.id); if (!ids.length) return; for (const t of ['precios_plan', 'plan_sedes', 'plan_actividades', 'descuentos_adelantado']) await db.query(`delete from public.${t} where plan_id = any($1)`, [ids]); await db.query(`delete from public.planes where id = any($1)`, [ids]); };
+  await borrarCopias().catch(() => {});
   const [pl] = (await db.query(`select id, nombre from public.planes where gimnasio_id = $1 and tipo = 'membresia' and activo order by orden limit 1`, [gid])).rows;
   const ir = async (p) => { await p.goto(`${G}/panel/planes`, { waitUntil: "load", timeout: 90000 }); await aparece(p.locator("[data-herramientas-planes]"), 30000); };
 
@@ -44,7 +45,7 @@ try {
   chequear(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "a 390 px Planes no desborda", "Planes desborda a 390 px");
   await capturar(c, "hecho-e7-celular", true);
   for (const p of [d, c]) if (p.errores.length) falla(`errores en la página: ${p.errores.join(" | ")}`);
-  await db.query(`delete from public.planes where gimnasio_id = $1 and nombre like '% (copia%'`, [gid]);
+  await borrarCopias();
   await db.query(`delete from public.descuentos_adelantado where gimnasio_id = $1`, [gid]);
 } catch (e) { falla(`se cortó: ${e.message.split("\n")[0]}`); }
 finally { await b.close(); await db.end(); await ponerLlave("planes_2", antes); }
