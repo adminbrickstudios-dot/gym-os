@@ -20,6 +20,7 @@ export function EntradaInicio({ puedeCobrar, puedeAlta, pase, ultima, chico = fa
   const ver = () => {
     const t = texto.trim();
     if (document.documentElement.dataset.entradaLista === "si") {
+      setYendo(true); setTimeout(() => setYendo(false), 1500);   // la ventana de Entrada se carga al primer uso: el toque responde al instante
       window.dispatchEvent(new CustomEvent<string>(EVENTO_ABRIR_ENTRADA_CON, { detail: t }));
       setTexto("");
     } else { setYendo(true); router.push(t ? `/panel/entrada?q=${encodeURIComponent(t)}` : "/panel/entrada"); }

@@ -81,8 +81,9 @@ async function revisar(p, rol, tam, ruta, red) {
     const reaccion = await p.evaluate(() => { window.__muts = 0; window.__url = location.href; window.__red = 0; const mo = new MutationObserver((l) => { window.__muts += l.length; }); mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true }); window.__mo = mo; }).then(() => true, () => false);
     if (!reaccion) break;
     let pedidos = 0; const cuenta = () => { pedidos++; }; p.on("request", cuenta);
-    const t0 = Date.now();
+    if (await el.evaluate((e) => e.tagName === "A" && new URL(e.href, location.href).href === location.href).catch(() => false)) { p.off("request", cuenta); continue; }   // el link de la pantalla donde ya está: no tiene a dónde ir
     await el.click({ timeout: 3000, noWaitAfter: true }).catch(() => {});
+    const t0 = Date.now();   // el reloj arranca cuando el toque se dio (no cuenta lo que tarda el navegador en dejar tocar)
     let cambio = false;
     while (Date.now() - t0 < 300 && !cambio) {
       cambio = await p.evaluate(() => window.__muts > 0 || location.href !== window.__url || !!document.querySelector("dialog[open]")).catch(() => true) || pedidos > 0;

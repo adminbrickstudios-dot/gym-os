@@ -850,7 +850,7 @@ html[data-semaforo="si"] aside .titulo-grupo { font-size: 13px; font-weight: 700
 .entrada-inicio-titulo { font-size: 30px; letter-spacing: 0.5px; }
 .entrada-inicio-campo { display: flex; align-items: center; gap: 14px; height: 76px; padding: 0 12px 0 24px; border-radius: 38px; background: var(--fondo); border: 2px solid var(--acento); }
 .entrada-inicio-lupa { color: var(--acento); font-size: 22px; }
-.entrada-inicio-campo input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--texto); font: 600 24px var(--fuente); outline: none; }
+.entrada-inicio-campo input { align-self: stretch; flex: 1; min-width: 0; border: 0; background: transparent; color: var(--texto); font: 600 24px var(--fuente); outline: none; }
 .entrada-inicio-campo input::placeholder { color: var(--texto-suave); }
 .entrada-inicio-ver { height: 52px; padding: 0 22px; border-radius: 26px; background: var(--acento); color: var(--acento-texto); font-weight: 700; font-size: 18px; border: 0; cursor: pointer; white-space: nowrap; }
 .entrada-inicio-ver:active { transform: scale(0.97); }
