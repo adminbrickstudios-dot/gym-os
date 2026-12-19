@@ -49,7 +49,7 @@ test("combo: arma, descuenta el stock de cada producto, se devuelve al anular, y
   assert.equal(lista.length, 1); assert.equal(lista[0].componentes.length, 2);
   const v = await vender(combo, 3);
   assert.equal(await stock(agua), 20 - 6); assert.equal(await stock(gaseosa), 10 - 3);
-  await t.q(`update public.ventas set estado = 'anulada', anulada_en = now() where id = $1`, [v]);
+  await t.q(`update public.ventas set estado = 'anulada', anulada_en = now(), anulada_motivo = 'prueba', anulada_origen = 'prueba' where id = $1`, [v]);
   assert.equal(await stock(agua), 20, "al anular, el stock vuelve"); assert.equal(await stock(gaseosa), 10);
   await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_combo($1, $2)`, [gaseosa, JSON.stringify([{ producto_id: agua, cantidad: 1 }])]), /no lleva stock propio|stock propio/));
 });
