@@ -31,9 +31,8 @@ try {
   await p.getByText("Pago registrado.").first().waitFor({ timeout: 20000 }).then(() => ok("el pago se registra"), () => falla("no registró el pago"));
   chequear(Number(sql(`select count(*) from public.gastos where gimnasio_id = ${G0} and categoria = 'sueldos' and pago_profe_id is not null`)) === antes + 1, "quedó un gasto «Sueldos» vinculado", "no quedó el gasto");
   const idPago = sql(`select pago_profe_id from public.gastos where gimnasio_id = ${G0} and pago_profe_id is not null order by creado_en desc limit 1`);
-  const r = await p.request.get(`${G}/panel/profes/recibo?id=${idPago}`);
-  const cuerpo = await r.text();
-  chequear(r.ok() && /Sueldo e2e/.test(cuerpo) && /attachment/.test(r.headers()["content-disposition"] ?? ""), "el recibo se descarga con el motivo", `el recibo falló (${r.status()})`);
+  const r = await p.evaluate(async (u) => { const x = await fetch(u); return { ok: x.ok, status: x.status, cd: x.headers.get("content-disposition") ?? "", cuerpo: await x.text() }; }, `/panel/profes/recibo?id=${idPago}`);
+  chequear(r.ok && /Sueldo e2e/.test(r.cuerpo) && /attachment/.test(r.cd), "el recibo se descarga con el motivo", `el recibo falló (${r.status})`);
   await p.context().close();
 } catch (e) {
   falla(`se cortó: ${e.message.slice(0, 900).replace(/\n/g, " | ")}`);
