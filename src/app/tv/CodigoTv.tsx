@@ -11,7 +11,7 @@ export function CodigoTv({ mensajeViejo }: { mensajeViejo: string }) {
   useEffect(() => {
     let vivo = true;
     const pedir = async () => {
-      const r = await pedirCodigoTv().catch(() => ({ error: "sin red" }));
+      const r: { codigo?: string; token?: string; error?: string } = await pedirCodigoTv().catch(() => ({ error: "sin red" }));
       if (!vivo) return;
       if (r.codigo && r.token) { token.current = r.token; setCodigo(r.codigo); setSinCodigo(false); } else setSinCodigo(true);
     };
