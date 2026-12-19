@@ -17,7 +17,7 @@ async function como(uid, fn) {
 const llave = (clave, si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1,$2,$3,now(),now()) on conflict (gimnasio_id, clave) do update set activa = excluded.activa`, [gym ?? t.g, clave, si]);
 const producto = async (gym, nombre, precio, stock) => {
   const [{ id }] = await t.q(`insert into public.productos (gimnasio_id, nombre, precio, controla_stock, costo) values ($1,$2,$3,$4,300) returning id`, [gym, nombre, precio, stock != null]);
-  if (stock != null) await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, motivo) values ($1,$2,$3,'entrada','prueba')`, [gym, id, stock]);
+  if (stock != null) await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, motivo, creado_por) values ($1,$2,$3,'entrada','prueba',(select id from public.equipo where gimnasio_id = $1 limit 1))`, [gym, id, stock]);
   return id;
 };
 const stock = async (id) => (await t.q(`select privado.stock_producto($1) s`, [id]))[0].s;
