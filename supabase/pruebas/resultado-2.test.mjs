@@ -26,7 +26,7 @@ before(async () => {
   u.duena2 = await persona("dueno", "Dueña 2", g2);
   [{ id: venta }] = await t.q(`insert into public.ventas (gimnasio_id, sede_id, estado, origen, creado_por, confirmada_en) values ($1,$2,'confirmada','recepcion',$3, now()) returning id`, [t.g, t.sede, u.duena.eq]);
   // Este mes: 1.000 y 3.000. El mes pasado: 5.000. El mismo mes del año pasado: 7.000.
-  await pago(new Date(), 1000); await pago(new Date(), 3000);
+  const ahora = (await t.q(`select now() d`))[0].d; await pago(ahora, 1000); await pago(ahora, 3000);
   await pago(await t.q(`select (date_trunc('month', now()) - interval '10 days') d`).then((r) => r[0].d), 5000);
   await pago(await t.q(`select (date_trunc('month', now()) - interval '1 year' + interval '5 days') d`).then((r) => r[0].d), 7000);
   // Gastos: único del mes pasado 2.000 y un fijo de 500 desde el mes pasado (sigue vigente).
