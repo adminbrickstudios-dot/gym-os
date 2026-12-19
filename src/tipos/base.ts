@@ -8555,6 +8555,27 @@ isOneToOne: false
 "contacto_emergencia_socio":
 { Args: { "p_socio_id": string }; Returns: Json
  },
+"guardar_combo":
+{ Args: { "p_combo_id": string; "p_componentes": Json }; Returns: undefined
+ },
+"combos_gimnasio":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"guardar_precio_cantidad":
+{ Args: { "p_producto_id": string; "p_desde": number; "p_precio": number }; Returns: undefined
+ },
+"guardar_vencimiento_producto":
+{ Args: { "p_producto_id": string; "p_vence": string }; Returns: undefined
+ },
+"productos_vencen_semana":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"precios_cantidad":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"ganancia_mes_2":
+{ Args: { "p_gimnasio_id": string; "p_mes"?: string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
