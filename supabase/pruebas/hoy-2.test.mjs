@@ -77,3 +77,23 @@ test("avisado hace N días: sale en «avisados» con su antigüedad", async () =
   const a = x.avisados.find((y) => y.socio_id === socio);
   assert.ok(a && a.hace_dias >= 1 && a.hace_dias <= 3, `hace_dias=${a?.hace_dias}`);
 });
+
+test("plata recuperada hoy: cuenta lo cobrado hoy a quien estaba avisado, no lo anulado ni lo de quien nadie avisó", async () => {
+  const [{ id: sede }] = await t.q(`select id from public.sedes where gimnasio_id = $1 limit 1`, [t.g]);
+  const [{ id: yo }] = await t.q(`select id from public.equipo where gimnasio_id = $1 and rol = 'recepcion' limit 1`, [t.g]);
+  const [{ id: sinAviso }] = await t.q(`insert into public.socios (gimnasio_id, nombre, apellido, dni) values ($1, 'Sin', 'Aviso', '50111222') returning id`, [t.g]);
+  const [{ id: caja }] = await t.q(`select id from public.cajas where gimnasio_id = $1 and sede_id = $2 limit 1`, [t.g, sede]);
+  const [{ id: turno }] = await como(u.ana.id, () => t.q(`select public.abrir_caja($1, 100) id`, [caja]));
+  const pago = async (socioId, monto, anulada) => {
+    const [{ id: v }] = await t.q(`insert into public.ventas (gimnasio_id, sede_id, socio_id, estado, origen, creado_por, anulada_en, anulada_por, anulada_motivo, confirmada_en)
+      values ($1, $2, $3, $8, 'recepcion', $4, $5, $6, $7, now()) returning id`, [t.g, sede, socioId, yo, anulada ? new Date() : null, anulada ? yo : null, anulada ? "prueba" : null, anulada ? "anulada" : "confirmada"]);
+    await t.q(`insert into public.pagos (gimnasio_id, venta_id, medio, monto, estado, aprobado_en, aprobado_por, creado_por, turno_caja_id)
+      values ($1, $2, 'efectivo', $3, 'aprobado', clock_timestamp() + interval '1 second', $4, $4, $5)`, [t.g, v, monto, yo, turno]);
+  };
+  const [{ x: antes }] = await como(u.ana.id, () => t.q(`select public.hoy_extra($1) x`, [t.g]));
+  await pago(socio, 1000, false);         // avisado: cuenta
+  await pago(socio, 500, true);           // anulado: no cuenta
+  await pago(sinAviso, 700, false);       // nadie le avisó: no cuenta
+  const [{ x }] = await como(u.ana.id, () => t.q(`select public.hoy_extra($1) x`, [t.g]));
+  assert.equal(Number(x.recuperado) - Number(antes.recuperado), 1000);
+});

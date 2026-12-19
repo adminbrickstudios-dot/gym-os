@@ -184,7 +184,7 @@ export function ListaHoy({ filas, total, hechos, zona, extra, puedeAjustar = fal
                 return (
                   <li key={f.clave} className={`tarjeta fila${saliendo.has(f.clave) ? " fila-se-va" : ""} flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]${(indice.get(f.clave) ?? 0) >= POR_GRUPO && !abiertos.has(f.tipo) ? " max-lg:hidden" : ""}`} data-fila-hoy={f.tipo}>
                     {f.manual
-                      ? <input type="checkbox" className={extra ? "size-6 flex-none m-2.5" : "size-6 flex-none"} aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar />
+                      ? (extra ? <label className="flex-none inline-flex size-11 items-center justify-center"><input type="checkbox" className="size-6" aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar /></label> : <input type="checkbox" className="size-6 flex-none" aria-label={`Hecho: ${f.titulo}`} onChange={() => { const t = `Escrito: ${f.titulo.replace(/ quiere probar$/, "")}`; resolver(f, t, () => tildarHecho(f.clave, t)); }} data-tildar />)
                       : <span className="size-6 flex-none" aria-hidden />}
                     <span className="text-2xl" aria-hidden><Icono nombre={ICONO[f.tipo]} /></span>
                     <span className="min-w-0 flex-1">
