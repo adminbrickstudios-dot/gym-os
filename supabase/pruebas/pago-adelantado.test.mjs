@@ -60,6 +60,7 @@ test("cobra 3 meses con 10%: total, venta y cobertura extendida; el segundo cobr
   const r = await como(u.rec.id, async () => (await t.q(`select public.cobrar_adelantado($1,$2,3,'transferencia') r`, [socio, sedeId]))[0].r);
   assert.equal(Number(r.total), 27000);
   const despues = (await t.q(`select max(hasta) h from public.coberturas where socio_id = $1 and anulada_en is null`, [socio]))[0].h;
+  console.log("COB", JSON.stringify(await t.q(`select desde, hasta, origen, anulada_en from public.coberturas where socio_id = $1 order by desde`, [socio])), antes, despues, JSON.stringify(r));
   assert.ok(new Date(despues) - new Date(antes) > 80 * 86400000, "la cobertura se extendió unos 3 meses");
   const [{ monto }] = await t.q(`select sum(monto) monto from public.pagos where venta_id = $1`, [r.venta_id]);
   assert.equal(Number(monto), 27000);
