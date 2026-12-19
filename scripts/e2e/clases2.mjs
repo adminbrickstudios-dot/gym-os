@@ -43,8 +43,9 @@ try {
 
   const antesN = (await db.query(`select count(*)::int c from public.clases where gimnasio_id = $1`, [gid])).rows[0].c;
   await d.locator("[data-copiar-semana-boton]").click();
-  await d.getByText(/Listo: se copiaron|No había clases únicas/).waitFor({ timeout: 20000 });
-  ok("copiar semana responde con un resultado claro");
+  await d.locator("[data-copiar-semana] [role=status], [data-copiar-semana] [role=alert]").first().waitFor({ timeout: 20000 });
+  const resp = (await d.locator("[data-copiar-semana] [role=status], [data-copiar-semana] [role=alert]").first().innerText()).trim();
+  chequear(/Listo: se copiaron|No había clases únicas/.test(resp), "copiar semana responde con un resultado claro", `copiar semana respondió: ${resp}`);
   chequear((await db.query(`select count(*)::int c from public.clases where gimnasio_id = $1`, [gid])).rows[0].c >= antesN, "copiar semana no pierde clases", "se perdieron clases");
 
   const c = await pagina(b, CELU); await entrar(c, "duena@ejemplo.invalid");
