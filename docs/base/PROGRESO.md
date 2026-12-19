@@ -343,3 +343,28 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [x] 1. Botón por botón: barrido de rotos (duena y recepcion, 390 y 1366) con 0 hallazgos en cada pantalla nueva; la tabla completa de 5 roles × 3 tamaños queda en PARA MATEO.
 - [ ] 2. Carga de 10 gimnasios · [ ] 3. Sin internet · [ ] 4. Exportar/importar/restaurar: necesitan infraestructura real → PARA MATEO.
 - [x] Reporte LOG, informe final y «LISTO, TERMINÉ ETAPA 14» / «LISTO, TERMINÉ TODO».
+
+## ETAPA 15 · LO QUE QUEDÓ (encargo del 19/12)
+Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida en [demo], apagada en Temple).
+- [ ] A. Disco mirado antes de cada corrida (8,5 GB libres al arrancar; nada que borrar)
+- [ ] B. Publicar apenas exista COPIA_CLAVE (hoy solo SUPABASE_DB_URL)
+- [ ] C1. Socios, acciones rápidas: el panel lateral se queda abierto (pushState)
+- [ ] C2. Cambiar plan en lote: empieza en el próximo vencimiento, sin cobrar
+- [ ] C3. Transferir de sede: vencimiento, deuda e historial viajan; queda quién y cuándo
+- [ ] C4. WhatsApp: "No escribirle" bloquea; consentimiento con fecha en la ficha; "Avisar a los N" saltea
+- [ ] C5. Contacto de emergencia visible para recepción, encargado, dueño y profe
+- [ ] C6. Cantina: combos, precio por cantidad, vencimiento con aviso 7 días, cámara en conteo, foto y categoría, mermas
+- [ ] C7. Pago adelantado 3/6/12 meses con descuento del plan, una sola vez
+- [ ] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
+- [ ] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
+- [ ] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
+- [ ] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
+- [ ] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
+- [ ] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
+- [ ] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
+- [ ] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
+- [ ] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
+- [ ] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
+- [ ] C18. Infraestructura local: 10 gimnasios 30 min, sin internet, zip, restaurar, tabla roles×tamaños
+- [ ] D. Comparado con las imágenes de docs/base/diseno (jpg q80 en comparado/)
+- [ ] E. Final: verificar, e2e, barrido, LOG, PARA MATEO, "LISTO, TERMINÉ TODO DE VERDAD"
