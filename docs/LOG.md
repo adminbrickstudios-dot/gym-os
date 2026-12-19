@@ -3,6 +3,22 @@
 1. **Cargar el secreto `COPIA_CLAVE`** (GitHub → gym-os → Settings → Secrets and variables → Actions → New repository secret; 16 caracteres o más al azar, guardala vos; pasos en docs/base/COPIAS.md). Sin él `base-de-datos → aplicar` se frena y **ninguna migración se aplica**, así que el PR #70 (Diseño 2) y las etapas con migraciones quedan sin mergear. El agente no aplica «SIN COPIA» sin tu permiso escrito; si preferís eso, escribilo acá o en el chat.
 2. `VERCEL_DEPLOY_HOOK` no existe. Hoy no hace falta: producción (pasegym.com y templegymsalta.com) dice `56b1666` = main (17/12, 04:05 ART), o sea que el merge a main publica solo. El «FALTA PUBLICAR f6344a7d» viejo ya está resuelto.
 
+## 2026-12-19 · Etapa 5: Para hacer hoy (rama `dia/2026-12-19-e5-hoy`, apilada sobre la 3, llave `hoy_2`, migración 20261219100000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (Pase 2.0, no rehice): los grupos Cobrar/Avisar/Aprobar/Contestar/Tareas con su número, «Hecho hoy», «Avisar a los N» de a uno, tareas con responsable, fecha y repetición, plantillas editables en Configuración → Mensajes.
+- Nuevo, detrás de `hoy_2` (prendida en los demo, apagada en Temple Gym): «¿Qué te dijo?» (Va a pagar el… / Respondió / No contestó / Se da de baja con motivo), No molestar con N en datos (`ajustes_hoy`, solo dueño y encargado lo cambian), etiquetas «prometió el…», «avisado hace N d» y «de ayer», «Plata recuperada hoy», filtro «Tareas de: Todos / Yo / Recepción / Dueño», una persona por fila (si debe y vence, sale una vez), tilde de «Hecho» a 44 px.
+- Base: tablas `ajustes_hoy` y `respuestas_aviso` (RLS, sin acceso directo), funciones `anotar_respuesta_aviso`, `hoy_extra`, `ajustes_hoy`, `guardar_ajustes_hoy` (REVOKE a public/anon, search_path fijo). Pruebas `supabase/pruebas/hoy-2.test.mjs` (6): sin llave no anota, validaciones, permisos negativos (profe, socio de otro club, club ajeno, tabla cerrada), No molestar, avisado hace N días, plata recuperada (cuenta lo cobrado hoy a un avisado; no lo anulado ni lo de quien nadie avisó).
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: «Hecho» de los interesados medía 24×24 en el celular (arreglado con la llave). Las respuestas con `now()` empataban dentro de una transacción: la tabla usa `clock_timestamp()` para que la última gane.
+
+**QUÉ CORRÉS VOS** (con COPIA_CLAVE y Copias verdes): migración 20261219100000 (prevuelo → aplicar; aditiva, no se deshace sola; vuelta atrás = commit anterior al PR).
+**QUÉ CONFIGURÁS VOS**: prender `hoy_2` en cada gimnasio que la quiera; en Para hacer hoy, fijar los días de No molestar (3 por defecto).
+**SIN ARREGLAR**: «Se da de baja» solo anota motivo para la estadística: no da de baja al socio (eso sigue siendo su flujo). Decisión de producto: lo dejé así para que un toque en la lista nunca borre a nadie.
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 5**
+
 ## 2026-12-19 · Etapa 3: Caja nueva (rama `dia/2026-12-17-e3-caja`, llave `caja_2`, migraciones 20261217100000..210000 SIN aplicar)
 
 **QUÉ HICE**
