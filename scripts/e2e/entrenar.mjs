@@ -48,8 +48,9 @@ try {
   // Al volver la conexión sube y no duplica; reintentar el envío no suma de más.
   await p.context().setOffline(false);
   await p.evaluate(() => window.dispatchEvent(new Event("online")));
-  await p.waitForTimeout(6000);
   const cuenta = () => Number(sql(`select count(*) from public.registros_ejercicio where socio_id = ${SOCIO} and momento > now() - interval '1 hour'`));
+  for (let i = 0; i < 20 && cuenta() < 2; i++) await p.waitForTimeout(1000);
+  console.log("cola en el celular:", await p.evaluate(() => Object.entries(localStorage).filter(([k]) => k.includes("entrenar")).map(([k, v]) => v).join("|").slice(0, 300)));
   chequear(cuenta() === 2, "al volver la conexión subieron las 2 series, sin duplicar", `en la base hay ${cuenta()} registros nuevos y debían ser 2`);
   await p.evaluate(() => window.dispatchEvent(new Event("online")));
   await p.waitForTimeout(3000);
