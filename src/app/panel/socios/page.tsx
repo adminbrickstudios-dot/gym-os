@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { conSemaforo } from "@/lib/semaforo";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
@@ -62,6 +63,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá, filtrá y abrí la ficha de cualquiera. En Interesados, los que preguntaron y todavía no son socios." />
           {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
+          {["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("interesados_2")) && <Link href="/panel/prospectos/campanas" className="boton" data-ir-campanas>Campañas</Link>}
           {embudo && <Embudo datos={embudo.datos} periodo={embudo.periodo} base="/panel/socios?vista=interesados" />}
           {herramientas && <Herramientas orden={herramientas.orden} />}
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} />
@@ -194,7 +196,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
                 {panel.yo.rol !== "recepcion" && <Link href="/panel/socios/importar" className="boton"><Icono nombre="subir" /> Importar de un Excel</Link>}
               </>}>Cuando cargues socios, acá vas a ver cada uno con su estado: al día, por vencer o con deuda.</Vacio>
         ) : (
-          <ListaSocios filas={filas} etiquetas={etiquetas.map((e) => ({ id: e.id, nombre: e.nombre }))} puedeEtiquetar={panel.yo.rol !== "profe"} semaforo={await conSemaforo()} zona={panel.gimnasio.zona_horaria} esteMes={esteMes} />
+          <ListaSocios filas={filas} etiquetas={etiquetas.map((e) => ({ id: e.id, nombre: e.nombre }))} puedeEtiquetar={panel.yo.rol !== "profe"} puedeArchivar={(panel.yo.rol === "dueno" || panel.yo.rol === "encargado") && (await llavePrendida("socios_2"))} semaforo={await conSemaforo()} zona={panel.gimnasio.zona_horaria} esteMes={esteMes} />
         )}
         </div>
         {filas.length >= limite && (

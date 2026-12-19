@@ -7002,12 +7002,12 @@ isOneToOne: false
                            },
 "gimnasio_por_host":
 { Args: { "p_host": string }; Returns: {
-              "color_acento": string,"color_fondo": string,"estilo": string,"favicon_path": string,"gimnasio_id": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
+              "color_acento": string,"color_fondo": string,"llaves": string[],"estilo": string,"favicon_path": string,"gimnasio_id": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
             }[]
                            },
 "gimnasio_por_slug":
 { Args: { "p_slug": string }; Returns: {
-              "color_acento": string,"color_fondo": string,"estilo": string,"favicon_path": string,"gimnasio_id": string,"host": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
+              "color_acento": string,"color_fondo": string,"llaves": string[],"estilo": string,"favicon_path": string,"gimnasio_id": string,"host": string,"logo_path": string,"modo": string,"nombre": string,"organizacion": boolean,"semaforo": boolean,"slug": string,"zona_horaria": string
             }[]
                            },
 "grados_panel":
@@ -8386,6 +8386,141 @@ isOneToOne: false
                            },
 "ventas_socio":
 { Args: { "p_limite"?: number,"p_socio_id": string }; Returns: Json
+                           },
+"numeros_caja":
+{ Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
+                           },
+"planilla_caja":
+{ Args: { "p_desde"?: string,"p_hasta"?: string,"p_sede_id": string }; Returns: Json
+                           },
+"gasto_de_caja":
+{ Args: { "p_detalle": string,"p_monto": number,"p_turno_id": string }; Returns: string
+                           },
+"deshacer_gasto_de_caja":
+{ Args: { "p_movimiento_id": string }; Returns: undefined
+                           },
+"codigos_productos":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_codigo_producto":
+{ Args: { "p_codigo": string,"p_gimnasio_id": string,"p_producto_id": string }; Returns: undefined
+                           },
+"botones_caja":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_botones_caja":
+{ Args: { "p_gimnasio_id": string,"p_ocultos": Json,"p_orden": Json }; Returns: undefined
+                           },
+"ajustes_hoy":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"guardar_ajustes_hoy":
+{ Args: { "p_gimnasio_id": string,"p_no_molestar_dias": number }; Returns: undefined
+                           },
+"anotar_respuesta_aviso":
+{ Args: { "p_dias"?: number,"p_fecha"?: string,"p_gimnasio_id": string,"p_motivo"?: string,"p_resultado": string,"p_socio_id": string }; Returns: string
+                           },
+"hoy_extra":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+                           },
+"lista_proveedores_cantina":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"guardar_proveedor_cantina":
+{ Args: { "p_gimnasio_id": string; "p_id": string | null; "p_nombre": string; "p_telefono": string | null; "p_contacto": string | null; "p_que_compro": string | null; "p_dias_entrega": number | null }; Returns: string
+ },
+"registrar_merma":
+{ Args: { "p_producto_id": string; "p_cantidad": number; "p_causa": string; "p_motivo"?: string | null }; Returns: number
+ },
+"llego_mercaderia":
+{ Args: { "p_producto_id": string; "p_cantidad": number; "p_costo_unitario": number; "p_proveedor_id"?: string | null }; Returns: Json
+ },
+"pedido_sugerido_cantina":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"cantina_resumen":
+{ Args: { "p_gimnasio_id": string; "p_desde": string; "p_hasta": string }; Returns: Json
+ },
+"aplicar_lista_precios":
+{ Args: { "p_gimnasio_id": string; "p_items": Json }; Returns: Json
+ },
+"deshacer_lista_precios":
+{ Args: { "p_lote_id": string }; Returns: Json
+ },
+"duplicar_plan":
+{ Args: { "p_plan_id": string }; Returns: string
+ },
+"historial_precios_plan":
+{ Args: { "p_plan_id": string }; Returns: Json
+ },
+"descuentos_adelantado_plan":
+{ Args: { "p_plan_id": string }; Returns: Json
+ },
+"guardar_descuento_adelantado":
+{ Args: { "p_plan_id": string; "p_meses": number; "p_porcentaje": number | null }; Returns: undefined
+ },
+"estadisticas_clases":
+{ Args: { "p_gimnasio_id": string; "p_desde": string; "p_hasta": string }; Returns: Json
+ },
+"copiar_semana_clases":
+{ Args: { "p_gimnasio_id": string; "p_sede_id": string; "p_desde": string; "p_hacia": string }; Returns: number
+ },
+"guardar_campana_interesados":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_nombre": string; "p_canal": string; "p_activa"?: boolean }; Returns: string
+ },
+"guardar_inversion_campana":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_mes": string; "p_monto": number }; Returns: undefined
+ },
+"campanas_interesados_resumen":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"interesado_por_campana":
+{ Args: { "p_host": string; "p_codigo": string; "p_nombre": string; "p_telefono": string; "p_interes"?: string }; Returns: Json
+ },
+"crear_objetivo":
+{ Args: { "p_socio_id": string; "p_tipo": string; "p_texto"?: string; "p_ejercicio_id"?: string; "p_meta"?: number }; Returns: string
+ },
+"quitar_objetivo":
+{ Args: { "p_objetivo_id": string }; Returns: undefined
+ },
+"objetivos_de_socio":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"biblioteca_pase":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"traer_plantilla_pase":
+{ Args: { "p_gimnasio_id": string; "p_clave": string }; Returns: string
+ },
+"resultado_historia":
+{ Args: { "p_gimnasio_id": string; "p_meses"?: number }; Returns: Json
+ },
+"mis_preferencias":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"guardar_contacto_emergencia":
+{ Args: { "p_socio_id": string; "p_nombre": string; "p_telefono": string }; Returns: undefined
+ },
+"guardar_consentimiento_whatsapp":
+{ Args: { "p_socio_id": string; "p_acepta": boolean }; Returns: undefined
+ },
+"puerta_pantalla_nueva":
+{ Args: { "p_host": string }; Returns: Json
+ },
+"puerta_pantalla_estado":
+{ Args: { "p_token": string }; Returns: Json
+ },
+"vincular_pantalla_puerta":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_sede_id": string; "p_nombre"?: string }; Returns: string
+ },
+"desvincular_pantalla_puerta":
+{ Args: { "p_gimnasio_id": string; "p_id": string }; Returns: undefined
+ },
+"pantallas_puerta_gimnasio":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"ultimas_ventas":
+{ Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
 "ver_mensajes_equipo":
 { Args: { "p_gimnasio_id": string }; Returns: boolean

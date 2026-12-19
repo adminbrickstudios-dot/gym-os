@@ -116,3 +116,11 @@ describe("errorDescuento (P8)", () => {
     expect(errorDescuento(linea(0, "-"), null)).toMatch(/negativo/);
   });
 });
+
+describe("Mercado Pago de mostrador", () => {
+  it("vale lo mismo que transferencia", () => {
+    const l = { clave: "c", tipo: "cuota" as const, nombre: "Cuota", cantidad: 1, precios: { lista: 100, efectivo: 80, transferencia: 90, debito: null, credito: null } };
+    expect(precioUnitario(l, "mercadopago")).toBe(90);
+    expect(precioUnitario(l, "cuenta_corriente")).toBe(100);
+  });
+});

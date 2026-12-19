@@ -1,3 +1,4 @@
+import { llavePrendida } from "@/lib/panel/llaves";
 import type { Metadata } from "next";
 import { Encabezado } from "@/components/panel/Marco";
 import { intentar } from "@/lib/panel/intentar";
@@ -59,7 +60,7 @@ export default async function Configuracion({ searchParams }: { searchParams: Pr
     return (
       <>
         <Encabezado icono="ajustes" titulo="Configuración" bajada="Los datos de tu gimnasio, tu marca, cómo cobrás y qué secciones usás." />
-        <Ajustes inicial={config} datos={datos} agenda={agenda} cierres={cierres} mensajes={mensajes} cambios={cambiosConId} puedeEditar={panel.yo.rol === "dueno"} pestanaInicial={inicial}
+        <Ajustes conMercadoPago={await llavePrendida("caja_2")} inicial={config} datos={datos} agenda={agenda} cierres={cierres} mensajes={mensajes} cambios={cambiosConId} puedeEditar={panel.yo.rol === "dueno"} pestanaInicial={inicial}
           direccionPagina={await direccionPagina(datos.slug)} tablets={tablets} mercadopago={mercadopago} turnosFijos={turnosFijos}
           linkResena={encuestas.link_resena} entrada={entrada} metaVisitas={metaVisitas} planFamiliar={planFamiliar} vencimiento={vencimiento} dejarPasar={dejarPasar} dobleCobro={dobleCobro} cajaConfig={cajaConfig} autoservicio={autoservicio} beneficios={{ ...beneficios, gimnasio_id: panel.gimnasio.id }} versionInicial={version?.version ?? null} estiloInicial={{ modo: estilo?.modo === "claro" ? "claro" : "oscuro" }} />
       </>

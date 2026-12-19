@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Navegando } from "@/components/panel/Navegando";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import Link from "next/link";
@@ -21,8 +22,9 @@ import { barraCelular, bloquesPara, menuBloques, rutaBloquePara } from "@/lib/pa
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
-function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined) {
-  const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas);
+function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined, cajaNueva: boolean) {
+  // Caja nueva: Vender vive dentro de Caja, tampoco es pestaña suya.
+  const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas).filter((s) => !(cajaNueva && s.clave === "vender"));
   const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
   return { bloques: menuBloques(secciones, lateral), barra: barraCelular(secciones, lateral), pestanas };
 }
@@ -38,6 +40,8 @@ import { dominioPlataforma } from "@/lib/dominios";
 import { normalizarHost } from "@/lib/host";
 import { urlMarca } from "@/lib/landing";
 import { contextoCompleto, contextoPanel, ErrorDatos, rpc } from "@/lib/panel/servidor";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { disenoDos } from "@/lib/panel/diseno2";
 import { Icono } from "@/components/ui/Icono";
 import { SincronizarTema } from "./cuenta/SincronizarTema";
 
@@ -54,7 +58,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LayoutPanel({ children }: { children: ReactNode }) {
   // En la dirección de la plataforma (sin subdominio) se puede volver a elegir gimnasio.
   const enPlataforma = normalizarHost((await headers()).get("host")) === dominioPlataforma();
-  const ayudasP = ayudasDeUsuario();   // VD-31: sale a la vez que el contexto (si falla, no hay globos: nunca bloquea)
+  const ayudasP = ayudasDeUsuario();
+  const d2P = disenoDos();   // Diseño 2: la llave se lee a la vez que el contexto (no suma espera)   // VD-31: sale a la vez que el contexto (si falla, no hay globos: nunca bloquea)
   let panel;
   try {
     panel = await contextoPanel();
@@ -84,6 +89,9 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   const config = conEntrada ? (completo.config_entrada ?? CONFIG_ENTRADA_POR_DEFECTO) : null;
   const formas = conEntrada ? (completo.formas_entrada ?? []) : null;
   const ayudas = await ayudasP;
+  const d2 = await d2P;
+  // Caja nueva: Vender sale del menú (vive en Caja).
+  const cajaNueva = (await llavePrendida("caja_2")) && rutaDisponible("/panel/caja", panel.yo.rol, panel.secciones_apagadas);
   // VD-1: la ventana de Entrada vive en todas las pantallas (recepción, encargado y dueño; la profe no entra a la puerta).
   let entrada: DatosEntrada | null = null;
   if (conEntrada && config && formas) {
@@ -120,15 +128,16 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
   // Pase 2.0 es el único (ítem 1): el menú en bloques siempre (antes, solo con la llave que traía el proxy).
-  const organizacion = menuOrganizacion(panel, completo.lateral);
+  const organizacion = menuOrganizacion(panel, completo.lateral, cajaNueva);
   irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
   return (
     <>
       <RegistrarSesion />
       {!temaCookie && <SincronizarTema />}
       {/* Pase 2.0 · organización: la llave viaja con la dirección (el proxy la resolvió con el gimnasio): no es un viaje más. */}
-      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion}>
+      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2} cajaNueva={cajaNueva}>
         <FranjaMantenimiento />
+        {(d2 || cajaNueva) && <Suspense fallback={null}><Navegando /></Suspense>}
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
         {ayudas && !soporte?.activo && <Suspense fallback={null}><AyudaPantallaPanel ambito="panel" rol={panel.yo.rol} inicial={ayudas} /></Suspense>}
         {children}

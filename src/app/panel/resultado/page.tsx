@@ -15,6 +15,7 @@ import { PorSede, type ResultadoPorSede } from "./PorSede";
 import { Icono } from "@/components/ui/Icono";
 import { HorariosPico, type IngresosPorHoraYDia } from "./HorariosPico";
 import { ValorSocio, type ValorDelSocio } from "./ValorSocio";
+import { HistoriaResultado, type Historia } from "./Historia";
 
 type SiCobras = { total: number | string; vence_hasta_fin_de_mes: { cantidad: number; monto: number | string }; se_debe: { cantidad: number; monto: number | string } };
 
@@ -32,7 +33,7 @@ const nombreMes = (d: string) => `${MESES[Number(d.slice(5, 7)) - 1]} ${d.slice(
 const moverMes = (d: string, n: number) => { const x = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1)); return x.toISOString().slice(0, 10); };
 
 /** RES-1: la plata del mes, clara. Todo lo calcula la base al abrirla (mismas reglas que Inicio y el Resumen). */
-export default async function ResultadoMes({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
+export default async function ResultadoMes({ searchParams }: { searchParams: Promise<{ mes?: string; meses?: string }> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
@@ -71,6 +72,8 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
       ? pico7Lote ?? await rpc<IngresosPorHoraYDia>("ingresos_por_hora_y_dia", { ...g, p_semanas: 8 }) : null;
     const valorSocio = nuevas.includes("valor_socio")
       ? valorLote ?? await rpc<ValorDelSocio>("valor_del_socio", g) : null;
+    const mesesVer = sp.meses === "6" ? 6 : 12;
+    const historia = panel.yo.rol === "dueno" && nuevas.includes("resultado_2") ? await rpc<Historia>("resultado_historia", { ...g, p_meses: mesesVer }) : null;
     const anterior = moverMes(r.mes, -1);
     const base = Number(r.anterior_mismo_periodo);
     const cambio = base ? Math.round(((Number(r.cobrado) - base) / base) * 100) : null;
@@ -245,6 +248,7 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
         </section>
         {pico7 && <HorariosPico datos={pico7} />}
         {valorSocio && <ValorSocio datos={valorSocio} />}
+        {historia && <HistoriaResultado h={historia} meses={mesesVer} />}
       </div>
     );
   });

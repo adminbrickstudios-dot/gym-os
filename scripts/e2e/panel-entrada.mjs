@@ -4,10 +4,11 @@
 // cobrar y dejar pasar (con quién), una pausa en curso ("volvió antes"),
 // el aviso del apto y el celular.
 //   npm run e2e:entrada          (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { saltarSiDiseno2, CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
+await saltarSiDiseno2(b, "con diseno_2 prendida la Entrada es la del molde (la prueba diseno2-entrada); este recorrido fija la de siempre con la llave apagada");
 const hoyMenos = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
 async function primero(p, estado) {
   await p.goto(`${G}/panel/socios?estado=${estado}`);
