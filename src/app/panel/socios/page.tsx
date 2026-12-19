@@ -63,6 +63,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
           <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá, filtrá y abrí la ficha de cualquiera. En Interesados, los que preguntaron y todavía no son socios." />
           {!conBloque && <PestanasSocios activa="interesados" nuevos={nuevos} />}
           <InvitadosPorSeguir invitados={invitados} />
+          {["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("interesados_2")) && <Link href="/panel/prospectos/campanas" className="boton" data-ir-campanas>Campañas</Link>}
           {embudo && <Embudo datos={embudo.datos} periodo={embudo.periodo} base="/panel/socios?vista=interesados" />}
           {herramientas && <Herramientas orden={herramientas.orden} />}
           <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} />

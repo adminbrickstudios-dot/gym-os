@@ -8465,6 +8465,18 @@ isOneToOne: false
 "copiar_semana_clases":
 { Args: { "p_gimnasio_id": string; "p_sede_id": string; "p_desde": string; "p_hacia": string }; Returns: number
  },
+"guardar_campana_interesados":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_nombre": string; "p_canal": string; "p_activa"?: boolean }; Returns: string
+ },
+"guardar_inversion_campana":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_mes": string; "p_monto": number }; Returns: undefined
+ },
+"campanas_interesados_resumen":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"interesado_por_campana":
+{ Args: { "p_host": string; "p_codigo": string; "p_nombre": string; "p_telefono": string; "p_interes"?: string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
