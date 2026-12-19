@@ -364,7 +364,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
 - [x] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
 - [x] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
-- [ ] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
+- [x] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
 - [ ] C18. Infraestructura local: 10 gimnasios 30 min, sin internet, zip, restaurar, tabla roles×tamaños
 - [ ] D. Comparado con las imágenes de docs/base/diseno (jpg q80 en comparado/)
 - [ ] E. Final: verificar, e2e, barrido, LOG, PARA MATEO, "LISTO, TERMINÉ TODO DE VERDAD"
@@ -425,3 +425,6 @@ Chips verdes = racha (2+ semanas) y clase de hoy; ya no se manda «al día hasta
 
 ### C16 Kiosco (llave nueva kiosco_2; migración 20261219370000)
 kiosco_entrar_2: si el mismo socio toca otra vez en la MISMA tablet antes de 2 minutos no se anota otra entrada y dice «Ya entraste hace 1 min» (candado por socio, igual que registrar_ingreso); sin la llave devuelve exactamente lo de kiosco_entrar. El QR firmado de 30 s ya existía (mi_qr/validar_qr): ahora hay PRUEBA de que cambia cada 30 s, uno de hace 2 min se rechaza («venció»), uno ya usado se rechaza («ya se usó») y uno adulterado también; el de otro gimnasio no sirve en la tablet ajena. Pruebas: base 4/4, e2e kiosco2 4/4 (dos toques reales en la tablet), tsc limpio. No se probó en una tablet física.
+
+### C17 TV (llave tv_2 reutilizada; migración 20261219380000)
+(1) La TV sin autorizar muestra un código de 6 dígitos (tv_codigo_nuevo); el dueño/encargado lo escribe en Clases → TV de la sala (tv_vincular_codigo) y la TV queda autorizada sola con la misma cookie del link; el link /tv/activar?t=… sigue andando (probado). (2) Bloque «Promos»: título, precio, hasta cuándo e imagen (link https; sin subir archivos); solo las vigentes; bloque vacío no se dibuja; máximo 12. (3) El ranking de constantes ya contaba días distintos: ahora hay PRUEBA (4 entradas el mismo día = 1 día). Pruebas: base 3/3 (otro gimnasio, roles, vencidos, filas afectadas), e2e tv3 5/5, tsc limpio. La imagen de la promo es un link, no una carga de archivo.
