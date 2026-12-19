@@ -8666,6 +8666,15 @@ isOneToOne: false
 "resultado_todo":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"avisos_app_config":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"guardar_avisos_app_config":
+{ Args: { "p_gimnasio_id": string; "p_vence_dias": number; "p_clase_minutos": number; "p_racha_activa": boolean }; Returns: undefined
+ },
+"avisos_app_socio_2":
+{ Args: { "p_socio_id": string; "p_momento"?: string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

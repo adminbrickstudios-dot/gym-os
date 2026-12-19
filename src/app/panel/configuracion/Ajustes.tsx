@@ -12,6 +12,7 @@ import { PlanFamiliarConfig } from "./PlanFamiliarConfig";
 import { PruebaGratisConfig } from "./PruebaGratisConfig";
 import { FotoSocioConfig } from "./FotoSocioConfig";
 import { AvisarSinBloquear } from "./AvisarSinBloquear";
+import { AvisosAppConfig } from "./AvisosAppConfig";
 import { AutonomiaSocios } from "./AutonomiaSocios";
 import { EsperaPlazo } from "./EsperaPlazo";
 import { ReglaCierres } from "./ReglaCierres";
@@ -676,6 +677,7 @@ export function Ajustes({ inicial, datos, agenda, cierres, mensajes, cambios, pu
           <div data-opcion="plan-familiar-seccion"><PlanFamiliarConfig inicial={planFamiliar} puedeEditar={puedeEditar} /></div>
           <div data-opcion="prueba-gratis"><PruebaGratisConfig puedeEditar={puedeEditar} /></div>
           <div data-opcion="avisar-sin-bloquear"><AvisarSinBloquear puedeEditar={puedeEditar} /></div>
+          <div data-opcion="avisos-app"><AvisosAppConfig puedeEditar={puedeEditar} /></div>
           <div data-opcion="foto-socio"><FotoSocioConfig puedeEditar={puedeEditar} /></div>
           <div data-opcion="autonomia-socios"><AutonomiaSocios puedeEditar={puedeEditar} /></div>
           <div data-opcion="cierres-suma-dias"><ReglaCierres puedeEditar={puedeEditar} /></div>

@@ -387,3 +387,19 @@ export async function guardarEsperaPlazo(minutos: number | null): Promise<{ erro
     return {};
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+// ── Etapa 15 · C14 (llave app_2): los tiempos de los avisos del Inicio de la app del socio ──
+export type AvisosAppConfig = { vence_dias: number; clase_minutos: number; racha_activa: boolean };
+export async function leerAvisosAppConfig(): Promise<{ config?: AvisosAppConfig; error?: string }> {
+  try {
+    const panel = await contextoPanel();
+    return { config: await rpc<AvisosAppConfig>("avisos_app_config", { p_gimnasio_id: panel.gimnasio.id }) };
+  } catch (e) { return { error: (e as Error).message }; }
+}
+export async function guardarAvisosAppConfig(c: AvisosAppConfig): Promise<{ error?: string }> {
+  try {
+    const panel = await contextoPanel();
+    await rpc("guardar_avisos_app_config", { p_gimnasio_id: panel.gimnasio.id, p_vence_dias: c.vence_dias, p_clase_minutos: c.clase_minutos, p_racha_activa: c.racha_activa });
+    return {};
+  } catch (e) { return { error: (e as Error).message }; }
+}

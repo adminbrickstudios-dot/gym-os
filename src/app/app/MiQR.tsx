@@ -12,7 +12,7 @@ const REINTENTO_MS = 5000;
 const MINIMO_MS = 5000;
 export const TEXTO_SIN_SENAL = "Sin señal: decí tu DNI en la recepción.";
 
-export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; socioId: string; inicial: { codigo: string; vence_en: string; ahora?: string } }) {
+export function MiQR({ gimnasioId, socioId, inicial, respaldo }: { gimnasioId: string; socioId: string; inicial: { codigo: string; vence_en: string; ahora?: string }; respaldo?: string | null }) {
   const [qr, setQr] = useState<{ codigo: string; vence_en: string; ahora?: string }>(inicial);
   const [svg, setSvg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +93,7 @@ export function MiQR({ gimnasioId, socioId, inicial }: { gimnasioId: string; soc
       {vencido
         ? <p role="alert" className="pildora pildora-rojo whitespace-normal"><Icono nombre="alerta" /> {error ? TEXTO_SIN_SENAL : "Renovando tu QR…"}</p>
         : <p className="texto-suave">Mostralo en la recepción{quedan !== null ? ` · se renueva en ${quedan} s` : ""}</p>}
+      {respaldo && (vencido || error) && <div data-codigo-respaldo><p className="texto-suave">Tu código de respaldo (decilo en la recepción)</p><p className="numero text-4xl">{respaldo}</p></div>}
       {error && !vencido && <p role="alert" className="pildora pildora-rojo whitespace-normal"><Icono nombre="alerta" /> {error}</p>}
     </section>
   );

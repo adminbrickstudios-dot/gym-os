@@ -12,6 +12,8 @@ import { rpc } from "@/lib/panel/servidor";
 import { AyudaPantalla } from "@/components/ui/AyudaPantalla";
 import { ayudasDeUsuario } from "@/lib/ayuda-servidor";
 import { NavSocio } from "./NavSocio";
+import { OfflineApp } from "./OfflineApp";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { FranjaMantenimiento } from "@/components/panel/FranjaMantenimiento";
 
 // El ícono del gimnasio en la pestaña y al guardar la app en el celular.
@@ -49,7 +51,7 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
           </div>
         </div>
       </header>
-      <main className={`mx-auto max-w-lg px-4 pt-6 ${pestanas ? "pb-28" : "pb-16"}`}><SinConexion quien="socio" /><VersionNueva /><FranjaMantenimiento />{ayudas && <AyudaPantalla ambito="app" inicial={ayudas} />}{children}</main>
+      <main className={`mx-auto max-w-lg px-4 pt-6 ${pestanas ? "pb-28" : "pb-16"}`}>{sesion && <OfflineApp activo={await llavePrendida("app_2")} />}<SinConexion quien="socio" /><VersionNueva /><FranjaMantenimiento />{ayudas && <AyudaPantalla ambito="app" inicial={ayudas} />}{children}</main>
       {pestanas && <Suspense fallback={null}><NavSocio clases={pestanas.clases} rutina={pestanas.rutina} /></Suspense>}
     </div>
   );
