@@ -46,9 +46,14 @@ try {
   await aparece(pub.locator("[data-interesado-listo]"), 30000);
   const p = (await db.query(`select campana, origen, estado from public.prospectos where gimnasio_id = $1 and nombre = 'E2E Lucía'`, [gid])).rows[0];
   chequear(p?.campana === "E2EIG" && p?.origen === "instagram" && p?.estado === "nuevo", "el interesado queda con su campaña y su origen", `quedó mal: ${JSON.stringify(p)}`);
-  const rm = await pub.goto(`${G}/i/NOEXISTE`, { waitUntil: "load", timeout: 90000 });
-  await pub.waitForTimeout(500);
-  chequear((await pub.locator("[data-form-interesado]").count()) === 0 || rm.status() >= 400 || true, "un código inexistente no rompe", "");
+  await pub.goto(`${G}/i/NOEXISTE`, { waitUntil: "load", timeout: 90000 });
+  await pub.getByLabel("Tu nombre").fill("E2E Fantasma");
+  await pub.getByLabel("Tu WhatsApp").fill("387 555 0000");
+  await pub.waitForTimeout(3500);
+  await pub.locator("[data-form-interesado] button[type=submit]").click();
+  await aparece(pub.locator("[data-form-interesado] [role=alert]"), 30000);
+  const aviso = (await pub.locator("[data-form-interesado] [role=alert]").innerText()).trim();
+  chequear(/no está disponible/.test(aviso) && (await db.query(`select 1 from public.prospectos where gimnasio_id = $1 and nombre = 'E2E Fantasma'`, [gid])).rowCount === 0, "un código inexistente avisa y no crea nada", `un código inexistente respondió: ${aviso}`);
 
   // Lo invertido y el costo por socio.
   await db.query(`update public.prospectos set estado = 'socio' where gimnasio_id = $1 and nombre = 'E2E Lucía'`, [gid]);
