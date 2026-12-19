@@ -362,7 +362,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
 - [x] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
 - [x] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
-- [ ] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
+- [x] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
 - [ ] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
 - [ ] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
 - [ ] C18. Infraestructura local: 10 gimnasios 30 min, sin internet, zip, restaurar, tabla roles×tamaños
@@ -419,3 +419,6 @@ Nuevas: resultado_todo (todos los años, mes a mes + total por año), morosidad_
 
 ### C14 App del socio (llave app_2 reutilizada; migración 20261219350000)
 Avisos con los tiempos del gimnasio (vence 1–15 días, clase 10–240 min, racha apagable): tabla avisos_app_config, avisos_app_config / guardar_avisos_app_config (Configuración, dueño) y avisos_app_socio_2 (el Inicio la usa con la llave). «Pedir pausa» NO tiene botón nuevo: ya era pedir_pausa_socio → resolver_pedido_pausa → privado.congelar (no la toqué). Sin conexión: public/sw.js (solo si la app lo pide con la llave) guarda Inicio, Rutina y Entrenar; al salir se borra; el QR muestra el DNI de respaldo cuando no se puede renovar. Pruebas: base 3/3, e2e 6/6, tsc limpio. Medido: la copia se sirve en 8 ms; PERO la navegación con red cortada en el emulador de Chromium tarda ~20 s (no se pudo explicar: un fetch por el mismo service worker tarda 33 ms) → NO verificado en un celular real.
+
+### C15 Puerta (llave puerta_2 reutilizada; migración 20261219360000)
+Chips verdes = racha (2+ semanas) y clase de hoy; ya no se manda «al día hasta» ni «tu cuota vence pronto» (nada de plata ni plan). Reposo (3–60 s) y sonido se cambian en Entrada → Pantalla de la puerta. La pantalla ya no pregunta cada 1,5 s: la base ESPERA el cambio (puerta_pantalla_esperar, hasta 8 s) y contesta al instante → medido 86–133 ms de la entrada a la pantalla (sin Realtime ni token nuevo: sin superficie de seguridad nueva). Rojo también cuando recepción abre a alguien que no puede pasar (veredicto → avisar_puerta_rojo, solo si estado_acceso dice que no puede; probado en base, NO con e2e de la búsqueda en el mostrador). Pruebas: base 5/5, e2e puerta3 4/4, regresión puerta2 verde (salvo un aviso de Next «negative time stamp» en /ingresar, ya existente), tsc limpio.
