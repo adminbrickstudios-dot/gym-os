@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { estadoPantalla, pedirCodigo, type EstadoPuerta } from "./acciones";
+import { esperarPantalla, pedirCodigo, type EstadoPuerta } from "./acciones";
 
 const LLAVE = "puerta-pantalla-token";
-const fecha = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+function Chips({ chips }: { chips?: { tipo: string; texto: string }[] }) {
+  if (!chips?.length) return null;
+  return <ul className="flex flex-wrap justify-center gap-3" data-puerta-chips>{chips.map((c) => <li key={c.tipo} data-chip={c.tipo} className="rounded-[var(--radio)] bg-white/25 px-5 py-2 text-3xl font-semibold">{c.texto}</li>)}</ul>;
+}
 
 function pitido(estado: string) {
   try {
@@ -35,7 +38,7 @@ export function PantallaPuerta() {
     const vuelta = async () => {
       if (!vivo) return;
       if (!token.current) { await vincular(); return; }
-      const r: Awaited<ReturnType<typeof estadoPantalla>> = await estadoPantalla(token.current).catch(() => ({ error: "sin red" }));
+      const r: Awaited<ReturnType<typeof esperarPantalla>> = await esperarPantalla(token.current, visto.current ?? "").catch(() => ({ error: "sin red" }));
       if (!vivo) return;
       if (r.sinVinculo) { window.localStorage.removeItem(LLAVE); token.current = null; setEstado(null); await vincular(); return; }
       if (r.error || !r.estado) { setSinConexion(new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false })); return; }
@@ -43,9 +46,9 @@ export function PantallaPuerta() {
       const u = r.estado.ultimo;
       if (u && u.id !== visto.current) { visto.current = u.id; if (r.estado.sonido) pitido(u.estado); }
     };
-    void vuelta();
-    const reloj = setInterval(vuelta, 1500);
-    return () => { vivo = false; clearInterval(reloj); };
+    // La base espera el cambio (hasta 8 s) y contesta al instante: la pantalla se entera en décimas de segundo. Si falla, reintenta a los 1,5 s.
+    void (async () => { while (vivo) { const antes = Date.now(); await vuelta(); if (Date.now() - antes < 400) await new Promise((x) => setTimeout(x, 1500)); } })();
+    return () => { vivo = false; };
   }, [vincular]);
 
   const pantallaCompleta = () => { if (!document.fullscreenElement) void document.documentElement.requestFullscreen?.().catch(() => {}); };
@@ -65,10 +68,10 @@ export function PantallaPuerta() {
       )}
       {!error && !estado && <p className="text-2xl opacity-70">Conectando…</p>}
       {u?.estado === "pasa" && (
-        <div className="space-y-4"><p className="font-bold text-8xl">¡PASÁ!</p><p className="text-5xl" data-puerta-nombre>{u.nombre}</p>{u.hasta && <p className="text-3xl">Al día hasta el {fecha(u.hasta)}</p>}</div>
+        <div className="space-y-4"><p className="font-bold text-8xl">¡PASÁ!</p><p className="text-5xl" data-puerta-nombre>{u.nombre}</p><Chips chips={u.chips} /></div>
       )}
       {u?.estado === "pasa_aviso" && (
-        <div className="space-y-4"><p className="font-bold text-8xl">¡PASÁ!</p><p className="text-5xl" data-puerta-nombre>{u.nombre}</p><p className="text-3xl">Tu cuota vence pronto · podés pagarla desde la app</p></div>
+        <div className="space-y-4"><p className="font-bold text-8xl">¡PASÁ!</p><p className="text-5xl" data-puerta-nombre>{u.nombre}</p><Chips chips={u.chips} /></div>
       )}
       {u?.estado === "no_pasa" && <div className="space-y-4"><p className="font-bold text-7xl">UN MOMENTO</p><p className="text-4xl">Acercate a recepción</p></div>}
       {u?.estado === "congelado" && <div className="space-y-4"><p className="font-bold text-6xl">Tu plan está congelado</p><p className="text-4xl">Hablá con recepción</p></div>}

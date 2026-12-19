@@ -15,7 +15,7 @@ export default async function PaginaPantallaPuerta() {
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     if (!(await llavePrendida("puerta_2"))) notFound();
-    const pantallas = await rpc<PantallaVinculada[]>("pantallas_puerta_gimnasio", { p_gimnasio_id: panel.gimnasio.id }, { lectura: true });
+    const pantallas = await rpc<PantallaVinculada[]>("pantallas_puerta_gimnasio_2", { p_gimnasio_id: panel.gimnasio.id }, { lectura: true });
     return (
       <>
         <Encabezado icono="pantalla" titulo="Pantalla de la puerta" bajada="Un monitor mirando al socio: dice si pasa o no, sin explicar por qué." />

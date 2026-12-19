@@ -1,4 +1,5 @@
 "use server";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { gimnasioActual } from "@/lib/supabase/servidor";
 import { revalidatePath } from "next/cache";
 import { contextoPanel, rpc } from "@/lib/panel/servidor";
@@ -90,6 +91,8 @@ export async function veredicto(socioId: string, sedeId: string): Promise<{ v?: 
       // VD-19: si está anotado en un evento de hoy, la ventana lo ofrece (un aviso: nunca cambia si entra ni rompe el veredicto).
       rpc<EventoHoy[]>("eventos_del_dia_socio", { p_socio_id: socioId }).catch((): EventoHoy[] => []),
     ]);
+    // Etapa 15 · C15 (llave puerta_2): si la recepción busca a alguien que no puede pasar, la pantalla de la puerta también muestra «un momento». Nunca frena la búsqueda.
+    if (!v.puede && (await llavePrendida("puerta_2"))) await rpc("avisar_puerta_rojo", { p_gimnasio_id: panel.gimnasio.id, p_sede_id: sede.id, p_socio_id: socioId }).catch(() => {});
     const dia = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
     const apto = !a.pide ? null : !a.apto ? "No presentó el apto físico" : !a.apto.vigente ? `El apto físico venció el ${dia(a.apto.vence)}` : null;
     const firmar = docs.pendientes.length ? `Falta firmar: ${docs.pendientes.map((d) => d.titulo).join(", ")}` : null;

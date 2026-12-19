@@ -8675,6 +8675,21 @@ isOneToOne: false
 "avisos_app_socio_2":
 { Args: { "p_socio_id": string; "p_momento"?: string }; Returns: Json
  },
+"puerta_pantalla_estado_2":
+{ Args: { "p_token": string }; Returns: Json
+ },
+"puerta_pantalla_esperar":
+{ Args: { "p_token": string; "p_visto": string; "p_max_ms"?: number }; Returns: Json
+ },
+"avisar_puerta_rojo":
+{ Args: { "p_gimnasio_id": string; "p_sede_id": string; "p_socio_id": string }; Returns: undefined
+ },
+"ajustar_pantalla_puerta":
+{ Args: { "p_gimnasio_id": string; "p_id": string; "p_reposo_segundos": number; "p_sonido": boolean }; Returns: undefined
+ },
+"pantallas_puerta_gimnasio_2":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

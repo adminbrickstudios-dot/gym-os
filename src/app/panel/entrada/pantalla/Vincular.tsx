@@ -2,9 +2,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Mensaje } from "@/components/ui/Mensaje";
-import { desvincularPantalla, vincularPantalla } from "./acciones";
+import { ajustarPantalla, desvincularPantalla, vincularPantalla } from "./acciones";
 
-export type PantallaVinculada = { id: string; nombre: string; sede: string; vinculada_en: string };
+export type PantallaVinculada = { id: string; nombre: string; sede: string; vinculada_en: string; reposo_segundos?: number; sonido?: boolean };
+const REPOSOS = [3, 5, 8, 12, 20, 30, 60];
 
 export function Vincular({ sedes, pantallas, puedeQuitar }: { sedes: { id: string; nombre: string }[]; pantallas: PantallaVinculada[]; puedeQuitar: boolean }) {
   const router = useRouter();
@@ -31,6 +32,11 @@ export function Vincular({ sedes, pantallas, puedeQuitar }: { sedes: { id: strin
           {pantallas.map((p) => (
             <li key={p.id} className="tarjeta p-3 flex flex-wrap items-center justify-between gap-2" data-pantalla={p.id}>
               <span><strong>{p.nombre}</strong> <span className="texto-suave">· {p.sede}</span></span>
+              <span className="flex flex-wrap items-center gap-3" data-ajustes-pantalla>
+                <label className="flex items-center gap-2"><span className="texto-suave">Vuelve al reposo a los</span>
+                  <select className="campo min-h-11" defaultValue={p.reposo_segundos ?? 8} disabled={ocupado} data-reposo onChange={(e) => empezar(async () => resp(await ajustarPantalla(p.id, Number(e.target.value), p.sonido ?? true), "Listo: guardado."))}>{REPOSOS.map((s) => <option key={s} value={s}>{s} s</option>)}</select></label>
+                <label className="flex items-center gap-2 min-h-11"><input type="checkbox" defaultChecked={p.sonido ?? true} disabled={ocupado} data-sonido onChange={(e) => empezar(async () => resp(await ajustarPantalla(p.id, p.reposo_segundos ?? 8, e.target.checked), "Listo: guardado."))} /> Suena</label>
+              </span>
               {puedeQuitar && <button type="button" className="boton boton-secundario min-h-11" disabled={ocupado} onClick={() => empezar(async () => resp(await desvincularPantalla(p.id), "Pantalla desvinculada."))}>Desvincular</button>}
             </li>
           ))}
