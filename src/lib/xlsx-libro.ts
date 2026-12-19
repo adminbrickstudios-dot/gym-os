@@ -8,7 +8,7 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const col = (i: number) => { let n = i + 1, s = ""; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
 /** Nombres de hoja válidos: sin : \ / ? * [ ], hasta 31 letras y sin repetir. */
 export const nombreHoja = (n: string, usados: Set<string>) => {
-  let base = n.replace(/[:\\/?*[\]]/g, " ").trim().slice(0, 28) || "Hoja"; let x = base, i = 2;
+  const base = n.replace(/[:\\/?*[\]]/g, " ").trim().slice(0, 28) || "Hoja"; let x = base, i = 2;
   while (usados.has(x.toLowerCase())) x = `${base.slice(0, 25)} ${i++}`;
   usados.add(x.toLowerCase()); return x;
 };
