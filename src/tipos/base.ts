@@ -8630,6 +8630,15 @@ isOneToOne: false
 "rutina_detalle_2":
 { Args: { "p_rutina_id": string }; Returns: Json
  },
+"destinos_rutina":
+{ Args: { "p_gimnasio_id": string; "p_tipo": string; "p_valor": string }; Returns: Json
+ },
+"mandar_rutina":
+{ Args: { "p_rutina_id": string; "p_tipo": string; "p_valor": string; "p_cambiar_en": string | null }; Returns: Json
+ },
+"opciones_mandar_rutina":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

@@ -40,8 +40,23 @@ begin
   return public.asignar_rutina_varios(p_rutina_id, v_ids, p_cambiar_en) || jsonb_build_object('destinos', cardinality(v_ids));
 end $$;
 
-revoke all on function public.destinos_rutina(uuid, text, uuid), public.mandar_rutina(uuid, text, uuid, date) from public, anon, authenticated;
-grant execute on function public.destinos_rutina(uuid, text, uuid), public.mandar_rutina(uuid, text, uuid, date) to authenticated, service_role;
+-- Qué grupos, clases y planes hay para elegir (solo los que tienen alguien: lo vacío no se ofrece).
+create or replace function public.opciones_mandar_rutina(p_gimnasio_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform privado.exigir_equipo(p_gimnasio_id, array['dueno', 'encargado', 'profe']);
+  perform privado.exigir_funcion(p_gimnasio_id, 'rutinas_2');
+  return jsonb_build_object(
+    'grupo', coalesce((select jsonb_agg(jsonb_build_object('id', e.id, 'nombre', e.nombre) order by e.nombre) from public.etiquetas e
+                        where e.gimnasio_id = p_gimnasio_id and exists (select 1 from public.socio_etiquetas se where se.etiqueta_id = e.id)), '[]'::jsonb),
+    'clase', coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'nombre', a.nombre) order by a.nombre) from public.actividades a
+                        where a.gimnasio_id = p_gimnasio_id and a.activa), '[]'::jsonb),
+    'plan', coalesce((select jsonb_agg(jsonb_build_object('id', p.id, 'nombre', p.nombre) order by p.nombre) from public.planes p
+                       where p.gimnasio_id = p_gimnasio_id and p.activo), '[]'::jsonb));
+end $$;
+
+revoke all on function public.destinos_rutina(uuid, text, uuid), public.mandar_rutina(uuid, text, uuid, date), public.opciones_mandar_rutina(uuid) from public, anon, authenticated;
+grant execute on function public.destinos_rutina(uuid, text, uuid), public.mandar_rutina(uuid, text, uuid, date), public.opciones_mandar_rutina(uuid) to authenticated, service_role;
 
 do $v$
 declare f text;

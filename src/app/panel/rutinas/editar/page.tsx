@@ -7,6 +7,7 @@ import type { ItemRutina } from "../acciones";
 import type { Ejercicio } from "../tipos";
 import { Editor } from "./Editor";
 import { AsignarRutina } from "./Asignar";
+import { MandarA, type OpcionesMandar } from "./MandarA";
 import { AccionesRutina } from "./AccionesRutina";
 
 export const metadata: Metadata = { title: "Rutina" };
@@ -25,6 +26,7 @@ export default async function EditarRutina({ searchParams }: { searchParams: Pro
       id ? rpc<{ id: string; plantilla: boolean; asignados: number }[]>("rutinas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }) : null,
     ]);
     const meta = lista?.find((x) => x.id === id);
+    const opcionesMandar = completo && id ? await rpc<OpcionesMandar>("opciones_mandar_rutina", { p_gimnasio_id: panel.gimnasio.id }) : null;
     return (
       <>
         <Link href="/panel/rutinas" className="texto-suave">← Rutinas</Link>
@@ -32,6 +34,7 @@ export default async function EditarRutina({ searchParams }: { searchParams: Pro
         <div className="space-y-10">
           {id && r && <AccionesRutina rutinaId={id} nombre={r.nombre} plantilla={meta?.plantilla ?? false} asignados={meta?.asignados ?? 0} />}
           {id && r && <AsignarRutina rutinaId={id} />}
+          {id && r && opcionesMandar && <MandarA rutinaId={id} opciones={opcionesMandar} />}
           <Editor key={id ?? "nueva"} id={id ?? null} confirmarArchivar={activas.includes("mejoras_listas")} completo={completo} ejercicios={ejercicios} inicial={{ nombre: r?.nombre ?? "", descripcion: r?.descripcion ?? "", semanas: r?.semanas ?? null, items: r?.items ?? [] }} />
         </div>
       </>
