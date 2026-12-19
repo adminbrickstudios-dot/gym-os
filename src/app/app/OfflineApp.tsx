@@ -6,7 +6,7 @@ export function OfflineApp({ activo }: { activo: boolean }) {
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
     let vivo = true;
-    const limpiar = () => { navigator.serviceWorker.controller?.postMessage({ tipo: "limpiar" }); void caches.delete("pase-offline-v1"); };
+    const limpiar = () => { navigator.serviceWorker.controller?.postMessage({ tipo: "limpiar" }); void caches.delete("pase-offline-v1"); void caches.open("pase-flag").then((c) => c.delete("/__pase_offline_on")); };
     // Al salir de la sesión se borra lo guardado en el celular (un celular compartido no deja ver lo del socio anterior).
     const alEnviar = (e: Event) => { const f = e.target as HTMLFormElement | null; if (f?.getAttribute?.("action") === "/salir") limpiar(); };
     document.addEventListener("submit", alEnviar, true);

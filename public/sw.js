@@ -36,7 +36,7 @@ self.addEventListener("message", (evento) => {
       else { await f.delete(FLAG); await caches.delete(CACHE_OFFLINE); }
     })());
   } else if (m.tipo === "limpiar") {
-    evento.waitUntil(caches.delete(CACHE_OFFLINE));
+    evento.waitUntil((async () => { await caches.delete(CACHE_OFFLINE); await (await caches.open(CACHE_FLAG)).delete(FLAG); })());
   }
 });
 
