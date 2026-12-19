@@ -1,5 +1,5 @@
 // Etapa 15 · C13 (llave resultado_2): el contador recibe UN .xlsx real, con una hoja de resumen y una hoja por mes (ventas del mes + sus pagos). Solo el dueño.
-import { aXlsx, type Celda, type Hoja } from "@/lib/xlsx";
+import { aXlsx, type Celda, type Hoja } from "@/lib/xlsx-libro";
 import { contextoPanel, rpc } from "@/lib/panel/servidor";
 
 type Fila = Record<string, string | number | null>;
