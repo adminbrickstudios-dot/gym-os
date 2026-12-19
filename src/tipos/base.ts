@@ -8492,6 +8492,9 @@ isOneToOne: false
 "traer_plantilla_pase":
 { Args: { "p_gimnasio_id": string; "p_clave": string }; Returns: string
  },
+"resultado_historia":
+{ Args: { "p_gimnasio_id": string; "p_meses"?: number }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
