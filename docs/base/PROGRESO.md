@@ -254,3 +254,15 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [ ] 7. Consentimiento para WhatsApp: hoy es «No escribirle» (marca contraria). Un consentimiento explícito es una decisión legal: PARA MATEO.
 - [x] 8. Etiquetas libres por gimnasio: existían.
 - [x] Capturas hecho-e6-* (las genera socios2.mjs), lista 0.2, barrido de rotos (0 hallazgos), reporte LOG y «LISTO, TERMINÉ ETAPA 6». Cambiar plan en lote, transferir de sede y consentimiento WhatsApp quedan en PARA MATEO.
+
+## Etapa 4 · Cantina (PLAN.md 188-214; rama dia/2026-12-19-e4-cantina; llave cantina)
+- [x] 1. Productos: tarjetas con precio, ganancia, stock y margen; Vender, Cargar mercadería y Editar. Código de barras, categoría, foto y stock mínimo ya existían en el producto.
+- [ ] Combos, precio por cantidad, vencimiento, foto en la tarjeta: PARA MATEO.
+- [x] 2. Reponer: pedido armado, wa.me, Llegó mercadería con costo promedio e historial.
+- [x] 3. Mermas con causa y motivo (suman como pérdida en Ventas).
+- [x] 4. Ventas: vendido, ganado, más vendido, margen, plata en stock, rotación 30 días.
+- [x] 5. Proveedores.
+- [x] 6. Lista de precios con vista previa, margen y deshacer.
+- [x] 7. Conteo de stock con diferencias (sin cámara: PARA MATEO).
+- [x] 8. Pruebas: 7 de base (dos clubes, permisos, merma, costo promedio, lista) y cantina.mjs 19 pasos; barrido 0 hallazgos.
+- [x] Reporte LOG y «LISTO, TERMINÉ ETAPA 4».

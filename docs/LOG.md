@@ -5,6 +5,23 @@
 3. **Socios · cambiar plan en lote** mueve plata (prorrateo): ¿se permite para varios a la vez? Hoy solo se cambia de a uno, en la ficha.
 4. **Socios · transferir de sede** no existe: ¿qué pasa con el vencimiento y la deuda al pasar de sede?
 5. **Socios · consentimiento de WhatsApp**: hoy hay «No escribirle»; un consentimiento explícito con fecha es una decisión legal tuya.
+6. **Cantina · combos y precio por cantidad** tocan el cobro: ¿los querés y con qué reglas?
+7. **Cantina · vencimiento por producto**: falta el dato; ¿lo querés?
+8. **Cantina · mermas como gasto**: hoy suman como pérdida en Ventas, no en Gastos; ¿que bajen también el resultado del mes?
+
+## 2026-12-19 · Etapa 4: Cantina (rama `dia/2026-12-19-e4-cantina`, apilada sobre la 6, llave `cantina`, migración 20261219120000 SIN aplicar)
+
+**QUÉ HICE**
+- Sección nueva `/panel/cantina` (dueño y encargado; link desde Vender; apagada sin la llave) con siete pestañas: Productos (tarjetas con precio, ganancia, margen y stock; Vender / Cargar mercadería / Editar), Reponer (pedido armado con lo que bajó del mínimo + «Mandar pedido por WhatsApp» con wa.me + «Llegó mercadería» que actualiza el costo promedio ponderado y guarda el historial de compra), Mermas (roto, vencido, consumo interno; bajan el stock, nunca bajo cero salvo que el producto lo permita), Ventas (vendido, ganado, margen, plata en stock, lo más vendido, lo que no se vende hace 30 días; 7/30/90 días), Proveedores (contacto, qué le comprás, días de entrega, último pedido), Precios (pegar la lista del proveedor, vista previa, aplicar manteniendo el margen y deshacer) y Conteo (diferencias y ajuste).
+- Base: tablas `proveedores_cantina` y `cambios_precio_lote` (RLS, cerradas), columnas nuevas en `movimientos_stock`, 8 funciones. 7 pruebas de base con dos clubes y sin permiso; recorrido `cantina.mjs` de 19 pasos; barrido de rotos de las 7 pestañas a 390 y 1366: 0 hallazgos.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: el disco C: se llenó y truncó dos archivos a mitad de la etapa (los reescribí). Dos corridas se cortaron por memoria; se repitieron de a una.
+**QUÉ CORRÉS VOS**: migración 20261219120000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `cantina`; cargar costo y stock mínimo de cada producto (sin costo no hay margen ni pedido).
+**SIN ARREGLAR → PARA MATEO**: 1) Combos y precio por cantidad: tocan el cobro, no se hicieron. 2) Vencimiento por producto: falta el dato; ¿lo querés? 3) Escaneo con cámara en el conteo (hoy se busca por nombre). 4) Foto y categoría en la tarjeta. 5) Las mermas suman como pérdida en Ventas, no como gasto en la tabla de gastos: ¿querés que también bajen el resultado del mes?
+**LO QUE NO PUDE VERIFICAR**: la carrera de dos ventas a la vez del último producto (usa la lógica de venta que ya existía; no la toqué); nada se aplicó a la base real ni se publicó.
+
+**LISTO, TERMINÉ ETAPA 4**
 
 ## 2026-12-19 · Etapa 6: Socios + ficha (rama `dia/2026-12-19-e6-socios`, apilada sobre la 5, llave `socios_2`, migración 20261219110000 SIN aplicar)
 
