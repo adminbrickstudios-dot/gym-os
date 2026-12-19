@@ -284,3 +284,13 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [ ] Cancelar día y feriado; arrastrar para mover con Deshacer: PARA MATEO.
 - [x] 6. Estadísticas: ocupación por clase y horario, las que se llenan y las que no (sugerir mover), faltas, presentes por profe.
 - [x] Pruebas de base (4), clases2.mjs (7 pasos), barrido 0 hallazgos (toques de 44 px de la grilla arreglados), reporte LOG y «LISTO, TERMINÉ ETAPA 8».
+
+## Etapa 9 · Interesados y redes (PLAN.md; rama dia/2026-12-19-e9-interesados; llave interesados_2)
+- [x] 1-2. Embudo y columnas por etapa con acción y plantilla: ya existían.
+- [x] 3. Link por campaña /i/{codigo} con formulario de 3 campos y origen/campaña; botón de WhatsApp con código; link para la bio (nuevo).
+- [ ] Detectar el código al pegar el mensaje en el alta del mostrador: PARA MATEO.
+- [x] 4. Clase de prueba desde la página: ya existía; el aviso a los 3 días queda en PARA MATEO.
+- [x] 5. Cuánto costó cada socio: inversión por campaña y mes, costo por socio.
+- [x] 6. Convertir en socio: ya existía.
+- [x] 7. Punto de entrada de Meta/WhatsApp Cloud anotado, sin conectar.
+- [x] Pruebas de base (4), interesados2.mjs (9 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 9».

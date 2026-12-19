@@ -12,6 +12,27 @@
 10. **Planes · «traé un amigo» y promos con fecha desde**: tocan el cobro; ¿qué beneficio para cada uno?
 11. **Clases · arrastrar para mover con Deshacer**: mueve reservas de gente; ¿se avisa a los anotados cuando se mueve?
 12. **Clases · cancelar día y feriado**: ¿los armo sobre los cierres que ya existen?
+13. **Interesados · pegar el mensaje de WhatsApp con el código**: ¿lo ponemos como campo en el alta del mostrador (pegás y Pase detecta [A12])?
+14. **Interesados · aviso a los 3 días**: ¿«no vino / no volvió» entra a Para hacer hoy con la llave hoy_2 o aparte?
+
+## 2026-12-19 · Etapa 9: Interesados y redes (rama `dia/2026-12-19-e9-interesados`, apilada sobre la 8, llave `interesados_2`, migración 20261219150000 SIN aplicar)
+
+**QUÉ HICE**
+- Ya existían (no rehice): el embudo con % por etapa y período, las columnas por etapa con acción y plantilla de mensaje, el origen de la página y de «¿cómo nos conociste?», la clase de prueba reservada desde la página, convertir en socio.
+- Nuevo, detrás de `interesados_2` (prendida en los demo, apagada en Temple Gym):
+  - **Campañas** (`/panel/prospectos/campanas`, dueño y encargado; botón «Campañas» en Socios › Interesados): cada una con código (A1, A2… o el que elijas), canal, pausar/activar, su **link propio `/i/{codigo}`** y el **mensaje de WhatsApp con el código** («Hola, vengo por [A12]») si el gimnasio tiene WhatsApp cargado.
+  - **Link público `/i/{codigo}`**: formulario de 3 campos (nombre, WhatsApp, qué busca), sin sesión, con campo trampa, tiempo mínimo y tope por hora; crea el interesado con su campaña y su origen (Instagram, WhatsApp, anuncio…); el mismo celular no se duplica y no pisa su primera campaña. También anda como `/g/<slug>/i/{codigo}`.
+  - **Inversión por campaña y por mes** (solo la dueña) y **costo por socio** (invertido ÷ socios; sin socios o sin inversión no se inventa un número).
+- Base: 2 tablas cerradas con RLS (`campanas_interesados`, `inversion_campana`) y 4 funciones. 4 pruebas de base (llave, permisos de recepción/encargado, dos clubes, link público, inversión y costo); recorrido `interesados2.mjs` de 9 pasos; barrido: 0 hallazgos.
+- Punto de entrada para la profesionalización (Meta Lead Ads / WhatsApp Cloud API con webhook idempotente por ID externo): anotado en la migración, sin conectar nada.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: un chequeo mío del recorrido daba verde sin probar nada (código inexistente); lo cambié por una prueba real. Nada más.
+**QUÉ CORRÉS VOS**: migración 20261219150000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `interesados_2`; cargar el WhatsApp del gimnasio para que aparezca el mensaje con código; poner el link de la campaña en la bio de Instagram.
+**SIN ARREGLAR → PARA MATEO**: 1) Pegar el mensaje de WhatsApp y que Pase detecte el código «[A12]» al cargar el interesado a mano: no se hizo (hoy el código se ve en la campaña, falta el campo de «pegar mensaje» en el alta del mostrador). 2) Arrastrar tarjetas entre columnas y agendar la clase de prueba desde la tarjeta con aviso en Para hacer hoy a los 3 días: ya existe parte (estado y mensajes); lo que falta no se tocó. 3) Todo lo de plata del costo por socio es solo informativo (no mueve caja).
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó; el link con dominio propio real no se probó (solo `demo.localhost`).
+
+**LISTO, TERMINÉ ETAPA 9**
 
 ## 2026-12-19 · Etapa 8: Clases (rama `dia/2026-12-19-e8-clases`, apilada sobre la 7, llave `clases_2`, migración 20261219140000 SIN aplicar)
 
