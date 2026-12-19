@@ -37,3 +37,22 @@ alter table public.configuracion_gimnasio add constraint configuracion_medios_va
 update public.configuracion_gimnasio c set medios_aceptados = array_append(c.medios_aceptados, 'mercadopago')
  where not ('mercadopago' = any (c.medios_aceptados))
    and exists (select 1 from public.funciones_nuevas_gimnasio f where f.gimnasio_id = c.gimnasio_id and f.clave = 'caja_2' and f.activa);
+
+-- Un cobro de Mercado Pago hecho en el mostrador no trae el id del pago online: se marca al crearlo (solo desde una venta cargada por una
+-- persona del equipo, ya aprobada) y el chequeo "aprobado con id" lo deja pasar. La aprobación a mano de un pago online sigue exigiendo su id.
+alter table public.pagos add column if not exists en_mostrador boolean not null default false;
+create or replace function privado.marcar_pago_mostrador() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  if new.medio = 'mercadopago' and new.mp_pago_id is null and new.estado = 'aprobado' and new.venta_id is not null
+     and new.aprobado_por is not null and new.aprobado_por = new.creado_por then
+    new.en_mostrador := true;
+  end if;
+  return new;
+end $$;
+revoke all on function privado.marcar_pago_mostrador() from public, anon, authenticated;
+drop trigger if exists pagos_marcar_mostrador on public.pagos;
+create trigger pagos_marcar_mostrador before insert on public.pagos for each row execute function privado.marcar_pago_mostrador();
+alter table public.pagos drop constraint if exists pagos_mp_aprobado_con_id;
+alter table public.pagos add constraint pagos_mp_aprobado_con_id
+  check (medio <> 'mercadopago' or mp_pago_id is not null or estado in ('pendiente', 'rechazado', 'anulado') or en_mostrador);
