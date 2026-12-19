@@ -93,6 +93,7 @@ test("dos clubes: la pantalla de otro club no ve esta puerta, y desvincular cort
   assert.ok(lista.length >= 1 && lista.every((x) => x.sede));
   await como(u.rec.id, () => t.falla(() => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [t.g, lista[0].id]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [g2, lista[0].id]), /no existe o ya estaba/));
-  await como(u.duena.id, () => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [t.g, lista[0].id]));
+  for (const x of lista) await como(u.duena.id, () => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [t.g, x.id]));
+  assert.equal((await como(u.rec.id, () => t.q(`select public.pantallas_puerta_gimnasio($1) r`, [t.g])))[0].r.length, 0);
   await anonimo(() => t.falla(() => t.q(`select public.puerta_pantalla_estado($1)`, [a.token]), /ya no está vinculada/));
 });
