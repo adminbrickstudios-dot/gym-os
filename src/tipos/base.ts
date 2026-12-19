@@ -8690,6 +8690,9 @@ isOneToOne: false
 "pantallas_puerta_gimnasio_2":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"kiosco_entrar_2":
+{ Args: { "p_token": string; "p_codigo": string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
