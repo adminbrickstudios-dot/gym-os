@@ -8495,6 +8495,15 @@ isOneToOne: false
 "resultado_historia":
 { Args: { "p_gimnasio_id": string; "p_meses"?: number }; Returns: Json
  },
+"mis_preferencias":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"guardar_contacto_emergencia":
+{ Args: { "p_socio_id": string; "p_nombre": string; "p_telefono": string }; Returns: undefined
+ },
+"guardar_consentimiento_whatsapp":
+{ Args: { "p_socio_id": string; "p_acepta": boolean }; Returns: undefined
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
