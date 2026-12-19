@@ -15,8 +15,8 @@ async function como(usuario, fn) {
   await t.q(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: usuario, role: "authenticated" })]);
   try { return await fn(); } finally { await t.db.query("reset role").catch(() => {}); await t.q(`select set_config('request.jwt.claims', '', false)`).catch(() => {}); }
 }
-const prender = (si) => t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1, 'cantina', $2, now(), now())
-  on conflict (gimnasio_id, clave) do update set activa = $2`, [t.g, si]);
+const prender = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1, 'cantina', $2, now(), now())
+  on conflict (gimnasio_id, clave) do update set activa = $2`, [gym ?? t.g, si]);
 const stock = async (p) => (await t.q(`select privado.stock_producto($1) n`, [p]))[0].n;
 const producto = async (p) => (await t.q(`select precio::numeric, costo::numeric from public.productos where id = $1`, [p]))[0];
 
@@ -49,6 +49,7 @@ test("dos clubes: ni producto ni proveedor ni lista de otro club", async () => {
   await como(u.duena.id, () => t.falla(() => t.q(`select public.aplicar_lista_precios($1, $2)`, [t.g, JSON.stringify([{ producto_id: productoAjeno, costo: 600 }])]), /no es de este gimnasio/));
   const [{ p }] = await como(u.duena.id, () => t.q(`select public.guardar_proveedor_cantina($1, null, 'Distribuidora Sur', '+54 9 387 000 0000', null, 'Bebidas', 2) p`, [t.g]));
   const otro = await persona("dueno", "Dueño 2", g2);
+  await prender(true, g2);
   await como(otro.id, () => t.falla(() => t.q(`select public.llego_mercaderia($1, 1, 100, $2)`, [productoAjeno, p]), /Ese proveedor no existe/));
   await como(otro.id, () => t.falla(() => t.q(`select public.guardar_proveedor_cantina($1, $2, 'Robado', null, null, null, 1)`, [g2, p]), /no existe/));
   assert.equal((await t.q(`select nombre from public.proveedores_cantina where id = $1`, [p]))[0].nombre, "Distribuidora Sur");
@@ -99,7 +100,7 @@ test("llegó mercadería: costo promedio ponderado, historial y proveedor", asyn
 
 test("pedido sugerido: lo que bajó del mínimo, con el último proveedor", async () => {
   await prender(true);
-  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,-8,'conteo',$3)`, [t.g, alfajor, u.duena.eq]);   // queda en 2 (mínimo 2)
+  await t.q(`insert into public.movimientos_stock (gimnasio_id, producto_id, cantidad, tipo, creado_por) values ($1,$2,2,'conteo',$3)`, [t.g, alfajor, u.duena.eq]);   // queda en 2 (mínimo 2)
   const ped = (await como(u.duena.id, () => t.q(`select public.pedido_sugerido_cantina($1) p`, [t.g])))[0].p;
   const a = ped.find((x) => x.producto_id === alfajor);
   assert.ok(a, "el alfajor está en el pedido");
@@ -111,7 +112,7 @@ test("pedido sugerido: lo que bajó del mínimo, con el último proveedor", asyn
 test("reporte: vendido, ganado, margen, plata en stock y lo que no se mueve", async () => {
   await prender(true);
   const [{ id: socio }] = await t.q(`insert into public.socios (gimnasio_id, nombre, apellido, dni) values ($1,'Cli','Ente','31000111') returning id`, [t.g]);
-  const [{ id: venta }] = await t.q(`insert into public.ventas (gimnasio_id, sede_id, socio_id, estado, origen, creado_en) values ($1,$2,$3,'confirmada','recepcion', now()) returning id`, [t.g, t.sede, socio]);
+  const [{ id: venta }] = await t.q(`insert into public.ventas (gimnasio_id, sede_id, socio_id, estado, origen, creado_por, confirmada_en) values ($1,$2,$3,'confirmada','recepcion',$4, now()) returning id`, [t.g, t.sede, socio, u.duena.eq]);
   await t.q(`insert into public.venta_items (gimnasio_id, venta_id, tipo, producto_id, descripcion, cantidad, precio_unitario) values ($1,$2,'producto',$3,'Agua',4,1000)`, [t.g, venta, agua]);
   const r = (await como(u.duena.id, () => t.q(`select public.cantina_resumen($1, current_date - 1, current_date + 1) r`, [t.g])))[0].r;
   const fa = r.productos.find((x) => x.producto_id === agua), fb = r.productos.find((x) => x.producto_id === alfajor);
