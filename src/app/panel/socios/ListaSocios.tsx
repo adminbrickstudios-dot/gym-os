@@ -104,6 +104,7 @@ export function ListaSocios({ filas: deLaBase, etiquetas, puedeEtiquetar, semafo
         {varios && <label className="flex items-center gap-2 min-h-11 cursor-pointer"><input type="checkbox" checked={todos} onChange={() => setElegidos(todos ? new Set() : new Set(filas.map((f) => f.socio_id)))} data-elegir-todos /> Elegir los {filas.length} de la lista</label>}
       </div>
 
+      {marcados.length === 0 && msj && <div className="mb-3" data-resultado-lote><Mensaje tipo={msj.tipo}>{msj.texto}</Mensaje></div>}
       {varios && marcados.length > 0 && (
         <div className="tarjeta p-3 mb-3 space-y-3" data-barra-seleccion={marcados.length} role="region" aria-label="Acciones sobre los elegidos">
           <div className="flex flex-wrap items-center gap-2">

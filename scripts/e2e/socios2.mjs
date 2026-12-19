@@ -28,7 +28,7 @@ try {
   chequear(await d.locator("[data-baja-confirmar]").isDisabled(), "sin motivo no se puede dar de baja", "deja dar de baja sin motivo");
   await d.locator("[data-baja-motivo]").fill("Se mudó (e2e)");
   await d.locator("[data-baja-confirmar]").click();
-  await d.getByText(/Listo: 2 dados de baja/).waitFor({ timeout: 30000 });
+  await d.locator("[data-resultado-lote]").getByText(/Listo: 2 dados de baja/).waitFor({ timeout: 30000 });
   ok("«Archivar» da de baja a los 2 elegidos con su motivo");
 
   // La ficha: cada número una vez, y las acciones juntas.
