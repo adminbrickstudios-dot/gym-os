@@ -8477,6 +8477,21 @@ isOneToOne: false
 "interesado_por_campana":
 { Args: { "p_host": string; "p_codigo": string; "p_nombre": string; "p_telefono": string; "p_interes"?: string }; Returns: Json
  },
+"crear_objetivo":
+{ Args: { "p_socio_id": string; "p_tipo": string; "p_texto"?: string; "p_ejercicio_id"?: string; "p_meta"?: number }; Returns: string
+ },
+"quitar_objetivo":
+{ Args: { "p_objetivo_id": string }; Returns: undefined
+ },
+"objetivos_de_socio":
+{ Args: { "p_socio_id": string }; Returns: Json
+ },
+"biblioteca_pase":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"traer_plantilla_pase":
+{ Args: { "p_gimnasio_id": string; "p_clave": string }; Returns: string
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
