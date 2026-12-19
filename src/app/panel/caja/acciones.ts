@@ -23,7 +23,8 @@ export async function abrirCaja(cajaId: string, monto: string): Promise<{ error?
   catch (e) { return { error: (e as Error).message }; }
 }
 
-export async function moverCaja(turnoId: string, tipo: "ingreso" | "retiro", monto: string, motivo: string, ticket?: FormData | null): Promise<{ error?: string }> {
+export async function moverCaja(turnoId: string, tipo: "ingreso" | "retiro", monto: string, motivo: string, ticket?: FormData | null,
+  /** Retiro que además es un gasto del mes (llave caja_2): los dos en una sola operación. */ esGasto = false): Promise<{ error?: string; id?: string }> {
   if (Number.isNaN(num(monto))) return { error: MAL };
   const foto = ticket?.get("ticket");
   const conFoto = foto instanceof Blob && foto.size > 0;
@@ -31,7 +32,9 @@ export async function moverCaja(turnoId: string, tipo: "ingreso" | "retiro", mon
     return { error: "La foto del ticket tiene que ser JPG, PNG o WEBP de hasta 6 MB." };
   }
   try {
-    const id = await rpc<string>("movimiento_caja", { p_turno_id: turnoId, p_tipo: tipo, p_monto: num(monto), p_motivo: motivo });
+    const id = esGasto && tipo === "retiro"
+      ? await rpc<string>("gasto_de_caja", { p_turno_id: turnoId, p_monto: num(monto), p_detalle: motivo })
+      : await rpc<string>("movimiento_caja", { p_turno_id: turnoId, p_tipo: tipo, p_monto: num(monto), p_motivo: motivo });
     revalidatePath("/panel/caja");
     if (tipo === "retiro") notificarDespues("caja_retiro", id);   // PUSH-1
     // CAJ-4: la foto del ticket va después (la base arma la ruta); si falla, el retiro ya quedó anotado.
@@ -45,8 +48,18 @@ export async function moverCaja(turnoId: string, tipo: "ingreso" | "retiro", mon
       if (error) return { error: `El retiro quedó anotado, pero la foto no se pudo subir: ${error.message}` };
       await rpc("confirmar_ticket", { p_movimiento_id: id, p_ruta: ruta });
     }
-    return {};
+    return { id };
   } catch (e) { return { error: (e as Error).message }; }
+}
+
+export async function deshacerGastoDeCaja(movimientoId: string): Promise<{ error?: string }> {
+  try {
+    await rpc("deshacer_gasto_de_caja", { p_movimiento_id: movimientoId });
+    revalidatePath("/panel/caja");
+    return {};
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
 }
 
 /** CAJ-4: link de 10 minutos a la foto del ticket (la base dice antes si quien la pide puede verla). */
@@ -124,4 +137,25 @@ export async function corregirFondo(turnoId: string, monto: number): Promise<{ e
     revalidatePath("/panel/caja");
     return {};
   } catch (e) { return { error: (e as Error).message }; }
+}
+
+/** Etapa 3 · D (llave caja_2): abrir el cajón sin venta, con motivo y a nombre de quien lo hace. */
+export async function abrirCajon(turnoId: string, motivo: string): Promise<{ error?: string }> {
+  if (!motivo.trim()) return { error: "Escribí para qué se abre el cajón" };
+  try { await rpc("abrir_cajon", { p_turno_id: turnoId, p_motivo: motivo }); revalidatePath("/panel/caja"); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+
+/** Reabrir una caja cerrada: solo dueño o encargado, con motivo (la base lo exige y deja constancia). */
+export async function reabrirCaja(turnoId: string, motivo: string): Promise<{ error?: string }> {
+  if (!motivo.trim()) return { error: "Escribí por qué se reabre" };
+  try { await rpc("reabrir_caja", { p_turno_id: turnoId, p_motivo: motivo }); revalidatePath("/panel/caja"); revalidatePath("/panel/caja/numeros"); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+
+/** El motivo de una diferencia de cierre: se anota después de contar (la caja es ciega hasta ese momento). */
+export async function anotarMotivoCierre(turnoId: string, motivo: string): Promise<{ error?: string }> {
+  if (!motivo.trim()) return { error: "Escribí el motivo de la diferencia" };
+  try { await rpc("anotar_motivo_cierre", { p_turno_id: turnoId, p_motivo: motivo }); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
 }

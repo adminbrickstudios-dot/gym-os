@@ -6,6 +6,7 @@ import { SelectorSede } from "@/components/panel/SelectorSede";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirSeccion, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { sedeActiva } from "@/lib/panel/sede";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { Vacio } from "@/components/ui/Vacio";
 import { Icono } from "@/components/ui/Icono";
 
@@ -50,6 +51,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
         <Encabezado icono="calendario" titulo="Clases" bajada={panel.modo_clases === "reserva" ? "Cupos, reservas y lista de espera. Tocá una clase para tomar presente." : "Tocá una clase para tomar presente."}
           accion={<span className="flex flex-wrap gap-2">
             <Link href="/panel/clases/grilla" className="boton">{["dueno", "encargado"].includes(panel.yo.rol) ? "Armar la grilla" : "Ver la grilla"}</Link>
+            {["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("clases_2")) && <Link href="/panel/clases/estadisticas" className="boton" data-ir-estadisticas><Icono nombre="tendencia" /> Estadísticas</Link>}
             <Link href="/panel/clases/tv" className="boton" data-ir-tv><Icono nombre="pantalla" /> TV de la sala</Link>
             <Link href="/panel/grados" className="boton" data-ir-grados><Icono nombre="pesa" /> Grados</Link>
           </span>} />

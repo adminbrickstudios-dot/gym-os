@@ -11,7 +11,7 @@ const PERMITIDOS_SIEMPRE = new Set(["lib/urls.ts", "lib/dominios.ts", "lib/host.
 /** Servicios externos con dirección fija (no son direcciones de la plataforma). */
 const EXTERNOS = [
   "wa.me", "schema.org", "instagram.com", "challenges.cloudflare.com", "api.mercadopago.com", "www.googletagmanager.com",
-  "connect.facebook.net", "g.page", "api.vercel.com", "www.w3.org", "github.com", "accounts.google.com", "www.google.com", "supabase.co", "supabase.com",
+  "connect.facebook.net", "g.page", "api.vercel.com", "www.w3.org", "schemas.openxmlformats.org", "github.com", "accounts.google.com", "www.google.com", "supabase.co", "supabase.com",
 ];
 
 type Regla = { id: string; titulo: string; patron: RegExp };

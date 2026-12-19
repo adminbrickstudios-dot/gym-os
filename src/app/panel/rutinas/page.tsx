@@ -6,6 +6,8 @@ import { contextoPanel, exigirRol, exigirSeccion, rpc } from "@/lib/panel/servid
 import { Ejercicios } from "./Ejercicios";
 import type { Ejercicio } from "./tipos";
 import { Icono } from "@/components/ui/Icono";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { Biblioteca, type PlantillaPase } from "./Biblioteca";
 
 export const metadata: Metadata = { title: "Rutinas" };
 type Rutina = { id: string; nombre: string; descripcion: string | null; dias: number; ejercicios: number; plantilla?: boolean; asignados?: number };
@@ -26,6 +28,8 @@ export default async function Rutinas() {
       // C2 (9/12): con la llave mejoras_listas, sacar un ejercicio pide confirmación.
       rpc<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }),
     ]);
+    const conBiblioteca = ["dueno", "encargado", "profe"].includes(panel.yo.rol) && (await llavePrendida("rutinas_2"));
+    const biblioteca = conBiblioteca ? await rpc<PlantillaPase[]>("biblioteca_pase", { p_gimnasio_id: panel.gimnasio.id }) : null;
     const hayEjercicios = ejercicios.some((e) => e.activo);
     const plantillas = rutinas.filter((r) => r.plantilla);
     const propias = rutinas.filter((r) => !r.plantilla);
@@ -40,6 +44,7 @@ export default async function Rutinas() {
         <Encabezado icono="pesa" titulo="Rutinas" bajada="Armá rutinas con los ejercicios del gimnasio y asignáselas a los socios, de a uno o a varios."
           accion={hayEjercicios ? <Link href="/panel/rutinas/editar" className="boton boton-principal"><Icono nombre="mas" /> Nueva rutina</Link> : undefined} />
         <div className="space-y-12">
+          {biblioteca && panel.yo.rol !== "profe" && <Biblioteca plantillas={biblioteca} />}
           {plantillas.length > 0 && (
             <section className="space-y-3" data-plantillas={plantillas.length}>
               <h2 className="titulo text-3xl"><Icono nombre="estrella" /> Plantillas <span className="texto-tenue text-xl">{plantillas.length}</span></h2>

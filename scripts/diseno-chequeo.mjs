@@ -10,6 +10,7 @@ import { join, relative, sep } from "node:path";
 
 const ARCHIVOS_CON_COLOR = new Set([
   "src/app/globals.css",          // acá viven los tokens
+  "src/components/d2/d2.css",     // Diseño 2: los tokens --d2-* del molde (docs/base/diseno), exactos; el resto de d2.css usa var(--d2-…)
   "src/lib/marca.ts",             // calcula el contraste y la paleta de cada gimnasio a partir de su color
   "src/lib/landing-estilo.ts",   // las paletas que ofrece el editor de la página: son datos que elige el dueño, no estilos de la app
   "src/components/ayuda/CartelA4.tsx", // la hoja A4 impresa: siempre blanco y negro, no sigue el tema de la pantalla

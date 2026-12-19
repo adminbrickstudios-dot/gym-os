@@ -1,3 +1,4 @@
+import { saldoPendiente } from "@/lib/saldo";
 import { headers } from "next/headers";
 import { conSemaforo } from "@/lib/semaforo";
 import { ResultadoPuerta, type ColorPuerta } from "@/components/ResultadoPuerta";
@@ -179,6 +180,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         {avisoClave && <AvisoClave socioId={s.socio_id} aviso={avisoClave} zona={zona} />}
         <AvisosInicio avisos={misAvisos} />
         <OcupacionEnVivo r={ocupacion} />
+        {saldoPendiente(v.avisos) && <p className="mensaje mensaje-aviso" data-saldo-pendiente><Icono nombre="plata" /> Saldo pendiente {saldoPendiente(v.avisos)}: se paga en la recepción.</p>}
         {novedades.map((n) => <p key={n.id} className="mensaje mensaje-info" data-novedad-app><Icono nombre="campana" /> {n.texto}</p>)}
 
         {faltaPagar && (

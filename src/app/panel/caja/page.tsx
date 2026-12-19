@@ -8,6 +8,8 @@ import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirRol, exigirSeccion, fijo, lectura, rpc, rpcLectura, rpcLote } from "@/lib/panel/servidor";
 import { sedeActiva } from "@/lib/panel/sede";
 import type { Resumen } from "./acciones";
+import { CajaNueva, type BuscaCaja } from "./CajaNueva";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { ParaRevisar } from "./ParaRevisar";
 import type { CobrosMedio, ConfigCaja, MiTurno, MovimientosTurno, ParaRevisar as ParaRevisarT } from "./tipos";
 import { conSemaforo } from "@/lib/semaforo";
@@ -26,12 +28,14 @@ import { Vacio } from "@/components/ui/Vacio";
 export const metadata: Metadata = { title: "Caja" };
 type Caja = { caja_id: string; nombre: string; activa: boolean; turno_id: string | null; abierta_en: string | null; abierta_por: string | null; vencida: boolean };
 
-export default async function PaginaCaja({ searchParams }: { searchParams: Promise<{ sede?: string; accion?: string }> }) {
+export default async function PaginaCaja({ searchParams }: { searchParams: Promise<BuscaCaja> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
     exigirSeccion(panel, "caja");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
+    // Caja nueva (llave caja_2): Cobrar y vender vive acá. Sin Vender prendido, o sin la llave, la de siempre.
+    if ((await llavePrendida("caja_2")) && rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas)) return <CajaNueva panel={panel} sp={sp} />;
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
     const ve = panel.yo.rol !== "recepcion";   // arqueo ciego: la recepción no ve lo esperado con la caja abierta
     // VD-9 (D20): el dueño y el encargado, al mirar, registran las cajas que quedaron abiertas de otro día
