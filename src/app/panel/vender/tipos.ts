@@ -123,6 +123,24 @@ export function aplicarCupon(lineas: Linea[], c: Cupon, medio: Medio | null, cuo
 }
 
 /** El recargo por pagar tarde acompaña a la cuota: entra y sale con ella (PLA-7). */
+export const MOTIVO_CANTIDAD = "Precio por cantidad";
+/** Cantina 2 (llave cantina_2): desde N unidades el producto baja de precio. Se aplica como descuento de la línea; el que escribe la persona manda. */
+export function conCantidadLineas(ls: Linea[], tabla: Record<string, { desde: number; precio: number }>, productos: PreciosVenta["productos"]): Linea[] {
+  return ls.map((l) => {
+    if (l.tipo !== "producto" || !l.producto_id) return l;
+    const t = tabla[l.producto_id];
+    const base = l.precio_fijo ?? productos.find((p) => p.producto_id === l.producto_id)?.precio;
+    const auto = l.descuento_motivo === MOTIVO_CANTIDAD;
+    if (t && base != null && l.cantidad >= t.desde) {
+      if (l.descuento != null && !auto) return l;
+      const d = Math.round((Number(base) - t.precio) * l.cantidad * 100) / 100;
+      return { ...l, descuento: d, descuento_texto: String(d), descuento_motivo: MOTIVO_CANTIDAD };
+    }
+    if (auto) { const { descuento: _d, descuento_texto: _t, descuento_motivo: _m, ...resto } = l; void _d; void _t; void _m; return resto; }
+    return l;
+  });
+}
+
 export function conRecargoLineas(ls: Linea[], recargo: PreciosVenta["recargo"] | undefined, servicios?: PreciosVenta["servicios"]): Linea[] {
   const hayCuota = ls.some((l) => l.tipo === "cuota");
   const sin = ls.filter((l) => l.tipo !== "recargo");

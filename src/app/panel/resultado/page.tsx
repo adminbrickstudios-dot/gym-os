@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { llavePrendida } from "@/lib/panel/llaves";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { MEDIO } from "@/lib/caja";
@@ -47,7 +48,7 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     const [r, gastos, motivos, numeros, cupones, encuestas, deuda, porSede, tasa, nuevas, pico7Lote, valorLote, falta] = await rpcLote(
       lectura<Resultado>("resultado_mes", { ...g, p_mes: pedido }),
       // RES-3: los gastos (hay sueldos) los ve solo el dueño.
-      panel.yo.rol === "dueno" && !panel.secciones_apagadas.includes("gastos") ? lectura<GastosMes>("ganancia_mes", { ...g, p_mes: pedido }) : fijo<GastosMes | null>(null),
+      panel.yo.rol === "dueno" && !panel.secciones_apagadas.includes("gastos") ? lectura<GastosMes>((await llavePrendida("cantina_2")) ? "ganancia_mes_2" : "ganancia_mes", { ...g, p_mes: pedido }) : fijo<GastosMes | null>(null),
       // RET-3: por qué se fue la gente este mes.
       lectura<{ motivo: string; cantidad: number }[]>("motivos_baja_mes", { ...g, p_mes: pedido }),
       // COM-5: la retención en números (es de hoy: solo se muestra en el mes en curso).

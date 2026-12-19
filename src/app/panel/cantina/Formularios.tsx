@@ -1,5 +1,6 @@
 "use client";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
+import { EscanerCamara } from "./EscanerCamara";
 import { useRouter } from "next/navigation";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { formatearPesos, leerMonto } from "@/lib/formato";
@@ -157,7 +158,7 @@ export function ImportarPrecios({ productos }: { productos: Prod[] }) {
   );
 }
 
-export function ConteoStock({ productos }: { productos: Prod[] }) {
+export function ConteoStock({ productos, codigos, camara = false }: { productos: Prod[]; codigos?: Record<string, string>; camara?: boolean }) {
   const [buscar, setBuscar] = useState("");
   const [contados, setContados] = useState<Record<string, string>>({});
   const { ocupado, msj, enviar } = useEnvio(() => setContados({}));
@@ -166,6 +167,7 @@ export function ConteoStock({ productos }: { productos: Prod[] }) {
   return (
     <div className="space-y-4" data-conteo>
       <Campo t="Buscar un producto"><input className={INP} value={buscar} onChange={(e) => setBuscar(e.target.value)} /></Campo>
+      {camara && <EscanerCamara alLeer={(c) => { const id = codigos?.[c]; const p = productos.find((x) => x.producto_id === id); setBuscar(p ? p.nombre : c); }} />}
       <ul className="tarjeta divide-y divide-[var(--borde)]">{visibles.map((p) => (
         <li key={p.producto_id} className="flex items-center justify-between gap-3 p-3"><span>{p.nombre} <span className="texto-suave">· hay {p.stock}</span></span>
           <input inputMode="numeric" aria-label={`Contado de ${p.nombre}`} className="campo min-h-13 w-28 text-right" value={contados[p.producto_id] ?? ""} onChange={(e) => setContados({ ...contados, [p.producto_id]: e.target.value.replace(/\D/g, "") })} /></li>))}</ul>

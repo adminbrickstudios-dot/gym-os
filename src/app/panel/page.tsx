@@ -1,3 +1,4 @@
+import { llavePrendida } from "@/lib/panel/llaves";
 import { NovedadesGymOS, type NovedadGymOS } from "@/components/panel/NovedadesGymOS";
 import { BotonEntrada } from "@/components/panel/BotonEntrada";
 import { BotonFichar } from "@/components/panel/BotonFichar";
@@ -219,7 +220,11 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
     const volvieronEsteMes = organizacion ? <VolvieronMes cantidad={volvieron?.cantidad ?? null} /> : null;
     const novedadesGymOS = novedadesGymOSTodas ?? [];
     // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
-    const hacerHoy = paraHacer.filter((x) => rutaDisponible(`/panel${x.href}`, rol, panel.secciones_apagadas));
+    const vencenCantina = (rol === "dueno" || rol === "encargado") && (await llavePrendida("cantina_2")) ? await lectura<{ producto_id: string; nombre: string; vencido: boolean }[] | null>("productos_vencen_semana", g, true).catch(() => null) : null;
+    const paraHacerTodo = vencenCantina && vencenCantina.length > 0
+      ? [...paraHacer, { clave: "vencen_cantina", emoji: "alerta", texto: `${vencenCantina.length} ${vencenCantina.length === 1 ? "producto de la cantina vence" : "productos de la cantina vencen"} en 7 días o menos`, cantidad: vencenCantina.length, href: "/cantina?pestana=combos" }]
+      : paraHacer;
+    const hacerHoy = paraHacerTodo.filter((x) => rutaDisponible(`/panel${x.href}`, rol, panel.secciones_apagadas));
     const verEntradas = rol !== "profe" && rutaDisponible("/panel/entrada", rol, panel.secciones_apagadas);
     const reponer = productos.filter((p) => p.activo && stock[p.producto_id] && (stock[p.producto_id].stock <= 0
       || (stock[p.producto_id].minimo != null && stock[p.producto_id].stock <= stock[p.producto_id].minimo!)));

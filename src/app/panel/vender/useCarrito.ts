@@ -5,7 +5,8 @@ import { esFalloDeRed, guardarVenta } from "../caja/sin-conexion";
 import { buscarSociosRapido, type ResultadoSocio } from "@/app/panel/acciones";
 import { formatearPesos, leerMonto } from "@/lib/formato";
 import { cajaParaCobrar, cobrar, preciosPara, registrarUsoCupon, validarCupon, type CajaCobro, type Venta } from "./acciones";
-import { aplicarCupon, armarItems, conRecargoLineas, lineasIniciales, errorDescuento, totalCarrito, type Linea, type Medio, type PreciosVenta } from "./tipos";
+import { aplicarCupon, armarItems, conRecargoLineas, conCantidadLineas, lineasIniciales, errorDescuento, totalCarrito, type Linea, type Medio, type PreciosVenta } from "./tipos";
+import { preciosPorCantidad } from "@/app/panel/cantina/acciones-2";
 import { MEDIOS } from "./compartido";
 import type { EstadoDobleCobro } from "@/components/panel/cobrar/AvisoDobleCobro";
 
@@ -84,7 +85,9 @@ export function useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, precio
   });
 
   // El recargo por pagar tarde acompaña a la cuota: entra y sale con ella (PLA-7).
-  const conRecargo = (ls: Linea[]) => conRecargoLineas(ls, precios.recargo, precios.servicios);
+  const [porCantidad, setPorCantidad] = useState<Record<string, { desde: number; precio: number }>>({});
+  useEffect(() => { void preciosPorCantidad().then(setPorCantidad); }, []);
+  const conRecargo = (ls: Linea[]) => conCantidadLineas(conRecargoLineas(ls, precios.recargo, precios.servicios), porCantidad, precios.productos);
   const agregar = (l: Omit<Linea, "clave" | "cantidad">) => setLineas((ls) => {
     const igual = ls.find((x) => x.tipo === l.tipo && x.plan_id === l.plan_id && x.producto_id === l.producto_id && l.tipo !== "otro");
     if (igual) return ls.map((x) => (x === igual ? { ...x, cantidad: Math.min(x.cantidad + 1, x.tipo === "cuota" ? 12 : 50) } : x));

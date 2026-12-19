@@ -31,6 +31,10 @@ export function Gastos({ g }: { g: GananciaMes }) {
         {ganancia < 0 ? "−" : ""}{formatearPesos(Math.abs(ganancia))} <span className="texto-suave text-lg">{ganancia < 0 ? "de pérdida" : "de ganancia"}</span>
       </p>
 
+      {Number((g as { mermas?: number }).mermas ?? 0) > 0 && (
+        <p className="tarjeta p-3 mb-4" data-mermas>Mermas: {formatearPesos((g as { mermas?: number }).mermas ?? 0)} <span className="texto-suave">({(g as { mermas_unidades?: number }).mermas_unidades} u. rotas, vencidas o de consumo interno; ya están en el total)</span></p>
+      )}
+
       {conPresupuesto.length > 0 && (
         <ul className="tarjeta divide-y divide-[var(--borde)] mb-4" data-desvio aria-label="Contra el presupuesto">
           {conPresupuesto.map((c) => {
