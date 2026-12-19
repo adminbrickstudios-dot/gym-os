@@ -8693,6 +8693,30 @@ isOneToOne: false
 "kiosco_entrar_2":
 { Args: { "p_token": string; "p_codigo": string }; Returns: Json
  },
+"tv_codigo_nuevo":
+{ Args: { "p_host": string }; Returns: Json
+ },
+"tv_codigo_estado":
+{ Args: { "p_token": string }; Returns: Json
+ },
+"tv_bloques_2":
+{ Args: { "p_token": string }; Returns: Json
+ },
+"tv_vincular_codigo":
+{ Args: { "p_gimnasio_id": string; "p_codigo": string; "p_sede_id": string; "p_nombre": string }; Returns: string
+ },
+"guardar_tv_promo":
+{ Args: { "p_gimnasio_id": string; "p_id": string | null; "p_titulo": string; "p_precio": number | null; "p_hasta": string | null; "p_imagen_url": string | null }; Returns: string
+ },
+"quitar_tv_promo":
+{ Args: { "p_gimnasio_id": string; "p_id": string }; Returns: undefined
+ },
+"tv_promos_panel":
+{ Args: { "p_gimnasio_id": string }; Returns: Json
+ },
+"configurar_tv_bloques_2":
+{ Args: { "p_gimnasio_id": string; "p_tv_id": string; "p_bloques": string[]; "p_noche_desde"?: string; "p_noche_hasta"?: string; "p_rotar_segundos"?: number }; Returns: undefined
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },

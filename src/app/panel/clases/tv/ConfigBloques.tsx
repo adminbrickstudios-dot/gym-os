@@ -4,7 +4,7 @@ import { Mensaje } from "@/components/ui/Mensaje";
 import { guardarBloquesTv } from "./acciones-bloques";
 
 export type AjusteTv = { tv_id: string; nombre: string; bloques: string[]; noche_desde: string | null; noche_hasta: string | null; rotar_segundos: number };
-const BLOQUES = [["clase", "La clase de ahora y la que sigue"], ["constantes", "Los más constantes del mes"], ["cumples", "Cumpleaños de hoy"], ["novedades", "Novedades del gimnasio"]] as const;
+const BLOQUES = [["clase", "La clase de ahora y la que sigue"], ["constantes", "Los más constantes del mes"], ["cumples", "Cumpleaños de hoy"], ["novedades", "Novedades del gimnasio"], ["promos", "Promos (las que cargues abajo)"]] as const;
 
 /** Etapa 13 (llave tv_2): qué bloques rotan en cada TV y desde qué hora se apaga de noche. */
 export function ConfigBloques({ gimnasioId, ajustes, puedeEditar }: { gimnasioId: string; ajustes: AjusteTv[]; puedeEditar: boolean }) {

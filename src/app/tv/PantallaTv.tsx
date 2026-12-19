@@ -28,7 +28,7 @@ export function PantallaTv({ inicial }: { inicial: EstadoTv }) {
   }, []);
   useEffect(() => { void bloquesTv().then((r) => { if (r.bloques) setB(r.bloques); }); }, []);
   // Los bloques que rotan: la clase siempre; los demás solo si tienen algo para mostrar (un bloque vacío no se dibuja).
-  const lista = b?.activa ? (b.bloques ?? []).filter((k) => k === "clase" || (k === "constantes" && b.constantes?.length) || (k === "cumples" && b.cumples?.length) || (k === "novedades" && b.novedades?.length)) : [];
+  const lista = b?.activa ? (b.bloques ?? []).filter((k) => k === "clase" || (k === "constantes" && b.constantes?.length) || (k === "cumples" && b.cumples?.length) || (k === "novedades" && b.novedades?.length) || (k === "promos" && b.promos?.length)) : [];
   const seg = b?.rotar_segundos ?? 12;
   useEffect(() => {
     if (lista.length < 2) return;
@@ -149,13 +149,21 @@ function Ahora({ c, hora }: { c: ClaseTv; hora: (m: string) => string }) {
 }
 
 function BloqueTv({ k, b }: { k: string; b: BloquesTv }) {
-  const titulo = k === "constantes" ? "Los más constantes del mes" : k === "cumples" ? "Hoy cumplen años" : "Novedades del gimnasio";
+  const titulo = k === "constantes" ? "Los más constantes del mes" : k === "cumples" ? "Hoy cumplen años" : k === "promos" ? "Promos" : "Novedades del gimnasio";
+  const pesos = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n);
   return (
     <section className="grow grid place-items-center text-center" data-tv-bloque={k}>
       <div className="space-y-6">
         <h2 className="titular text-5xl">{titulo}</h2>
         {k === "constantes" && <ol className="space-y-3 text-4xl">{b.constantes?.map((c, i) => <li key={c.nombre}><span className="numero texto-suave mr-4">{i + 1}</span>{c.nombre} <span className="texto-suave text-3xl">· {c.veces} {c.veces === 1 ? "día" : "días"}</span></li>)}</ol>}
         {k === "cumples" && <ul className="space-y-3 text-5xl">{b.cumples?.map((n) => <li key={n}>{n}</li>)}</ul>}
+        {k === "promos" && (
+          <ul className="grid gap-8 text-4xl max-w-5xl" data-tv-promos>{b.promos?.map((p) => (
+            <li key={p.titulo} className="flex items-center gap-8 text-left">
+              {p.imagen_url && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.imagen_url} alt="" className="h-48 w-72 rounded-[var(--radio-grande)] object-cover" />}
+              <span><span className="font-semibold">{p.titulo}</span>{p.precio != null && <span className="numero block text-6xl">{pesos(p.precio)}</span>}{p.hasta && <span className="texto-suave block text-3xl">Hasta el {p.hasta.slice(8, 10)}/{p.hasta.slice(5, 7)}</span>}</span>
+            </li>))}</ul>
+        )}
         {k === "novedades" && <ul className="space-y-4 text-4xl max-w-4xl">{b.novedades?.map((n) => <li key={n}>{n}</li>)}</ul>}
       </div>
     </section>
