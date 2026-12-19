@@ -2,12 +2,14 @@
 import { rpc } from "@/lib/panel/servidor";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { Socios2Acciones } from "./Socios2Acciones";
+import { PagoAdelantado } from "../PagoAdelantado";
 
 type Emergencia = { nombre: string | null; telefono: string | null; hay: boolean; whatsapp_acepta_en: string | null; no_escribirle: boolean };
 type HistorialSede = { sede_id: string | null; sede: string | null; movimientos: { hecha_en: string; desde: string | null; hacia: string; por: string; motivo: string | null }[] };
 
 export async function Socios2Ficha({ socioId, rol, zona, sedes }: { socioId: string; rol: string; zona: string; sedes: { id: string; nombre: string }[] }) {
-  if (!(await llavePrendida("socios_2"))) return null;
+  const adelantado = rol !== "profe" && (await llavePrendida("planes_2"));
+  if (!(await llavePrendida("socios_2"))) return adelantado ? <section className="tarjeta p-4 mt-4"><PagoAdelantado socioId={socioId} zona={zona} /></section> : null;
   const puedeMover = rol === "dueno" || rol === "encargado";
   const [em, hist] = await Promise.all([
     rpc<Emergencia>("contacto_emergencia_socio", { p_socio_id: socioId }),
@@ -33,6 +35,7 @@ export async function Socios2Ficha({ socioId, rol, zona, sedes }: { socioId: str
           {hist.movimientos.length > 0 && <ul className="texto-suave text-sm">{hist.movimientos.map((m, i) => <li key={i}>{f(m.hecha_en)} · {m.desde ?? "sin sede"} → {m.hacia} · {m.por}{m.motivo ? ` · ${m.motivo}` : ""}</li>)}</ul>}
         </div>
       )}
+      {adelantado && <PagoAdelantado socioId={socioId} zona={zona} />}
       {rol !== "profe" && <Socios2Acciones socioId={socioId} sedes={sedes} sedeActual={hist?.sede_id ?? null} puedeMover={puedeMover} acepta={!!em.whatsapp_acepta_en} />}
     </section>
   );

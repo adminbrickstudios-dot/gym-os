@@ -8579,6 +8579,12 @@ isOneToOne: false
 "productos_cantina_2":
 { Args: { "p_gimnasio_id": string }; Returns: Json
  },
+"opciones_adelantado":
+{ Args: { "p_socio_id": string; "p_sede_id": string; "p_medio"?: string }; Returns: Json
+ },
+"cobrar_adelantado":
+{ Args: { "p_socio_id": string; "p_sede_id": string; "p_meses": number; "p_medio": string; "p_turno_caja_id"?: string }; Returns: Json
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
