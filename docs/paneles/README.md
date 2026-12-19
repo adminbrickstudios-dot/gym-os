@@ -31,7 +31,7 @@ Quién la ve: los roles que exige la pantalla (👑 dueño · 🧭 encargado · 
 | `/app/ayuda` | pantalla |  |  | `pestanas_app` | `/app/ayuda/guia` `/app/info` |
 | `/app/ayuda/guia` | pantalla |  |  | `pestanas_app` | `/app/ayuda` |
 | `/app/clases` | pantalla |  |  | `avisos_lugar_socio`, `clases_del_dia`, `horarios_para_turno`, `lugares_clase`, `politica_reservas`, `profes_de_clases`, `turnos_socio`, `wods_socio` | `/app` `/app/yo` |
-| `/app/cuenta` | pantalla |  |  | `mi_seguridad`, `pedido_baja_socio` | `/app` `/app/mis-datos` `/app/pedir-datos` `/app/yo` `/privacidad` |
+| `/app/cuenta` | pantalla |  |  | `guardar_consentimiento_whatsapp`, `guardar_contacto_emergencia`, `mi_seguridad`, `mis_preferencias`, `pedido_baja_socio` | `/app` `/app/mis-datos` `/app/pedir-datos` `/app/yo` `/privacidad` |
 | `/app/foto` | acción (POST/GET) |  |  | `foto_propia` |  |
 | `/app/historial` | pantalla |  |  | `mi_historial` | `/app` `/app/recibo/` `/app/yo` |
 | `/app/info` | pantalla |  |  | `info_gimnasio_socio` | `/app` `/app/mensajes/nuevo` |

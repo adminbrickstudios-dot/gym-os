@@ -313,3 +313,11 @@ Lo anterior (Diseño 2 y todas las vueltas hasta el 16/12) está sin cambios en 
 - [ ] 5. Exportar para el contador con hoja por mes: PARA MATEO.
 - [ ] 6. Equipo y sueldos (sueldo, «Pagar», permisos por persona): mueve plata y permisos, PARA MATEO; fichaje, horas y recibo ya existían.
 - [x] Pruebas de base (3), resultado2.mjs (5 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 11».
+
+## Etapa 12 · App del socio completa (PLAN.md; rama dia/2026-12-19-e12-app; llave app_2)
+- [x] 1-3. PWA, inicio (estado, QR, pagar, clases, rutina, ¿está lleno?), pagar con comprobante e historial con recibos: ya existían.
+- [x] 4. Avisos del día y encuesta: ya existían. [ ] Configuración de avisos por socio: PARA MATEO.
+- [x] 5. Perfil: datos, descargar mis datos, pedir la baja, contraseña: ya existían. Contacto de emergencia y consentimiento de WhatsApp (nuevo).
+- [x] 6. Encuesta cada 3 meses: ya existía.
+- [ ] 7. Offline para rutina y QR: PARA MATEO. [ ] Abrir en menos de 1 s: se mide en la etapa 14.
+- [x] Pruebas de base (3), app2.mjs (6 pasos), barrido 0 hallazgos, reporte LOG y «LISTO, TERMINÉ ETAPA 12».

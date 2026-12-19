@@ -18,6 +18,23 @@
 16. **Rutinas · videos**: ¿tenés videos propios o una licencia? No se copió ninguno de terceros.
 17. **Resultado · sueldos y «Pagar»**: ¿sueldo por hora, por clase o fijo, y «Pagar» saca de la caja? Es plata y permisos: no lo armo sin tu decisión.
 18. **Resultado · aviso de gasto fijo que cambió de monto**: ¿a quién le avisa (dueña, encargado) y en qué pantalla?
+19. **App del socio · contacto de emergencia en la ficha**: ¿lo ve la recepción y el profe en la ficha? Es un dato personal: lo dejé solo para el propio socio hasta que lo decidas.
+20. **App del socio · sin señal**: ¿lo hacemos con service worker (rutina y QR con código de respaldo)? Necesita pruebas en celular real.
+
+## 2026-12-19 · Etapa 12: App del socio completa (rama `dia/2026-12-19-e12-app`, apilada sobre la 11, llave `app_2`, migración 20261219180000 SIN aplicar)
+
+**QUÉ HICE**
+- Relevé la app del socio contra el plan: casi todo ya existía y no lo rehice: instalable (PWA), estado y QR para entrar, pagar con transferencia y comprobante, Mercado Pago, historial con recibos, clases con reservar y cancelar, mi rutina, «¿está lleno?», pedir pausa y baja, traer un amigo (código), descargar mis datos, pedir que corrijan o borren mis datos, avisos, encuesta de recomendación, cambiar contraseña y sesiones.
+- Los huecos reales eran dos, y los hice detrás de `app_2` (prendida en los demo, apagada en Temple Gym), en «Mi membresía»: **contacto de emergencia** (nombre y teléfono normalizado, se puede borrar) y **consentimiento de WhatsApp** (aceptar o retirar, queda la fecha del cambio). Solo el propio socio los ve y los cambia: ni el equipo ni otro club.
+- Base: 1 tabla cerrada con RLS (`preferencias_socio`) y 3 funciones. 3 pruebas de base (llave, solo el propio socio, otro socio del mismo club, otro club, validaciones); recorrido `app2.mjs` de 6 pasos; barrido: 0 hallazgos. Son datos de contacto, no de salud.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**: nada nuevo en esta etapa.
+**QUÉ CORRÉS VOS**: migración 20261219180000 (prevuelo → aplicar, aditiva).
+**QUÉ CONFIGURÁS VOS**: prender `app_2`.
+**SIN ARREGLAR → PARA MATEO**: 1) Que recepción vea el contacto de emergencia en la ficha del socio (hoy solo lo ve el propio socio). 2) Que los avisos por WhatsApp respeten el consentimiento (hoy solo se guarda; no se envía nada automático por WhatsApp). 3) Congelar como «solicitud» con botón propio: hoy existe «pedir pausa»; ¿es lo mismo? 4) Avisos configurables por gimnasio y por socio (vence en 3 días, clase en 1 h, racha en riesgo): existen avisos del día, pero no el panel de configuración por socio. 5) Funcionar sin señal para la rutina y el QR con código de respaldo: no se hizo (necesita service worker y pruebas en un celular real). 6) Abrir en menos de 1 s: no se midió en esta etapa (queda para la vuelta final).
+**LO QUE NO PUDE VERIFICAR**: nada se aplicó a la base real ni se publicó; instalación y uso en un celular real.
+
+**LISTO, TERMINÉ ETAPA 12**
 
 ## 2026-12-19 · Etapa 11: Resultado y equipo (rama `dia/2026-12-19-e11-resultado`, apilada sobre la 10, llave `resultado_2`, migración 20261219170000 SIN aplicar)
 
