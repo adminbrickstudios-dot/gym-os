@@ -45,6 +45,7 @@ async function revisar(p, rol, tam, ruta, red) {
     }
     const toques = [...document.querySelectorAll("main button, main a[href], main [role=tab], main input:not([type=hidden]), main select, main textarea, header button, header a[href]")].filter((e) => vis(e) && !cerrado(e) && !e.closest(".sr-only"));
     for (const e of toques) {
+      if (e.classList.contains("numero-inicio-a")) continue;   // link estirado: su ::after cubre toda la tarjeta
       const esCaja = e.tagName === "INPUT" && /checkbox|radio/.test(e.type); if (!esCelu || true) e.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
       const r = (esCaja && e.closest("label") ? e.closest("label") : e).getBoundingClientRect(), etiqueta = (e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || e.tagName).trim().slice(0, 30);
       const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);

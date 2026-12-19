@@ -239,7 +239,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
             {rol === "dueno" && numerosElegidos && <ElegirNumeros disponibles={numerosElegidos.disponibles} elegidos={numerosElegidos.elegidos} />}
             {/* AVI-6: el detalle del día (quién cobró, caja, altas y bajas) y la semana. */}
             {(rol === "dueno" || rol === "encargado") && (
-              <p className="mt-6"><Link href="/panel/resumen" className="texto-suave underline"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>
+              <p className="mt-6"><Link href="/panel/resumen" className="texto-suave underline inline-flex items-center min-h-11"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>
             )}
           </section>
     );
@@ -268,7 +268,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
                     <LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="tarjeta fila flex items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="numero text-lg texto-suave w-12 flex-none">{new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(x.momento))}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-lg truncate">{x.socio}</span>
+                        <span className="block py-2.5 font-semibold text-lg truncate">{x.socio}</span>
                         <span className="block texto-suave truncate">{x.por ?? "El equipo"}{x.autorizo && x.autorizo !== x.por ? ` (autorizó ${x.autorizo})` : ""}: “{x.motivo}” · {x.porque_no}{x.promete_el ? ` · promete pagar el ${x.promete_el.split("-").reverse().slice(0, 2).join("/")}` : ""}</span>
                       </span>
                     </LinkPanel>
@@ -337,7 +337,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
                   <li key={x.pedido_id}>
                     <LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="tarjeta fila flex items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-lg truncate">{x.nombre}</span>
+                        <span className="block py-2.5 font-semibold text-lg truncate">{x.nombre}</span>
                         <span className="block texto-suave truncate">Por {MOTIVO_BAJA[x.motivo] ?? x.motivo}{x.nota ? `: “${x.nota}”` : ""}{x.codigo ? ` · ${x.codigo}` : ""}</span>
                         {x.tarde && <span className="block font-semibold text-sm" data-baja-tarde><Icono nombre="reloj-arena" /> Hace más de 24 h que espera respuesta</span>}
                       </span>
@@ -357,7 +357,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
                   <li key={x.id}>
                     <LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="tarjeta fila flex items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-lg truncate">{x.nombre}</span>
+                        <span className="block py-2.5 font-semibold text-lg truncate">{x.nombre}</span>
                         <span className="block texto-suave">Del {diaCorto(x.desde)}, vuelve el {diaCorto(x.vuelve)} · {x.categoria}</span>
                       </span>
                       <span className="texto-suave">Revisar</span>
@@ -378,7 +378,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
                     <li key={c.socio_id} className="tarjeta flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="text-2xl" aria-hidden><Icono nombre="estrella" /></span>
                       <span className="min-w-0 flex-1">
-                        <LinkPanel href={`/panel/socios/${c.socio_id}`} siNoEsta="texto" className="block font-semibold text-lg truncate">{c.nombre}</LinkPanel>
+                        <LinkPanel href={`/panel/socios/${c.socio_id}`} siNoEsta="texto" className="block py-2.5 font-semibold text-lg truncate">{c.nombre}</LinkPanel>
                         <span className="block texto-suave">Cumple {c.cumple} años</span>
                       </span>
                       {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="boton"><Icono nombre="mensaje" /> Saludar</a>}
@@ -471,7 +471,7 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
             </div>
             <NumerosInicio numeros={numerosVistos} apagadas={panel.secciones_apagadas} detalles={detalles} />
             {volvieronEsteMes && <div className="max-w-xs">{volvieronEsteMes}</div>}
-            {(rol === "dueno" || rol === "encargado") && <p><Link href="/panel/resumen" className="texto-suave underline"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>}
+            {(rol === "dueno" || rol === "encargado") && <p><Link href="/panel/resumen" className="texto-suave underline inline-flex items-center min-h-11"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>}
           </section>
           {rol !== "profe" && (
             <div className="inicio-semaforo-dos">
