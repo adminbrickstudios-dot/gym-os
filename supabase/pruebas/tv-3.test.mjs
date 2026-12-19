@@ -113,8 +113,8 @@ test("el ranking cuenta días DISTINTOS, no entradas", async () => {
   await como(u.enc, () => t.q(`select public.configurar_tv_bloques_2($1, $2, array['clase','constantes'], null, null, 10)`, [t.g, tvid]));
   const ing = (s, horas) => t.q(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto) values ($1,$2,$3, date_trunc('month', now()) + $4 * interval '1 hour', 'recepcion', 'entro', 'verde', 'ok', 'ok')`, [t.g, t.sede, s, horas]);
   // Lucía: 4 entradas el mismo día (1 día). Pedro: 2 entradas en 2 días distintos (2 días).
-  for (const h of [1, 2, 3, 4]) await ing(socio, h);
-  await ing(socio2, 2); await ing(socio2, 26);
+  for (const h of [12, 13, 14, 15]) await ing(socio, h);
+  await ing(socio2, 12); await ing(socio2, 36);
   const r = (await bloques(a.token)).constantes;
   const lu = r.find((x) => x.nombre.startsWith("Lucía")), pe = r.find((x) => x.nombre.startsWith("Pedro"));
   assert.equal(lu.veces, 1, "cuatro entradas el mismo día cuentan 1 día");
