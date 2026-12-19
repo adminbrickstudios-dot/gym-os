@@ -251,7 +251,8 @@ try {
   await d.locator("[data-cajon-form] input").fill("Dar vuelto");
   await d.locator("[data-cajon-form] button[type=submit]").click();
   chequear(await aparece(d.locator("[data-cajon-anotado]"), 15000), "el cajón abierto sin venta queda anotado", "no se anotó el cajón");
-  await d.getByRole("button", { name: "Cerrar caja" }).first().click();
+  if (!(await d.getByRole("button", { name: "Cerrar caja", exact: true }).first().isVisible())) await d.getByRole("button", { name: /Plata · Cerrar caja/ }).first().click();
+  await d.getByRole("button", { name: "Cerrar caja", exact: true }).first().click();
   await d.locator('input[placeholder="$ contado"]').fill("1");
   await d.getByRole("button", { name: "Cerrar con este monto" }).click();
   chequear(await aparece(d.locator("[data-motivo-diferencia]"), 30000), "cerrar con diferencia pide el motivo", "no pidió el motivo de la diferencia");
