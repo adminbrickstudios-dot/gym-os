@@ -19,7 +19,8 @@ const prender = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (
   on conflict (gimnasio_id, clave) do update set activa = $2`, [gym ?? t.g, si]);
 const nueva = (h) => anonimo(async () => (await t.q(`select public.puerta_pantalla_nueva($1) r`, [h]))[0].r);
 const estado = (tok) => anonimo(async () => (await t.q(`select public.puerta_pantalla_estado($1) r`, [tok]))[0].r);
-const entrada = (color, resultado = "entro") => t.q(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto) values ($1,$2,$3, now(), 'recepcion', $4, $5, 'deuda de $ 55.000', 'Debe $ 55.000') returning id`, [t.g, t.sede, socio, resultado, color]);
+const anular = () => t.q(`update public.ingresos set anulado_en = now(), anulado_motivo = 'prueba' where socio_id = $1 and anulado_en is null`, [socio]);
+const entrada = (color, resultado = "entro", hace = "0 seconds") => t.q(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto) values ($1,$2,$3, now() - $6::interval, 'recepcion', $4, $5, 'deuda de $ 55.000', 'Debe $ 55.000') returning id`, [t.g, t.sede, socio, resultado, color, hace]);
 
 before(async () => {
   t = await abrir("prueba-puerta-2");
@@ -36,6 +37,7 @@ before(async () => {
 after(async () => t && t.cerrar());
 
 test("sin la llave no hay pantalla; el código se vincula una sola vez y solo desde el propio club", async () => {
+  await prender(true, g2);
   await prender(false);
   await anonimo(() => t.falla(() => t.q(`select public.puerta_pantalla_nueva($1)`, [host]), /no está disponible/));
   await prender(true);
@@ -62,7 +64,7 @@ test("los estados: verde, amarillo, rojo (sin motivo ni plata), congelado y vuel
   const a = await nueva(host); await como(u.rec.id, () => t.q(`select public.vincular_pantalla_puerta($1, $2, $3)`, [t.g, a.codigo, t.sede]));
   const casos = [["verde", "entro", "pasa"], ["amarillo", "entro_modo_aviso", "pasa_aviso"], ["rojo", "rechazado", "no_pasa"], ["gris", "rechazado", "no_pasa"]];
   for (const [color, res, esperado] of casos) {
-    await t.q(`delete from public.ingresos where socio_id = $1`, [socio]);
+    await anular();
     await entrada(color, res);
     const e = await estado(a.token);
     const quedo = color === "gris" ? ["congelado", "no_pasa"] : [esperado];
@@ -74,16 +76,17 @@ test("los estados: verde, amarillo, rojo (sin motivo ni plata), congelado y vuel
     } else assert.equal(e.ultimo.nombre, "Lucía");
   }
   // Vuelve sola al reposo: una entrada de hace un minuto ya no se muestra.
-  await t.q(`update public.ingresos set momento = now() - interval '1 minute' where socio_id = $1`, [socio]);
-  assert.equal((await estado(a.token)).ultimo, null);
-  assert.ok((await estado(a.token)).entrenando >= 1, "el reposo cuenta cuántos entrenan");
+  await anular(); await entrada("verde", "entro", "1 minute");
+  const reposo = await estado(a.token);
+  assert.equal(reposo.ultimo, null);
+  assert.ok(reposo.entrenando >= 1, "el reposo cuenta cuántos entrenan");
 });
 
 test("dos clubes: la pantalla de otro club no ve esta puerta, y desvincular corta el acceso", async () => {
   await prender(true); await prender(true, g2);
   const a = await nueva(host); await como(u.rec.id, () => t.q(`select public.vincular_pantalla_puerta($1, $2, $3)`, [t.g, a.codigo, t.sede]));
   const b = await nueva(host2); await como(u.duena2.id, () => t.q(`select public.vincular_pantalla_puerta($1, $2, $3)`, [g2, b.codigo, sede2]));
-  await t.q(`delete from public.ingresos where socio_id = $1`, [socio]); await entrada("verde");
+  await anular(); await entrada("verde");
   assert.equal((await estado(a.token)).ultimo.estado, "pasa");
   assert.equal((await estado(b.token)).ultimo, null, "la pantalla del otro club no ve entradas de este");
   const lista = (await como(u.rec.id, () => t.q(`select public.pantallas_puerta_gimnasio($1) r`, [t.g])))[0].r;
@@ -91,5 +94,5 @@ test("dos clubes: la pantalla de otro club no ve esta puerta, y desvincular cort
   await como(u.rec.id, () => t.falla(() => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [t.g, lista[0].id]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [g2, lista[0].id]), /no existe o ya estaba/));
   await como(u.duena.id, () => t.q(`select public.desvincular_pantalla_puerta($1, $2)`, [t.g, lista[0].id]));
-  await anonimo(() => t.falla(() => t.q(`select public.puerta_pantalla_estado($1)`, [a.token]).catch((e) => { throw e; }), /ya no está vinculada/).catch(async () => {}));
+  await anonimo(() => t.falla(() => t.q(`select public.puerta_pantalla_estado($1)`, [a.token]), /ya no está vinculada/));
 });
