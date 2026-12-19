@@ -23,6 +23,7 @@ before(async () => {
   [{ id: g2 }] = await t.q(`insert into public.gimnasios (nombre, slug, zona_horaria) values ('Otro club', $1, 'America/Argentina/Buenos_Aires') returning id`, [`otro-${Math.random().toString(36).slice(2, 8)}`]);
   u.duena2 = await persona("dueno", g2);
   await t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1,'rutinas_2',true,now(),now()) on conflict (gimnasio_id, clave) do update set activa = true`, [t.g]);
+  await t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1,'rutinas_2',true,now(),now()) on conflict (gimnasio_id, clave) do update set activa = true`, [g2]);
   s.a = await socio(t.g, "Ana"); s.b = await socio(t.g, "Beto"); s.c = await socio(t.g, "Caro"); s.x = await socio(g2, "Otro club");
   const [{ id: ejid }] = await t.q(`insert into public.ejercicios (gimnasio_id, nombre, grupo) values ($1,'Press T5','pecho') returning id`, [t.g]);
   [{ id: rid }] = await t.q(`insert into public.rutinas (gimnasio_id, nombre) values ($1,'Rutina T5') returning id`, [t.g]);
