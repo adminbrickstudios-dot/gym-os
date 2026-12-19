@@ -20,8 +20,21 @@ try {
   await r.waitForURL(/dia=\d{4}-\d{2}-\d{2}/, { timeout: 30000 });
   ok("“Mañana” cambia el día");
   await r.goto(`${G}/panel/clases`);
-  const clase = r.locator('main ul a[href^="/panel/clases/"]:not([href*="?"])').filter({ hasNotText: "Cancelada" }).first();   // cada clase trae también «Anotados» (?ver=anotados): acá se prueba la entrada a tomar presente
-  if (await clase.count() === 0) {
+  const clase = r.locator('main ul a[href^="/panel/clases/"]:not([href*="?"])').filter({ hasNotText: "Cancelada" }).first();   // «Tomar presente»; cada clase trae también «Anotados» (?ver=anotados)
+  // Con 'Presente desde la hora' (C2) una clase futura no tiene el link: se entra a la misma pantalla por su id (la ruta es la de siempre).
+  const anotados = r.locator('main ul a[href*="?ver=anotados"]').filter({ hasNotText: "Cancelada" }).first();
+  const futura = await clase.count() === 0 && await anotados.count() > 0;
+  if (futura) {
+    const id = ((await anotados.getAttribute("href")) ?? "").split("?")[0];
+    await r.goto(`${G}${id}`);
+    await r.waitForURL(/\/panel\/clases\/[0-9a-f-]{36}$/, { timeout: 30000 });
+    ok("clase futura: el link de presente espera a la hora y la pantalla abre por su id");
+  }
+  if (futura) {
+    // La toma del presente en sí depende de la hora (se prueba cuando hay una clase en curso o pasada): acá, la pantalla abre y el motivo está a la vista.
+    await r.locator("main h1").waitFor({ timeout: 60000 });
+    chequear(await r.getByLabel("Buscar socio para la clase").count() === 1, "la clase abre con su buscador de socios", "sin buscador");
+  } else if (await clase.count() === 0) {
     chequear(await r.getByText("No hay clases este día").count() === 1, "sin clases hoy: lo dice y manda a la grilla", "vacío sin texto");
   } else {
     await clase.click();
