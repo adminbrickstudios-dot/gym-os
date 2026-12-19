@@ -50,14 +50,14 @@ test("estadísticas: ocupación, faltas, presentes por profe y sugerencias", asy
   await prender(true);
   // Tres clases ya dadas, a la misma hora en días distintos: cupo 4, anotados 4/4/4 y un presente cada una → llena; faltas = 3 por clase.
   const ids = [];
-  for (const d of [-3, -2, -1]) ids.push(await clase(d, 12, 4, u.profe.eq));
+  for (const d of [-21, -14, -7]) ids.push(await clase(d, 12, 4, u.profe.eq));
   for (const c of ids) {
     for (const s of socios) await t.q(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [t.g, c, s]);
     await t.q(`insert into public.asistencias (gimnasio_id, clase_id, socio_id, registrado_por) values ($1,$2,$3,$4)`, [t.g, c, socios[0], u.duena.eq]);
   }
   // Otra franja con tres clases casi vacías (1 de 10) → sugiere mover.
-  for (const d of [-3, -2, -1]) { const c = await clase(d, 23, 10, null); await t.q(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [t.g, c, socios[1]]); }
-  const r = (await como(u.duena.id, () => t.q(`select public.estadisticas_clases($1, current_date - 7, current_date) r`, [t.g])))[0].r;
+  for (const d of [-21, -14, -7]) { const c = await clase(d, 23, 10, null); await t.q(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [t.g, c, socios[1]]); }
+  const r = (await como(u.duena.id, () => t.q(`select public.estadisticas_clases($1, current_date - 30, current_date) r`, [t.g])))[0].r;
   const llena = r.horarios.find((h) => h.hora === "09:00"), vacia = r.horarios.find((h) => h.hora === "20:00");
   assert.equal(Number(llena.ocupacion), 100); assert.equal(llena.sugerencia, "llena"); assert.equal(llena.clases, 3);
   assert.equal(Number(llena.presentes), 3); assert.equal(Number(llena.faltas), 9);
