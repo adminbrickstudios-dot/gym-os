@@ -48,8 +48,11 @@ test("sin la llave no manda nada; con la llave rota constantes, cumpleaños y no
   await anonimo(() => t.falla(() => t.q(`select public.tv_bloques('token-inventado')`), /no está autorizada/));
   const b = await bloques(tokTv);
   assert.equal(b.activa, true); assert.equal(b.noche, false);
-  assert.equal(b.constantes[0].nombre, "Lucía G.", "el más constante primero, con nombre e inicial");
-  assert.equal(b.constantes[0].veces, 1, "cuenta días distintos, no entradas");
+  // (Los socios de prueba de la base traen entradas propias del mes: se mira a los de este test, no el primer lugar de toda la lista.)
+  const lu = b.constantes.find((c) => c.nombre === "Lucía G."), pe = b.constantes.find((c) => c.nombre === "Pedro R.");
+  assert.ok(lu && pe, "con nombre e inicial");
+  assert.equal(lu.veces, 1, "cuenta días distintos, no entradas");
+  assert.equal(pe.veces, 1);
   assert.deepEqual(b.cumples, ["Lucía G."]);
   assert.equal(b.novedades[0], "Promo de verano: 2x1 en pases");
   const texto = JSON.stringify(b);
