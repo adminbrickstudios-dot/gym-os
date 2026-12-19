@@ -64,7 +64,8 @@ function deCsv(texto) {
   }
   if (campo || fila.length) { fila.push(campo.replace(/\r$/, "")); filas.push(fila); }
   const [cab, ...resto] = filas.filter((f) => !(f.length === 1 && f[0] === ""));
-  return (cab ? resto.map((f) => Object.fromEntries(cab.map((c, i) => [c, f[i] === "" || f[i] === undefined ? null : f[i]]))) : []);
+  // El export antepone un apóstrofo a lo que empieza con = + - @ (para que Excel no lo tome por fórmula): al importar se saca.
+  return (cab ? resto.map((f) => Object.fromEntries(cab.map((c, i) => [c, f[i] === "" || f[i] === undefined ? null : (/^'[=+\-@]/.test(f[i]) ? f[i].slice(1) : f[i])]))) : []);
 }
 const sinApostrofo = (v) => (typeof v === "string" && /^'[=+\-@]/.test(v) ? v.slice(1) : v);
 
@@ -90,9 +91,9 @@ async function importar(buf, nombre, slugPedido) {
   const slug = slugPedido || `importado-${Date.now().toString(36)}`;
   await db.query("begin");
   try {
-    await db.query("set local session_replication_role = replica");
-    const { rows: [{ id: g }] } = await db.query("insert into public.gimnasios (slug, nombre, es_demo) values ($1, $2, true) returning id", [slug, nombre]);
+    const { rows: [{ id: g }] } = await db.query("insert into public.gimnasios (slug, nombre, es_demo) values ($1, $2, true) returning id", [slug, nombre]);   // con sus disparadores: crea su sede y su configuración
     const { rows: [{ id: sede }] } = await db.query("select id from public.sedes where gimnasio_id = $1", [g]);
+    await db.query("set local session_replication_role = replica");   // desde acá, carga masiva (los ingresos del pasado no pasan por las reglas de hoy)
     for (const [i, pl] of planes.entries()) {
       const mem = pl.tipo === "membresia";
       await db.query("insert into public.planes (gimnasio_id, tipo, nombre, activo, orden, duracion_meses, renovacion, cantidad_clases, consume_en) values ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
@@ -101,7 +102,7 @@ async function importar(buf, nombre, slugPedido) {
     const idPorNumero = new Map();
     for (const s of socios) {
       const { rows: [{ id }] } = await db.query(
-        `insert into public.socios (gimnasio_id, numero, nombre, apellido, dni, telefono, email, fecha_nacimiento, creado_en, dado_de_baja_en, origen) values ($1,$2,$3,$4,$5,$6,$7,$8,coalesce($9::timestamptz, now()),$10,'importado') returning id`,
+        `insert into public.socios (gimnasio_id, numero, nombre, apellido, dni, telefono, email, fecha_nacimiento, creado_en, dado_de_baja_en, motivo_baja, origen) values ($1,$2,$3,$4,$5,$6,$7,$8,coalesce($9::timestamptz, now()),$10,case when $10::timestamptz is null then null else 'otro' end,'importacion') returning id`,
         [g, Number(s.numero), s.nombre, s.apellido ?? "", s.dni, s.telefono, sinApostrofo(s.email), s.fecha_nacimiento, s.alta, s.baja]);
       idPorNumero.set(String(s.numero), id);
     }
@@ -118,7 +119,7 @@ async function importar(buf, nombre, slugPedido) {
   } catch (e) { await db.query("rollback"); throw e; }
 }
 
-const cuenta = async (id) => Object.fromEntries(await Promise.all(["socios", "planes", "ingresos"].map(async (t) => [t, (await db.query(`select count(*)::int n from public.${t} where gimnasio_id = $1`, [id])).rows[0].n])));
+const cuenta = async (id) => { const o = {}; for (const t of ["socios", "planes", "ingresos"]) o[t] = (await db.query(`select count(*)::int n from public.${t} where gimnasio_id = $1`, [id])).rows[0].n; return o; };
 try {
   if (modo === "exportar") { const z = await exportar(arg("slug", "demo")); writeFileSync(arg("salida", "gimnasio.zip"), z); console.log(`Exportado: ${z.length} bytes`); }
   else if (modo === "importar") { console.log(JSON.stringify(await importar(readFileSync(arg("zip")), arg("nombre", "Gimnasio importado"), arg("slug")))); }
