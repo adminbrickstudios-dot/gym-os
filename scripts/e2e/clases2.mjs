@@ -49,7 +49,7 @@ try {
   await p.goto(`${G}/panel/clases/por-avisar`);
   await p.locator(`[data-por-avisar-clase="${c2}"] [data-por-avisar-abrir]`).click();
   await p.locator(`[data-por-avisar-clase="${c2}"] [data-por-avisar-armar]`).click();
-  await p.locator(`[data-por-avisar-clase="${c2}"] a[href^="https://wa.me/"]`).first().waitFor({ timeout: 20000 }).then(() => ok("Avisar arma el WhatsApp por wa.me"), () => falla("Avisar no armó los mensajes"));
+  await p.locator(`[data-por-avisar-clase="${c2}"] a[href^="https://wa.me/"]`).first().waitFor({ timeout: 20000 }).then(() => ok("Avisar arma el WhatsApp por wa.me"), () => async () => falla(`Avisar no armó los mensajes: ${(await p.locator(`[data-por-avisar-clase="${c2}"]`).innerText()).slice(0, 200)}`));
   await p.context().close();
 } catch (e) {
   falla(`se cortó: ${e.message.slice(0, 900).replace(/\n/g, " | ")}`);
