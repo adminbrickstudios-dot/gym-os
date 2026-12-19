@@ -358,7 +358,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C8. Traé un amigo (beneficio al primer pago) y promos con desde/hasta
 - [x] C9. Clases: arrastrar con Deshacer; cancelar día y feriado; anotados a Para hacer hoy
 - [x] C10. Interesados: código [A12] en el alta; "No vino/no volvió" a 3 días
-- [ ] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
+- [x] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
 - [ ] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
 - [ ] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
 - [ ] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
@@ -402,3 +402,11 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - En el alta de mostrador («Anotar uno que preguntó») hay un campo para pegar el mensaje: detecta `[A12]` (sin importar mayúsculas ni espacios) solo si el código es una campaña de este gimnasio, y fija campaña y origen. `campana_de_mensaje`.
 - `interesados_sin_seguimiento`: contactados que no vinieron en 3 días y los que vinieron y no volvieron en 3 días, sin contacto posterior; entran a «Para hacer hoy» (dueño, encargado, recepción) y salen al volver a escribirles. Base 3/3, e2e 4/4, tsc limpio.
 - Interpretación mía de «No vino / no volvió» (el encargo no define los estados): anotada en PARA MATEO.
+
+### Etapa 15 · C11 Rutinas · migraciones 20261219270000_rutinas_3 … 320000_rutinas_8 (todas detrás de la llave rutinas_2, ya existente)
+- a) Entrenar (`/app/rutina/entrenar`, 270000): ejercicio por ejercicio, series con peso y repeticiones, descanso con cronómetro, saltar / cambiar por otro del mismo grupo / sacar de hoy / volver, progresión sugerida (llegaste a las repeticiones → +2,5 kg). Sin conexión las series quedan en el celular con un id propio y suben al volver, sin duplicar (probado con Playwright en modo sin conexión). Base 3/3, e2e 7/7. Encontré y corregí una carrera: la cola local se pisaba si anotabas una serie mientras subía otra.
+- b) Editor completo (280000): superseries, calentamiento, % del máximo (el peso sale del mejor peso anotado), semanas (la rutina dura N y cada ejercicio puede ir solo en ciertas semanas). `guardar_rutina_2` y `rutina_detalle_2` aparte: las de antes no se tocaron. Base 3/3, e2e 4/4.
+- c) «Mandar a…» (290000): grupo (etiqueta), los de una clase (con reserva en 60 días) o los de un plan; se ve la lista antes de mandar. Reusa `asignar_rutina_varios`. Base 3/3, e2e 5/5.
+- d) App del profe (300000): `/panel/clases/mis-clases`, la clase de ahora con su lista y las del mes, solo las suyas. Base 2/2, e2e 4/4 (a 390 px).
+- e) Biblioteca de 60 rutinas (310000), texto propio y sin videos de terceros; las 5 de antes quedan igual; buscador; el link de video se pega por ejercicio (Rutinas → Ejercicios). Base 2/2, e2e 4/4.
+- f) «A este ritmo llegás en…» (320000): proyección con la pendiente del mejor peso semanal (fuerza) y el promedio de 4 semanas (asistencia); sin datos no inventa nada. Base 4/4, e2e 2/2.
