@@ -20,7 +20,7 @@ try {
   await r.waitForURL(/dia=\d{4}-\d{2}-\d{2}/, { timeout: 30000 });
   ok("“Mañana” cambia el día");
   await r.goto(`${G}/panel/clases`);
-  const clase = r.locator('main ul a[href^="/panel/clases/"]').filter({ hasNotText: "Cancelada" }).first();
+  const clase = r.locator('main ul a[href^="/panel/clases/"]:not([href*="?"])').filter({ hasNotText: "Cancelada" }).first();   // cada clase trae también «Anotados» (?ver=anotados): acá se prueba la entrada a tomar presente
   if (await clase.count() === 0) {
     chequear(await r.getByText("No hay clases este día").count() === 1, "sin clases hoy: lo dice y manda a la grilla", "vacío sin texto");
   } else {
