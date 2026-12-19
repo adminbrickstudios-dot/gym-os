@@ -202,10 +202,10 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 - [x] Dos cierres de caja a la vez dejan un solo cierre.
 - [x] Anular dos veces lo mismo lo anula una sola vez.
 - [x] Pago parcial y saldo.
-- [ ] Carga rápida.
-- [ ] Importación con errores.
-- [ ] Ventas sin conexión que suben al volver sin duplicar.
-- [ ] Recepción no puede reabrir ni dar más descuento que su tope.
+- [x] Carga rápida.
+- [x] Importación con errores.
+- [x] Ventas sin conexión que suben al volver sin duplicar.
+- [x] Recepción no puede reabrir ni dar más descuento que su tope.
 
 
 **Sumado por el encargo**

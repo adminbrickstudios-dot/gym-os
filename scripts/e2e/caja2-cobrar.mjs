@@ -249,6 +249,7 @@ try {
   await pos.locator("[data-cobrar]:not([disabled])").click();
   chequear(await aparece(d.locator("[data-ventas-sin-mandar]"), 15000), "sin internet la venta queda guardada y avisada", "la venta sin internet no quedó guardada");
   await d.context().setOffline(false);
+  for (let i = d.errores.length - 1; i >= 0; i--) if (/Failed to fetch/.test(d.errores[i])) d.errores.splice(i, 1);   // el corte de red fue a propósito
   await d.evaluate(() => window.dispatchEvent(new Event("online")));
   chequear(await aparece(d.locator('[data-ventas-sin-mandar="0"], .cja-sinred .pildora-verde'), 30000), "al volver internet la venta se manda sola", "la venta guardada no se mandó");
 
