@@ -59,12 +59,14 @@ self.addEventListener("fetch", (evento) => {
       if (r.ok) cache.put(clave, r.clone());
       return r;
     }
+    // Sin señal (o con una señal que no contesta en 2,5 s) y con copia guardada: se abre la copia al instante.
+    const guardado = await cache.match(clave);
+    if (guardado && self.navigator.onLine === false) return guardado;
     try {
-      const r = await fetch(req);
+      const r = await (guardado ? Promise.race([fetch(req), new Promise((_, no) => setTimeout(() => no(new Error("lenta")), 2500))]) : fetch(req));
       if (r.ok && !r.redirected) cache.put(clave, r.clone());
       return r;
     } catch (e) {
-      const guardado = await cache.match(clave);
       if (guardado) return guardado;
       throw e;
     }
