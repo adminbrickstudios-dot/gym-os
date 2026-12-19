@@ -101,7 +101,8 @@ test("la espera contesta enseguida cuando ya hay algo nuevo y al tope de tiempo 
   assert.ok(Date.now() - a < 1000, "con algo distinto de lo visto contesta al instante");
   assert.equal(e.vinculada, true);
   const b = Date.now();
-  await anonimo(async () => t.q(`select public.puerta_pantalla_esperar($1, null, 300) r`, [tok]));
+  const visto = e.ultimo?.id ?? null;
+  await anonimo(async () => t.q(`select public.puerta_pantalla_esperar($1, $2, 300) r`, [tok, visto]));
   assert.ok(Date.now() - b >= 250 && Date.now() - b < 1500, "sin cambios espera hasta el tope y contesta");
   await anonimo(() => t.falla(() => t.q(`select public.puerta_pantalla_esperar('token-inventado', null, 200)`), /ya no está vinculada/));
 });
