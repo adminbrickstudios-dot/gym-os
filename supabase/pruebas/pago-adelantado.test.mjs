@@ -18,7 +18,7 @@ const llave = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gi
 async function nuevoSocio(gym, planId) {
   const id = (await t.q(`insert into public.socios (gimnasio_id, nombre, apellido, telefono) values ($1,'S','Prueba','+54387' || floor(random()*9000000+1000000)::int) returning id`, [gym]))[0].id;
   const sid = (await t.q(`insert into public.suscripciones (gimnasio_id, socio_id, plan_id, inicio) values ($1,$2,$3, now() - interval '5 days') returning id`, [gym, id, planId]))[0].id;
-  await t.q(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, ancla_dia, motivo) values ($1,$2,$3, now() - interval '5 days', now() + interval '25 days', 'pago', 1, 'prueba')`, [gym, sid, id]).catch(() => {});
+  await t.q(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, ancla_dia, motivo) values ($1,$2,$3, now() - interval '5 days', now() + interval '25 days', 'pago', 1, 'prueba')`, [gym, sid, id]);
   return id;
 }
 
@@ -30,9 +30,7 @@ before(async () => {
   u.duena2 = await persona("dueno", g2);
   [{ id: plan }] = await t.q(`insert into public.planes (gimnasio_id, tipo, nombre, duracion_meses, renovacion) values ($1,'membresia','Mensual',1,'continua') returning id`, [t.g]);
   await t.q(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde, creado_por) values ($1,$2,10000, now() - interval '30 days', $3)`, [t.g, plan, u.duena.id]);
-  await t.q(`insert into public.descuentos_adelantado (gimnasio_id, plan_id, meses, porcentaje) values ($1,$2,3,10), ($1,$2,12,20)`, [t.g, plan]).catch(async () => {
-    await t.q(`insert into public.descuentos_adelantado (gimnasio_id, plan_id, meses, porcentaje, actualizado_por) values ($1,$2,3,10,(select id from public.equipo where gimnasio_id=$1 limit 1)), ($1,$2,12,20,(select id from public.equipo where gimnasio_id=$1 limit 1))`, [t.g, plan]);
-  });
+  await t.q(`insert into public.descuentos_adelantado (gimnasio_id, plan_id, meses, porcentaje) values ($1,$2,3,10), ($1,$2,12,20)`, [t.g, plan]);
   socio = await nuevoSocio(t.g, plan); socio2 = await nuevoSocio(t.g, plan);
 });
 after(async () => t && t.cerrar());
