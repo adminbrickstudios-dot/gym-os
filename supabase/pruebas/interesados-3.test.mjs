@@ -16,7 +16,7 @@ async function como(uid, fn) {
 }
 const llave = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1,'interesados_2',$2,now(),now()) on conflict (gimnasio_id, clave) do update set activa = excluded.activa`, [gym ?? t.g, si]);
 const prosp = async (nombre, estado) => (await t.q(`insert into public.prospectos (gimnasio_id, nombre, telefono, origen, estado) values ($1,$2,'+5438' || floor(random()*90000000+10000000)::int,'recepcion',$3) returning id`, [t.g, nombre, estado]))[0].id;
-const evento = (p, tipo, dias) => t.q(`insert into public.prospectos_eventos (orden, gimnasio_id, prospecto_id, tipo, momento) values ((select coalesce(max(orden),0)+1 from public.prospectos_eventos), $1,$2,$3, now() - make_interval(days => $4))`, [t.g, p, tipo, dias]);
+const evento = (p, tipo, dias) => t.q(`insert into public.prospectos_eventos (gimnasio_id, prospecto_id, tipo, momento) values ($1,$2,$3, now() - make_interval(days => $4))`, [t.g, p, tipo, dias]);
 
 before(async () => {
   t = await abrir("prueba-interesados-3");
