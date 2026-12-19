@@ -19,7 +19,7 @@ const llave = (si, gym) => t.q(`insert into public.funciones_nuevas_gimnasio (gi
 const bloques = (tok) => anonimo(async () => (await t.q(`select public.tv_bloques($1) r`, [tok]))[0].r);
 async function nuevaTv(gym, sede, nombre) {
   const tok = `tok-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
-  const [{ id }] = await t.q(`insert into public.pantallas_tv (gimnasio_id, sede_id, nombre, token_hash, modo) values ($1,$2,$3, encode(extensions.digest($4,'sha256'),'hex'), 'clases') returning id`, [gym, sede, nombre, tok]);
+  const [{ id }] = await t.q(`insert into public.pantallas_tv (gimnasio_id, sede_id, nombre, token_hash, modo, creado_por) values ($1,$2,$3, encode(extensions.digest($4,'sha256'),'hex'), 'clases', $5) returning id`, [gym, sede, nombre, tok, (gym === t.g ? u.duena : u.duena2).id]);
   return { id, tok };
 }
 const entrada = (sid, dias) => t.q(`insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto)
