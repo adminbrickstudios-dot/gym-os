@@ -26,8 +26,8 @@ begin
     v_sug := null;
     if v_peso is not null and v_obj is not null then
       v_sug := case when v_reps is not null and v_reps >= v_obj
-        then jsonb_build_object('peso', round((v_peso + 2.5) * 2) / 2, 'texto', 'Llegaste a ' || v_obj || ' repeticiones: probá subir a ' || replace((round((v_peso + 2.5) * 2) / 2)::text, '.', ',') || ' kg.')
-        else jsonb_build_object('peso', v_peso, 'texto', 'Mantené ' || replace(v_peso::text, '.', ',') || ' kg y buscá llegar a ' || v_obj || ' repeticiones.') end;
+        then jsonb_build_object('peso', trim_scale(round((v_peso + 2.5) * 2) / 2), 'texto', 'Llegaste a ' || v_obj || ' repeticiones: probá subir a ' || replace(trim_scale(round((v_peso + 2.5) * 2) / 2)::text, '.', ',') || ' kg.')
+        else jsonb_build_object('peso', v_peso, 'texto', 'Mantené ' || replace(trim_scale(v_peso)::text, '.', ',') || ' kg y buscá llegar a ' || v_obj || ' repeticiones.') end;
     end if;
     select e.grupo into v_grupo from public.ejercicios e where e.id = (v_it ->> 'ejercicio_id')::uuid;
     select coalesce(jsonb_agg(jsonb_build_object('ejercicio_id', a.id, 'nombre', a.nombre) order by a.nombre), '[]'::jsonb) into v_alt

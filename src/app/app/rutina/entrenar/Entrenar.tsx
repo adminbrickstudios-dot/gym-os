@@ -33,13 +33,18 @@ export function Entrenar({ socioId, datos }: { socioId: string; datos: DatosEntr
   const subir = useCallback(async () => {
     if (subiendo.current) return; subiendo.current = true;
     try {
+      for (let vuelta = 0; vuelta < 5; vuelta++) {
       const cola = leerCola(socioId);
       if (cola.length === 0) { setPendientes(0); return; }
       const r = await enviarSeries(socioId, cola);
-      const quedan = cola.filter((c) => !r.listas.includes(c.id) && !r.errores.some((e) => e.id === c.id && /no es de este|Anotá|va de|no existe/.test(e.error)));
+      // Se relee la cola: mientras subía pudo anotarse otra serie, y esa no se puede perder.
+      const sacar = new Set([...r.listas, ...r.errores.filter((e) => /no es de este|Anotá|va de|no existe/.test(e.error)).map((e) => e.id)]);
+      const quedan = leerCola(socioId).filter((c) => !sacar.has(c.id));
       localStorage.setItem(CLAVE(socioId), JSON.stringify(quedan));
       setPendientes(quedan.length);
-      if (r.errores.length && quedan.length < cola.length - r.listas.length) setAviso("Una serie no se pudo guardar y se descartó.");
+      if (r.errores.some((e) => sacar.has(e.id))) setAviso("Una serie no se pudo guardar y se descartó.");
+      if (quedan.length === 0 || r.listas.length === 0) return;   // nada nuevo que subir: se espera a la próxima conexión
+      }
     } catch { /* sin conexión: queda en el celular */ } finally { subiendo.current = false; }
   }, [socioId]);
 
