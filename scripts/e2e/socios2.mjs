@@ -12,7 +12,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/bloque/socios`, { waitUntil: "load", timeout: 90000 });
   await r.locator("[data-elegir-varios]").click();
-  await r.locator('main input[type="checkbox"]').nth(1).check();
+  await r.locator('main input[aria-label^="Elegir a"]').nth(1).check();
   await aparece(r.locator("[data-barra-seleccion]"), 15000);
   chequear(await r.locator('[data-accion="archivar"]').count() === 0, "la recepción no ve «Archivar»", "la recepción ve «Archivar»");
 
@@ -21,7 +21,7 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/bloque/socios`, { waitUntil: "load", timeout: 90000 });
   await d.locator("[data-elegir-varios]").click();
-  const cajas = d.locator('main input[type="checkbox"]');
+  const cajas = d.locator('main input[aria-label^="Elegir a"]');
   await cajas.nth(2).check(); await cajas.nth(3).check();
   await aparece(d.locator("[data-barra-seleccion]"), 15000);
   await d.locator('[data-accion="archivar"]').click();
