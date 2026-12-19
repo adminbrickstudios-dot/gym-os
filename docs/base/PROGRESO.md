@@ -113,24 +113,24 @@ En cada vuelta mirar `gh secret list`. Apenas exista COPIA_CLAVE:
 Temple Gym no se toca: todo lo nuevo detrás de su llave, apagada ahí.
 
 **B. Mercado Pago en el mostrador.**
-- [ ] Medio propio «Mercado Pago», mismo precio que transferencia, entra directo (no queda por aprobar), detrás de caja_2, con sus informes por medio.
+- [x] Medio propio «Mercado Pago», mismo precio que transferencia, entra directo (no queda por aprobar), detrás de caja_2, con sus informes por medio.
 
 **C. Todo entero, sin atajos.** Cada punto de cada etapa hecho como dicen PLAN.md y su imagen; nada de «queda como link» o «después». Si algo de verdad no se puede: anotarlo en PARA MATEO y hacer la mejor versión. Los 30 detalles de 0.2 botón por botón; las capturas hecho-eN-* se comparan con la imagen y se corrigen las diferencias.
 Caja, lo que falta:
 - [ ] Cobro completo: descuento con tope por rol en datos, Mercado Pago, pago con dos medios.
 - [x] Exportar PDF y Excel (el Excel es CSV; el PDF es «Guardar como PDF» del navegador).
-- [ ] Transferencias con la foto ADENTRO de Números.
-- [ ] D: abrir turno con fondo.
-- [ ] D: ± Plata con foto del ticket.
-- [ ] D: abrir cajón sin venta, con motivo.
-- [ ] D: varias cajas.
-- [ ] D: cambiar de cajero con PIN.
-- [ ] D: «Cómo va» imprimible.
-- [ ] D: contar por billete y cerrar con diferencia y motivo.
-- [ ] D: reabrir y cerrar el turno de otro (solo dueño/encargado).
+- [x] Transferencias con la foto ADENTRO de Números.
+- [x] D: abrir turno con fondo.
+- [x] D: ± Plata con foto del ticket.
+- [x] D: abrir cajón sin venta, con motivo.
+- [x] D: varias cajas.
+- [x] D: cambiar de cajero con PIN.
+- [x] D: «Cómo va» imprimible.
+- [x] D: contar por billete y cerrar con diferencia y motivo.
+- [x] D: reabrir y cerrar el turno de otro (solo dueño/encargado).
 - [ ] Las 8 pruebas obligatorias.
 - [ ] E2 topes de velocidad. - [ ] E3 mostrar lo último mientras actualiza. - [ ] E4 loading.tsx con la forma real.
-- [ ] Los gastos cargados en la Caja aparecen UNA sola vez en el Resultado del mes.
+- [x] Los gastos cargados en la Caja aparecen UNA sola vez en el Resultado del mes.
 
 **D. Barrido de rotos** (al terminar CADA etapa; completo en la 14). Ampliar e2e:barrido: cada rol (dueño, encargado, recepción, profe, socio), TODAS las pantallas en 390, 768, 1366×657 y 1920, TODOS los botones, links, pestañas, chips, menús ⋯ y campos. Falla si: un botón no hace nada visible en <300 ms; error de consola o 4xx/5xx no buscado; scroll horizontal, texto o número cortado, algo fuera de pantalla; botón o campo tapado (botón verde flotante); toque <44 px en el celular; pantalla en blanco, cargando sin fin o sin «volver»; estado vacío sin su acción. Todo se arregla en la misma etapa; la lista va al LOG.
 - [ ] El barrido de rotos existe y corre.
@@ -173,29 +173,29 @@ Tres pestañas y nada más: **Cobrar y vender · Planilla · Números**. Arriba 
 - [x] 2. **Carga rápida:** una línea arriba que entiende texto simple sin IA: "agua 2 efectivo", "gasto limpieza 8500", "juan cuota", "retiro 20000 benja". Muestra lo que entendió antes de Enter y se corrige con Tab. El parser va con pruebas unitarias de 40 frases.
 - [x] 3. Editar en la fila. Solo lo permitido: concepto y nota. Monto y medio NO se editan: se anula y se carga de nuevo. Todo queda en el historial.
 - [x] 4. **Carga masiva:** pegar desde Excel o subir .xlsx/.csv, con vista previa, filas con error marcadas, Confirmar y Deshacer la importación entera.
-- [ ] 5. Exportar Excel/CSV/PDF ("para el contador").
+- [x] 5. Exportar Excel/CSV/PDF ("para el contador").
 - [x] 6. "↩ Deshacer último" (10 s).
 
 **C. Números**
 - [x] 1. Entró / Salió / En el cajón, por medio y por tipo (cuotas, pases, cantina, otros).
 - [x] 2. Por hora, por día (semana/mes) y comparado con el período anterior.
-- [ ] 3. Transferencias para aprobar, con la foto del comprobante.
+- [x] 3. Transferencias para aprobar, con la foto del comprobante.
 - [x] 4. Turnos del día y cómo cerró cada uno.
 - [x] 5. Selector de período completo (punto 13 de 0.2), con todos los años.
 
 **D. Turnos y cierre**
-- [ ] 1. Abrir turno contando el fondo (por billete o total).
-- [ ] 2. **± Plata:** ingreso, retiro, gasto con foto del ticket, o "abrir cajón sin venta". Siempre con motivo y a nombre de quien lo hizo.
-- [ ] 3. Varias cajas por sede (Caja 1, Caja 2).
-- [ ] 4. Cambiar de cajero con PIN.
-- [ ] 5. "Cómo va" (reporte sin cerrar), imprimible.
-- [ ] 6. **Contar y cerrar:**
+- [x] 1. Abrir turno contando el fondo (por billete o total).
+- [x] 2. **± Plata:** ingreso, retiro, gasto con foto del ticket, o "abrir cajón sin venta". Siempre con motivo y a nombre de quien lo hizo.
+- [x] 3. Varias cajas por sede (Caja 1, Caja 2).
+- [x] 4. Cambiar de cajero con PIN.
+- [x] 5. "Cómo va" (reporte sin cerrar), imprimible.
+- [x] 6. **Contar y cerrar:**
    - primero muestra lo pendiente (comprobantes sin aprobar, ventas sin internet sin mandar);
    - después se cuenta por billete ($20.000 × 3, $10.000 × 5…) o en total;
    - te dice "cierra justo", "sobran $X" o "faltan $X" (si hay diferencia, pide motivo);
    - imprime el cierre y avisa al dueño por wa.me con el resumen (abre el link, no envía solo).
-- [ ] 7. Reabrir una caja cerrada: solo dueño o encargado, con motivo.
-- [ ] 8. Cerrar el turno de otro que quedó abierto: solo dueño o encargado.
+- [x] 7. Reabrir una caja cerrada: solo dueño o encargado, con motivo.
+- [x] 8. Cerrar el turno de otro que quedó abierto: solo dueño o encargado.
 
 **Pruebas obligatorias**
 - [ ] Dos cobros a la vez del mismo socio dejan un solo cobro.
