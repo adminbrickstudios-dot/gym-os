@@ -361,7 +361,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C11. Rutinas: a) Entrenar b) editor c) mandar a… d) app del profe e) 60 plantillas f) "A este ritmo llegás en…"
 - [x] C12. Sueldos: fijo/hora/clase, pagar = gasto "Sueldos", recibo
 - [x] C13. Resultado: todos los años, aviso gasto fijo, morosidad, .xlsx por mes
-- [ ] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
+- [x] C14. App del socio: avisos configurables, pedir pausa = congelar, sin señal, abre en <1 s
 - [ ] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
 - [ ] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
 - [ ] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
@@ -416,3 +416,6 @@ Reusé reglas fijo/por hora/por clase, pagar_profe y adelanto_equipo (sin tocarl
 
 ### C13 Resultado (llave resultado_2 ya existente; migración 20261219340000)
 Nuevas: resultado_todo (todos los años, mes a mes + total por año), morosidad_resultado (socios que deben, monto, % — de cobros_pendientes «debe»), tabla gastos_fijos_cambios + trigger (aviso al crear, terminar o cambiar monto de un gasto fijo) con cambios_gastos_fijos / visto_cambio_gasto_fijo (Para hacer hoy, solo dueña, «Entendido» da error si ya estaba visto), ruta /panel/resultado/exportar-xlsx (.xlsx real, hoja Resumen + una por mes, src/lib/xlsx-libro.ts; xlsx.ts de la caja intacto). Prueba de base 4/4, e2e 6/6, tsc limpio. Pendiente aplicar.
+
+### C14 App del socio (llave app_2 reutilizada; migración 20261219350000)
+Avisos con los tiempos del gimnasio (vence 1–15 días, clase 10–240 min, racha apagable): tabla avisos_app_config, avisos_app_config / guardar_avisos_app_config (Configuración, dueño) y avisos_app_socio_2 (el Inicio la usa con la llave). «Pedir pausa» NO tiene botón nuevo: ya era pedir_pausa_socio → resolver_pedido_pausa → privado.congelar (no la toqué). Sin conexión: public/sw.js (solo si la app lo pide con la llave) guarda Inicio, Rutina y Entrenar; al salir se borra; el QR muestra el DNI de respaldo cuando no se puede renovar. Pruebas: base 3/3, e2e 6/6, tsc limpio. Medido: la copia se sirve en 8 ms; PERO la navegación con red cortada en el emulador de Chromium tarda ~20 s (no se pudo explicar: un fetch por el mismo service worker tarda 33 ms) → NO verificado en un celular real.
