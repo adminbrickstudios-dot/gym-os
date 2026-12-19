@@ -51,6 +51,7 @@ test("permisos: sin llave, recepción, profe y otro gimnasio no configuran", asy
 
 test("apagado por defecto: el amigo paga y no pasa nada", async () => {
   await pagar(amigo);
+  await t.q(`update public.coberturas set creado_en = now() - interval '1 day' where socio_id = $1`, [amigo]);
   const r = await como(u.duena.id, async () => (await t.q(`select public.beneficio_referido($1) r`, [t.g]))[0].r);
   assert.equal(r.modo, "apagado"); assert.equal(r.otorgados.length, 0);
 });
@@ -88,7 +89,7 @@ test("promo con desde y hasta: antes de empezar no vale", async () => {
   await como(u.duena.id, () => t.q(`select public.guardar_promo($1,'VERANO','porcentaje',10,$2,$3)`, [t.g, futuro, mas]));
   await como(u.rec.id, () => t.falla(() => t.q(`select public.validar_cupon($1,'VERANO')`, [t.g]), /todavía no empezó/));
   const hoy = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  await como(u.duena.id, () => t.q(`select public.guardar_promo($1,'YA','porcentaje',10,$2,$3)`, [t.g, hoy, mas]));
-  const v = await como(u.rec.id, async () => (await t.q(`select public.validar_cupon($1,'YA') r`, [t.g]))[0].r);
+  await como(u.duena.id, () => t.q(`select public.guardar_promo($1,'YAYA','porcentaje',10,$2,$3)`, [t.g, hoy, mas]));
+  const v = await como(u.rec.id, async () => (await t.q(`select public.validar_cupon($1,'YAYA') r`, [t.g]))[0].r);
   assert.equal(Number(v.valor), 10);
 });
