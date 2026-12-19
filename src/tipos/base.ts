@@ -8459,6 +8459,12 @@ isOneToOne: false
 "guardar_descuento_adelantado":
 { Args: { "p_plan_id": string; "p_meses": number; "p_porcentaje": number | null }; Returns: undefined
  },
+"estadisticas_clases":
+{ Args: { "p_gimnasio_id": string; "p_desde": string; "p_hasta": string }; Returns: Json
+ },
+"copiar_semana_clases":
+{ Args: { "p_gimnasio_id": string; "p_sede_id": string; "p_desde": string; "p_hasta": string }; Returns: number
+ },
 "ultimas_ventas":
 { Args: { "p_limite"?: number,"p_sede_id": string }; Returns: Json
                            },
