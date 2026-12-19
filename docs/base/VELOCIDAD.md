@@ -447,3 +447,15 @@ Base local (Postgres 17 en una notebook), 25.000 socios, 2,4 millones de entrada
 **Cuánto pesa un gimnasio:** la base cargada ocupa 1.895 MB, unos **37 MB por gimnasio y por año** (500 socios, ~8 entradas por mes cada uno), la mitad índices. Las entradas son lo más grande (22 MB), después las reservas (7 MB) y los cobros (7 MB). **El plan FREE de Supabase tiene 500 MB**: alcanza para unos 12 "gimnasios-año" de este tamaño. Hay índices repetidos (`ingresos_por_momento` = `ingresos_gimnasio_momento`, `ventas_socio`/`ventas_por_socio`, `coberturas_socio`/`coberturas_por_socio`): sacarlos ahorra ~10 %, queda propuesto.
 
 **30 gimnasios abriendo la puerta a la vez** (`scripts/medir/puerta-7am.mjs`, 40 conexiones, sin pausas entre llegadas): 750 llegadas en 10,4 s (184 pedidos/s), **0 errores, la cuenta del acceso igual que de a una, 0 entradas dobles con doble toque**. Con la máquina saturada así: p50 26 ms (cuenta), 130–165 ms (anotar y tablet), p95 360–850 ms. Una puerta real atiende una persona cada varios segundos.
+
+## Diseño 2 (16/12) · velocidad con el menú nuevo
+
+Recorrido `scripts/e2e/diseno2-velocidad.mjs` (reloj del navegador, CI con topes ×3: forma 300 ms, datos 1.500 ms, volver 300 ms; local: 100 / 500 / 100). Medido en Actions, dueña, gimnasio demo:
+
+| pantalla | clic → forma | clic → datos | volver |
+|---|---:|---:|---:|
+| Entrada | 22 ms | 319 ms | 15 ms |
+| Socios | 24 ms | 308 ms | 17 ms |
+| Caja | 20 ms | 156 ms | 16 ms |
+
+Antes (menú de siempre, mismo recorrido con la llave apagada): no se midió en esta vuelta; el recorrido lo hace solo al correrlo con `diseno_2` apagada. Solo quedan 2 animaciones en el diseño nuevo (toque 0,97 y el color del resultado en 150 ms). Sin hacer: pantallas viejas mostradas mientras se actualizan (stale-while-revalidate) y loading.tsx por forma real: a Pase 2.0.

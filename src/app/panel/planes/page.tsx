@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { Herramientas2 } from "./Herramientas2";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { intentar } from "@/lib/panel/intentar";
@@ -35,6 +37,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
       // Ítem 11: los planes privados (con la llave algo_especial; tolerante: contra una base sin la función, no se muestra).
       lectura<DatosPlanesPrivados | null>("planes_privados", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: para }, true),
     );
+    const conPlanes2 = await llavePrendida("planes_2");
     const actividades = actividadesTodas.filter((a) => a.activa);
     return (
       <>
@@ -43,7 +46,16 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
             {planes.some((p) => p.activo && p.precio != null) && <Link href="/panel/planes/aumento" className="boton"><Icono nombre="tendencia" /> Aumento de precios</Link>}
             <Link href="/panel/cupones" className="boton" data-ir-cupones><Icono nombre="etiqueta" /> Cupones</Link>
           </span>} bajada="Lo que vendés y cuánto cuesta. Un aumento se programa con fecha y no toca lo ya cobrado." />
+        {conPlanes2 && (
+          <nav className="flex flex-wrap gap-2" aria-label="Partes de planes y precios" data-pestanas-planes>
+            <Link href="/panel/planes" className="pestana pestana-activa" aria-current="page">Membresías, pases y packs</Link>
+            <Link href="/panel/vender" className="pestana">Productos</Link>
+            <Link href="/panel/cupones" className="pestana">Promos</Link>
+            <Link href="/panel/planes/aumento" className="pestana">Subir precios</Link>
+          </nav>
+        )}
         <Editor planes={planes} listas={listas} actividades={actividades} incluyen={incluyen} matriculas={matriculas} stock={stock} productos={productos} ajustes={ajustes} servicios={servicios} zona={panel.gimnasio.zona_horaria} />
+        {conPlanes2 && <Herramientas2 planes={planes.map((x) => ({ plan_id: x.plan_id, nombre: x.nombre, tipo: x.tipo, activo: x.activo }))} puedeDescontar={panel.yo.rol === "dueno"} />}
         {privados && <PlanesPrivados datos={privados} puede={panel.yo.rol === "dueno"} />}
         <div className="mt-12"><Convenios convenios={convenios} /></div>
       </>
