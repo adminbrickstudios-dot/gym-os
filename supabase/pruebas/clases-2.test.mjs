@@ -59,11 +59,12 @@ test("mover y deshacer: los anotados viajan y vuelven; el deshacer no se repite"
 });
 
 test("cancelar un día aunque haya un cierre; los anotados quedan para avisar y se les arma el mensaje", async () => {
-  const dia = (await t.q(`select (current_date + 3) d`))[0].d.toISOString().slice(0, 10);
-  await como(u.duena.id, () => t.q(`select public.crear_cierre($1, current_date + 3, current_date + 6, 'Vacaciones')`, [t.g]));
-  const r = await como(u.duena.id, async () => (await t.q(`select public.cancelar_dia_clases($1, current_date + 3, 'Feriado', true) r`, [t.g]))[0].r);
+  await como(u.duena.id, () => t.q(`select public.crear_cierre($1, current_date + 20, current_date + 23, 'Vacaciones')`, [t.g]));
+  const clase = await nuevaClase(21);   // una clase que quedó cargada dentro del cierre
+  for (const s of [s1, s2]) await t.q(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [t.g, clase, s]);
+  const r = await como(u.duena.id, async () => (await t.q(`select public.cancelar_dia_clases($1, current_date + 21, 'Feriado', true) r`, [t.g]))[0].r);
   assert.equal(r.cierre_existente, true); assert.equal(r.cierre_creado, false);
-  assert.ok(r.canceladas >= 1 && r.anotados >= 2);
+  assert.equal(r.canceladas, 1); assert.equal(r.anotados, 2);
   const por = await como(u.rec.id, async () => (await t.q(`select public.clases_por_avisar($1) r`, [t.g]))[0].r);
   const item = por.find((x) => x.clase_id === clase);
   assert.ok(item && item.cancelada && item.anotados === 2);
