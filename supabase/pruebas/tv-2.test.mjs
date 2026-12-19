@@ -59,6 +59,7 @@ test("sin la llave no manda nada; con la llave rota constantes, cumpleaños y no
 
 test("el socio puede salir del ranking y solo él; el modo noche y los bloques elegidos se respetan", async () => {
   await llave(true);
+  await t.q(`insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) values ($1,'app_2',true,now(),now()) on conflict (gimnasio_id, clave) do update set activa = true`, [t.g]);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.guardar_salir_ranking($1, true)`, [socio]), /./));
   await como(u.socio.id, () => t.q(`select public.guardar_salir_ranking($1, true)`, [socio]));
   const b = await bloques(tokTv);
