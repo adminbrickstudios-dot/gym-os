@@ -432,4 +432,4 @@ kiosco_entrar_2: si el mismo socio toca otra vez en la MISMA tablet antes de 2 m
 ## Publicación del 19/12 (22:00 ART, adenda de Mateo)
 - Copias (run 50559734614): exportar y restaurar-prueba en verde. Copia cifrada previa del workflow «Base de datos» guardada (artefacto privado, 30 días).
 - Base de datos → prevuelo (run 50562500590): OK, 44 migraciones, todo revertido. Aplicar (run 50562684693): 44 migraciones aplicadas de a una, de 20261212100000 a 20261219390000, y chequeos contra la base real en verde. Tipos (run 50563384957): `src/tipos/base.ts` al día.
-- Las 5 llaves nuevas nacen apagadas en todos los gimnasios; ninguna se prendió en Temple Gym.
+- Las llaves nuevas nacen apagadas; solo quedan prendidas en los gimnasios [demo]. Temple Gym no se tocó.
