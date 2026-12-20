@@ -10,6 +10,8 @@ import { PrimerMes, type PasoPrimerMes } from "./PrimerMes";
 import { CambiosGastosFijos, type CambioGastoFijo } from "./CambiosGastosFijos";
 import { FilaTarea, NuevaTarea, type Persona, type Tarea } from "./Tareas";
 import { Icono } from "@/components/ui/Icono";
+import { disenoDos } from "@/lib/panel/diseno2";
+import ParaHacerHoyLista from "../hoy/lista/page";
 
 export const metadata: Metadata = { title: "Para hacer hoy" };
 
@@ -23,6 +25,8 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
   return intentar(async () => {
     const panel = await contextoPanel();
     const rol = panel.yo.rol;
+    // Diseño 2: Para hacer hoy es una sola pantalla (para-hacer-hoy.png); el profe sigue con sus tareas.
+    if (rol !== "profe" && (await disenoDos())) return <ParaHacerHoyLista socioId={/^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null} />;
     const gestion = rol === "dueno" || rol === "encargado";
     const todas = gestion && sp.todas === "1";
     const socioId = /^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null;
