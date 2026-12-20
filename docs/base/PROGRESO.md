@@ -428,3 +428,8 @@ kiosco_entrar_2: si el mismo socio toca otra vez en la MISMA tablet antes de 2 m
 
 ### C17 TV (llave tv_2 reutilizada; migración 20261219380000)
 (1) La TV sin autorizar muestra un código de 6 dígitos (tv_codigo_nuevo); el dueño/encargado lo escribe en Clases → TV de la sala (tv_vincular_codigo) y la TV queda autorizada sola con la misma cookie del link; el link /tv/activar?t=… sigue andando (probado). (2) Bloque «Promos»: título, precio, hasta cuándo e imagen (link https; sin subir archivos); solo las vigentes; bloque vacío no se dibuja; máximo 12. (3) El ranking de constantes ya contaba días distintos: ahora hay PRUEBA (4 entradas el mismo día = 1 día). Pruebas: base 3/3 (otro gimnasio, roles, vencidos, filas afectadas), e2e tv3 5/5, tsc limpio. La imagen de la promo es un link, no una carga de archivo.
+
+## Publicación del 19/12 (22:00 ART, adenda de Mateo)
+- Copias (run 50559734614): exportar y restaurar-prueba en verde. Copia cifrada previa del workflow «Base de datos» guardada (artefacto privado, 30 días).
+- Base de datos → prevuelo (run 50562500590): OK, 44 migraciones, todo revertido. Aplicar (run 50562684693): 44 migraciones aplicadas de a una, de 20261212100000 a 20261219390000, y chequeos contra la base real en verde. Tipos (run 50563384957): `src/tipos/base.ts` al día.
+- Las 5 llaves nuevas nacen apagadas en todos los gimnasios; ninguna se prendió en Temple Gym.
