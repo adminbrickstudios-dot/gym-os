@@ -6,6 +6,9 @@ import { SelectorSede } from "@/components/panel/SelectorSede";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirSeccion, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { sedeActiva } from "@/lib/panel/sede";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { ArrastreClases } from "./ArrastreClases";
+import { CancelarDia } from "./CancelarDia";
 import { Vacio } from "@/components/ui/Vacio";
 import { Icono } from "@/components/ui/Icono";
 
@@ -41,6 +44,8 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
       lectura<string[] | null>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
     const mejoras = activas?.includes("mejoras_listas") ?? false;
+    const c2 = activas?.includes("clases_2") ?? false;
+    const gestiona2 = ["dueno", "encargado"].includes(panel.yo.rol) && c2;
     const umbral = cfg?.casi_lleno_pct ?? 85;
     const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
     const nombreDia = (d: string, i: number) => (i === 0 ? "Hoy" : i === 1 ? "Mañana" : new Intl.DateTimeFormat("es-AR", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`)));
@@ -50,9 +55,12 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
         <Encabezado icono="calendario" titulo="Clases" bajada={panel.modo_clases === "reserva" ? "Cupos, reservas y lista de espera. Tocá una clase para tomar presente." : "Tocá una clase para tomar presente."}
           accion={<span className="flex flex-wrap gap-2">
             <Link href="/panel/clases/grilla" className="boton">{["dueno", "encargado"].includes(panel.yo.rol) ? "Armar la grilla" : "Ver la grilla"}</Link>
+            {["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("clases_2")) && <Link href="/panel/clases/estadisticas" className="boton" data-ir-estadisticas><Icono nombre="tendencia" /> Estadísticas</Link>}
+            {activas?.includes("rutinas_2") && <Link href="/panel/clases/mis-clases" className="boton" data-ir-mis-clases><Icono nombre="calendario" /> Mis clases</Link>}
             <Link href="/panel/clases/tv" className="boton" data-ir-tv><Icono nombre="pantalla" /> TV de la sala</Link>
             <Link href="/panel/grados" className="boton" data-ir-grados><Icono nombre="pesa" /> Grados</Link>
           </span>} />
+        {gestiona2 && !esAyer && <><ArrastreClases dia={dia} /><div className="mb-4"><CancelarDia dia={dia} sedeId={sede.id} /></div></>}
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/clases" />}
         <nav aria-label="Día" className="flex gap-2 overflow-x-auto pb-2 mb-6 -mx-4 px-4">
           {semaforo && (
@@ -60,7 +68,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
               className={`boton !min-h-12 whitespace-nowrap ${esAyer ? "!border-[var(--acento)]" : "opacity-75"}`}>Ayer</Link>
           )}
           {dias.map((d, i) => (
-            <Link key={d} href={`/panel/clases?dia=${d}${sp.sede ? `&sede=${sp.sede}` : ""}`} aria-current={d === dia ? "page" : undefined}
+            <Link key={d} data-dia-destino={d} href={`/panel/clases?dia=${d}${sp.sede ? `&sede=${sp.sede}` : ""}`} aria-current={d === dia ? "page" : undefined}
               className={`boton !min-h-12 whitespace-nowrap first-letter:uppercase ${d === dia ? "!border-[var(--acento)]" : "opacity-75"}`}>{nombreDia(d, i)}</Link>
           ))}
         </nav>
@@ -77,7 +85,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
               // "Casi lleno": el umbral del gimnasio (configuracion_gimnasio.casi_lleno_pct), sin estar lleno.
               const casi = !lleno && c.cupo != null && c.cupo > 0 && lleva >= umbral;
               return (
-                <li key={c.clase_id} className={`tarjeta clases-semaforo-item ${enCurso ? "es-ahora" : ""} ${c.cancelada || pasada || ajena ? "opacity-55" : ""}`} data-clase={c.clase_id} data-clase-ajena={ajena ? "" : undefined}>
+                <li key={c.clase_id} data-clase-id={c.clase_id} data-clase-inicio={c.inicio} data-clase-movible={gestiona2 && !c.cancelada && !pasada ? "" : undefined} draggable={gestiona2 && !c.cancelada && !pasada ? true : undefined} className={`tarjeta clases-semaforo-item ${enCurso ? "es-ahora" : ""} ${c.cancelada || pasada || ajena ? "opacity-55" : ""}`} data-clase={c.clase_id} data-clase-ajena={ajena ? "" : undefined}>
                   <div className="clases-semaforo-arriba">
                     <span className="numero clases-semaforo-hora">{hora(c.inicio)}</span>
                     {c.cancelada ? <span className="pildora">Cancelada</span> : lleno ? <span className="pildora pildora-rojo">Lleno{c.en_espera ? ` · ${c.en_espera} en espera` : ""}</span>
@@ -130,7 +138,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<{
                 </>
               );
               return (
-                <li key={c.clase_id}>
+                <li key={c.clase_id} data-clase-id={c.clase_id} data-clase-inicio={c.inicio} data-clase-movible={gestiona2 && !c.cancelada && !pasada ? "" : undefined} draggable={gestiona2 && !c.cancelada && !pasada ? true : undefined}>
                   {ajena
                     ? <div className={estilo} data-clase-ajena>{contenido}</div>
                     : <Link href={`/panel/clases/${c.clase_id}`} className={estilo}>{contenido}</Link>}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { llavePrendida } from "@/lib/panel/llaves";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { MEDIO } from "@/lib/caja";
@@ -15,6 +16,8 @@ import { PorSede, type ResultadoPorSede } from "./PorSede";
 import { Icono } from "@/components/ui/Icono";
 import { HorariosPico, type IngresosPorHoraYDia } from "./HorariosPico";
 import { ValorSocio, type ValorDelSocio } from "./ValorSocio";
+import { HistoriaResultado, type Historia } from "./Historia";
+import { MorosidadResultado, TodosLosAnios, type Morosidad, type TodoResultado } from "./Etapa15";
 
 type SiCobras = { total: number | string; vence_hasta_fin_de_mes: { cantidad: number; monto: number | string }; se_debe: { cantidad: number; monto: number | string } };
 
@@ -32,7 +35,7 @@ const nombreMes = (d: string) => `${MESES[Number(d.slice(5, 7)) - 1]} ${d.slice(
 const moverMes = (d: string, n: number) => { const x = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1)); return x.toISOString().slice(0, 10); };
 
 /** RES-1: la plata del mes, clara. Todo lo calcula la base al abrirla (mismas reglas que Inicio y el Resumen). */
-export default async function ResultadoMes({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
+export default async function ResultadoMes({ searchParams }: { searchParams: Promise<{ mes?: string; meses?: string }> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
@@ -46,7 +49,7 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     const [r, gastos, motivos, numeros, cupones, encuestas, deuda, porSede, tasa, nuevas, pico7Lote, valorLote, falta] = await rpcLote(
       lectura<Resultado>("resultado_mes", { ...g, p_mes: pedido }),
       // RES-3: los gastos (hay sueldos) los ve solo el dueño.
-      panel.yo.rol === "dueno" && !panel.secciones_apagadas.includes("gastos") ? lectura<GastosMes>("ganancia_mes", { ...g, p_mes: pedido }) : fijo<GastosMes | null>(null),
+      panel.yo.rol === "dueno" && !panel.secciones_apagadas.includes("gastos") ? lectura<GastosMes>((await llavePrendida("cantina_2")) ? "ganancia_mes_2" : "ganancia_mes", { ...g, p_mes: pedido }) : fijo<GastosMes | null>(null),
       // RET-3: por qué se fue la gente este mes.
       lectura<{ motivo: string; cantidad: number }[]>("motivos_baja_mes", { ...g, p_mes: pedido }),
       // COM-5: la retención en números (es de hoy: solo se muestra en el mes en curso).
@@ -71,6 +74,10 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
       ? pico7Lote ?? await rpc<IngresosPorHoraYDia>("ingresos_por_hora_y_dia", { ...g, p_semanas: 8 }) : null;
     const valorSocio = nuevas.includes("valor_socio")
       ? valorLote ?? await rpc<ValorDelSocio>("valor_del_socio", g) : null;
+    const mesesVer = sp.meses === "6" ? 6 : 12;
+    const historia = panel.yo.rol === "dueno" && nuevas.includes("resultado_2") ? await rpc<Historia>("resultado_historia", { ...g, p_meses: mesesVer }) : null;
+    const moro = nuevas.includes("resultado_2") ? await rpc<Morosidad>("morosidad_resultado", g) : null;
+    const todoAnios = panel.yo.rol === "dueno" && nuevas.includes("resultado_2") ? await rpc<TodoResultado>("resultado_todo", g) : null;
     const anterior = moverMes(r.mes, -1);
     const base = Number(r.anterior_mismo_periodo);
     const cambio = base ? Math.round(((Number(r.cobrado) - base) / base) * 100) : null;
@@ -245,6 +252,9 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
         </section>
         {pico7 && <HorariosPico datos={pico7} />}
         {valorSocio && <ValorSocio datos={valorSocio} />}
+        {moro && <MorosidadResultado m={moro} />}
+        {historia && <HistoriaResultado h={historia} meses={mesesVer} />}
+        {todoAnios && <TodosLosAnios t={todoAnios} />}
       </div>
     );
   });

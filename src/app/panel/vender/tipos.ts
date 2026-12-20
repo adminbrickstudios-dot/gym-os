@@ -6,7 +6,9 @@ export type PrimeraCuota = {
   /** "11 días de 30", "gratis hasta el 01/12", "mes entero, cubre hasta el 01/01". */
   texto: string; lista_entera: number | null;
 };
-export type Medio ="efectivo" | "transferencia" | "debito" | "credito" | "cuenta_corriente";
+export type Medio ="efectivo" | "transferencia" | "debito" | "credito" | "mercadopago" | "cuenta_corriente";
+/** Con qué precio se cobra: Mercado Pago (mostrador) vale lo mismo que transferencia, como en la base. "A cuenta" no tiene precio propio. */
+export const medioDePrecio = (m: Medio | null) => (m === "mercadopago" ? "transferencia" as const : m === "cuenta_corriente" ? null : m);
 export type PreciosVenta = {
   tope_descuento: number | null;
   /** Medios que acepta el gimnasio para cobrar acá (sin Caja, sin efectivo). */
@@ -47,8 +49,8 @@ export type Linea = {
 export function precioUnitario(l: Linea, medio: Medio | null): number | null {
   if (l.precio_fijo != null) return l.precio_fijo;
   if (!l.precios) return null;
-  // "A cuenta" no tiene precio propio: rige el de lista.
-  return (medio && medio !== "cuenta_corriente" ? l.precios[medio] : null) ?? l.precios.lista;
+  const m = medioDePrecio(medio);
+  return (m ? l.precios[m] : null) ?? l.precios.lista;
 }
 
 /** Ítem 11: tipo "precio" = precio acordado con el socio (la cuota sale a ese valor); etiqueta = cómo se muestra (si no, "Convenio …"). */
@@ -121,6 +123,24 @@ export function aplicarCupon(lineas: Linea[], c: Cupon, medio: Medio | null, cuo
 }
 
 /** El recargo por pagar tarde acompaña a la cuota: entra y sale con ella (PLA-7). */
+export const MOTIVO_CANTIDAD = "Precio por cantidad";
+/** Cantina 2 (llave cantina_2): desde N unidades el producto baja de precio. Se aplica como descuento de la línea; el que escribe la persona manda. */
+export function conCantidadLineas(ls: Linea[], tabla: Record<string, { desde: number; precio: number }>, productos: PreciosVenta["productos"]): Linea[] {
+  return ls.map((l) => {
+    if (l.tipo !== "producto" || !l.producto_id) return l;
+    const t = tabla[l.producto_id];
+    const base = l.precio_fijo ?? productos.find((p) => p.producto_id === l.producto_id)?.precio;
+    const auto = l.descuento_motivo === MOTIVO_CANTIDAD;
+    if (t && base != null && l.cantidad >= t.desde) {
+      if (l.descuento != null && !auto) return l;
+      const d = Math.round((Number(base) - t.precio) * l.cantidad * 100) / 100;
+      return { ...l, descuento: d, descuento_texto: String(d), descuento_motivo: MOTIVO_CANTIDAD };
+    }
+    if (auto) { const { descuento: _d, descuento_texto: _t, descuento_motivo: _m, ...resto } = l; void _d; void _t; void _m; return resto; }
+    return l;
+  });
+}
+
 export function conRecargoLineas(ls: Linea[], recargo: PreciosVenta["recargo"] | undefined, servicios?: PreciosVenta["servicios"]): Linea[] {
   const hayCuota = ls.some((l) => l.tipo === "cuota");
   const sin = ls.filter((l) => l.tipo !== "recargo");

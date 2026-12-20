@@ -1,3 +1,4 @@
+import { llavePrendida } from "@/lib/panel/llaves";
 import { NovedadesGymOS, type NovedadGymOS } from "@/components/panel/NovedadesGymOS";
 import { BotonEntrada } from "@/components/panel/BotonEntrada";
 import { BotonFichar } from "@/components/panel/BotonFichar";
@@ -34,6 +35,9 @@ import { headers } from "next/headers";
 import { PlataEnJuego, VolvieronMes, type PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { faltasDePagina, type FaltaPagina } from "@/lib/panel/faltas-pagina";
 import { traerAgenda, traerLanding } from "@/lib/landing";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { CabezaD2, TopeD2 } from "./InicioD2";
+import { HojaD2 } from "@/components/d2/HojaD2";
 
 // VD-12b: lo que hay para hacer hoy, calculado por la base (nada se guarda).
 type ParaHacer = { clave: string; emoji: string; texto: string; cantidad: number; href: string };
@@ -65,6 +69,17 @@ export default async function Inicio() {
     const { rol } = panel.yo;
     const { elegidos, perdidos } = accesosElegidos(rol, panel.secciones_apagadas, panel.yo.accesos);
     const zona = panel.gimnasio.zona_horaria;
+    // Diseño 2 (16/12, llave diseno_2): el Inicio del molde (inicio-nuevo.png). Los mismos datos que el de siempre; el profe sigue con el suyo.
+    if (rol !== "profe" && (await disenoDos())) {
+      return (
+        <div className="d2-inicio" data-d2-pagina data-inicio-d2>
+          <CabezaD2 panel={panel} />
+          <Suspense fallback={<EsqueletoBloques />}>
+            <BloquesInicio panel={panel} d2 />
+          </Suspense>
+        </div>
+      );
+    }
     // Pista Semáforo (inicio-panel.png / inicio-celular.png): las mismas piezas y los mismos datos, en otro orden y otra forma.
     if (await conSemaforo()) {
       return (
@@ -140,7 +155,7 @@ function EsqueletoBloques() {
   );
 }
 
-async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio; semaforo?: boolean }) {
+async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: PanelGimnasio; semaforo?: boolean; d2?: boolean }) {
   return intentar(async () => {
     const { rol } = panel.yo;
     const zona = panel.gimnasio.zona_horaria;
@@ -194,7 +209,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       rol === "dueno" ? lectura<{ cargados: number } | null>("datos_ejemplo", g, true) : fijo<{ cargados: number } | null>(null),
       rol === "dueno" ? lectura<Seguridad | null>("seguridad_dueno", g, true) : fijo<Seguridad | null>(null),
       // Cierre para vender (25/11): la línea chica de cada número, en el mismo viaje (si falla, los números se ven sin ella).
-      semaforo && rol !== "profe" ? lectura<ExtraSemaforo | null>("inicio_semaforo", g, true) : fijo<ExtraSemaforo | null>(null),
+      (semaforo || d2) && rol !== "profe" ? lectura<ExtraSemaforo | null>("inicio_semaforo", g, true) : fijo<ExtraSemaforo | null>(null),
       organizacion ? lectura<PlataEnJuegoDatos | null>("plata_en_juego", g, true) : fijo<PlataEnJuegoDatos | null>(null),
       organizacion ? lectura<{ cantidad: number } | null>("volvieron_mes", g, true) : fijo<{ cantidad: number } | null>(null),
       // Ítem 20: las opiniones de 1 a 3 sin hablar (con la llave opinion_clase apagada la base da vacío; si falla, no se muestra).
@@ -205,7 +220,19 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
     const volvieronEsteMes = organizacion ? <VolvieronMes cantidad={volvieron?.cantidad ?? null} /> : null;
     const novedadesGymOS = novedadesGymOSTodas ?? [];
     // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
-    const hacerHoy = paraHacer.filter((x) => rutaDisponible(`/panel${x.href}`, rol, panel.secciones_apagadas));
+    const vencenCantina = (rol === "dueno" || rol === "encargado") && (await llavePrendida("cantina_2")) ? (await rpcLote(lectura<{ producto_id: string; nombre: string; vencido: boolean }[] | null>("productos_vencen_semana", g, true)))[0] : null;
+    const porAvisar = ["dueno", "encargado", "recepcion"].includes(rol) && (await llavePrendida("clases_2")) ? (await rpcLote(lectura<{ clase_id: string; anotados: number }[] | null>("clases_por_avisar", g, true)))[0] : null;
+    const conAvisos = porAvisar && porAvisar.length > 0
+      ? [...paraHacer, { clave: "avisar_anotados", emoji: "campana", texto: `${porAvisar.reduce((a, x) => a + x.anotados, 0)} anotados de clases canceladas o movidas esperan tu aviso`, cantidad: porAvisar.length, href: "/clases/por-avisar" }]
+      : paraHacer;
+    const sinSeg = ["dueno", "encargado", "recepcion"].includes(rol) && (await llavePrendida("interesados_2")) ? (await rpcLote(lectura<{ prospecto_id: string; motivo: string }[] | null>("interesados_sin_seguimiento", g, true)))[0] : null;
+    const conSeg = sinSeg && sinSeg.length > 0
+      ? [...conAvisos, { clave: "interesados_sin_seguimiento", emoji: "mensaje", texto: `${sinSeg.filter((x) => x.motivo === "no_vino").length} interesados no vinieron y ${sinSeg.filter((x) => x.motivo === "no_volvio").length} no volvieron: escribirles`, cantidad: sinSeg.length, href: "/prospectos" }]
+      : conAvisos;
+    const paraHacerTodo = vencenCantina && vencenCantina.length > 0
+      ? [...conSeg, { clave: "vencen_cantina", emoji: "alerta", texto: `${vencenCantina.length} ${vencenCantina.length === 1 ? "producto de la cantina vence" : "productos de la cantina vencen"} en 7 días o menos`, cantidad: vencenCantina.length, href: "/cantina?pestana=combos" }]
+      : conSeg;
+    const hacerHoy = paraHacerTodo.filter((x) => rutaDisponible(`/panel${x.href}`, rol, panel.secciones_apagadas));
     const verEntradas = rol !== "profe" && rutaDisponible("/panel/entrada", rol, panel.secciones_apagadas);
     const reponer = productos.filter((p) => p.activo && stock[p.producto_id] && (stock[p.producto_id].stock <= 0
       || (stock[p.producto_id].minimo != null && stock[p.producto_id].stock <= stock[p.producto_id].minimo!)));
@@ -225,7 +252,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
             {rol === "dueno" && numerosElegidos && <ElegirNumeros disponibles={numerosElegidos.disponibles} elegidos={numerosElegidos.elegidos} />}
             {/* AVI-6: el detalle del día (quién cobró, caja, altas y bajas) y la semana. */}
             {(rol === "dueno" || rol === "encargado") && (
-              <p className="mt-6"><Link href="/panel/resumen" className="texto-suave underline"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>
+              <p className="mt-6"><Link href="/panel/resumen" className="texto-suave underline inline-flex items-center min-h-11"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>
             )}
           </section>
     );
@@ -254,7 +281,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                     <LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="tarjeta fila flex items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="numero text-lg texto-suave w-12 flex-none">{new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(x.momento))}</span>
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-lg truncate">{x.socio}</span>
+                        <span className="block py-2.5 font-semibold text-lg truncate">{x.socio}</span>
                         <span className="block texto-suave truncate">{x.por ?? "El equipo"}{x.autorizo && x.autorizo !== x.por ? ` (autorizó ${x.autorizo})` : ""}: “{x.motivo}” · {x.porque_no}{x.promete_el ? ` · promete pagar el ${x.promete_el.split("-").reverse().slice(0, 2).join("/")}` : ""}</span>
                       </span>
                     </LinkPanel>
@@ -323,7 +350,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                   <li key={x.pedido_id}>
                     <LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="tarjeta fila flex items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-lg truncate">{x.nombre}</span>
+                        <span className="block py-2.5 font-semibold text-lg truncate">{x.nombre}</span>
                         <span className="block texto-suave truncate">Por {MOTIVO_BAJA[x.motivo] ?? x.motivo}{x.nota ? `: “${x.nota}”` : ""}{x.codigo ? ` · ${x.codigo}` : ""}</span>
                         {x.tarde && <span className="block font-semibold text-sm" data-baja-tarde><Icono nombre="reloj-arena" /> Hace más de 24 h que espera respuesta</span>}
                       </span>
@@ -343,7 +370,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                   <li key={x.id}>
                     <LinkPanel href={`/panel/socios/${x.socio_id}`} siNoEsta="texto" className="tarjeta fila flex items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="min-w-0 flex-1">
-                        <span className="block font-semibold text-lg truncate">{x.nombre}</span>
+                        <span className="block py-2.5 font-semibold text-lg truncate">{x.nombre}</span>
                         <span className="block texto-suave">Del {diaCorto(x.desde)}, vuelve el {diaCorto(x.vuelve)} · {x.categoria}</span>
                       </span>
                       <span className="texto-suave">Revisar</span>
@@ -364,7 +391,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
                     <li key={c.socio_id} className="tarjeta flex flex-wrap items-center gap-3 px-4 py-3 min-h-[68px]">
                       <span className="text-2xl" aria-hidden><Icono nombre="estrella" /></span>
                       <span className="min-w-0 flex-1">
-                        <LinkPanel href={`/panel/socios/${c.socio_id}`} siNoEsta="texto" className="block font-semibold text-lg truncate">{c.nombre}</LinkPanel>
+                        <LinkPanel href={`/panel/socios/${c.socio_id}`} siNoEsta="texto" className="block py-2.5 font-semibold text-lg truncate">{c.nombre}</LinkPanel>
                         <span className="block texto-suave">Cumple {c.cumple} años</span>
                       </span>
                       {wa && <a href={wa} target="_blank" rel="noopener noreferrer" className="boton"><Icono nombre="mensaje" /> Saludar</a>}
@@ -377,7 +404,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       </>
     );
 
-    if (semaforo) {
+    if (semaforo || d2) {
       const { elegidos, perdidos } = accesosElegidos(rol, panel.secciones_apagadas, panel.yo.accesos);
       const verEntrada = rol !== "profe" && rutaDisponible("/panel/entrada", rol, panel.secciones_apagadas);
       const puedeCobrar = rol !== "profe" && rutaDisponible("/panel/vender", rol, panel.secciones_apagadas);
@@ -398,6 +425,29 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
       }
       for (const k of ["a_cobrar", "deben"]) if (valorDe(k) > 0 && rutaDisponible("/panel/vender", rol, panel.secciones_apagadas)) detalles[k] = "Tocá para cobrarles";
       if (valorDe("por_vencer") > 0) detalles.por_vencer = "Tocá para avisarles";
+      if (d2) {
+        return (
+          <>
+            <TopeD2 panel={panel} numeros={numerosVistos} detalles={detalles} plata={plataEnJuego} hacerHoy={hacerHoy} ahora={ahora} cumples={cumples} entradasVivo={entradasVivo} puedeCobrar={puedeCobrar} puedeAlta={puedeAlta} verEntradas={verEntradas} />
+            <HojaD2 titulo="Más del Inicio" etiqueta={<>Avisos y más</>} datos={{ "data-mas-inicio": "" }}>
+              {fichaje?.usa && fichaje.puede && <BotonFichar nombre={fichaje.nombre} enTurno={fichaje.en_turno} entradaEn={fichaje.entrada_en} sinSalidaDesde={fichaje.sin_salida_desde} zona={zona} />}
+              {faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}
+              <NovedadesGymOS novedades={novedadesGymOS} />
+              {pasos && <PrimerosPasos datos={pasos} />}
+              {rol === "dueno" && (
+                <>
+                  <DatosEjemploInicio datos={datosEjemplo} sinSociosReales={!!pasos && !pasos.pasos.find((p) => p.clave === "socios")?.hecho} />
+                  <SeguridadDueno datos={seguridad} zona={zona} />
+                </>
+              )}
+              <FueraDeServicio items={maquinasFuera} zona={zona} />
+              <LockersVencen items={lockersVencen} />
+              {opinionesBajas && opinionesBajas.length > 0 && <OpinionesBajas iniciales={opinionesBajas} />}
+              {resto}
+            </HojaD2>
+          </>
+        );
+      }
       const accesos = (
           <section aria-labelledby="accesos" className="inicio-semaforo-bloque" data-accesos-semaforo>
             <h2 id="accesos" className="titulo">Accesos rápidos</h2>
@@ -434,7 +484,7 @@ async function BloquesInicio({ panel, semaforo = false }: { panel: PanelGimnasio
             </div>
             <NumerosInicio numeros={numerosVistos} apagadas={panel.secciones_apagadas} detalles={detalles} />
             {volvieronEsteMes && <div className="max-w-xs">{volvieronEsteMes}</div>}
-            {(rol === "dueno" || rol === "encargado") && <p><Link href="/panel/resumen" className="texto-suave underline"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>}
+            {(rol === "dueno" || rol === "encargado") && <p><Link href="/panel/resumen" className="texto-suave underline inline-flex items-center min-h-11"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>}
           </section>
           {rol !== "profe" && (
             <div className="inicio-semaforo-dos">

@@ -5,6 +5,7 @@ import { Mensaje } from "@/components/ui/Mensaje";
 import { nombreMes } from "@/lib/gastos";
 import { intentar } from "@/lib/panel/intentar";
 import { sedeActiva } from "@/lib/panel/sede";
+import { llavePrendida } from "@/lib/panel/llaves";
 import { contextoPanel, exigirRol, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import type { MiTurno } from "@/app/panel/caja/tipos";
 import { Liquidacion, type FilaProfe, type PersonaEquipo } from "./Liquidacion";
@@ -43,7 +44,7 @@ export default async function Profes({ searchParams }: { searchParams: Promise<{
         </nav>
         {r.profes.length === 0 && !esDueno
           ? <Mensaje tipo="info">Todavía no hay profes ni clases con profe asignado. Sumá a alguien al equipo con el rol Profe y asignale clases en la grilla.</Mensaje>
-          : <Liquidacion equipo={equipo ?? []} mes={mes} profes={r.profes} esDueno={esDueno} turnoId={turno?.turno?.turno_id ?? null} encargadoVe={config?.encargado_ve ?? null} hoy={hoy} />}
+          : <Liquidacion equipo={equipo ?? []} mes={mes} profes={r.profes} esDueno={esDueno} sueldos2={esDueno && (await llavePrendida("sueldos_2"))} turnoId={turno?.turno?.turno_id ?? null} encargadoVe={config?.encargado_ve ?? null} hoy={hoy} />}
       </div>
     );
   });

@@ -84,3 +84,17 @@ Pensado para miles de gimnasios. Cada punto dice **qué está en el código**, *
 
 - `plataforma_planes.max_socios` y `max_sedes` (vacío = sin límite), editables en `/admin` ("Límites por plan"). `admin_limites_gimnasios()` calcula por gimnasio: ok, **cerca** (desde el 90 %), **pasado**. Se muestra "se acerca al límite" en el super admin y entra a las alertas.
 - **No se hace cumplir** (no bloquea altas): bloquear socios nuevos al llegar al límite cambia quién puede hacer qué y cuánto se cobra, y es decisión de Mateo. Si lo quiere, es un trigger sobre `socios` y `sedes` que consulte este mismo cálculo.
+
+## ESC-09 · 10 gimnasios de carga durante 30 minutos (etapa 15, C18)
+
+Local (Postgres 16 en WSL, no Supabase): 10 gimnasios nuevos con 300 socios y 6 meses de historia cada uno (la base quedó con 36 gimnasios, 3.543 socios, 153.430 ingresos). 10 usuarios simultáneos sobre 10 conexiones, 1.800 s, 19,3 pedidos por segundo, **0 errores**.
+
+| Pantalla | Pedidos | p50 ms | p95 ms | p99 ms | Máx ms |
+|---|---:|---:|---:|---:|---:|
+| pendientes_panel | 6.831 | 8 | 19 | 41 | 539 |
+| panel_inicio | 6.928 | 17 | 33 | 56 | 412 |
+| buscar_socios | 6.888 | 35 | 69 | 132 | 730 |
+| ultimas_entradas | 7.077 | 10 | 19 | 32 | 328 |
+| vencen_hoy | 6.980 | 16 | 32 | 57 | 303 |
+
+Todos los p95 quedan muy por debajo del presupuesto de 300 ms. Es la base sola, sin la red ni la app de Vercel: no reemplaza una medición contra producción.

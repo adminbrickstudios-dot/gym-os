@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAtrasCierra } from "@/components/ui/useAtrasCierra";
+import { contactoEmergencia } from "@/app/panel/socios/acciones-2";
 import { fichaRapida, type NumerosSocio } from "@/app/panel/entrada/ventana-acciones";
 import { fechaHumanaCorta } from "./organizacion/fechas";
 import type { Ficha } from "@/app/panel/socios/[id]/tipos";
@@ -43,6 +44,7 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
   const [etiquetas, setEtiquetas] = useState<string[]>([]);
   const [numeros, setNumeros] = useState<NumerosSocio | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [emergencia, setEmergencia] = useState<{ nombre: string | null; telefono: string | null } | null>(null);
   const cerrarBtn = useRef<HTMLButtonElement>(null);
   const router = useRouter();
   const [intento, setIntento] = useState(0);
@@ -60,6 +62,7 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
     if (!socioId) return;
     let vivo = true;
     fichaRapida(socioId).then((r) => { if (!vivo) return; if (r.error || !r.ficha) setError(r.error ?? "No se pudo traer la ficha."); else { setFicha(r.ficha); setPuedeCobrar(!!r.puedeCobrar); setDatosDePago(!!r.datosDePago); setNotas(r.notas ?? []); setEtiquetas(r.etiquetas ?? []); setNumeros(r.numeros ?? null); } });
+    setEmergencia(null); contactoEmergencia(socioId).then((c) => { if (vivo) setEmergencia(c); });
     cerrarBtn.current?.focus();
     const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { setSocioId(null); setTimeout(soltar, 80); } };
     window.addEventListener("keydown", tecla);
@@ -140,6 +143,7 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
                 <div className="tarjeta p-3"><dd className="numero text-3xl">{numeros.semanas_seguidas}</dd><dt className="texto-suave text-sm">semanas seguidas</dt></div>
               </dl>
             )}
+            {emergencia && <section aria-label="Contacto de emergencia" data-panel-socio-emergencia><h3 className="titulo text-lg">Contacto de emergencia</h3><p>{emergencia.nombre ?? "Sin nombre"} · <a className="subrayado" href={`tel:${emergencia.telefono}`}>{emergencia.telefono}</a></p></section>}
             <section aria-label="Último pago">
               <h3 className="titulo text-lg">Último pago</h3>
               {ultimo ? <p data-panel-socio-ultimo-pago>{dia(ultimo.fecha)} · {formatearPesos(ultimo.monto)} · {nombreMedio(ultimo.medio)}</p> : <p className="texto-tenue">{ficha.pagos == null ? "No tenés permiso para ver los pagos." : "Todavía no pagó."}</p>}

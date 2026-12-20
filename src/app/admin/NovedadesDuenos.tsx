@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { publicarNovedadPara, retirarNovedadPlataforma } from "./acciones";
 
 export type NovedadPlataforma = { id: string; titulo: string; texto: string; link: string | null; cerraron: number; alcanza?: number; para_plan?: string | null; para_ciudad?: string | null; para_modulo?: string | null };
-const MODULOS: [string, string][] = [["", "Cualquiera"], ["clases", "Clases"], ["caja", "Caja"], ["vender", "Vender"], ["rutinas", "Rutinas"], ["retencion", "Retención"], ["transferencias", "Transferencias"], ["pt", "Turnos de entrenador"]];
+const MODULOS: [string, string][] = [["", "Cualquiera"], ["clases", "Clases"], ["caja", "Caja"], ["vender", "Cobrar y vender"], ["rutinas", "Rutinas"], ["retencion", "Retención"], ["transferencias", "Transferencias"], ["pt", "Turnos de entrenador"]];
 
 /** ADM-6: lo que BRIK les cuenta a todos los dueños (aparece en su Inicio hasta que la cierran). */
 export function NovedadesDuenos({ novedades }: { novedades: NovedadPlataforma[] }) {

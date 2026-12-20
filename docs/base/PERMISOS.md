@@ -1,6 +1,6 @@
 # Permisos por rol (sacado de la base real)
 
-Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 375 funciones piden un rol del equipo con `privado.exigir_equipo`; 467 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
+Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 427 funciones piden un rol del equipo con `privado.exigir_equipo`; 530 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
 **Un permiso denegado es un error, nunca una lista vacía.** Lo prueba `supabase/pruebas/permisos-equipo.test.mjs` y el chequeo de RLS de `npm run chequeos`.
 
 | Función | dueno | encargado | recepcion | profe |
@@ -9,7 +9,9 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `actualizar_prospecto` | ✓ | ✓ | ✓ | — |
 | `adelanto_equipo` | ✓ | — | — | — |
 | `agregar_horario` | ✓ | ✓ | — | — |
+| `ajustar_pantalla_puerta` | ✓ | ✓ | ✓ | — |
 | `ajustes_planes` | ✓ | ✓ | — | — |
+| `ajustes_tv_gimnasio` | ✓ | ✓ | ✓ | ✓ |
 | `alertas_caja` | ✓ | ✓ | — | — |
 | `alertas_patron_entradas` | ✓ | ✓ | — | — |
 | `alertas_prestamo` | ✓ | ✓ | — | — |
@@ -18,6 +20,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `altas_panel` | ✓ | ✓ | — | — |
 | `anotar_prospecto` | ✓ | ✓ | ✓ | — |
 | `anular_apto` | ✓ | ✓ | ✓ | — |
+| `anular_cambio_plan_programado` | ✓ | ✓ | — | — |
 | `anular_fichaje` | ✓ | — | — | — |
 | `anular_grado_socio` | ✓ | ✓ | — | — |
 | `anular_horas_profe` | ✓ | — | — | — |
@@ -26,6 +29,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `anular_pago_profe` | ✓ | — | — | — |
 | `anular_precio_programado` | ✓ | ✓ | — | — |
 | `anular_presente` | ✓ | ✓ | ✓ | ✓ |
+| `anular_sueldo` | ✓ | — | — | — |
 | `aplicar_aumento` | ✓ | ✓ | — | — |
 | `apto_config` | ✓ | ✓ | — | — |
 | `aptos_por_vencer` | ✓ | ✓ | ✓ | — |
@@ -41,9 +45,13 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `autoservicio_panel` | ✓ | ✓ | — | — |
 | `avisar_sin_bloquear_estado` | ✓ | ✓ | — | — |
 | `aviso_previo_aumento` | ✓ | ✓ | — | — |
+| `avisos_app_config` | ✓ | ✓ | — | — |
 | `avisos_pagos_mp` | ✓ | ✓ | — | — |
 | `bandeja_avisos` | ✓ | ✓ | ✓ | — |
+| `beneficio_referido` | ✓ | ✓ | — | — |
 | `beneficios_mes` | ✓ | ✓ | — | — |
+| `beneficios_referido_socio` | ✓ | ✓ | ✓ | — |
+| `biblioteca_pase` | ✓ | ✓ | — | ✓ |
 | `borrar_nota` | ✓ | ✓ | ✓ | — |
 | `borrar_socios_ejemplo` | ✓ | — | — | — |
 | `borrar_tarea` | ✓ | ✓ | ✓ | ✓ |
@@ -53,11 +61,17 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `cajas_para_revisar` | ✓ | ✓ | — | — |
 | `calcular_devolucion_baja` | ✓ | ✓ | ✓ | — |
 | `cambiar_clase` | ✓ | ✓ | — | — |
+| `cambios_gastos_fijos` | ✓ | — | — | — |
+| `cambios_plan_programados_gimnasio` | ✓ | ✓ | — | — |
 | `cambios_restaurables` | ✓ | ✓ | — | — |
 | `campana` | ✓ | ✓ | ✓ | ✓ |
 | `campana_control` | ✓ | ✓ | — | — |
+| `campana_de_mensaje` | ✓ | ✓ | ✓ | — |
 | `campana_panel` | ✓ | ✓ | ✓ | ✓ |
+| `campanas_interesados_resumen` | ✓ | ✓ | — | — |
 | `campos_alta_panel` | ✓ | — | — | — |
+| `cancelar_dia_clases` | ✓ | ✓ | — | — |
+| `cantina_resumen` | ✓ | ✓ | — | — |
 | `cargar_horas_profe` | ✓ | — | — | — |
 | `cargar_socios_ejemplo` | ✓ | — | — | — |
 | `cerrar_emergencia_puerta` | ✓ | ✓ | — | — |
@@ -66,6 +80,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `cerrar_novedad_plataforma` | ✓ | — | — | — |
 | `checklist_hoy` | ✓ | ✓ | ✓ | — |
 | `cierres_panel` | ✓ | ✓ | — | — |
+| `clases_por_avisar` | ✓ | ✓ | ✓ | — |
 | `comprobante_venta` | ✓ | ✓ | ✓ | — |
 | `config_aumento` | ✓ | ✓ | — | — |
 | `config_caja` | ✓ | ✓ | ✓ | — |
@@ -79,12 +94,15 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `config_visita` | ✓ | ✓ | ✓ | ✓ |
 | `configuracion_panel` | ✓ | ✓ | — | — |
 | `configurar_stock` | ✓ | ✓ | — | — |
+| `configurar_tv_bloques` | ✓ | ✓ | — | — |
+| `configurar_tv_bloques_2` | ✓ | ✓ | — | — |
 | `confirmar_foto_producto` | ✓ | ✓ | — | — |
 | `confirmar_foto_socio` | ✓ | ✓ | ✓ | — |
 | `confirmar_foto_subida` | ✓ | ✓ | ✓ | — |
 | `confirmar_imagen_marca` | ✓ | — | — | — |
 | `confirmar_ticket` | ✓ | ✓ | ✓ | — |
 | `constancia_baja` | ✓ | ✓ | ✓ | — |
+| `contacto_emergencia_socio` | ✓ | ✓ | ✓ | ✓ |
 | `contexto_cobro` | ✓ | ✓ | ✓ | — |
 | `control_entrada` | ✓ | ✓ | — | — |
 | `convenio_socio` | ✓ | ✓ | ✓ | — |
@@ -107,7 +125,11 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `debito_estado` | ✓ | ✓ | — | — |
 | `dejados_pasar` | ✓ | ✓ | — | — |
 | `desactivar_cupon` | ✓ | — | — | — |
+| `descuentos_adelantado_plan` | ✓ | ✓ | — | — |
 | `deshacer_importacion` | ✓ | ✓ | — | — |
+| `deshacer_mover_clase_2` | ✓ | ✓ | — | — |
+| `destinos_rutina` | ✓ | ✓ | — | ✓ |
+| `desvincular_pantalla_puerta` | ✓ | ✓ | — | — |
 | `devolucion_baja_config` | ✓ | ✓ | — | — |
 | `diferencia_caja_por_cajero` | ✓ | ✓ | — | — |
 | `documentos_panel` | ✓ | ✓ | — | — |
@@ -120,6 +142,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `equipo_gimnasio` | ✓ | ✓ | — | — |
 | `equipo_perfiles` | ✓ | ✓ | ✓ | ✓ |
 | `espera_plazo_gimnasio` | ✓ | ✓ | — | — |
+| `estadisticas_clases` | ✓ | ✓ | — | — |
 | `estado_emergencia_puerta` | ✓ | ✓ | ✓ | — |
 | `estado_pagos_online` | ✓ | ✓ | — | — |
 | `estilo_gimnasio` | ✓ | ✓ | ✓ | ✓ |
@@ -156,6 +179,8 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_altas` | ✓ | — | — | — |
 | `guardar_autonomia_socios` | ✓ | — | — | — |
 | `guardar_avisar_sin_bloquear` | ✓ | — | — | — |
+| `guardar_avisos_app_config` | ✓ | — | — | — |
+| `guardar_beneficio_referido` | ✓ | — | — | — |
 | `guardar_caja_sola` | ✓ | — | — | — |
 | `guardar_campos_alta` | ✓ | — | — | — |
 | `guardar_checklist_item` | ✓ | ✓ | — | — |
@@ -202,6 +227,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_politica_privacidad` | ✓ | — | — | — |
 | `guardar_preferencia_aviso` | ✓ | ✓ | ✓ | ✓ |
 | `guardar_producto` | ✓ | ✓ | — | — |
+| `guardar_promo` | ✓ | — | — | — |
 | `guardar_prueba_gratis` | ✓ | — | — | — |
 | `guardar_prueba_social` | ✓ | — | — | — |
 | `guardar_registro_socios` | ✓ | — | — | — |
@@ -210,16 +236,20 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `guardar_regla_vencimiento` | ✓ | — | — | — |
 | `guardar_respuesta_rapida` | ✓ | ✓ | — | — |
 | `guardar_rutina` | ✓ | ✓ | — | ✓ |
+| `guardar_rutina_2` | ✓ | ✓ | — | ✓ |
 | `guardar_servicio` | ✓ | ✓ | — | — |
 | `guardar_socio` | ✓ | ✓ | ✓ | — |
 | `guardar_tarea_auto` | ✓ | ✓ | — | — |
 | `guardar_tema_usuario` | ✓ | ✓ | ✓ | ✓ |
 | `guardar_terminos` | ✓ | — | — | — |
+| `guardar_tv_promo` | ✓ | ✓ | — | — |
 | `guardar_video_portada` | ✓ | — | — | — |
 | `habilitar_emergencia_puerta` | ✓ | — | — | — |
 | `hablado_opinion` | ✓ | ✓ | ✓ | — |
 | `historial_configuracion` | ✓ | ✓ | — | — |
 | `historial_emergencias_puerta` | ✓ | ✓ | — | — |
+| `historial_precios_plan` | ✓ | ✓ | — | — |
+| `historial_sede_socio` | ✓ | ✓ | ✓ | — |
 | `horarios_apertura_panel` | ✓ | ✓ | ✓ | — |
 | `horarios_para_turno` | ✓ | ✓ | ✓ | — |
 | `horas_equipo` | ✓ | ✓ | — | — |
@@ -228,6 +258,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `ingresos_del_dia` | ✓ | ✓ | ✓ | — |
 | `ingresos_por_hora_y_dia` | ✓ | ✓ | — | — |
 | `inicio_semaforo` | ✓ | ✓ | ✓ | — |
+| `interesados_sin_seguimiento` | ✓ | ✓ | ✓ | — |
 | `invitado_a_interesado` | ✓ | ✓ | ✓ | — |
 | `invitados_de_hoy` | ✓ | ✓ | ✓ | — |
 | `invitados_sin_seguimiento` | ✓ | ✓ | ✓ | — |
@@ -235,6 +266,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `leer_llavero` | ✓ | ✓ | ✓ | — |
 | `leer_qr` | ✓ | ✓ | ✓ | — |
 | `lista_precios_plan` | ✓ | ✓ | — | — |
+| `lista_proveedores_cantina` | ✓ | ✓ | — | — |
 | `lockers_vencen_semana` | ✓ | ✓ | ✓ | — |
 | `logros_hoy` | ✓ | ✓ | ✓ | — |
 | `maquinas_fuera_de_servicio` | ✓ | ✓ | ✓ | ✓ |
@@ -252,9 +284,11 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `mi_locker` | ✓ | ✓ | ✓ | — |
 | `mi_orden_listas` | ✓ | ✓ | ✓ | — |
 | `mi_tema` | ✓ | ✓ | ✓ | ✓ |
+| `mis_clases_profe` | ✓ | ✓ | — | ✓ |
 | `motivos_baja_mes` | ✓ | ✓ | — | — |
 | `motivos_beneficio_gimnasio` | ✓ | ✓ | ✓ | — |
 | `motivos_reserva` | ✓ | ✓ | ✓ | — |
+| `mover_clase_2` | ✓ | ✓ | — | — |
 | `movimientos_stock_producto` | ✓ | ✓ | — | — |
 | `no_escribirle_socio` | ✓ | ✓ | ✓ | — |
 | `no_escribirles_de` | ✓ | ✓ | ✓ | — |
@@ -264,17 +298,22 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `numeros_inicio` | ✓ | ✓ | ✓ | — |
 | `ocultar_primeros_pasos` | ✓ | — | — | — |
 | `ocupacion_horarios` | ✓ | ✓ | — | — |
+| `opciones_mandar_rutina` | ✓ | ✓ | — | ✓ |
 | `opiniones_bajas` | ✓ | ✓ | ✓ | — |
 | `ordenar_fotos` | ✓ | — | — | — |
 | `ordenar_planes` | ✓ | ✓ | — | — |
 | `origen_altas_reporte` | ✓ | ✓ | ✓ | — |
 | `otorgar_grado` | ✓ | ✓ | — | ✓ |
 | `pagar_profe` | ✓ | — | — | — |
+| `pagar_sueldo` | ✓ | — | — | — |
 | `pagina_panel` | ✓ | ✓ | — | — |
 | `pagina_por_defecto` | ✓ | ✓ | — | — |
+| `pantallas_puerta_gimnasio` | ✓ | ✓ | ✓ | — |
+| `pantallas_puerta_gimnasio_2` | ✓ | ✓ | ✓ | — |
 | `pases_externos_prendido` | ✓ | ✓ | ✓ | — |
 | `pasos_asistente` | ✓ | — | — | — |
 | `pedido_baja_socio` | ✓ | ✓ | ✓ | — |
+| `pedido_sugerido_cantina` | ✓ | ✓ | — | — |
 | `pedidos_anulacion_pendientes` | ✓ | ✓ | — | — |
 | `pedidos_baja_pendientes` | ✓ | ✓ | ✓ | — |
 | `pedidos_datos_panel` | ✓ | ✓ | — | — |
@@ -305,6 +344,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `primeros_pasos` | ✓ | — | — | — |
 | `productos_gimnasio` | ✓ | ✓ | ✓ | — |
 | `productos_mostrador` | ✓ | ✓ | — | — |
+| `programar_cambio_plan_lote` | ✓ | ✓ | — | — |
 | `programar_lista_precios` | ✓ | ✓ | — | — |
 | `programar_precio` | ✓ | ✓ | — | — |
 | `progreso_inicio` | ✓ | ✓ | ✓ | ✓ |
@@ -325,10 +365,13 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `quitar_imagen_marca` | ✓ | — | — | — |
 | `quitar_respuesta_rapida` | ✓ | ✓ | — | — |
 | `quitar_rutina_socio` | ✓ | ✓ | — | ✓ |
+| `quitar_tv_promo` | ✓ | ✓ | — | — |
 | `racha_socio` | ✓ | ✓ | ✓ | ✓ |
 | `ranking_constancia` | ✓ | ✓ | ✓ | ✓ |
+| `recibo_sueldo` | ✓ | — | — | — |
 | `recibo_venta` | ✓ | ✓ | ✓ | — |
 | `registrar_clave_entregada` | ✓ | — | ✓ | — |
+| `registrar_consentimiento_whatsapp` | ✓ | ✓ | ✓ | — |
 | `registrar_pase_externo` | ✓ | ✓ | ✓ | — |
 | `registrar_uso_cupon` | ✓ | ✓ | ✓ | — |
 | `registro_socios_panel` | ✓ | ✓ | — | — |
@@ -339,6 +382,8 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `resolver_pedido_pausa` | ✓ | ✓ | — | — |
 | `restaurar_cambio_configuracion` | ✓ | — | — | — |
 | `restaurar_mensaje` | ✓ | ✓ | — | — |
+| `resultado_historia` | ✓ | — | — | — |
+| `resultado_todo` | ✓ | — | — | — |
 | `resumen_dueno` | ✓ | ✓ | — | — |
 | `resumen_noche` | ✓ | — | — | — |
 | `retencion_numeros` | ✓ | ✓ | — | — |
@@ -347,6 +392,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `revocar_tablet` | ✓ | — | — | — |
 | `revocar_tv` | ✓ | ✓ | — | — |
 | `rutina_detalle` | ✓ | ✓ | — | ✓ |
+| `rutina_detalle_2` | ✓ | ✓ | — | ✓ |
 | `rutinas_gimnasio` | ✓ | ✓ | — | ✓ |
 | `rutinas_progreso_equipo` | ✓ | ✓ | — | ✓ |
 | `sacar_de_familia` | ✓ | ✓ | — | — |
@@ -366,7 +412,11 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `terminos_propios` | ✓ | ✓ | — | — |
 | `ticket_movimiento` | ✓ | ✓ | — | — |
 | `tildar_checklist` | ✓ | ✓ | ✓ | — |
+| `traer_plantilla_pase` | ✓ | ✓ | — | — |
+| `transferir_sede_socio` | ✓ | ✓ | — | — |
 | `turnos_socio` | ✓ | ✓ | ✓ | ✓ |
+| `tv_promos_panel` | ✓ | ✓ | ✓ | ✓ |
+| `tv_vincular_codigo` | ✓ | ✓ | — | — |
 | `tvs_panel` | ✓ | ✓ | ✓ | ✓ |
 | `ultimas_entradas` | ✓ | ✓ | ✓ | — |
 | `unir_socios` | ✓ | — | — | — |
@@ -378,13 +428,16 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `ver_mensajes_equipo` | ✓ | ✓ | ✓ | ✓ |
 | `version_registro` | ✓ | ✓ | ✓ | — |
 | `vincular_familia` | ✓ | ✓ | — | — |
+| `vincular_pantalla_puerta` | ✓ | ✓ | ✓ | — |
 | `vista_aumento` | ✓ | ✓ | — | — |
 | `vista_previa_mensaje` | ✓ | ✓ | — | — |
+| `visto_cambio_gasto_fijo` | ✓ | — | — | — |
 
 ## Sin rol del equipo en la función (lo decide otra regla)
 - `abonar_turno`
 - `abrir_caja`
 - `abrir_caja_sola`
+- `abrir_cajon`
 - `aceptar_oferta`
 - `aceptar_reglamento`
 - `activar_emergencia_puerta`
@@ -506,12 +559,15 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `agenda_publica (también anónimo)`
 - `agregar_nota`
 - `agregar_nota_sobre`
+- `ajustes_hoy`
 - `alquilar_locker`
 - `alta_online (también anónimo)`
 - `alta_publica (también anónimo)`
 - `anonimizar_socio`
 - `anotar_ejercicio`
+- `anotar_motivo_cierre`
 - `anotar_origen_alta`
+- `anotar_respuesta_aviso`
 - `antes_de_clase`
 - `anular_asistencia`
 - `anular_cierre`
@@ -526,6 +582,8 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `anular_venta`
 - `anular_venta_panel`
 - `apagar_ayudas`
+- `aperturas_cajon`
+- `aplicar_lista_precios`
 - `aprobar_pago`
 - `apto_socio`
 - `arreglar_falla`
@@ -535,16 +593,20 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `asignar_responsable_falla`
 - `asignar_servicio`
 - `asistencia_socio`
+- `avisar_anotados_clase`
 - `avisar_clase`
+- `avisar_puerta_rojo`
 - `aviso_clase_socio`
 - `aviso_clave_socio`
 - `avisos_app_socio`
+- `avisos_app_socio_2`
 - `avisos_clase`
 - `avisos_lugar_socio`
 - `ayudas_vistas`
 - `bandeja_mensajes`
 - `bandeja_por_socio`
 - `borrar_suscripcion_push`
+- `botones_caja`
 - `caja_para_cobrar`
 - `cajas_sede`
 - `cambiar_estado_hilo`
@@ -566,8 +628,11 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `clases_para_probar (también anónimo)`
 - `clases_semana_publica (también anónimo)`
 - `cobradas_en_mostrador`
+- `cobrar_adelantado`
 - `cobros_de_turnos`
 - `cobros_sin_turno`
+- `codigos_productos`
+- `combos_gimnasio`
 - `comprobante_gasto`
 - `config_cierres`
 - `config_fichaje`
@@ -584,6 +649,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `contexto_pantalla`
 - `conversacion_socio`
 - `copia_entrada`
+- `copiar_semana_clases`
 - `corregir_fondo`
 - `corregir_incidente`
 - `crear_cierre`
@@ -591,6 +657,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `crear_locker`
 - `crear_lockers_serie`
 - `crear_maquina`
+- `crear_objetivo`
 - `cuenta_para_nueva_clave`
 - `dar_cortesia`
 - `dar_de_baja`
@@ -600,16 +667,21 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `dar_prueba_gratis`
 - `dejar_caja_sin_contar`
 - `descongelar`
+- `deshacer_gasto_de_caja`
+- `deshacer_lista_precios`
 - `deshacer_ultimo_hecho`
 - `desmarcar_dia_rutina`
 - `deuda_con_socios`
 - `devoluciones_socio`
 - `documentos_socio`
+- `duplicar_plan`
 - `elegir_lugar`
 - `encuesta_socio`
 - `entrada_stock`
 - `entrar_con_pin`
 - `entrar_por_qr_pared`
+- `entrenar_datos`
+- `entrenar_serie`
 - `escribir_al_gimnasio`
 - `estado_abono_panel`
 - `estado_acceso`
@@ -631,18 +703,29 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `foto_propia_permitida`
 - `funcion_prendida`
 - `ganancia_mes`
+- `ganancia_mes_2`
+- `gasto_de_caja`
 - `gimnasio_por_host (también anónimo)`
 - `gimnasio_por_slug (también anónimo)`
 - `guardar_accesos_rapidos`
+- `guardar_ajustes_hoy`
 - `guardar_apto_config`
 - `guardar_aviso_clase`
 - `guardar_avisos_preferencias`
+- `guardar_botones_caja`
+- `guardar_campana_interesados`
+- `guardar_codigo_producto`
+- `guardar_combo`
 - `guardar_config_cierres`
 - `guardar_config_pt`
+- `guardar_consentimiento_whatsapp`
+- `guardar_contacto_emergencia`
+- `guardar_descuento_adelantado`
 - `guardar_devolucion_baja_modo`
 - `guardar_foto_equipo`
 - `guardar_gasto`
 - `guardar_gasto_fijo`
+- `guardar_inversion_campana`
 - `guardar_lugares`
 - `guardar_mercadopago`
 - `guardar_mi_pin`
@@ -652,11 +735,15 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `guardar_permisos_equipo`
 - `guardar_permisos_mensajes`
 - `guardar_plan_privado`
+- `guardar_precio_cantidad`
 - `guardar_presupuesto_gasto`
+- `guardar_proveedor_cantina`
+- `guardar_salir_ranking`
 - `guardar_suscripcion_push`
 - `guardar_tarifa_locker`
 - `guardar_topes_beneficios`
 - `guardar_turnos_fijos`
+- `guardar_vencimiento_producto`
 - `guardar_wod`
 - `guia_entrada`
 - `hecho_hoy`
@@ -666,6 +753,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `historial_maquina`
 - `historial_mensajes_socio`
 - `horarios_gimnasio`
+- `hoy_extra`
 - `incidentes_panel`
 - `info_gimnasio_socio`
 - `informar_compra_app`
@@ -674,10 +762,12 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `iniciar_pago_online`
 - `inscribirse_evento`
 - `inscribirse_evento_publico (también anónimo)`
+- `interesado_por_campana (también anónimo)`
 - `invitar`
 - `kiosco_alta (también anónimo)`
 - `kiosco_emergencia (también anónimo)`
 - `kiosco_entrar (también anónimo)`
+- `kiosco_entrar_2 (también anónimo)`
 - `kiosco_entrar_habitual (también anónimo)`
 - `kiosco_estado (también anónimo)`
 - `kiosco_habituales (también anónimo)`
@@ -694,9 +784,11 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `liquidacion_profes`
 - `lista_clase`
 - `llavero_socio`
+- `llego_mercaderia`
 - `lockers_panel`
 - `lote_lecturas`
 - `lugares_clase`
+- `mandar_rutina`
 - `mantenimiento_vigente (también anónimo)`
 - `maquinas_panel`
 - `marcar_aviso_clave_visto`
@@ -715,6 +807,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `mi_link_referido`
 - `mi_liquidacion`
 - `mi_qr`
+- `mi_ranking_tv`
 - `mi_seguridad`
 - `mi_sesion`
 - `mi_socio`
@@ -725,19 +818,24 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `mis_horas`
 - `mis_invitados`
 - `mis_mensajes`
+- `mis_preferencias`
 - `moderacion_control`
+- `morosidad_resultado`
 - `motivo_reserva`
 - `movimiento_caja`
 - `movimientos_turno`
 - `notas_de`
 - `notas_y_etiquetas`
 - `novedades_socio`
+- `numeros_caja`
 - `numeros_fila_socio`
 - `numeros_socio`
 - `numeros_socios`
+- `objetivos_de_socio`
 - `ocupacion_en_vivo`
 - `ocupacion_por_hora`
 - `ofertas_socio`
+- `opciones_adelantado`
 - `opciones_compra_app`
 - `operador_actual`
 - `opinar_clase`
@@ -763,19 +861,27 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `plan_familiar_socio`
 - `planes_brik_publicos (también anónimo)`
 - `planes_gimnasio`
+- `planilla_caja`
 - `plata_en_juego`
 - `politica_privacidad_publica (también anónimo)`
 - `politica_reservas`
 - `poner_etiqueta`
+- `precios_cantidad`
 - `preparar_comprobante_gasto`
 - `preparar_foto_equipo`
 - `preparar_foto_falla`
 - `preparar_foto_mensaje`
 - `preparar_foto_propia`
 - `previsualizar_cierre`
+- `productos_cantina_2`
+- `productos_vencen_semana`
 - `profes_de_clases`
 - `progreso_socio`
 - `publicar_novedad`
+- `puerta_pantalla_esperar (también anónimo)`
+- `puerta_pantalla_estado (también anónimo)`
+- `puerta_pantalla_estado_2 (también anónimo)`
+- `puerta_pantalla_nueva (también anónimo)`
 - `quiero_probar (también anónimo)`
 - `quitar_convenio`
 - `quitar_franja_pt`
@@ -783,8 +889,10 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `quitar_llavero`
 - `quitar_mercadopago`
 - `quitar_novedad`
+- `quitar_objetivo`
 - `quitar_titular_familia`
 - `quitar_turno`
+- `reabrir_caja`
 - `rechazar_oferta`
 - `rechazar_pago`
 - `reemplazar_profe`
@@ -796,6 +904,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `registrar_error_app`
 - `registrar_ingreso`
 - `registrar_invitado`
+- `registrar_merma`
 - `registrar_salida`
 - `registrar_sesion_equipo`
 - `registro_caja`
@@ -823,6 +932,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `retencion_resumen`
 - `revisar_suspension`
 - `riesgo_baja`
+- `ritmo_objetivos`
 - `rutina_de_socio`
 - `sacar_etiqueta`
 - `salir_por_qr_pared`
@@ -840,7 +950,12 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `tomar_asistencia`
 - `transferencias_a_revisar`
 - `turnos_abiertos_solos`
+- `tv_bloques (también anónimo)`
+- `tv_bloques_2 (también anónimo)`
+- `tv_codigo_estado (también anónimo)`
+- `tv_codigo_nuevo (también anónimo)`
 - `tv_estado (también anónimo)`
+- `ultimas_ventas`
 - `usa_qr_pared`
 - `vender`
 - `verificar_version`

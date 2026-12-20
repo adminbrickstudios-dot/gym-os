@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import { leerMonto } from "@/lib/formato";
 import { contextoPanel, rpc } from "@/lib/panel/servidor";
+import { llavePrendida } from "@/lib/panel/llaves";
 
 type Resp = { error?: string };
 const hacer = async (f: () => Promise<unknown>): Promise<Resp> => {
@@ -53,13 +54,21 @@ export async function pagarProfe(d: { profeId: string; mes: string; monto: strin
   if (Number.isNaN(m) || !(m > 0)) return { error: MAL };
   return hacer(async () => {
     const p = await contextoPanel();
+    // Con la llave sueldos_2 el pago deja además un gasto «Sueldos» del mes, pide el motivo y se puede bajar el recibo.
+    if (await llavePrendida("sueldos_2")) {
+      await rpc("pagar_sueldo", { p_gimnasio_id: p.gimnasio.id, p_persona_id: d.profeId, p_mes: d.mes, p_monto: m, p_medio: d.medio, p_motivo: d.nota,
+        p_turno_id: d.medio === "efectivo" ? d.turnoId : null, p_clave: d.clave, p_tipo: "pago" });
+      return;
+    }
     await rpc("pagar_profe", { p_gimnasio_id: p.gimnasio.id, p_profe_id: d.profeId, p_mes: d.mes, p_monto: m, p_medio: d.medio,
       p_nota: d.nota || null, p_turno_id: d.medio === "efectivo" ? d.turnoId : null, p_clave: d.clave });
   });
 }
 
 export const anularPago = async (id: string, motivo: string, turnoId: string | null): Promise<Resp> =>
-  hacer(() => rpc("anular_pago_profe", { p_pago_id: id, p_motivo: motivo, p_turno_id: turnoId }));
+  hacer(async () => (await llavePrendida("sueldos_2"))
+    ? rpc("anular_sueldo", { p_pago_id: id, p_motivo: motivo, p_turno_id: turnoId })
+    : rpc("anular_pago_profe", { p_pago_id: id, p_motivo: motivo, p_turno_id: turnoId }));
 
 export const guardarConfigLiquidacion = async (encargadoVe: boolean): Promise<Resp> =>
   hacer(async () => { const p = await contextoPanel(); await rpc("guardar_config_liquidacion", { p_gimnasio_id: p.gimnasio.id, p_encargado_ve: encargadoVe }); });
@@ -70,6 +79,11 @@ export async function adelantoEquipo(d: { personaId: string; mes: string; monto:
   if (Number.isNaN(m) || !(m > 0)) return { error: MAL };
   return hacer(async () => {
     const p = await contextoPanel();
+    if (await llavePrendida("sueldos_2")) {
+      await rpc("pagar_sueldo", { p_gimnasio_id: p.gimnasio.id, p_persona_id: d.personaId, p_mes: d.mes, p_monto: m, p_medio: d.medio, p_motivo: d.nota,
+        p_turno_id: d.medio === "efectivo" ? d.turnoId : null, p_clave: d.clave, p_tipo: "adelanto" });
+      return;
+    }
     await rpc("adelanto_equipo", { p_gimnasio_id: p.gimnasio.id, p_persona_id: d.personaId, p_mes: d.mes, p_monto: m, p_medio: d.medio,
       p_nota: d.nota || null, p_turno_id: d.medio === "efectivo" ? d.turnoId : null, p_clave: d.clave });
   });

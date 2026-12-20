@@ -12,6 +12,7 @@ import { PlanFamiliarConfig } from "./PlanFamiliarConfig";
 import { PruebaGratisConfig } from "./PruebaGratisConfig";
 import { FotoSocioConfig } from "./FotoSocioConfig";
 import { AvisarSinBloquear } from "./AvisarSinBloquear";
+import { AvisosAppConfig } from "./AvisosAppConfig";
 import { AutonomiaSocios } from "./AutonomiaSocios";
 import { EsperaPlazo } from "./EsperaPlazo";
 import { ReglaCierres } from "./ReglaCierres";
@@ -226,7 +227,9 @@ function Campo({ etiqueta, ayuda, children }: { etiqueta: string; ayuda?: string
   );
 }
 
-export function Ajustes({ inicial, datos, agenda, cierres, mensajes, cambios, puedeEditar, pestanaInicial, direccionPagina, tablets, mercadopago, turnosFijos, linkResena = null, entrada, metaVisitas = 12, planFamiliar = false, vencimiento, dejarPasar, dobleCobro, cajaConfig = null, autoservicio = null, beneficios = null, versionInicial = null, estiloInicial = { modo: "oscuro" } }: {
+export function Ajustes({ inicial, datos, agenda, cierres, mensajes, cambios, puedeEditar, pestanaInicial, direccionPagina, tablets, mercadopago, turnosFijos, linkResena = null, entrada, metaVisitas = 12, planFamiliar = false, vencimiento, dejarPasar, dobleCobro, cajaConfig = null, autoservicio = null, beneficios = null, versionInicial = null, estiloInicial = { modo: "oscuro" }, conMercadoPago = false }: {
+  /** Llave caja_2: Mercado Pago como medio del mostrador. */
+  conMercadoPago?: boolean;
   /** Pase 2.0: la llave de estilo del gimnasio, leída en el lote de la página. */
   estiloInicial?: EstiloGimnasio;
   /** Cacería (18/11): la versión de la configuración, leída en el lote de la página. */
@@ -528,7 +531,7 @@ export function Ajustes({ inicial, datos, agenda, cierres, mensajes, cambios, pu
           </Tarjeta>
           <Tarjeta icono="tarjeta" titulo="Medios de pago" ancla="medios-pago" restablecer={volver("medios-pago")} ayuda="Con qué te pueden pagar. Lo que apagues no se ofrece en Vender ni en la app.">
             <div className="divide-y divide-[var(--borde)]">
-              {MEDIOS.map(([k, t, ayuda]) => (
+              {[...MEDIOS, ...(conMercadoPago ? [["mercadopago", "Mercado Pago", "QR o Point en el mostrador. Mismo precio que transferencia y entra directo."] as [string, string, string]] : [])].map(([k, t, ayuda]) => (
                 <Interruptor key={k} etiqueta={t}
                   ayuda={k === "efectivo" && c.secciones_apagadas.includes("caja") ? "Tenés Caja apagada: sin caja no se cobra en efectivo." : ayuda}
                   checked={c.medios_aceptados.includes(k)}
@@ -674,6 +677,7 @@ export function Ajustes({ inicial, datos, agenda, cierres, mensajes, cambios, pu
           <div data-opcion="plan-familiar-seccion"><PlanFamiliarConfig inicial={planFamiliar} puedeEditar={puedeEditar} /></div>
           <div data-opcion="prueba-gratis"><PruebaGratisConfig puedeEditar={puedeEditar} /></div>
           <div data-opcion="avisar-sin-bloquear"><AvisarSinBloquear puedeEditar={puedeEditar} /></div>
+          <div data-opcion="avisos-app"><AvisosAppConfig puedeEditar={puedeEditar} /></div>
           <div data-opcion="foto-socio"><FotoSocioConfig puedeEditar={puedeEditar} /></div>
           <div data-opcion="autonomia-socios"><AutonomiaSocios puedeEditar={puedeEditar} /></div>
           <div data-opcion="cierres-suma-dias"><ReglaCierres puedeEditar={puedeEditar} /></div>

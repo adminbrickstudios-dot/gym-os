@@ -22,7 +22,7 @@ export async function entrarEnKiosco(codigo: string): Promise<Resultado> {
   const token = (await cookies()).get(COOKIE_TABLET)?.value;
   if (!token) return { error: "Esta tablet no está autorizada. El dueño la autoriza desde Configuración → Reglas." };
   const supabase = createClient(supabaseUrl(), supabaseAnon(), { auth: { persistSession: false } });
-  const { data, error } = await supabase.rpc("kiosco_entrar", { p_token: token, p_codigo: codigo });
+  const { data, error } = await supabase.rpc("kiosco_entrar_2", { p_token: token, p_codigo: codigo });
   if (error) return { error: textoDeBase(error) };
   return data as Resultado;
 }

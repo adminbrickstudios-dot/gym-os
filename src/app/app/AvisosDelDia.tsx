@@ -1,6 +1,6 @@
 import { OfertasLugar, type OfertaLugarDatos } from "./OfertasLugar";
 
-export type AvisoDelDia = { tipo: "clase_pronto" | "evento_manana" | "vence_pronto"; texto: string };
+export type AvisoDelDia = { tipo: "clase_pronto" | "evento_manana" | "vence_pronto" | "racha"; texto: string };
 
 /**
  * Arriba del Inicio: lo que hay que mirar ahora. Las ofertas de lugar (FA-23) y los avisos de la clase que viene, del evento de mañana y del

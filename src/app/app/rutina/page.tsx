@@ -8,6 +8,8 @@ import { MarcarDia } from "./MarcarDia";
 import { Series } from "./Series";
 import { MarcasProgreso, type Progreso } from "@/components/rutinas/Progreso";
 import { Icono } from "@/components/ui/Icono";
+import { Objetivos, type Objetivo } from "@/components/rutinas/Objetivos";
+import { llavePrendida } from "@/lib/panel/llaves";
 
 export const metadata: Metadata = { title: "Mi rutina" };
 export type MiRutina = { nombre: string; descripcion: string | null; cambiar_en?: string | null;
@@ -23,6 +25,9 @@ export default async function RutinaSocio({ searchParams }: { searchParams: Prom
     if (yo.elegir || !yo.socio) return <p className="texto-suave">Elegí primero <Link href="/app" className="underline">qué socio sos</Link>.</p>;
     const s = yo.socio;
     const q = (extra = "") => { const p = new URLSearchParams(); if (yo.socios.length > 1) p.set("socio", s.socio_id); if (extra) p.set("dia", extra); const x = p.toString(); return x ? `?${x}` : ""; };
+    const conObjetivos = await llavePrendida("rutinas_2");
+    const objetivos = conObjetivos ? await rpc<Objetivo[]>("objetivos_de_socio", { p_socio_id: s.socio_id }) : null;
+    const ritmo = conObjetivos ? await rpc<{ objetivo_id: string; texto: string }[]>("ritmo_objetivos", { p_socio_id: s.socio_id }) : null;
     const [r, progreso, seriesHoy] = await Promise.all([
       rpc<MiRutina | null>("rutina_de_socio", { p_socio_id: s.socio_id }),
       rpc<Progreso>("progreso_socio", { p_socio_id: s.socio_id }),
@@ -46,6 +51,7 @@ export default async function RutinaSocio({ searchParams }: { searchParams: Prom
         <div className="tarjeta p-4 space-y-3" data-rutina-hoy={diaHoy}>
           <p className="titulo text-2xl">{esHoy ? `Hoy te toca el Día ${diaHoy}` : `Hoy te toca el Día ${diaHoy} (estás viendo el Día ${dia})`}</p>
           {!esHoy && <Link href={`/app/rutina${q()}`} className="boton">Ver el de hoy</Link>}
+          {conObjetivos && <Link href={`/app/rutina/entrenar${q()}`} className="boton boton-principal w-full min-h-14" data-ir-entrenar><Icono nombre="pesa" /> Entrenar ahora</Link>}
           <MarcarDia socioId={s.socio_id} dia={diaHoy} hecho={!!r.hoy?.hecho} />
         </div>
         {dias.length > 1 && (
@@ -67,6 +73,7 @@ export default async function RutinaSocio({ searchParams }: { searchParams: Prom
           </li>
         ))}</ul>
         <section className="space-y-3 pt-4"><h2 className="titulo text-3xl"><Icono nombre="trofeo" /> Mis marcas</h2><MarcasProgreso datos={progreso} zona={yo.zona!} /></section>
+        {objetivos && <section className="space-y-3 pt-4"><h2 className="titulo text-3xl"><Icono nombre="objetivo" /> Mis objetivos</h2>{ritmo && ritmo.length > 0 && <ul className="space-y-2" data-ritmo>{ritmo.map((x) => <li key={x.objetivo_id} className="tarjeta p-3"><Icono nombre="tendencia" /> {x.texto}</li>)}</ul>}<Objetivos socioId={s.socio_id} objetivos={objetivos} ejercicios={[...new Map(r.items.map((x) => [x.ejercicio_id, { id: x.ejercicio_id, nombre: x.ejercicio }])).values()]} /></section>}
       </div>
     );
   });

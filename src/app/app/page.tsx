@@ -1,3 +1,5 @@
+import { llavePrendida } from "@/lib/panel/llaves";
+import { saldoPendiente } from "@/lib/saldo";
 import { headers } from "next/headers";
 import { conSemaforo } from "@/lib/semaforo";
 import { ResultadoPuerta, type ColorPuerta } from "@/components/ResultadoPuerta";
@@ -100,7 +102,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
       lectura<AvisoApp[] | null>("mis_avisos", ps, true),
       lectura<{ visible: boolean; personas?: number } | null>("ocupacion_en_vivo", pg, true),
       lectura<OfertaLugarDatos[] | null>("ofertas_socio", ps, true),
-      lectura<AvisoDelDia[] | null>("avisos_app_socio", ps, true),
+      lectura<AvisoDelDia[] | null>((await llavePrendida("app_2")) ? "avisos_app_socio_2" : "avisos_app_socio", ps, true),
       lectura<ResumenApp | null>("resumen_app_socio", ps, true),
       // Pase 2.0 · organización: "¿Hay mucha gente?" y la racha (con la llave; apagada, la base da error y vale null: no se muestra).
       lectura<OcupacionPorHora | null>("ocupacion_por_hora", { ...pg, ...ps }, true),
@@ -179,6 +181,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         {avisoClave && <AvisoClave socioId={s.socio_id} aviso={avisoClave} zona={zona} />}
         <AvisosInicio avisos={misAvisos} />
         <OcupacionEnVivo r={ocupacion} />
+        {saldoPendiente(v.avisos) && <p className="mensaje mensaje-aviso" data-saldo-pendiente><Icono nombre="plata" /> Saldo pendiente {saldoPendiente(v.avisos)}: se paga en la recepción.</p>}
         {novedades.map((n) => <p key={n.id} className="mensaje mensaje-info" data-novedad-app><Icono nombre="campana" /> {n.texto}</p>)}
 
         {faltaPagar && (
@@ -198,7 +201,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
             <div id="mi-qr" className="space-y-4 scroll-mt-4" data-bloque-qr>
               {qrPared && <EscanearEntrada gimnasioId={g.id} socioId={s.socio_id} principal={!debePagar} conSalida={registraSalida} />}
               {qr && (v.puede
-                ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} />
+                ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} respaldo={dni ? formatearDni(dni) : null} />
                 : <QrBloqueado socioId={s.socio_id} titulo={faltaPagar ? "Tu QR se activa cuando pagues" : "Tu QR está bloqueado"}
                     detalle={faltaPagar ? "Apenas pagues se prende solo: no hace falta recargar." : (v.texto ?? "Hoy no podés entrar.")} />)}
               {!qr && !qrPared && dni && <div data-tu-dni-inicio><p className="font-semibold">Tu DNI para entrar</p><p className="numero text-5xl mt-1">{formatearDni(dni)}</p></div>}
@@ -223,7 +226,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         <div id="mi-qr" className="space-y-6 scroll-mt-4" data-bloque-qr>
         {qrPared && <EscanearEntrada gimnasioId={g.id} socioId={s.socio_id} principal={!debePagar} conSalida={registraSalida} />}
         {qr && (v.puede
-          ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} />
+          ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} respaldo={dni ? formatearDni(dni) : null} />
           : <QrBloqueado socioId={s.socio_id} titulo={faltaPagar ? "Tu QR se activa cuando pagues" : "Tu QR está bloqueado"}
               detalle={faltaPagar ? "Apenas pagues se prende solo: no hace falta recargar." : (v.texto ?? "Hoy no podés entrar.")} />)}
         {!qr && !qrPared && dni && (

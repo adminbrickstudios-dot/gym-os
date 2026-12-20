@@ -13,6 +13,7 @@ const EXCEPCIONES: Record<string, string> = {
   "src/components/panel/entrada/conexion.tsx": "mientras no hay internet, cada 4 s mira si volvió: corre solo en ese estado",
   "src/app/panel/entrada/SinInternet.tsx": "la prueba de conexión cada 20 s corre solo cuando está prendida la entrada sin internet y no hay red",
   "src/components/panel/entrada/Barrita.tsx": "pausas de tipeo de la barrita (ms), no pedidos periódicos",
+  "src/app/panel/entrada/Puerta.tsx": "cuenta regresiva local de 1 s (\"Se limpia sola en 10 s\"): no pide nada a la red",
   "src/app/panel/entrada/lector.ts": "tiempos entre teclas del lector USB, no pedidos periódicos",
 };
 function archivos(dir: string): string[] {

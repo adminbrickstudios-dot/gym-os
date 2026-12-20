@@ -9,6 +9,7 @@ import { VolverAlOrigen } from "@/components/panel/VolverAlOrigen";
 import { colorVar, PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
 import { fechaCorta, formatearCelular, formatearPesos } from "@/lib/formato";
 import { intentar } from "@/lib/panel/intentar";
+import { saldoPendiente } from "@/lib/saldo";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
 import { headers } from "next/headers";
 import { FichaNumeros, type Historia, type NumerosFicha } from "@/components/panel/organizacion/FichaNumeros";
@@ -35,12 +36,16 @@ import { GradosFicha } from "./GradosFicha";
 import { FaltasSocio, type DetalleFaltas } from "./FaltasSocio";
 import { BotonEntradaFicha } from "./BotonEntradaFicha";
 import { ConstanciaBaja, ModeracionFicha } from "./ModeracionFicha";
+import { Socios2Ficha } from "./Socios2Ficha";
+import { BeneficiosAmigo } from "../BeneficiosAmigo";
 import { Suspense } from "react";
 import { VolverAEntrada } from "@/components/panel/entrada/VolverAEntrada";
 import type { GradosSocio } from "@/lib/clases/grados";
 import { estadoDe, motivoDe, type FilaHistorial } from "@/lib/mensajes";
 import { Icono } from "@/components/ui/Icono";
 import { venceDe } from "@/lib/puerta";
+import { llavePrendida } from "@/lib/panel/llaves";
+import { Juntas } from "./Juntas";
 
 export const metadata: Metadata = { title: "Ficha del socio" };
 
@@ -78,6 +83,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     // N4: el canal por el que se anotó (solo si el gimnasio prendió la función; si no, la base devuelve null).
     const pCanal: Promise<string | null> = panel.yo.rol !== "profe" ? rpc<string | null>("origen_alta_socio", { p_socio_id: id }).catch(() => null) : Promise.resolve(null);
     // Pase 2.0 · organización (ficha-socio.png): con la llave, los números, Cuándo viene y Su historia, en UN viaje aparte (tolerante: si falla, no se muestra).
+    const socios2 = await llavePrendida("socios_2");   // etapa 6: la ficha sin números repetidos y con las acciones juntas
     const conOrganizacion = (await headers()).get("x-gimnasio-organizacion") === "si" && pestana === "resumen" && panel.yo.rol !== "profe";
     const pOrganizacion = conOrganizacion
       ? rpcLote(lectura<NumerosFicha | null>("numeros_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }, true), lectura<Historia | null>("historia_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: id }, true)).catch(() => [null, null] as const)
@@ -134,6 +140,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
     return (
       <div className="space-y-10">
         {sp.sin_plan && !f.membresia && <p role="alert" className="pildora pildora-amarillo whitespace-normal"><Icono nombre="alerta" /> Quedó dado de alta, pero el plan no se pudo asignar: asignalo con “<Icono nombre="etiqueta" /> Asignar plan”.</p>}
+        {saldoPendiente(v.avisos) && <p className="pildora pildora-amarillo whitespace-normal" data-saldo-pendiente><Icono nombre="plata" /> Saldo pendiente {saldoPendiente(v.avisos)}</p>}
         <header>
           {sp.desde === "entrada"
             ? <VolverAEntrada socioId={s.id} nombre={`${s.nombre} ${s.apellido}`.trim()} />
@@ -177,8 +184,8 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           {semaforo && f.racha && pestana === "resumen" && (
             <section className="ficha-semaforo-datos" data-ficha-semaforo-datos>
               <dl className="ficha-semaforo-numeros">
-                <div data-ficha-veces><dt><span aria-hidden><Icono nombre="pesa" sistema /></span> Veces este mes</dt><dd className="numero">{f.racha.entradas_mes}</dd></div>
-                <div data-ficha-semanas><dt><span aria-hidden><Icono nombre="fuego" sistema /></span> Semanas seguidas</dt><dd className="numero">{f.racha.semanas_seguidas}</dd></div>
+                {!(socios2 && conOrganizacion) && <div data-ficha-veces><dt><span aria-hidden><Icono nombre="pesa" sistema /></span> Veces este mes</dt><dd className="numero">{f.racha.entradas_mes}</dd></div>}
+                {!(socios2 && conOrganizacion) && <div data-ficha-semanas><dt><span aria-hidden><Icono nombre="fuego" sistema /></span> Semanas seguidas</dt><dd className="numero">{f.racha.semanas_seguidas}</dd></div>}
                 {f.pagos?.find((x) => x.estado === "aprobado") && (() => { const u = f.pagos!.find((x) => x.estado === "aprobado")!; return (
                   <div data-ficha-ultimo-pago><dt><span aria-hidden><Icono nombre="plata" sistema /></span> Último pago, {fechaCorta(u.fecha, zona).slice(0, 5)}</dt><dd className="numero">{formatearPesos(u.monto)}</dd></div>
                 ); })()}
@@ -219,6 +226,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           )}
           {!s.dado_de_baja_en && grados.length > 0 && <GradosFicha socioId={s.id} grados={grados} zona={zona}
             puedeOtorgar={panel.yo.rol !== "recepcion"} puedeAnular={["dueno", "encargado"].includes(panel.yo.rol)} />}
+          <Juntas on={socios2}>
           {!s.dado_de_baja_en && llavero.usa && <div className="mt-3"><Llavero socioId={s.id} datos={llavero} /></div>}
           {!s.dado_de_baja_en && !s.es_menor && (panel.yo.rol === "dueno" || panel.yo.rol === "recepcion") && (
             <div className="mt-3"><NuevaClave socioId={s.id} nombre={s.nombre} telefono={s.telefono} tieneEmail={!!s.email} /></div>
@@ -241,9 +249,12 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           )}
           {!s.dado_de_baja_en && pedidoBaja && <PedidoBaja socioId={s.id} pedido={pedidoBaja} />}
           {!s.dado_de_baja_en && <Suspense fallback={null}><ModeracionFicha socioId={s.id} zona={zona} /></Suspense>}
+          <Suspense fallback={null}><BeneficiosAmigo socioId={s.id} rol={panel.yo.rol} /></Suspense>
+          <Suspense fallback={null}><Socios2Ficha socioId={s.id} rol={panel.yo.rol} zona={zona} sedes={panel.sedes.map((x) => ({ id: x.id, nombre: x.nombre }))} /></Suspense>
           {!s.dado_de_baja_en && panel.yo.rol !== "profe" && (
             <p className="mt-4"><LinkPanel href={`/panel/tareas?socio=${s.id}`} className="boton boton-chico"><Icono nombre="chincheta" /> Anotar una tarea sobre este socio</LinkPanel></p>
           )}
+          </Juntas>
           {primerMes && !s.dado_de_baja_en && (
             <p className="pildora mt-6 !text-base" data-primer-mes={primerMes.dia}>
               <Icono nombre="hoja" /> Día {primerMes.dia} de {primerMes.de} · {primerMes.entradas} {primerMes.entradas === 1 ? "entrada" : "entradas"} (meta {primerMes.meta}){primerMes.entradas >= primerMes.meta ? <> <Icono nombre="ok" /></> : ""}
@@ -297,7 +308,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
           <Familia socioId={s.id} familia={familia} plan={planFamiliar} puedeArmar={panel.yo.rol === "dueno" || panel.yo.rol === "encargado"} />
         </section>
 
-        <section>
+        {!(socios2 && conOrganizacion) && <section>
           <h2 className="titulo text-3xl mb-4"><Icono nombre="puerta" /> Últimas entradas</h2>
           {f.ingresos.length === 0 ? <p className="texto-suave">Todavía no vino.</p> : (
             <ul className="space-y-1">
@@ -310,7 +321,7 @@ export default async function FichaSocio({ params, searchParams }: { params: Pro
               ))}
             </ul>
           )}
-        </section>
+        </section>}
         {mensajesFicha && (
           <section data-historial-mensajes>
             <h2 className="titulo text-3xl mb-4"><Icono nombre="mensaje" /> Mensajes</h2>

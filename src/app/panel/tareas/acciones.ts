@@ -77,3 +77,9 @@ export async function guardarTareaAuto(clave: string, activa: boolean, paraRol: 
     return {};
   } catch (e) { return { error: (e as Error).message }; }
 }
+
+/** Etapa 15 · C13 (llave resultado_2): la dueña vio el aviso de que cambió un gasto fijo. La base verifica que sea suyo y que no estuviera visto. */
+export async function vistoCambioGastoFijo(id: string): Promise<{ error?: string }> {
+  try { await rpc("visto_cambio_gasto_fijo", { p_cambio_id: id }); refrescar(); return {}; }
+  catch (e) { return { error: (e as Error).message }; }
+}
