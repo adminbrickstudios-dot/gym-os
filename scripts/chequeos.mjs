@@ -20,6 +20,8 @@ const SIN_GIMNASIO_ID = new Set(["gimnasios", "administradores_plataforma", "pla
 const UNIQUE_GLOBAL = new Set([
   "gimnasios_slug_key", "slugs_anteriores_slug_key", "dominios_gimnasio_host_key", "dispositivos_tokens_token_hash_key", "pantallas_puerta_token_hash_key", "tv_codigos_token_hash_key", "eventos_webhook_origen_tipo_id_externo_key",
 ]);
+// Llaves de funciones_nuevas_gimnasio que Mateo aprobó para gimnasios reales (después de la prueba en producción). Vacía: en Temple Gym lo nuevo va apagado.
+const LLAVES_APROBADAS_PARA_REALES = new Set([]);
 const EJECUTABLES = {
   anon: new Set(["public.tv_bloques", "public.puerta_pantalla_nueva", "public.puerta_pantalla_estado", "public.puerta_pantalla_estado_2", "public.tv_codigo_nuevo", "public.tv_codigo_estado", "public.tv_bloques_2", "public.kiosco_entrar_2", "public.puerta_pantalla_esperar", "public.interesado_por_campana", "public.politica_privacidad_publica", "public.terminos_publicos", "public.gimnasio_por_host", "public.gimnasio_por_slug", "public.slug_actual_de", "public.landing_publica", "public.agenda_publica", "public.clases_semana_publica", "public.quiero_probar", "public.alta_publica", "public.alta_online", "public.kiosco_estado", "public.kiosco_emergencia", "public.kiosco_entrar", "public.kiosco_qr", "public.kiosco_ultimo", "public.kiosco_habituales", "public.kiosco_entrar_habitual", "public.kiosco_salida_activa", "public.kiosco_alta", "public.kiosco_salir", "public.clases_para_probar", "public.reservar_prueba_publica", "public.eventos_publicos", "public.medicion_publica", "public.tv_estado", "public.inscribirse_evento_publico", "public.pedir_demo_brik", "public.mantenimiento_vigente", "public.planes_brik_publicos", "public.contacto_plataforma_publico", "public.foto_equipo"]),
   authenticated: new Set([
@@ -250,7 +252,7 @@ if (!url) {
 } else {
   const db = new pg.Client({ connectionString: url });
   await db.connect();
-  const q = async (sql) => (await db.query(sql)).rows;
+  const q = async (sql, params) => (await db.query(sql, params)).rows;
 
   chequeo("RLS activa en toda tabla de public", (await q(`
     select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -332,6 +334,13 @@ if (!url) {
   chequeo("prospectos.estado guardado = calculado desde sus hechos", (await q(`
     select p.id::text || ' guardado ' || p.estado || ' calculado ' || privado.prospecto_estado(p.id) as p
       from public.prospectos p where p.estado <> privado.prospecto_estado(p.id) limit 20`)).map((r) => r.p));
+
+  // Etapa 16 · A.2: ninguna llave nueva prendida en un gimnasio real que no esté aprobada para reales. Los [demo] prenden lo que quieran.
+  chequeo("Ningún gimnasio real tiene prendida una llave que no está aprobada para reales", (await q(`
+    select g.slug || ': ' || f.clave as p
+      from public.funciones_nuevas_gimnasio f join public.gimnasios g on g.id = f.gimnasio_id
+     where f.activa and not g.es_demo and f.clave <> all ($1::text[])
+     order by 1`, [[...LLAVES_APROBADAS_PARA_REALES]])).map((r) => r.p));
 
   chequeo("Gimnasios demo sin teléfonos con pinta de reales", (await q(`
     select s.telefono from public.socios s join public.gimnasios g on g.id = s.gimnasio_id
