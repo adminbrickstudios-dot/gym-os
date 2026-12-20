@@ -433,3 +433,39 @@ kiosco_entrar_2: si el mismo socio toca otra vez en la MISMA tablet antes de 2 m
 - Copias (run 50559734614): exportar y restaurar-prueba en verde. Copia cifrada previa del workflow «Base de datos» guardada (artefacto privado, 30 días).
 - Base de datos → prevuelo (run 50562500590): OK, 44 migraciones, todo revertido. Aplicar (run 50562684693): 44 migraciones aplicadas de a una, de 20261212100000 a 20261219390000, y chequeos contra la base real en verde. Tipos (run 50563384957): `src/tipos/base.ts` al día.
 - Las llaves nuevas nacen apagadas; solo quedan prendidas en los gimnasios [demo]. Temple Gym no se tocó.
+
+---
+
+## ETAPA 16 · DISEÑO DE VERDAD Y CIERRE (encargo del 20/12)
+
+Regla: nunca se frena por una clave que falta; lo que la necesita va a PARA MATEO y se sigue.
+
+**A. Producción sin claves**
+- [x] A.1 `/ingresar` da 200 en pasegym.com y templegymsalta.com (20/12); `/api/salud` en `ba5c2ef`; rutas públicas de Temple (`/`, `/hacete-socio`, `/kiosco`, `/tv`) en 200. `/login` no existe (404): la entrada es `/ingresar`.
+- [x] A.2 Regla en `npm run chequeos`: ningún gimnasio real tiene prendida una llave fuera de `LLAVES_APROBADAS_PARA_REALES`. Corrida contra producción (Actions, solo lectura, run 50694364757): **Temple tiene prendida `pase_2_organizacion`** (además de 7 anteriores a Pase 2.0). Ver PARA MATEO.
+- [ ] A.3 Demo de producción `demo-mateo`: faltan los secretos `CLAVE_PRUEBA_MATEO`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BRIK_ADMIN_MAIL`, `BRIK_ADMIN_CLAVE` → PARA MATEO. Se mira en cada vuelta si aparecieron.
+
+**B. Diseño de verdad** (molde `docs/base/diseno/<pantalla>-referencia.html`, detrás de `diseno_2`; comparación aprobada | 1366 | 390 con build de producción)
+- [ ] B1 Para hacer hoy
+- [ ] B2 Socios (lista + ficha al costado)
+- [ ] B3 Caja (Lo de hoy, El mes, Planilla, Números)
+- [ ] B4 Clases (grilla + clase al costado)
+- [ ] B5 Cantina
+- [ ] B6 Planes y precios
+- [ ] B7 Resultado (con Equipo y sueldos)
+- [ ] B8 Interesados
+- [ ] B9 Rutinas
+- [ ] B10 App del socio
+- [ ] B11 Entrenar
+- [ ] B12 Mi progreso
+- [ ] B13 App del profe
+- [ ] B14 Pantalla de la puerta
+- [ ] B15 TV
+- [ ] B16 Kiosco
+
+**C. Revisión completa con sesión real (local)**
+- [ ] C.1 Cada rol en 1366, 1920 y 390, todas las pantallas, barrido de rotos
+- [ ] C.2 Barrido contra producción (depende de A.3)
+
+**D. Cierre**
+- [ ] D.1 verificar, e2e y barrido completos · LOG.md · PARA MATEO · "LISTO, TERMINÉ TODO DE VERDAD" · frenar el loop
