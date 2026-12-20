@@ -22,7 +22,7 @@ const ITEMS = [
 ];
 const soloEstos = process.argv.slice(2);
 const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL }); await db.connect();
-const llaves = {}; for (const k of ["puerta_2", "tv_2", "kiosco_2"]) llaves[k] = await ponerLlave(k, true);
+const llaves = {}; for (const k of ["puerta_2", "tv_2", "kiosco_2", "diseno_2", "caja_2", "hoy_2", "socios_2", "cantina", "planes_2", "clases_2", "interesados_2", "rutinas_2", "resultado_2", "app_2"]) llaves[k] = await ponerLlave(k, true);
 const gid = (await db.query(`select id from public.gimnasios where es_demo and slug = 'demo' limit 1`)).rows[0].id;
 const socio = (await db.query(`select id from public.socios where gimnasio_id = $1 and dado_de_baja_en is null order by numero limit 1`, [gid])).rows[0].id;
 const b = await navegador();
