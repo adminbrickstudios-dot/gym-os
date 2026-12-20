@@ -365,7 +365,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C15. Puerta: chips racha/clase, reposo y sonido, <1 s, rojo en búsqueda de recepción
 - [x] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
 - [x] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
-- [ ] C18. Infraestructura local: 10 gimnasios 30 min, sin internet, zip, restaurar, tabla roles×tamaños
+- [x] C18. Infraestructura local: 10 gimnasios 30 min (0 errores, p95 máx 69 ms; ESCALA ESC-09), sin internet (Entrada 109/109, Caja 52/52, Rutina 7/7), zip exportar/importar (321 socios iguales; los pagos no se importan), copia restaurada en local (conteos iguales), barrido 5 roles × 1366/1920/390: todo ✓ en dos corridas salvo 2 pantallas por corrida que fallaron por navegador cerrado o error de red al correr en paralelo (distintas cada vez, no son de pantalla)
 - [ ] D. Comparado con las imágenes de docs/base/diseno (jpg q80 en comparado/)
 - [ ] E. Final: verificar, e2e, barrido, LOG, PARA MATEO, "LISTO, TERMINÉ TODO DE VERDAD"
 
