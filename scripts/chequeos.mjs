@@ -20,8 +20,10 @@ const SIN_GIMNASIO_ID = new Set(["gimnasios", "administradores_plataforma", "pla
 const UNIQUE_GLOBAL = new Set([
   "gimnasios_slug_key", "slugs_anteriores_slug_key", "dominios_gimnasio_host_key", "dispositivos_tokens_token_hash_key", "pantallas_puerta_token_hash_key", "tv_codigos_token_hash_key", "eventos_webhook_origen_tipo_id_externo_key",
 ]);
-// Llaves de funciones_nuevas_gimnasio que Mateo aprobó para gimnasios reales (después de la prueba en producción). Vacía: en Temple Gym lo nuevo va apagado.
-const LLAVES_APROBADAS_PARA_REALES = new Set([]);
+// Llaves de funciones_nuevas_gimnasio aprobadas para gimnasios reales. Las 7 son las anteriores a Pase 2.0 que Temple Gym ya tenía prendidas desde el panel
+// (LOG 25/11: pista_semaforo, landing_nueva, aviso_vencimiento, vuelto_efectivo, panel_pago; y horarios_pico y borrador_alta, de la Fase N). Toda llave nueva
+// (Pase 2.0 en adelante: pase_2_organizacion, diseno_2, *_2…) entra acá solo cuando Mateo la aprueba tras la prueba en producción.
+const LLAVES_APROBADAS_PARA_REALES = new Set(["pista_semaforo", "landing_nueva", "aviso_vencimiento", "vuelto_efectivo", "panel_pago", "horarios_pico", "borrador_alta"]);
 const EJECUTABLES = {
   anon: new Set(["public.tv_bloques", "public.puerta_pantalla_nueva", "public.puerta_pantalla_estado", "public.puerta_pantalla_estado_2", "public.tv_codigo_nuevo", "public.tv_codigo_estado", "public.tv_bloques_2", "public.kiosco_entrar_2", "public.puerta_pantalla_esperar", "public.interesado_por_campana", "public.politica_privacidad_publica", "public.terminos_publicos", "public.gimnasio_por_host", "public.gimnasio_por_slug", "public.slug_actual_de", "public.landing_publica", "public.agenda_publica", "public.clases_semana_publica", "public.quiero_probar", "public.alta_publica", "public.alta_online", "public.kiosco_estado", "public.kiosco_emergencia", "public.kiosco_entrar", "public.kiosco_qr", "public.kiosco_ultimo", "public.kiosco_habituales", "public.kiosco_entrar_habitual", "public.kiosco_salida_activa", "public.kiosco_alta", "public.kiosco_salir", "public.clases_para_probar", "public.reservar_prueba_publica", "public.eventos_publicos", "public.medicion_publica", "public.tv_estado", "public.inscribirse_evento_publico", "public.pedir_demo_brik", "public.mantenimiento_vigente", "public.planes_brik_publicos", "public.contacto_plataforma_publico", "public.foto_equipo"]),
   authenticated: new Set([
