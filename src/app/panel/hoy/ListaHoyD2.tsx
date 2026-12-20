@@ -123,7 +123,7 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
     window.open(link, "_blank", "noopener,noreferrer");
     if (f.socioId && f.avisoReferencia) resolver(f, `Avisado: ${f.nombre ?? f.titulo}`, () => marcarAvisado(f.socioId!, f.avisoClave ?? "por_vencer", f.avisoReferencia!));
   };
-  const grupos = GRUPOS.filter((g) => (filtro === "todo" || filtro === g.tipo) && filtro !== "hechos" && (cuenta(g.tipo) > 0 || g.tipo === "tareas" || (filtro === g.tipo)));
+  const grupos = GRUPOS.filter((g) => (filtro === "todo" || filtro === g.tipo) && (cuenta(g.tipo) > 0 || g.tipo === "tareas" || filtro === g.tipo));
   const hayAlgo = grupos.some((g) => cuenta(g.tipo) > 0);
 
   const fila = (f: FilaHoy) => {
