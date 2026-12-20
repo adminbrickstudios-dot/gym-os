@@ -366,7 +366,7 @@ Rama base: #84. Una rama apilada por bloque. Todo detrás de su llave (prendida 
 - [x] C16. Kiosco: antirebote 2 min; QR firmado cada 30 s
 - [x] C17. TV: código de 6 dígitos, bloque de promos, ranking de días distintos
 - [x] C18. Infraestructura local: 10 gimnasios 30 min (0 errores, p95 máx 69 ms; ESCALA ESC-09), sin internet (Entrada 109/109, Caja 52/52, Rutina 7/7), zip exportar/importar (321 socios iguales; los pagos no se importan), copia restaurada en local (conteos iguales), barrido 5 roles × 1366/1920/390: todo ✓ en dos corridas salvo 2 pantallas por corrida que fallaron por navegador cerrado o error de red al correr en paralelo (distintas cada vez, no son de pantalla)
-- [ ] D. Comparado con las imágenes de docs/base/diseno (jpg q80 en comparado/)
+- [x] D. Comparado con las imágenes de docs/base/diseno (20 jpg q80 en comparado/: aprobada | hecho 1366×657 | hecho 390×844, con las llaves del diseño nuevo prendidas y datos del demo). Estructura, jerarquía y colores coinciden; lo que difiere es contenido del demo (menos socios y entradas que el ejemplo de la imagen, sin «Últimas entradas» si hoy no hubo) y de rol (recepción ve «Pedir anular» donde la imagen es del dueño). Los pantallazos son con next dev: el aviso «1 Issue» no existe en producción. No hay tablet, monitor ni TV reales: kiosco, puerta y TV comparadas a ojo contra la imagen en el navegador
 - [ ] E. Final: verificar, e2e, barrido, LOG, PARA MATEO, "LISTO, TERMINÉ TODO DE VERDAD"
 
 ### Etapa 15 · bloque Socios (C1–C5) · migración 20261219210000_socios_2 (llave socios_2, la misma de «Archivar»)
