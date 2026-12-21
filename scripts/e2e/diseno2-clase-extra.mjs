@@ -15,7 +15,7 @@ try {
   await d.locator("[data-clases-d2]").waitFor({ timeout: 30000 });
   const antesN = await d.locator("[data-clase-d2]").count();
   await d.locator("[data-clase-extra-abrir]").click();
-  await d.locator("[data-extra-actividad] option").first().waitFor({ state: "attached", timeout: 30000 });
+  await d.locator("[data-extra-crear]:not([disabled])").waitFor({ timeout: 30000 });
   await d.locator("[data-extra-cuando]").fill(`${dia}T06:15`);
   await d.locator("[data-extra-cupo]").fill("7");
   await d.locator("[data-extra-crear]").click();
@@ -25,7 +25,7 @@ try {
   const despues = await d.locator("[data-clase-d2]").count();
   chequear(despues === antesN + 1, `la clase extra aparece en la semana (${antesN} → ${despues})`, `no apareció (${antesN} → ${despues})`);
   await d.locator("[data-clase-extra-abrir]").click();
-  await d.locator("[data-extra-actividad] option").first().waitFor({ state: "attached", timeout: 30000 });
+  await d.locator("[data-extra-crear]:not([disabled])").waitFor({ timeout: 30000 });
   await d.locator("[data-extra-duracion]").fill("5");
   await d.locator("[data-extra-crear]").click();
   chequear(await d.locator("[data-clase-extra] [role=alert]").waitFor({ timeout: 20000 }).then(() => true, () => false), "una duración inválida muestra el error de la base", "no mostró el error");

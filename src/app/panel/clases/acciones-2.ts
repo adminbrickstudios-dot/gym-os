@@ -28,7 +28,7 @@ export async function avisarAnotados(claseId: string, texto: string): Promise<R 
 
 /** Etapa 17 · clase extra: una clase suelta fuera de la grilla (solo dueño y encargado; la base lo exige). */
 export async function actividadesParaExtra(gimnasioId: string): Promise<{ lista?: { id: string; nombre: string }[]; error?: string }> {
-  try { const a = await rpc<{ id: string; nombre: string; activa: boolean }[]>("actividades_gimnasio", { p_gimnasio_id: gimnasioId }); return { lista: a.filter((x) => x.activa !== false).map((x) => ({ id: x.id, nombre: x.nombre })) }; }
+  try { const a = await rpc<{ actividad_id: string; nombre: string; activa: boolean }[]>("actividades_gimnasio", { p_gimnasio_id: gimnasioId }); return { lista: a.filter((x) => x.activa !== false).map((x) => ({ id: x.actividad_id, nombre: x.nombre })) }; }
   catch (e) { return { error: (e as Error).message }; }
 }
 /** "2026-12-22T19:00" en la zona del gimnasio → instante UTC (sirve con o sin horario de verano). */

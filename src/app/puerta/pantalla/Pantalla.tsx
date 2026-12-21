@@ -100,7 +100,7 @@ function PuertaD2({ estado, u, codigo, error, sinConexion, hora, clase, onClick 
   const marca = estado?.gimnasio ?? "";
   const nombre = u?.nombre ?? "";
   return (
-    <main onClick={onClick} className={`min-h-dvh flex flex-col p-10 select-none transition-colors duration-200 ${clase}`} data-puerta-pantalla data-puerta-d2 data-estado={u?.estado ?? (estado?.vinculada ? "reposo" : "sin_vincular")}>
+    <main onClick={onClick} className={`min-h-dvh flex flex-col p-6 sm:p-10 select-none transition-colors duration-200 ${clase}`} data-puerta-pantalla data-puerta-d2 data-estado={u?.estado ?? (estado?.vinculada ? "reposo" : "sin_vincular")}>
       <header className="flex items-start justify-between text-3xl font-bold uppercase opacity-90"><span className={TIT}>{marca}</span><span className={TIT}>{hora}</span></header>
       <div className="flex-1 flex flex-col justify-center gap-5 text-left">
         {error && <p role="alert" className="text-2xl" data-puerta-error>{error}</p>}
@@ -108,19 +108,19 @@ function PuertaD2({ estado, u, codigo, error, sinConexion, hora, clase, onClick 
         {!error && estado && !estado.vinculada && codigo && (
           <div className="space-y-4" data-puerta-caja-d2 data-puerta-codigo-caja>
             <p className="text-3xl">Para vincular esta pantalla, escribí este código en recepción</p>
-            <p className={`${TIT} text-[9rem] tracking-[0.2em]`} data-puerta-codigo>{codigo}</p>
+            <p className={`${TIT} text-[clamp(3rem,11vw,9rem)] tracking-[0.15em]`} data-puerta-codigo>{codigo}</p>
             <p className="text-xl opacity-70">Entrada → Pantalla de la puerta</p>
           </div>
         )}
         {(u?.estado === "pasa" || u?.estado === "pasa_aviso") && (<>
-          <p className={`${TIT} text-[13rem]`}>¡Pasá!</p>
-          <p className={`${TIT} text-[5.5rem]`} data-puerta-nombre>{nombre}</p>
+          <p className={`${TIT} text-[clamp(4.5rem,15vw,13rem)]`}>¡PASÁ!</p>
+          <p className={`${TIT} text-[clamp(2.5rem,7vw,5.5rem)]`} data-puerta-nombre>{nombre}</p>
         </>)}
-        {u?.estado === "no_pasa" && (<><p className={`${TIT} text-[10rem]`}>Un momento</p><p className="text-4xl">Acercate a recepción, te ayudamos en un minuto 🙂</p></>)}
-        {u?.estado === "congelado" && (<><p className={`${TIT} text-[8rem]`}>Tu plan está congelado</p><p className="text-4xl">Hablá con recepción</p></>)}
+        {u?.estado === "no_pasa" && (<><p className={`${TIT} text-[clamp(3.5rem,12vw,10rem)]`}>UN MOMENTO</p><p className="text-4xl">Acercate a recepción, te ayudamos en un minuto 🙂</p></>)}
+        {u?.estado === "congelado" && (<><p className={`${TIT} text-[clamp(3rem,9vw,8rem)]`}>Tu plan está congelado</p><p className="text-4xl">Hablá con recepción</p></>)}
         {!u && estado?.vinculada && (
           <div className="space-y-5" data-puerta-reposo>
-            <p className={`${TIT} text-[13rem]`}>¡Hola! 👋</p>
+            <p className={`${TIT} text-[clamp(4.5rem,15vw,13rem)]`}>¡HOLA! 👋</p>
             <p className="text-4xl opacity-80">Decí tu DNI en recepción o mostrá tu QR</p>
           </div>
         )}
@@ -131,7 +131,7 @@ function PuertaD2({ estado, u, codigo, error, sinConexion, hora, clase, onClick 
           {estado.clase_ahora && <span className="rounded-full bg-white/10 px-5 py-2">🏋️ Ahora: {estado.clase_ahora}</span>}
           {!!estado.entrenando && estado.entrenando > 0 && <span className="rounded-full bg-white/10 px-5 py-2">👥 {estado.entrenando} {estado.entrenando === 1 ? "entrena" : "entrenando"}</span>}
         </>)}
-        {u?.estado === "no_pasa" && <span className="text-base font-normal opacity-70">Nunca muestra cuánto debe ni el motivo: eso lo ve solo recepción</span>}
+        {u?.estado === "no_pasa" && <span className="text-base font-normal opacity-70">Nunca muestra montos ni el motivo: eso lo ve solo recepción</span>}
       </footer>
       {sinConexion && <p className="fixed bottom-3 inset-x-0 text-center text-sm opacity-70" data-puerta-sin-conexion>sin conexión · última vez {sinConexion}</p>}
     </main>
