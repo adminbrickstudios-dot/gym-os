@@ -27,9 +27,9 @@ const crear = (n = {}) => t.q(`select public.crear_clase_extra($1, $2, now() + i
 
 test("el dueño crea la clase suelta y queda sin horario de grilla", async () => {
   const [{ id }] = await como(u.dueno.id, () => crear());
-  const [c] = await t.q(`select horario_id, cupo, fin - inicio as dur, cancelada_en from public.clases where id = $1`, [id]);
+  const [c] = await t.q(`select horario_id, cupo, extract(epoch from fin - inicio)::int as dur, cancelada_en from public.clases where id = $1`, [id]);
   assert.equal(c.horario_id, null); assert.equal(c.cupo, 12); assert.equal(c.cancelada_en, null);
-  assert.equal(c.dur.minutes, 60);
+  assert.equal(c.dur, 3600);
 });
 test("recepción, profe y alguien de afuera reciben error, nunca una lista vacía", async () => {
   await como(u.rec.id, () => t.falla(() => crear(), /permiso/i));
