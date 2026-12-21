@@ -803,3 +803,16 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-in-lado li > i > i { display: block; height: 100%; background: var(--d2-ac); border-radius: 3px; }
 .d2-in-pie { margin-top: auto; font-size: 13px; }
 .d2-in-resto { margin-top: 24px; }
+
+/* Rutinas d2 (molde rutinas-referencia). */
+.d2-ru-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 1100px) { .d2-ru-pos { grid-template-columns: 300px minmax(0, 1fr) 300px; } }
+.d2-ru-col { background: var(--d2-card); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.d2-ru-item { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 2px solid transparent; min-height: 52px; }
+.d2-ru-item[aria-current="true"] { border-color: var(--d2-ac); background: var(--d2-bg); }
+.d2-ru-filas li { display: grid; grid-template-columns: minmax(0, 1fr) auto 56px; gap: 12px; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 12px; }
+.d2-ru-filas li:nth-child(odd) { background: var(--d2-bg); }
+.d2-ru-van li { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--d2-line); }
+.d2-ru-venc { color: #FBBF24; font-size: 13.5px; margin-top: auto; }
+.d2-ru-pie { margin-top: auto; font-size: 13px; }
+.d2-etq-t { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; font-weight: 800; color: var(--d2-mu); margin-top: 6px; }
