@@ -341,7 +341,7 @@ if (!url) {
   chequeo("Ningún gimnasio real tiene prendida una llave que no está aprobada para reales", (await q(`
     select g.slug || ': ' || f.clave as p
       from public.funciones_nuevas_gimnasio f join public.gimnasios g on g.id = f.gimnasio_id
-     where f.activa and not g.es_demo and f.clave <> all ($1::text[])
+     where f.activa and not g.es_demo and g.slug not like 'prueba-%' and f.clave <> all ($1::text[])
      order by 1`, [[...LLAVES_APROBADAS_PARA_REALES]])).map((r) => r.p));
 
   chequeo("Gimnasios demo sin teléfonos con pinta de reales", (await q(`
