@@ -19,9 +19,9 @@ export function estadoD2(s: FilaSocio): { texto: string; tono: "verde" | "amaril
   if (s.fuera_de_horario) return { texto: "FUERA DE HORARIO", tono: "gris" };
   if (s.color === "verde") return { texto: s.dejo_de_venir ? "SE PUEDE IR" : "AL DÍA", tono: s.dejo_de_venir ? "rojo" : "verde" };
   if (s.color === "amarillo") return { texto: (venceDe(s.color, s.texto) ?? s.texto).toUpperCase(), tono: "amarillo" };
-  if (s.color === "rojo") return { texto: /^Venci[óo]/.test(s.texto) ? "DEBE" : s.texto.toUpperCase(), tono: "rojo" };
+  if (s.color === "rojo") return { texto: /^Venci[óo]|deb/i.test(s.texto) ? "DEBE" : s.texto.length > 16 ? "NO PASA" : s.texto.toUpperCase(), tono: "rojo" };
   if (s.color === "azul") return { texto: s.texto.toUpperCase(), tono: "gris" };
-  return { texto: s.texto.toUpperCase(), tono: "gris" };
+  return { texto: s.texto.length > 18 ? "NO PASA" : s.texto.toUpperCase(), tono: "gris" };
 }
 
 /** "hoy", "ayer", "hace 23 d" (como el molde). */
