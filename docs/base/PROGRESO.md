@@ -448,14 +448,14 @@ Regla: nunca se frena por una clave que falta; lo que la necesita va a PARA MATE
 **B. Diseño de verdad** (molde `docs/base/diseno/<pantalla>-referencia.html`, detrás de `diseno_2`; comparación aprobada | 1366 | 390 con build de producción)
 - [x] B1 Para hacer hoy — e2e diseno2-hoy 17/17 (adenda 21/12: botones Vence hoy / Debe / Te extrañamos que saltan al primero de ese tipo y «Plata recuperada hoy» siempre a la vista), comparación `comparado/para-hacer-hoy.jpg` (solo difieren los datos)
 - [x] B2 Socios (lista + ficha al costado) — e2e diseno2-socios 15/15, comparación `comparado/socios-ficha.jpg` + adenda de Mateo 21/12: estado de UNA palabra, pestañas Resumen/Pagos/Asistencia/Rutina/Notas/Historial, «Vino por» (origen_alta_socio, solo con la llave origen_altas), «Veces por semana · últimas 8» (función nueva asistencia_semanal_socio, con prueba de permisos en negativo; solo se dibuja si hay entradas), «Le avisaste el …» (sin «no contestó»: la base no lo guarda en el aviso), botones de la ficha a 390 px con aire y 44 px; e2e diseno2-socios 21/21
-- [ ] B3 Caja (Lo de hoy, El mes, Planilla, Números)
+- [ ] B3 Caja (Lo de hoy, El mes, Planilla, Números) — hecho y publicado (PR #89); SIN TILDAR: quedan diferencias que no son datos — cabecera en dos filas, botón «?», orden del ticket, FAB de Entrada encima, menú lateral
   - Estado 21/12 (tarde): hecho con diseno_2 — pestañas Cobrar y vender | Planilla | Números (+ «⋯» con Turnos anteriores, Cierre del día y Registro); Planilla con los seis totales, carga rápida, tabla con chips por tipo y columna lateral (Por hora, Para aprobar, Carga masiva); Lo de hoy con Entró / Salió / En el cajón, Movimientos, Para aprobar, Falta cobrar hoy y Turnos; Día / Semana / Mes. e2e `diseno2-caja` 14/14, `caja2-cobrar` (Caja de siempre, llave apagada) 51/51. Comparaciones regeneradas con build de producción. **No tildada**: siguen viéndose diferencias que no son datos — falta ‹ Hoy › con flechas y «Cómo va», los botones Vender / ± Plata / Cambiar de la barra del turno (± Plata y Cerrar siguen en la hoja de Cobrar y vender), las filas de Movimientos con el ícono del concepto y «···», Cobrar y vender sin «Lo de hoy / El mes» (el molde de la Planilla manda con tres pestañas) y los datos del demo (sin los movimientos del molde). Se retoma en la próxima vuelta.
-- [ ] B4 Clases (grilla + clase al costado)
-- [ ] B5 Cantina
-- [ ] B6 Planes y precios
-- [ ] B7 Resultado (con Equipo y sueldos)
-- [ ] B8 Interesados
-- [ ] B9 Rutinas
+- [ ] B4 Clases (grilla + clase al costado) — hecho y publicado (PR #89); sin tildar: nombres truncados en columnas, «?», menú lateral
+- [ ] B5 Cantina — hecho y publicado (PR #89); sin tildar: acciones de cabecera, «?», menú lateral
+- [ ] B6 Planes y precios — hecho y publicado (PR #89); sin tildar: falta «Por sede», cuenta de Promos, «Más vendido»
+- [ ] B7 Resultado (con Equipo y sueldos) — hecho y publicado (PR #89); sin tildar: falta selector de sede, «?»; Pagar lleva a Sueldos (no paga acá, a propósito: plata y permisos)
+- [ ] B8 Interesados — hecho y publicado (PR #89); sin tildar: sin e2e propio, «?», menú lateral; «cuánto te costó cada socio» no existe en la base
+- [ ] B9 Rutinas — hecho y publicado (PR #89); sin tildar: sin e2e propio; descanso por ejercicio y vista Alumnos no existen en la base
 - [ ] B10 App del socio
 - [ ] B11 Entrenar
 - [ ] B12 Mi progreso
