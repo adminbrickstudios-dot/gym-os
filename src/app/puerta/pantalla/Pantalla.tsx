@@ -115,7 +115,7 @@ function PuertaD2({ estado, u, codigo, error, sinConexion, hora, clase, onClick 
         )}
         {(u?.estado === "pasa" || u?.estado === "pasa_aviso") && (<>
           <p className={`${TIT} text-[clamp(4.5rem,15vw,13rem)]`}>¡PASÁ!</p>
-          <p className={`${TIT} text-[clamp(2.5rem,7vw,5.5rem)]`} data-puerta-nombre>{nombre}</p>
+          <p className={`${TIT} mt-6 text-[clamp(2.5rem,7vw,5.5rem)]`} data-puerta-nombre>{nombre}</p>
         </>)}
         {u?.estado === "no_pasa" && (<><p className={`${TIT} text-[clamp(3.5rem,12vw,10rem)]`}>UN MOMENTO</p><p className="text-4xl">Acercate a recepción, te ayudamos en un minuto</p></>)}
         {u?.estado === "congelado" && (<><p className={`${TIT} text-[clamp(3rem,9vw,8rem)]`}>Tu plan está congelado</p><p className="text-4xl">Hablá con recepción</p></>)}

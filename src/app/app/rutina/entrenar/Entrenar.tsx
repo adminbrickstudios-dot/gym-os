@@ -1,5 +1,6 @@
 "use client";
 // Entrenar: ejercicio por ejercicio. Cada serie se guarda en el celular con un id propio y se sube cuando hay conexión (sin duplicar).
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { enviarSeries, type SerieCola } from "./acciones";
@@ -92,8 +93,9 @@ export function Entrenar({ socioId, datos, d2 = false }: { socioId: string; dato
     const pct = Math.round(((idx + (completo ? 1 : hechasItem.length / Math.max(1, item.series))) / lista.length) * 100);
     return (
       <div className="d2 d2-en" data-entrenar data-entrenar-d2>
-        <div className="d2-en-top"><div><b>{datos.rutina}</b><span>ejercicio {Math.min(idx + 1, lista.length)} de {lista.length} · Día {datos.dia}</span></div>
-          <span data-entrenar-estado className={enLinea ? "d2-en-ok" : "d2-en-sin"}>{enLinea ? (pendientes ? `Subiendo ${pendientes}…` : "Todo guardado") : `Sin conexión · ${pendientes} para subir`}</span></div>
+        <div className="d2-en-top"><Link href="/app/rutina" className="d2-en-atras" aria-label="Volver a Mi rutina">←</Link><div className="d2-en-tit"><b>{datos.rutina}</b><span>ejercicio {Math.min(idx + 1, lista.length)} de {lista.length} · Día {datos.dia}</span></div>
+          <span data-entrenar-estado className={enLinea ? "d2-en-ok" : "d2-en-sin"}>{enLinea ? (pendientes ? `Subiendo ${pendientes}…` : "Todo guardado") : `Sin conexión · ${pendientes} para subir`}</span>
+          <Link href="/app/rutina" className="d2-en-terminar" data-entrenar-terminar>Terminar</Link></div>
         <div className="d2-en-barra" aria-hidden><i style={{ width: `${pct}%` }} /></div>
         <div className="d2-en-nombre"><h1 data-entrenar-ejercicio>{item.ejercicio}</h1>{item.grupo && <span>{item.grupo}</span>}</div>
         {item.nota && <p className="d2-en-nota">{item.nota}</p>}
