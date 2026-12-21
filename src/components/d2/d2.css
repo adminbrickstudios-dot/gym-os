@@ -749,3 +749,8 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-pl-mas { margin-left: auto; }
 .d2-pl-mas > div { right: 0; display: flex; flex-direction: column; }
 .d2-pl-lado { background: var(--d2-card); border-radius: 20px; padding: 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.d2-cn-card { overflow: hidden; }
+.d2-cn-acc > * { min-width: 0; }
+.d2-cn-acc .d2-p { padding: 0 10px; }
+.d2-cn-acc .d2-g { flex: 0 0 44px; padding: 0; justify-content: center; }
+.d2-cn-grid > li { min-width: 0; }
