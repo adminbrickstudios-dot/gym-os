@@ -509,3 +509,4 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
   .d2-tr-link > span:nth-child(2) { justify-self: start; }
   .d2-u { justify-self: start; }
 }
+@media (max-width: 1023px) { .d2-con-ficha .d2-tabla { display: none; } .d2-socios .d2-der { justify-content: flex-start; } .d2-buscar { max-width: none; flex-basis: 100%; } }
