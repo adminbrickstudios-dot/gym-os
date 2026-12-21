@@ -598,3 +598,6 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
   .d2 .d2-pill, .d2 .d2-tabsc > a, .d2 .d2-tabsc summary, .d2 .d2-seg a, .d2 .d2-turno a { min-height: 44px; }
   .d2 .d2-tabsc-mas > div a { min-height: 44px; }
 }
+/* La cabecera de Caja no recorta sus botones: si no entran, bajan a otra línea (la campana queda libre a la derecha). */
+.cja .d2-cab { flex-wrap: wrap; align-items: center; }
+.cja .d2-cab .d2-der { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
