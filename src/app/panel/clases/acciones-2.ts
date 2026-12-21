@@ -25,3 +25,27 @@ export async function cancelarDia(dia: string, motivo: string, feriado: boolean,
 export async function avisarAnotados(claseId: string, texto: string): Promise<R & { mensajes?: MensajeAnotado[] }> {
   try { const r = await rpc<{ mensajes: MensajeAnotado[] }>("avisar_anotados_clase", { p_clase_id: claseId, p_texto: texto }); revalidatePath("/panel"); revalidatePath("/panel/clases/por-avisar"); return { mensajes: r.mensajes }; } catch (e) { return falla(e); }
 }
+
+/** Etapa 17 · clase extra: una clase suelta fuera de la grilla (solo dueño y encargado; la base lo exige). */
+export async function actividadesParaExtra(gimnasioId: string): Promise<{ lista?: { id: string; nombre: string }[]; error?: string }> {
+  try { const a = await rpc<{ id: string; nombre: string; activa: boolean }[]>("actividades_gimnasio", { p_gimnasio_id: gimnasioId }); return { lista: a.filter((x) => x.activa !== false).map((x) => ({ id: x.id, nombre: x.nombre })) }; }
+  catch (e) { return { error: (e as Error).message }; }
+}
+/** "2026-12-22T19:00" en la zona del gimnasio → instante UTC (sirve con o sin horario de verano). */
+function instante(local: string, zona: string): string {
+  const [f, h] = local.split("T"); const [a, m, d] = f.split("-").map(Number); const [hh, mm] = h.split(":").map(Number);
+  const guess = Date.UTC(a, m - 1, d, hh, mm);
+  const partes = new Intl.DateTimeFormat("en-CA", { timeZone: zona, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(guess));
+  const g = (t: string) => Number(partes.find((x) => x.type === t)?.value);
+  const visto = Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"));
+  return new Date(guess - (visto - guess)).toISOString();
+}
+export async function crearClaseExtra(sedeId: string, actividadId: string, inicioLocal: string, duracionMin: number, cupo: number | null): Promise<{ error?: string; id?: string }> {
+  try {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(inicioLocal)) return { error: "Elegí el día y la hora." };
+    const { gimnasio } = await contextoPanel();
+    const inicio = instante(inicioLocal, gimnasio.zona_horaria);
+    const id = await rpc<string>("crear_clase_extra", { p_sede_id: sedeId, p_actividad_id: actividadId, p_inicio: inicio, p_duracion_min: duracionMin, p_cupo: cupo });
+    revalidatePath("/panel/clases"); return { id };
+  } catch (e) { return { error: (e as Error).message }; }
+}

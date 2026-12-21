@@ -8,6 +8,7 @@ import { contextoPanel, exigirSeccion, fijo, lectura, rpcLote } from "@/lib/pane
 import { sedeActiva } from "@/lib/panel/sede";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { ArrastreClases } from "./ArrastreClases";
+import { ClaseExtra } from "./ClaseExtra";
 import { CancelarDia } from "./CancelarDia";
 import { Vacio } from "@/components/ui/Vacio";
 import { Icono } from "@/components/ui/Icono";
@@ -64,7 +65,7 @@ export default async function Clases({ searchParams }: { searchParams: Promise<B
             <Link href="/panel/clases/tv" className="boton" data-ir-tv><Icono nombre="pantalla" /> TV de la sala</Link>
             <Link href="/panel/grados" className="boton" data-ir-grados><Icono nombre="pesa" /> Grados</Link>
           </span>} />
-        {gestiona2 && !esAyer && <><ArrastreClases dia={dia} /><div className="mb-4"><CancelarDia dia={dia} sedeId={sede.id} /></div></>}
+        {gestiona2 && !esAyer && <><ArrastreClases dia={dia} /><div className="mb-4 flex gap-2 flex-wrap"><CancelarDia dia={dia} sedeId={sede.id} /><ClaseExtra gimnasioId={panel.gimnasio.id} sedeId={sede.id} dia={dia} /></div></>}
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/clases" />}
         <nav aria-label="Día" className="flex gap-2 overflow-x-auto pb-2 mb-6 -mx-4 px-4">
           {semaforo && (

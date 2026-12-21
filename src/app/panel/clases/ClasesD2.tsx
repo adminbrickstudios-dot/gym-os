@@ -1,6 +1,7 @@
 // Clases con el diseño 2 (molde docs/base/diseno/clases-referencia.html): la semana en una grilla (hora × día) y, al costado, la clase elegida con sus anotados.
 // Todo sale de las funciones de siempre (clases_del_dia, lista_clase, config_clases_panel): ningún dato propio. Las acciones (presente, anotar, avisar) siguen en la clase.
 import Link from "next/link";
+import { ClaseExtra } from "./ClaseExtra";
 import { Icono } from "@/components/ui/Icono";
 import { sedeActiva } from "@/lib/panel/sede";
 import { SelectorSede } from "@/components/panel/SelectorSede";
@@ -91,6 +92,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
               </div>
             </details>
           )}
+          {gestiona && <ClaseExtra d2 gimnasioId={panel.gimnasio.id} sedeId={sede.id} dia={hoy} />}
           {gestiona && <Link href="/panel/clases/grilla" className="d2-pildora d2-p d2-toque" data-nueva-clase><Icono nombre="mas" /> Clase</Link>}
         </div>
       </header>
