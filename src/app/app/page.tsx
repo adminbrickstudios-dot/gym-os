@@ -197,7 +197,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
         )}
 
         {d2app && (
-          <AppInicioD2 gimnasio={g.nombre} hoyTexto={new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "numeric", month: "numeric" }).format(new Date())} nombre={s.nombre}
+          <AppInicioD2 hoyTexto={new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "numeric", month: "numeric" }).format(new Date())} nombre={s.nombre}
             sinLeer={campana ? campana.sin_leer : null} color={v.color} puede={v.puede} texto={v.texto ?? null} planNombre={yo.plan?.nombre ?? null}
             hasta={v.vence_en && v.puede ? fechaCorta(new Date(new Date(v.vence_en).getTime() - 1), zona) : null} debePagar={debePagar} semanas={progreso?.semanas_seguidas ?? null} q={q}
             reservasHoy={(yo.reservas ?? []).filter((r) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date(r.inicio)) === new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date()))}

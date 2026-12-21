@@ -7,8 +7,8 @@ import "@/components/d2/d2.css";
 
 type Reserva = { reserva_id: string; actividad: string; emoji: string | null; inicio: string; estado: string; posicion: number | null };
 
-export function AppInicioD2({ gimnasio, hoyTexto, nombre, sinLeer, color, puede, texto, planNombre, hasta, debePagar, semanas, q, reservasHoy, zona, rutina, entradasMes, hayClases, children }: {
-  gimnasio: string; hoyTexto: string; nombre: string; sinLeer: number | null; color: string; puede: boolean; texto: string | null; planNombre: string | null; hasta: string | null;
+export function AppInicioD2({ hoyTexto, nombre, sinLeer, color, puede, texto, planNombre, hasta, debePagar, semanas, q, reservasHoy, zona, rutina, entradasMes, hayClases, children }: {
+  hoyTexto: string; nombre: string; sinLeer: number | null; color: string; puede: boolean; texto: string | null; planNombre: string | null; hasta: string | null;
   debePagar: boolean; semanas: number | null; q: string; reservasHoy: Reserva[]; zona: string; rutina: { nombre: string } | null; entradasMes: number | null; hayClases: boolean; children: ReactNode;
 }) {
   const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
@@ -16,7 +16,7 @@ export function AppInicioD2({ gimnasio, hoyTexto, nombre, sinLeer, color, puede,
   return (
     <div className="d2 d2-app" data-app-d2>
       <header className="d2-app-cab">
-        <div><p className="d2-mu">{gimnasio} · {hoyTexto}</p><h1 data-hola>Hola, {nombre}</h1></div>
+        <div><p className="d2-mu first-letter:uppercase">{hoyTexto}</p><h1 data-hola>Hola, {nombre}</h1></div>
         {sinLeer !== null && (
           <Link href="/app/novedades" data-campana={sinLeer} className="d2-app-camp d2-toque" aria-label={sinLeer ? `Novedades: ${sinLeer} sin ver` : "Novedades"}>
             <Icono nombre="campana" />{sinLeer > 0 && <i>{sinLeer > 99 ? "99+" : sinLeer}</i>}
