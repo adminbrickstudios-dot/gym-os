@@ -11,6 +11,8 @@ import { ArrastreClases } from "./ArrastreClases";
 import { CancelarDia } from "./CancelarDia";
 import { Vacio } from "@/components/ui/Vacio";
 import { Icono } from "@/components/ui/Icono";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { ClasesD2, type BuscaClases } from "./ClasesD2";
 
 export const metadata: Metadata = { title: "Clases" };
 type Clase = { clase_id: string; actividad: string; emoji: string | null; color: string | null; inicio: string; fin: string; profe: string | null; profe_id?: string | null;
@@ -23,12 +25,14 @@ function diaLocal(zona: string, sumar = 0) {
   return d.toISOString().slice(0, 10);
 }
 
-export default async function Clases({ searchParams }: { searchParams: Promise<{ dia?: string; sede?: string }> }) {
+export default async function Clases({ searchParams }: { searchParams: Promise<BuscaClases> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const semaforo = await conSemaforo();
     const panel = await contextoPanel();
     exigirSeccion(panel, "clases");
+    // Diseño 2: la semana en una grilla con la clase elegida al costado (llave diseno_2). Apagada, la pantalla de siempre.
+    if (await disenoDos()) return <ClasesD2 panel={panel} sp={sp} />;
     const zona = panel.gimnasio.zona_horaria;
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
     const dias = Array.from({ length: 7 }, (_, i) => diaLocal(zona, i));
