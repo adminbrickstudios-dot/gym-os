@@ -449,6 +449,7 @@ Regla: nunca se frena por una clave que falta; lo que la necesita va a PARA MATE
 - [x] B1 Para hacer hoy — e2e diseno2-hoy 14/14, comparación `comparado/para-hacer-hoy.jpg` (solo difieren los datos)
 - [x] B2 Socios (lista + ficha al costado) — e2e diseno2-socios 15/15, comparación `comparado/socios-ficha.jpg` (la ficha usa ficha_socio/numeros_socio/historia_socio; sin pestañas Rutina/Historial ni «Vino por»: la ficha de siempre no los trae en una sola llamada)
 - [ ] B3 Caja (Lo de hoy, El mes, Planilla, Números)
+  - Estado 21/12: comparaciones regeneradas (`comparado/caja-simple|caja-planilla|caja-nueva-v2.jpg`). Diferencias a cerrar: Cobrar y vender sin «Lo de hoy / El mes» ni «Lo último que cobraste»; Planilla sin totales, tabla ni columna lateral (solo la carga rápida); Números con otro armado (sin Movimientos, Para aprobar, Falta cobrar hoy, Turnos de hoy). No marcada: no coincide todavía.
 - [ ] B4 Clases (grilla + clase al costado)
 - [ ] B5 Cantina
 - [ ] B6 Planes y precios
