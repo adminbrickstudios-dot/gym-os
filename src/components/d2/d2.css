@@ -602,6 +602,6 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
 .cja .d2-cab { flex-wrap: wrap; align-items: center; }
 .cja .d2-cab .d2-der { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
 @media (min-width: 1024px) { .d2-tabs2 { gap: 0; } .d2-tabs2 > * { padding: 0 7px; font-size: 13.5px; } }
-html .d2.cja .d2-cab { padding-right: 64px; }
+html .d2.cja .d2-cab { padding-right: 96px; }
 .cja-planilla-d2 .d2-chips { order: 3; flex-basis: 100%; }
 .cja-planilla-d2 input[type="search"] { flex: 1 1 220px; min-width: 180px; }
