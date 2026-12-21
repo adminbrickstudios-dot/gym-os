@@ -7,6 +7,10 @@ set -euo pipefail
 hora="${HORA_FALSA:-$(TZ=America/Argentina/Buenos_Aires date +%H)}"
 hora=$((10#$hora))
 if [ "$hora" -ge 16 ] && [ "$hora" -lt 22 ]; then
+  if [ "${AUTORIZA_MATEO:-}" = "SI" ]; then
+    echo "::warning::Hora pico (${hora} h en Argentina): se sigue porque Mateo lo autorizó (autoriza_mateo = SI). Solo saltea el horario; la copia previa sigue obligatoria."
+    exit 0
+  fi
   if [ "${URGENTE:-}" = "URGENTE" ]; then
     echo "::warning::Hora pico (${hora} h en Argentina), se sigue porque se marcó urgente. Que sea un arreglo de algo roto."
     exit 0

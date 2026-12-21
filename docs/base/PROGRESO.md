@@ -546,3 +546,24 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | 21 | Ticket 58/80 | caja | por probar |
 | 22 | PIN de recepción y bloqueo por inactividad | /panel/pin | por probar |
 | 23 | Ayuda «?» en cada pantalla | — | falta en pantallas d2 |
+
+## ETAPA 18 · TERMINAR, PRENDER Y LIMPIAR (21/12 · reemplaza el orden de la 17; conserva lo hecho y su lista maestra)
+Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` tiene el input `autoriza_mateo` = SI (saltea solo el horario; la copia previa sigue obligatoria). No frenar hasta «LISTO, TERMINÉ TODO DE VERDAD».
+- [x] 0. Commit y push de todo lo local (puerta d2 y clase extra).
+- [ ] 1. Ritmo: cada punto → e2e → PR → migración aplicada en el momento (prevuelo → aplicar, con copia) → merge → /api/salud con el commit nuevo → chequeos contra producción. Nunca más de una hora sin subir ni dos PR acumulados.
+- [ ] 2.1 Clase extra: e2e, migración aplicada, merge.
+- [ ] 2.2 Puerta d2: navegador, e2e puerta2 y comparación.
+- [ ] 2.3 Kiosco según el molde, detrás de diseno_2.
+- [ ] 2.4 TV con datos sembrados y reloj a las 19:00.
+- [ ] 2.5 Entrenar según el molde.
+- [ ] 2.6 Toda la lista maestra (D).
+- [ ] 2.7 E (todo conectado y claro) y F (liviano).
+- [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas.
+- [ ] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo).
+- [ ] 3c. Verificar en producción: /api/salud, páginas públicas, kiosco, TV y puerta de Temple, chequeos. Si falla: apagar la llave, anotar, arreglar.
+- [ ] 3d. docs/CONVENCIONES.md: cómo volver atrás en un paso (qué llave apagar y cómo).
+- [ ] 4. LIMPIAR (publicación aparte, después de 3c en verde): borrar diseño clásico, CSS sin uso, e2e viejos reemplazados, dependencias y scripts sin uso; las llaves prendidas en todos pasan a ser lo normal (la columna se contrae en una migración posterior); un solo componente por cosa y un solo sistema de tokens; medir antes y después (JS por ruta, viajes, tiempo) en docs/base/VELOCIDAD.md; todo en verde contra local y producción.
+- [ ] 5. DOCUMENTOS: releer todos los .md, corregir lo que ya no es verdad, borrar lo repetido, historia a docs/base/historia/, un tema = un documento, sin documentos nuevos.
+- [ ] 6. Rondas de pulido (dos seguidas sin hallazgos), con todo prendido.
+- [ ] 7. Cierre: reporte en LOG.md, PARA MATEO solo con lo que lo necesita, «LISTO, TERMINÉ TODO DE VERDAD» y frenar el loop.
+Reglas: manda CLAUDE.md; no pisar; nada de salud; WhatsApp solo por wa.me; nunca publicar con la CLI de Vercel; claves nunca en chat ni archivos; nunca tocar ni borrar DATOS de Temple (solo sus llaves); medir, decidir y anotar el porqué antes de cada cambio grande; un servidor y una build a la vez, e2e con 1 worker.
