@@ -44,6 +44,12 @@ try {
   chequear(await d.locator("[data-grupo-hoy]").count() === 1 && await d.locator("[data-grupo-hoy=cobrar]").count() === 1, "el filtro Cobrar deja solo ese grupo", "el filtro Cobrar no filtró");
   await d.locator("[data-filtro-hoy=hechos]").click();
   chequear(await d.locator("[data-grupo-hoy]").count() === 0, "Hechos hoy muestra lo hecho", "Hechos hoy no cambió la lista");
+  const rec = await d.locator("[data-plata-recuperada]").boundingBox();
+  const ven = d.viewportSize();
+  chequear(!!rec && rec.y + rec.height <= ven.height + 1, "«Plata recuperada hoy · de $X en juego» con su barra, a la vista al pie del mensaje (1366×657)", "la plata recuperada no se ve sin desplazarse");
+  chequear(await d.locator("[data-clase-mensaje]").count() === 3, "Vence hoy / Debe / Te extrañamos arriba del mensaje", "faltan los botones de tipo de mensaje");
+  const hay = d.locator("[data-clase-mensaje]:not([disabled]):not([aria-current])").first();
+  if (await hay.count()) { const antes = await d.locator("[data-mensaje-hoy] h2").innerText(); await hay.click(); await d.waitForFunction((t) => document.querySelector("[data-mensaje-hoy] h2")?.textContent !== t, antes, { timeout: 10000 }); chequear(true, "tocar uno de esos botones pasa al primero de ese tipo", ""); }
   await capturar(d, "hecho-hoy-compu");
   await d.context().close();
 

@@ -594,3 +594,7 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
 .d2-h2 { font: 900 24px var(--d2-fuente-titulo); text-transform: uppercase; margin: 0; }
 .d2-ln b[data-tn="verde"] { color: var(--d2-ve); } .d2-ln b[data-tn="amarillo"] { color: var(--d2-am); }
 @media (min-width: 1024px) { .d2-num3 { grid-template-columns: 1fr 1fr 1fr; } }
+@media (max-width: 1023px) {
+  .d2 .d2-pill, .d2 .d2-tabsc > a, .d2 .d2-tabsc summary, .d2 .d2-seg a, .d2 .d2-turno a { min-height: 44px; }
+  .d2 .d2-tabsc-mas > div a { min-height: 44px; }
+}
