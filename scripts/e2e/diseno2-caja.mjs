@@ -34,6 +34,7 @@ try {
   chequear(await d.locator("[data-planilla]").count() === 1, "los movimientos del período en la misma pantalla", "faltan los movimientos");
   chequear(await d.locator("[data-planilla] tbody tr[data-fila]").count() === await d.locator("[data-planilla] [data-ic-concepto]").count() && await d.locator("[data-planilla] [data-mas-fila]").count() === await d.locator("[data-planilla] tbody tr[data-fila]").count(), "cada movimiento con su «···»", "faltan los «···»");
   await d.locator("[data-pestana-caja=mes]").click();
+  await d.waitForURL(/periodo=mes/, { timeout: 30000 });
   await d.locator("[data-numeros-d2]").waitFor({ timeout: 30000 });
   chequear(await d.locator("[data-periodo-d2] a[aria-current]").innerText().then((t) => t.toLowerCase() === "mes"), "El mes abre los números del mes", "El mes no abrió el mes");
   await capturar(d, "hecho-caja-numeros");
