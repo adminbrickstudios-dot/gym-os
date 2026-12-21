@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { conSemaforo } from "@/lib/semaforo";
 import Link from "next/link";
@@ -20,6 +21,12 @@ import { InvitadosPorSeguir } from "../prospectos/InvitadosPorSeguir";
 import { OrigenAltas } from "../prospectos/OrigenAltas";
 import { cargarOrigenAltas } from "../prospectos/origen-altas";
 import { Icono } from "@/components/ui/Icono";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { rutaDisponible } from "@/lib/panel/secciones";
+import { SociosD2 } from "./SociosD2";
+import { FichaLateralD2 } from "./FichaLateralD2";
+import type { Ficha } from "./[id]/tipos";
+import type { NumerosFicha, Historia } from "@/components/panel/organizacion/FichaNumeros";
 
 export const metadata: Metadata = { title: "Socios" };
 
@@ -38,7 +45,7 @@ type Estado = (typeof ESTADOS)[number][0];
 const POR_PAGINA = 60, TOPE_LISTA = 600;
 const uuid = (x?: string) => (/^[0-9a-f-]{36}$/.test(x ?? "") ? x! : null);
 
-export default async function Socios({ searchParams }: { searchParams: Promise<{ q?: string; etiqueta?: string; estado?: string; plan?: string; vista?: string; web?: string; n?: string; periodo?: string; desde?: string; hasta?: string }> }) {
+export default async function Socios({ searchParams }: { searchParams: Promise<{ socio?: string; q?: string; etiqueta?: string; estado?: string; plan?: string; vista?: string; web?: string; n?: string; periodo?: string; desde?: string; hasta?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   // VD-30: la lista se pide de a 60 y "Ver 60 más" suma otras 60 (hasta 600); para el resto, buscar.
@@ -94,6 +101,33 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       const x = u.toString(); return `/panel/socios${x ? `?${x}` : ""}`;
     };
     const filtrado = !!(estado || plan || etiqueta || web);
+    // Diseño 2: la lista y, al costado, la ficha del elegido (?socio=). Los mismos datos; el profe no entra a Socios.
+    if (await disenoDos()) {
+      const elegido = uuid(sp.socio);
+      const conD2 = (c: { estado?: string | null; plan?: string | null; socio?: string | null }) => {
+        const v = { estado, plan, socio: elegido, ...c };
+        const u = new URLSearchParams(); if (q) u.set("q", q);
+        if (v.estado) u.set("estado", v.estado); if (v.plan) u.set("plan", v.plan); if (v.socio) u.set("socio", v.socio);
+        const x = u.toString(); return `/panel/socios${x ? `?${x}` : ""}`;
+      };
+      let ficha: ReactNode = null;
+      if (elegido) {
+        const [f, numeros, historia] = await rpcLote(
+          lectura<Ficha>("ficha_socio", { p_socio_id: elegido }),
+          lectura<NumerosFicha | null>("numeros_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: elegido }, true),
+          lectura<Historia | null>("historia_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: elegido }, true),
+        );
+        ficha = <FichaLateralD2 f={f} numeros={numeros} historia={historia} cierre={null} puedeCobrar={rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas)} zona={panel.gimnasio.zona_horaria} volver={conD2({ socio: null })} />;
+      }
+      const exportar = panel.yo.rol !== "recepcion" && filas.length > 0 ? `/panel/socios/exportar${con({}).replace("/panel/socios", "")}` : null;
+      return (
+        <>
+          <MemoriaSocios actual={con({}).replace("/panel/socios", "")} />
+          <SociosD2 filas={filas} filtros={filtros} total={filtros.todos} q={q} estado={estado} plan={plan} elegido={elegido} zona={panel.gimnasio.zona_horaria} con={conD2} exportar={exportar}
+            puedeImportar={panel.yo.rol !== "recepcion"} ficha={ficha} hayMas={filas.length >= limite && limite < TOPE_LISTA} masHref={`${conD2({})}${conD2({}).includes("?") ? "&" : "?"}n=${limite + POR_PAGINA}`} />
+        </>
+      );
+    }
     // Lo que MemoriaSocios recuerda: la query de ahora.
     const actual = (() => { const x = con({}).replace("/panel/socios", ""); return x; })();
     return (

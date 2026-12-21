@@ -16,7 +16,7 @@ const ITEMS = [
   ["inicio-nuevo", "/panel", "duena"], ["entrada-nueva", "/panel/entrada", "recepcion"], ["caja-simple", "/panel/caja", "recepcion"], ["caja-planilla", "/panel/caja/planilla", "recepcion"],
   ["caja-nueva-v2", "/panel/caja/numeros", "duena"], ["cantina", "/panel/cantina", "duena"], ["clases", "/panel/clases", "duena"], ["interesados", "/panel/prospectos", "duena"],
   ["para-hacer-hoy", "/panel/tareas", "duena"], ["planes", "/panel/planes", "duena"], ["resultado", "/panel/resultado", "duena"], ["rutinas", "/panel/rutinas", "duena"],
-  ["socios-ficha", "/panel/socios/{socio}", "recepcion"],
+  ["socios-ficha", "/panel/socios?socio={socio}", "duena"],
   ["app-socio", "/app", "socio"], ["app-entrenando", "/app/rutina/entrenar", "socio"], ["app-progreso", "/app/resumen", "socio"], ["app-profe", "/panel/clases/mis-clases", "profe"],
   ["kiosco", "TABLET", "duena"], ["pantalla-puerta", "PUERTA", "duena"], ["tv", "TV", "duena"],
 ];

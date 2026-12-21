@@ -9,12 +9,14 @@ import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { llavePrendida } from "@/lib/panel/llaves";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { ListaHoyD2, type PersonaTarea } from "../ListaHoyD2";
 import { ListaHoy, type ExtraHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
 import { PrimerMes, type PasoPrimerMes } from "../../tareas/PrimerMes";
 
 type Socio = { socio_id: string; nombre: string; telefono: string | null; que: "vence" | "debe"; monto: number | string; plan: string | null };
 type Transferencia = { pago_id: string; socio_id: string; nombre: string; comprobante: number | string; debe: number | string; plan: string | null; coincide: boolean };
-type Aviso = { socio_id: string; nombre: string; telefono: string | null; clave: string; mensaje: string; referencia: string };
+type Aviso = { socio_id: string; nombre: string; telefono: string | null; clave: string; motivo?: string; mensaje: string; referencia: string; avisado_en?: string | null };
 type Interesado = { id: string; nombre: string; telefono: string; estado: string; interes: string | null; mensaje: string; creado_en: string; escribir_hoy?: string | null };
 type Tarea = { id: string; que: string; dia: string; mia: boolean; hecha_en: string | null; socio: string | null };
 
@@ -28,20 +30,22 @@ function etiquetasDe(socioId: string, promesa: Map<string, string>, hace: Map<st
   return e;
 }
 
-export default async function ParaHacerHoy() {
+/** socioId: la tarea nueva que se abre desde la ficha de un socio (?socio=). */
+export default async function ParaHacerHoy({ socioId = null }: { socioId?: string | null } = {}) {
   return intentar(async () => {
     const panel = await contextoPanel();
     const { rol } = panel.yo;
     const g = { p_gimnasio_id: panel.gimnasio.id };
     // Etapa 5 (llave hoy_2): lo que la lista suma. Sin la llave, la de siempre.
     const conExtra = await llavePrendida("hoy_2");
+    const d2 = rol !== "profe" && (await disenoDos());
     const ve = (ruta: string) => rutaDisponible(ruta, rol, panel.secciones_apagadas);
     const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra] = await rpcLote(
       lectura<PlataEnJuegoDatos & { socios: Socio[] }>("plata_en_juego", g),
       ve("/panel/transferencias") ? lectura<Transferencia[]>("transferencias_a_revisar", g) : fijo<Transferencia[]>([]),
       ve("/panel/avisos") ? lectura<Aviso[]>("bandeja_avisos", g, true) : fijo<Aviso[] | null>([]),
       ve("/panel/prospectos") ? lectura<Interesado[]>("prospectos_panel", g, true) : fijo<Interesado[] | null>([]),
-      lectura<{ hoy: string; tareas: Tarea[] }>("tareas_panel", g),
+      lectura<{ hoy: string; tareas: Tarea[]; equipo?: PersonaTarea[] }>("tareas_panel", g),
       lectura<{ hechos: HechoHoy[] }>("hecho_hoy", g),
       lectura<PasoPrimerMes[] | null>("primer_mes_pendientes", g, true),
       conExtra ? lectura<ExtraHoy>("hoy_extra", g) : fijo<ExtraHoy | null>(null),
@@ -66,7 +70,7 @@ export default async function ParaHacerHoy() {
       filas.push({
         clave: `${s.que}:${s.socio_id}`, tipo: s.que === "vence" ? "vencen" : "cobrar", socioId: s.socio_id, monto: Number(s.monto),
         // 29/11: el plan va solo en la línea de abajo (antes salía dos veces: "debe Plan Full" y "Plan Full").
-        titulo: s.que === "vence" ? `${s.nombre} vence hoy` : `${s.nombre} debe`,
+        titulo: s.que === "vence" ? `${s.nombre} vence hoy` : `${s.nombre} debe`, nombre: s.nombre, motivo: s.que === "vence" ? "vence hoy" : "debe",
         linea: s.plan ?? "", telefono: s.telefono, mensaje: aviso?.mensaje ?? null, avisoClave: aviso?.clave ?? (s.que === "vence" ? "por_vencer" : "vencido"),
         avisoReferencia: aviso?.referencia ?? null, cobrar: ve("/panel/vender"),
         etiquetas: extra ? etiquetasDe(s.socio_id, promesa, haceDias) : undefined, conRespuesta: !!extra,
@@ -75,21 +79,34 @@ export default async function ParaHacerHoy() {
     for (const t of transferencias) {
       filas.push({
         clave: `transferencia:${t.pago_id}`, tipo: "transferencias", socioId: t.socio_id, monto: Number(t.comprobante), pagoId: t.pago_id,
-        titulo: `${t.nombre} mandó comprobante`, linea: `Debe ${formatearPesos(t.debe)}${t.plan ? ` (${t.plan})` : ""} · el comprobante dice ${formatearPesos(t.comprobante)}`,
+        nombre: t.nombre, motivo: "mandó comprobante", titulo: `${t.nombre} mandó comprobante`, linea: `Debe ${formatearPesos(t.debe)}${t.plan ? ` (${t.plan})` : ""} · el comprobante dice ${formatearPesos(t.comprobante)}`,
         coincide: t.coincide,
       });
     }
     // Con el embudo (escribir_hoy viene de la base) entran también los que vinieron a probar y no se anotaron.
     for (const p of (interesados ?? []).filter((x) => (x.escribir_hoy === undefined ? x.estado === "nuevo" : !!x.escribir_hoy))) {
       const titulo = p.estado === "vino" ? `${p.nombre} vino a probar y no se anotó` : `${p.nombre} quiere probar`;
-      filas.push({ clave: `interesado:${p.id}`, tipo: "interesados", monto: 0, titulo, linea: p.interes ?? "Sin plan todavía", telefono: p.telefono, mensaje: p.mensaje, manual: true });
+      filas.push({ clave: `interesado:${p.id}`, tipo: "interesados", monto: 0, nombre: `Visitante · ${p.nombre}`, motivo: p.estado === "vino" ? "vino a probar, no se anotó" : "quiere probar", titulo, linea: p.interes ?? "Sin plan todavía", telefono: p.telefono, mensaje: p.mensaje, manual: true });
     }
     for (const t of tareas.tareas.filter((x) => x.mia && !x.hecha_en && x.dia <= tareas.hoy)) {
-      filas.push({ clave: `tarea:${t.id}`, tipo: "tareas", monto: 0, titulo: t.que, linea: t.socio ? `Con ${t.socio}` : "Tarea", tareaId: t.id,
+      filas.push({ clave: `tarea:${t.id}`, tipo: "tareas", monto: 0, nombre: t.que, motivo: t.socio ? `Con ${t.socio}` : "Tarea", titulo: t.que, linea: t.socio ? `Con ${t.socio}` : "Tarea", tareaId: t.id,
         etiquetas: extra ? [...(t.dia < tareas.hoy ? ["de ayer"] : [])] : undefined, de: extra?.tareas.find((x) => x.id === t.id) });
+    }
+    if (d2) {
+      for (const a of avisos ?? []) {
+        if (a.clave === "por_vencer" || a.clave === "vencido" || a.avisado_en) continue;
+        if (!a.telefono) continue;
+        filas.push({ clave: `aviso:${a.clave}:${a.socio_id}`, tipo: "vencen", socioId: a.socio_id, monto: 0, nombre: a.nombre, motivo: a.motivo ?? a.clave, titulo: a.nombre, linea: "",
+          telefono: a.telefono, mensaje: a.mensaje, avisoClave: a.clave, avisoReferencia: a.referencia,
+          etiquetas: extra ? etiquetasDe(a.socio_id, promesa, haceDias) : undefined, conRespuesta: !!extra });
+      }
     }
     // Primero lo que deja plata (DISENO.md: "ordenada por plata en juego"), después el resto en su orden.
     filas.sort((a, b) => b.monto - a.monto);
+    if (d2) {
+      return <ListaHoyD2 filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} extra={extra ?? undefined} puedeAjustar={rol === "dueno" || rol === "encargado"}
+        equipo={tareas.equipo ?? []} hoy={tareas.hoy} socioId={socioId} gimnasio={panel.gimnasio.nombre} primerMes={primerMes ? <PrimerMes pasos={primerMes} puedeCobrar={ve("/panel/vender")} /> : null} />;
+    }
     return (
       <>
         <Encabezado icono="ok" titulo="Para hacer hoy" bajada="Cobrar, Avisar, Aprobar y Contestar, cada uno con su número. Primero lo que deja plata." />
