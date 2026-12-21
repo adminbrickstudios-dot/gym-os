@@ -820,3 +820,11 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 /* La campana fija no tapa los botones de la derecha (Resultado, Interesados, Planes, Rutinas). */
 @media (min-width: 1024px) { html .d2.d2-resultado .d2-cab, html .d2.d2-interesados .d2-cab, html .d2.d2-rutinas .d2-cab { padding-right: 96px; } }
 .d2-rs-panel .d2-h2, .d2-in-col .d2-h2, .d2-in-lado .d2-h2, .d2-ru-col .d2-h2 { text-transform: uppercase; font-family: var(--d2-fuente-titulo); font-size: 22px; letter-spacing: .5px; }
+
+/* El botón flotante de Entrada no tapa contenido: en el celular va a la derecha y más chico, y toda pantalla d2 deja un margen abajo para llegar a lo último. */
+.d2[data-d2-pagina] { padding-bottom: 96px; }
+@media (max-width: 1023px) {
+  html body:has([data-d2-pagina]) [data-boton-ventana] { left: auto; right: 12px; transform: none; width: 48px; height: 48px; font-size: 22px; opacity: .92; }
+}
+/* Los botones de las tarjetas no se cortan: el texto va en una línea y la tarjeta los deja crecer. */
+.d2 .d2-pildora, .d2 .d2-g, .d2 .d2-p { white-space: nowrap; flex-shrink: 0; }

@@ -18,15 +18,17 @@ type EstadoSoporte = { activo: boolean; motivo?: string; minutos?: number; rol?:
 import { RegistrarSesion } from "@/components/panel/RegistrarSesion";
 import { CONFIG_ENTRADA_POR_DEFECTO } from "./entrada/config";
 import { rutaDisponible, seccionesPara } from "@/lib/panel/secciones";
+import { menuDiseno2 } from "@/lib/panel/menu-d2";
 import { barraCelular, bloquesPara, menuBloques, rutaBloquePara } from "@/lib/panel/organizacion";
 import type { PanelGimnasio } from "@/lib/panel/servidor";
 
 /** Pase 2.0 · organización: el menú en bloques y la barra del celular, armados acá (servidor) para que organizacion.ts no viaje al navegador. */
-function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined, cajaNueva: boolean) {
+function menuOrganizacion(panel: PanelGimnasio, lateral: string[] | null | undefined, cajaNueva: boolean, d2 = false, conCantina = false) {
   // Caja nueva: Vender vive dentro de Caja, tampoco es pestaña suya.
   const secciones = seccionesPara(panel.yo.rol, panel.secciones_apagadas).filter((s) => !(cajaNueva && s.clave === "vender"));
   const pestanas = bloquesPara(secciones).map((b) => ({ clave: b.clave, titulo: b.titulo, pestanas: b.visibles.map((p) => ({ seccion: p.seccion, titulo: p.titulo })) }));
-  return { bloques: menuBloques(secciones, lateral), barra: barraCelular(secciones, lateral), pestanas };
+  const bloquesMenu = menuBloques(secciones, lateral);
+  return { bloques: d2 ? menuDiseno2(bloquesMenu, new Set(secciones.map((s) => s.clave)), conCantina && ["dueno", "encargado"].includes(panel.yo.rol)) : bloquesMenu, barra: barraCelular(secciones, lateral), pestanas };
 }
 
 /** 29/11: /panel/bloque/<x> sin ?pestana= abre la primera del bloque; si no es del rol ("No tenés acceso"), a la primera que sí ve. */
@@ -128,7 +130,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   if (estadoG && (estadoG.pausado || estadoG.baja || estadoG.demo_vencida)) return <PantallaEstadoGimnasio estado={estadoG} nombre={panel.gimnasio.nombre} />;
   const temaCookie = (await cookies()).get("tema")?.value ?? null;
   // Pase 2.0 es el único (ítem 1): el menú en bloques siempre (antes, solo con la llave que traía el proxy).
-  const organizacion = menuOrganizacion(panel, completo.lateral, cajaNueva);
+  const organizacion = menuOrganizacion(panel, completo.lateral, cajaNueva, d2, d2 && (await llavePrendida("cantina")));
   irAPestanaDelRol(panel, (await headers()).get("x-bloque-sin-pestana"));
   return (
     <>
