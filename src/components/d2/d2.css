@@ -428,3 +428,5 @@ textarea.d2-edit { width: 92%; border: 0; resize: vertical; font-family: inherit
   .d2-hoy .d2-cab { align-items: flex-start; flex-wrap: wrap; padding-right: 52px; }
   .d2-hoy .d2-der { justify-content: flex-start; }
 }
+/* .d2-g es a la vez el botón gris y el texto grande de «Pasa»: el botón gris nunca va en mayúsculas. */
+html .d2 .d2-pildora.d2-g { text-transform: none !important; }
