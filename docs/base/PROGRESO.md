@@ -482,16 +482,16 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 - [ ] A.2 Cada fila "por probar" probada con sesión real y actualizada
 
 **B. Adenda 21/12**
-- [ ] B.1 Datos del demo (local y semilla, solo [demo]): stock/costo/ventas de Cantina, gastos fijos, equipo con sueldos (uno pagado, otro no), entradas 8 semanas, anotados en clases, interesados en cada columna, rutinas asignadas con entrenos
-- [ ] B.2 La campana tiene lugar fijo y no tapa nada
-- [ ] B.3 Ningún botón cortado
-- [ ] B.4 El botón flotante de Entrada no tapa contenido en celular
-- [ ] B.5 «?» y menú lateral como los moldes (Cantina, Planes y precios, Rutinas)
-- [ ] B.6 Todas las comparaciones regeneradas (con Caja y Rutinas) y e2e propios de Interesados y Rutinas
+- [ ] B.1 (hecho en el demo local con scripts/datos/demo-d2.sql desde levantar.sh; FALTA la semilla del demo de producción) Datos del demo (local y semilla, solo [demo]): stock/costo/ventas de Cantina, gastos fijos, equipo con sueldos (uno pagado, otro no), entradas 8 semanas, anotados en clases, interesados en cada columna, rutinas asignadas con entrenos
+- [ ] B.2 (hecho con padding en las cabeceras d2; sin re-verificar visual en todas) La campana tiene lugar fijo y no tapa nada
+- [ ] B.3 (nowrap en botones d2, e2e de desborde en verde; falta barrido G) Ningún botón cortado
+- [x] B.4 El botón flotante de Entrada no tapa contenido en celular (a la derecha, 48 px, y margen abajo en toda pantalla d2) — PR #90
+- [x] B.5 Menú lateral del molde (Interesados, Rutinas, Planes y precios, Cantina) y «?» con texto en Clases, Cantina, Resultado, Interesados y Rutinas — PR #90 (e2e diseno2-interesados-rutinas 15/15). El «?» de Caja/Planes/Socios ya existía.
+- [ ] B.6 e2e propios de Interesados y Rutinas HECHOS (diseno2-interesados-rutinas); comparaciones de Planes, Resultado, Interesados, Cantina, Clases y App del socio regeneradas; FALTAN Caja, Rutinas y las demás de B10–B16
 
 **C. Diseño: B3 a B16** (se tilda solo si la comparación no tiene otra diferencia que los datos)
 - [ ] C.3 Caja · [ ] C.4 Clases · [ ] C.5 Cantina · [ ] C.6 Planes y precios · [ ] C.7 Resultado · [ ] C.8 Interesados · [ ] C.9 Rutinas
-- [ ] C.10 App del socio · [ ] C.11 Entrenar · [ ] C.12 Mi progreso · [ ] C.13 App del profe · [ ] C.14 Pantalla de la puerta · [ ] C.15 TV · [ ] C.16 Kiosco
+- [ ] C.10 App del socio (hecho el Inicio d2, PR #90; diferencias: Bienvenida del socio nuevo encima, «Congelar» no existe para el socio, falta Pagos en la barra, 4 vs 5 ítems) · [ ] C.11 Entrenar · [ ] C.12 Mi progreso (hecho con objetivos, ritmo, gráfico y semana; falta el mapa de 4 semanas y su comparación) · [ ] C.13 App del profe (hecho en Mis clases d2; falta «Rutinas a armar», «Todos vinieron» y su comparación) · [ ] C.14 Pantalla de la puerta · [ ] C.15 TV · [ ] C.16 Kiosco
 
 **D. Lo que falta de la lista maestra** (una casilla por fila marcada «falta», con su prueba y su PR)
 - [ ] D.1 Todas las filas «falta» de la tabla hechas
@@ -505,7 +505,7 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 - [ ] E.6 «?» por pantalla (qué es + 3 acciones) y guía de primera vez de 3 pasos salteable
 - [ ] E.7 «Novedades» para el pase a diseno_2, preparada y NO prendida en Temple
 - [ ] E.8 Vacíos con acción, errores que dicen qué pasó, cargas con forma real, confirmación y Deshacer en plata
-- [ ] E.9 Cierre de caja: «Mandarle el resumen a la dueña» por wa.me (nunca automático)
+- [x] E.9 Cierre de caja: «Mandarle el resumen a la dueña» por wa.me (nunca automático) — el texto ya existía; cambié la etiqueta
 
 **F. Liviano y sin romper**
 - [ ] F.1 Una RPC por pantalla; explain de listas (300 socios × 10 gimnasios × 2 años) bajo 100 ms
@@ -536,7 +536,7 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | 11 | Ningún panel tarda al cambiar de sección | marco/menú | por medir |
 | 12 | Volver, papelera, ⋯ y opciones en todo | varias | parcial |
 | 13 | Importar y exportar en todo, con vista previa | varias | parcial |
-| 14 | Selector con todos los años | Resultado/Caja | falta (Resultado: Mes/Año; todos los años no) |
+| 14 | Selector con todos los años | Resultado (resultado_todo, debajo del d2) | hecho en Resultado; falta en Caja |
 | 15 | App del socio completa | /socio | por probar |
 | 16 | Clases extra (clase suelta fuera de la grilla) | — | falta (no hay código) |
 | 17 | Plan a medida para una sola persona | planes | por probar |
