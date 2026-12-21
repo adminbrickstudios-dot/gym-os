@@ -14,8 +14,11 @@ const DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const iniciales = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((x) => x[0]?.toUpperCase() ?? "").join("");
 
-export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona, volver, mensajeAviso }: {
+const CANAL: Record<string, string> = { instagram: "Instagram", qr_cartel: "QR del cartel", whatsapp: "WhatsApp", recomendado: "Recomendado" };
+
+export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona, volver, mensajeAviso, canal, semanas, ver = "resumen", hrefVer, verRutina }: {
   f: Ficha; numeros: NumerosFicha | null; historia: Historia | null; cierre: string | null; puedeCobrar: boolean; zona: string; volver: string; mensajeAviso?: string | null;
+  canal?: string | null; semanas?: number[] | null; ver?: "resumen" | "historial"; hrefVer?: (v: "resumen" | "historial") => string; verRutina?: boolean;
 }) {
   const s = f.socio;
   const nombre = `${s.nombre} ${s.apellido}`.trim();
@@ -29,6 +32,10 @@ export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona
   const max = Math.max(1, ...cuando.values());
   const pagos = (f.pagos ?? []).filter((p) => p.estado !== "anulado").slice(0, 3);
   const aviso = (historia ?? []).find((h) => h.tipo === "aviso");
+  const vinoPor = canal ? CANAL[canal] ?? canal : null;
+  const maxSem = Math.max(1, ...(semanas ?? [0]));
+  const bajo = semanas && semanas.length >= 8 ? { antes: Math.round(semanas.slice(0, 4).reduce((a, b) => a + b, 0) / 4), ahora: Math.round(semanas.slice(-2).reduce((a, b) => a + b, 0) / 2) } : null;
+  const finde = (iso: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, day: "2-digit", month: "2-digit" }).format(new Date(iso));
   const medioHabitual = pagos[0]?.medio ? MEDIO[pagos[0].medio] ?? pagos[0].medio : null;
   const desde = new Date(s.creado_en);
   const edad = s.fecha_nacimiento ? Math.floor((Date.now() - new Date(s.fecha_nacimiento).getTime()) / 31_557_600_000) : null;
@@ -53,33 +60,52 @@ export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona
         <Link href={base} className="d2-pildora d2-g d2-toque" data-ficha-completa>⋯ Más</Link>
       </div>
       <nav className="d2-tabs2" aria-label="Ficha">
-        <span aria-current="true">Resumen</span>
+        {hrefVer ? <Link href={hrefVer("resumen")} scroll={false} aria-current={ver === "resumen" ? "true" : undefined}>Resumen</Link> : <span aria-current="true">Resumen</span>}
         <Link href={`${base}?pestana=pagos`}>Pagos</Link>
         <Link href={`${base}?pestana=asistencia`}>Asistencia</Link>
+        {verRutina && <Link href={`/panel/rutinas/socio?id=${s.id}`}>Rutina</Link>}
         <Link href={`${base}?pestana=notas`}>Notas</Link>
+        {hrefVer && <Link href={hrefVer("historial")} scroll={false} aria-current={ver === "historial" ? "true" : undefined}>Historial</Link>}
       </nav>
       <div className="d2-kv">
         <div><span>Plan</span><b>{f.membresia ? `${f.membresia.plan}${f.membresia.precio != null ? ` · ${formatearPesos(f.membresia.precio)}` : ""}` : "Sin plan"}</b></div>
         <div><span>Teléfono</span><b>{s.telefono ? formatearCelular(s.telefono) : "—"}</b></div>
         <div><span>Cómo paga</span><b>{medioHabitual ? medioHabitual.charAt(0).toUpperCase() + medioHabitual.slice(1) : "—"}</b></div>
-        <div><span>{cierre ? "Cubierto hasta" : "Última vez"}</span><b>{cierre ?? (numeros?.ultima_vez ? fechaCorta(numeros.ultima_vez, zona) : "—")}</b></div>
+        {vinoPor ? <div data-vino-por><span>Vino por</span><b>{vinoPor}</b></div> : <div><span>{cierre ? "Cubierto hasta" : "Última vez"}</span><b>{cierre ?? (numeros?.ultima_vez ? fechaCorta(numeros.ultima_vez, zona) : "—")}</b></div>}
       </div>
-      {cuando.size > 0 && (
-        <div className="d2-vez" data-cuando-viene>
-          <div className="d2-vez-t"><span>Cuándo viene · últimas 12 semanas</span><span>{numeros?.veces_mes ?? 0} este mes</span></div>
-          <div className="d2-vez-barras">
-            {DIAS.map((d, i) => <i key={d} title={`${d}: ${cuando.get(i + 1) ?? 0}`} style={{ height: `${Math.max(6, ((cuando.get(i + 1) ?? 0) / max) * 100)}%` }} data-tope={(cuando.get(i + 1) ?? 0) === max ? "si" : undefined}><span>{d}</span></i>)}
-          </div>
-        </div>
-      )}
-      {pagos.length > 0 && (
-        <ul className="d2-pagos" data-ultimos-pagos>
-          {pagos.map((p) => (
-            <li key={p.id}><span>Pagó {MESES[new Date(p.fecha).getMonth()]} · {MEDIO[p.medio] ?? p.medio}</span><b>{formatearPesos(p.monto)}</b></li>
-          ))}
+      {ver === "historial" ? (
+        <ul className="d2-pagos" data-historial-ficha>
+          {(historia ?? []).length === 0 && <li><span>Todavía no hay movimientos.</span></li>}
+          {(historia ?? []).slice(0, 12).map((h, i) => <li key={i}><span>{finde(h.en)} · {h.detalle}</span>{h.monto != null && <b>{formatearPesos(Number(h.monto))}</b>}</li>)}
         </ul>
+      ) : (
+        <>
+          {semanas && semanas.some((v) => v > 0) && (
+            <div className="d2-vez" data-veces-semana>
+              <div className="d2-vez-t"><span>Veces por semana · últimas {semanas.length}</span>{bajo && bajo.ahora < bajo.antes && <span className="d2-baja">bajó de {bajo.antes} a {bajo.ahora}</span>}</div>
+              <div className="d2-vez-barras">
+                {semanas.map((v, i) => <i key={i} title={`${v} ${v === 1 ? "día" : "días"}`} style={{ height: `${Math.max(6, (v / maxSem) * 100)}%` }} data-tope={v === 0 ? "cero" : undefined} />)}
+              </div>
+            </div>
+          )}
+          {cuando.size > 0 && (
+            <div className="d2-vez" data-cuando-viene>
+              <div className="d2-vez-t"><span>Cuándo viene · últimas 12 semanas</span><span>{numeros?.veces_mes ?? 0} este mes</span></div>
+              <div className="d2-vez-barras">
+                {DIAS.map((d, i) => <i key={d} title={`${d}: ${cuando.get(i + 1) ?? 0}`} style={{ height: `${Math.max(6, ((cuando.get(i + 1) ?? 0) / max) * 100)}%` }} data-tope={(cuando.get(i + 1) ?? 0) === max ? "si" : undefined}><span>{d}</span></i>)}
+              </div>
+            </div>
+          )}
+          {pagos.length > 0 && (
+            <ul className="d2-pagos" data-ultimos-pagos>
+              {pagos.map((p) => (
+                <li key={p.id}><span>Pagó {MESES[new Date(p.fecha).getMonth()]} · {MEDIO[p.medio] ?? p.medio}</span><b>{formatearPesos(p.monto)}</b></li>
+              ))}
+            </ul>
+          )}
+          {aviso && <p className="d2-aviso" data-aviso-ficha><Icono nombre="mensaje" /> Le avisaste el {finde(aviso.en)}</p>}
+        </>
       )}
-      {aviso && <p className="d2-aviso"><Icono nombre="mensaje" /> {aviso.detalle}</p>}
     </aside>
   );
 }

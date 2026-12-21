@@ -2,10 +2,11 @@
 // Caja nueva (llave caja_2) · Cobrar y vender: un producto en efectivo (con vuelto), la cuota de un socio por transferencia, Vender redirige y
 // sale del menú, y en el celular no desborda. Prende la llave ella misma y la deja como estaba.
 //   node scripts/e2e/caja2-cobrar.mjs     (con scripts/local/levantar.sh corriendo; solo el gimnasio demo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, ponerLlave, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, ponerDiseno2, ponerLlave, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const antes = await ponerLlave("caja_2", true);
+const antesD2 = await ponerDiseno2(false);   // «de siempre»: con el diseño 2 prendido, Caja se prueba en diseno2-caja
 const b = await navegador();
 const numero = (t) => Number(String(t).replace(/[^\d,]/g, "").replace(",", ".") || 0);
 try {
@@ -288,5 +289,5 @@ try {
   if (d.errores.length) falla(`errores en la página: ${d.errores.join(" | ")}`);
   else ok("sin errores en la página");
 } catch (e) { falla(`se cortó: ${e.message.split("\n")[0]}`); }
-finally { await b.close(); await ponerLlave("caja_2", antes); }
+finally { await b.close(); await ponerDiseno2(antesD2); await ponerLlave("caja_2", antes); }
 resultado();

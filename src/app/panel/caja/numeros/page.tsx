@@ -9,9 +9,13 @@ import { llavePrendida } from "@/lib/panel/llaves";
 import { sedeActiva } from "@/lib/panel/sede";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLectura, rpcLote } from "@/lib/panel/servidor";
 import type { Resumen } from "../acciones";
+import { disenoDos } from "@/lib/panel/diseno2";
 import { PestanasCaja } from "../PestanasCaja";
 import { ReabrirCaja } from "../ReabrirCaja";
-import { MEDIOS_PLANILLA, TIPOS } from "../planilla/tipos";
+import { MEDIOS_PLANILLA, TIPOS, type Planilla } from "../planilla/tipos";
+import { Tabla } from "../planilla/Tabla";
+import { Icono } from "@/components/ui/Icono";
+import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import "@/components/d2/d2.css";
 
 export const metadata: Metadata = { title: "Números de la caja" };
@@ -79,12 +83,88 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
       ...anios.map((a): [string, string, string] => [a, `${a}-01-01`, a === hoy.slice(0, 4) ? hoy : `${a}-12-31`])];
     const contra = (ahora: number, previo: number) => previo > 0 ? `${ahora >= previo ? "+" : "−"}${Math.round((100 * Math.abs(ahora - previo)) / previo)} % contra ${formatearPesos(previo)}` : "Sin datos antes";
 
+    if (await disenoDos()) {
+      const [pl, juego, cs] = await rpcLote(
+        lectura<Planilla>("planilla_caja", { p_sede_id: sede.id, p_desde: desde, p_hasta: hasta }),
+        lectura<PlataEnJuegoDatos | null>("plata_en_juego", g, true),
+        lectura<{ caja_id: string; nombre: string; activa: boolean; turno_id: string | null; abierta_en: string | null; abierta_por: string | null }[]>("cajas_sede", { p_sede_id: sede.id }),
+      );
+      const actual = cs.find((c) => c.activa && c.turno_id);
+      const resumen = actual ? resumenes[abiertas.findIndex((c) => c.turno_id === actual.turno_id)] : null;
+      const cuentan = pl.filas.filter((f) => f.cuenta && !f.anulada);
+      const cobros = cuentan.filter((f) => f.monto > 0);
+      const salidas = cuentan.filter((f) => f.monto < 0);
+      const anulado = pl.filas.filter((f) => f.anulada).reduce((n, f) => n + Math.abs(Number(f.monto)), 0);
+      const porTipo = new Map<string, number>(); for (const f of cobros) porTipo.set(f.tipo, (porTipo.get(f.tipo) ?? 0) + Number(f.monto));
+      const q = sp.sede ? `&sede=${sp.sede}` : "";
+      const hoyMes = `${hoy.slice(0, 7)}-01`;
+      const modo = desde === hasta ? "dia" : desde === antes(6) ? "semana" : desde === hoyMes ? "mes" : "otro";
+      const fp = juego ? Number(juego.vencen_hoy.monto) + Number(juego.deben.monto) : null;
+      const horaTxt = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
+      const periodo = desde === hasta ? "hoy" : "del período";
+      return (
+        <div className="d2 cja d2-plan-caja" data-d2-pagina data-numeros-d2>
+          <header className="d2-cab">
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              <h1 className="d2-titulo">Caja <Icono nombre="plata" /></h1>
+              <PestanasCaja activa="numeros" sede={sp.sede} ve nueva d2 />
+            </div>
+            <div className="d2-der">
+              <nav className="d2-seg" aria-label="Período" data-periodo-d2>
+                <Link href={vaA(hoy, hoy)} aria-current={modo === "dia" ? "true" : undefined}>Día</Link>
+                <Link href={vaA(antes(6), hoy)} aria-current={modo === "semana" ? "true" : undefined}>Semana</Link>
+                <Link href={vaA(hoyMes, hoy)} aria-current={modo === "mes" ? "true" : undefined}>Mes</Link>
+              </nav>
+              <a className="d2-pill d2-toque" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${q}`} download>Excel</a>
+            </div>
+          </header>
+          {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja/numeros" />}
+          {actual && (
+            <div className="d2-turno" data-turno-d2>
+              <span><i className="cja-punto" aria-hidden /> <b>{actual.nombre} · {sede.nombre}</b>{actual.abierta_en ? <small> abrió {horaTxt(actual.abierta_en)}{resumen ? ` con ${formatearPesos(Number(resumen.monto_inicial))}` : ""}{actual.abierta_por ? ` · ${actual.abierta_por}` : ""}</small> : null}</span>
+              <div><Link href={`/panel/caja${sp.sede ? `?sede=${sp.sede}` : ""}`} className="d2-pildora d2-p d2-toque"><Icono nombre="plata" /> Cobrar</Link>
+                <Link href={`/panel/caja?accion=cerrar${q}`} className="d2-pildora d2-g d2-toque"><Icono nombre="candado" sistema /> Contar y cerrar</Link></div>
+            </div>
+          )}
+          <div className="d2-num3">
+            <section className="d2-bigcard" data-entro={n.entro}><h2><Icono nombre="plata" /> Entró {periodo}</h2><em>{cobros.length} cobros</em><b className="d2-v" data-tn="verde">{formatearPesos(n.entro)}</b>
+              <ul>{n.por_medio.map((m) => <li key={m.clave}><span>{MEDIOS_PLANILLA[m.clave] ?? m.clave}</span><b>{formatearPesos(m.monto)}</b></li>)}</ul>
+              <p className="d2-chips">{[...porTipo].map(([t, v]) => <span key={t} className="d2-chip">{TIPOS[t] ?? t} <em>{formatearPesos(v)}</em></span>)}</p></section>
+            <section className="d2-bigcard" data-salio={n.salio}><h2>Salió {periodo}</h2><em>{salidas.length}</em><b className="d2-v" data-tn="rojo">{n.salio > 0 ? "−" : ""}{formatearPesos(n.salio)}</b>
+              <ul>{salidas.slice(0, 4).map((f) => <li key={f.id}><span>{f.concepto}{f.quien ? ` · ${f.quien}` : ""}</span><b>{formatearPesos(Math.abs(Number(f.monto)))}</b></li>)}</ul>
+              {anulado > 0 && <p className="d2-ln"><span>Anulado {periodo} (no suma)</span><b>{formatearPesos(anulado)}</b></p>}</section>
+            <section className="d2-bigcard d2-bigcard-verde" data-en-el-cajon={enCajon ?? ""}><h2>En el cajón tiene que haber</h2><b className="d2-v">{enCajon == null ? "Cerrada" : formatearPesos(enCajon)}</b>
+              {resumen && <ul><li><span>Arrancó con</span><b>{formatearPesos(Number(resumen.monto_inicial))}</b></li><li><span>+ efectivo que entró</span><b>{formatearPesos(Number(resumen.efectivo) + Number(resumen.ingresos))}</b></li><li><span>− efectivo que salió</span><b>{formatearPesos(Number(resumen.retiros))}</b></li></ul>}</section>
+          </div>
+          <div className="d2-planilla-g">
+            <div className="d2-planilla-izq"><h2 className="d2-h2">Movimientos</h2><Tabla d2 filas={pl.filas} zona={zona} variosDias={desde !== hasta} /></div>
+            <aside className="d2-planilla-der">
+              {porAprobar && porAprobar.length > 0 && (
+                <section className="d2-caja-bloque" data-por-aprobar={porAprobar.length}><h2>Para aprobar · {porAprobar.length}</h2>
+                  <ul className="space-y-2">{porAprobar.slice(0, 4).map((x) => <Pendiente key={x.pago_id} p={x} cuando={fechaHoraHumana(x.informado_en, zona)} />)}</ul>
+                  {porAprobar.length > 4 && <Link href="/panel/transferencias" className="d2-mu underline">Ver las {porAprobar.length}</Link>}</section>
+              )}
+              {juego && fp != null && fp > 0 && (
+                <section className="d2-caja-bloque" data-falta-cobrar><h2>Falta cobrar hoy</h2><b className="d2-v2">{formatearPesos(fp)}</b>
+                  <p className="d2-mu"><span>{juego.vencen_hoy.cantidad} vencen · {juego.deben.cantidad} deben</span><Link href="/panel/hoy/lista" className="d2-pildora d2-p d2-toque">Ver</Link></p></section>
+              )}
+              {delPeriodo.length > 0 && (
+                <section className="d2-caja-bloque" data-turnos={delPeriodo.length}><h2>Turnos {desde === hasta ? "de hoy" : "del período"}</h2>
+                  <ul>{delPeriodo.map((t) => { const dif = t.diferencia == null ? null : Number(t.diferencia); return (
+                    <li key={t.turno_id} className="d2-ln"><span>{desde === hasta ? "" : `${dm(diaDe(t.abierto_en))} · `}{t.abierto_por ?? t.caja} · {t.caja}</span>
+                      <b data-tn={!t.cerrado_en ? "gris" : dif === 0 ? "verde" : "amarillo"}>{!t.cerrado_en ? "Abierto" : dif == null ? "Sin contar" : dif === 0 ? <>Cuadró <Icono nombre="ok" /></> : dif > 0 ? `Sobraron ${formatearPesos(dif)}` : `Faltaron ${formatearPesos(-dif)}`}</b></li>); })}</ul></section>
+              )}
+            </aside>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="d2 cja" data-d2-pagina>
         <header className="d2-cab">
           <div className="flex flex-wrap items-center gap-3 min-w-0">
             <h1 className="d2-titulo">Caja</h1>
-            <PestanasCaja activa="numeros" sede={sp.sede} ve nueva />
+            <PestanasCaja activa="numeros" sede={sp.sede} ve nueva d2={await disenoDos()} />
           </div>
         </header>
         {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja/numeros" />}

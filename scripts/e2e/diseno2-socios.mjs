@@ -16,6 +16,11 @@ try {
   chequear(/\d+ activos/.test(await d.locator("[data-total-socios]").innerText()), "«N activos» junto al título", "falta «N activos»");
   chequear(await d.locator("[data-estado]").count() >= 5, "los filtros con su número (Todos, Al día, Vencen, Deben, Congelados, Se fueron)", "faltan filtros");
   chequear(await d.locator("[data-fila-socio]").count() > 5, "la tabla trae socios con estado, plan y cuándo vino", "la tabla está vacía");
+  const estados = await d.locator(".d2-etq-estado").evaluateAll((l) => l.map((x) => x.textContent.trim()));
+  const PERMITIDOS = ["AL DÍA", "VENCE HOY", "VENCE MAÑANA", "POR VENCER", "DEBE", "NO PASA", "SE PUEDE IR", "FUERA DE HORARIO", "CONGELADO", "DE BAJA"];
+  chequear(estados.length > 5 && estados.every((e) => PERMITIDOS.includes(e)), "el estado de cada fila es UNA palabra corta (el detalle va en la ficha)", `estados fuera de la lista: ${[...new Set(estados.filter((e) => !PERMITIDOS.includes(e)))].join(" | ")}`);
+  const pisa = await d.evaluate(() => [...document.querySelectorAll(".d2-tr-link")].some((f) => { const e = f.querySelector(".d2-etq-estado")?.getBoundingClientRect(), p = f.querySelector(".d2-c")?.getBoundingClientRect(); return e && p && e.right > p.left - 4 && e.left < p.right; }));
+  chequear(!pisa, "el estado no pisa a la columna Plan", "el estado se pisa con el plan");
   const primera = d.locator("[data-fila-socio] .d2-tr-link").first();
   const nombre = (await primera.locator("b").innerText()).trim();
   await primera.click();
@@ -26,6 +31,12 @@ try {
   chequear(ficha && Math.abs(ficha.width - 400) <= 3, "la ficha mide 400 px de ancho", `la ficha mide ${ficha?.width}`);
   chequear(await d.locator("[data-estado-ficha]").count() === 1, "la ficha dice si pasa o no y por qué (lo calcula la base)", "falta el estado");
   chequear(await d.locator(".d2-kv").count() === 1 && await d.locator("a[data-ficha-completa]").count() === 1, "plan, teléfono y «Más» a la ficha completa", "faltan datos de la ficha");
+  chequear(await d.locator("[data-ficha-lateral] .d2-tabs2 a, [data-ficha-lateral] .d2-tabs2 span").evaluateAll((l) => l.map((x) => x.textContent.trim())).then((t) => ["Resumen", "Pagos", "Asistencia", "Rutina", "Notas", "Historial"].every((x) => t.includes(x))), "las pestañas del molde: Resumen, Pagos, Asistencia, Rutina, Notas e Historial", "faltan pestañas en la ficha");
+  await d.locator(".d2-tabs2 a", { hasText: "Historial" }).click();
+  await d.locator("[data-historial-ficha]").waitFor({ timeout: 20000 });
+  chequear(/ver=historial/.test(d.url()), "Historial abre la línea de tiempo en la misma ficha", "Historial no abrió");
+  await d.locator(".d2-tabs2 a", { hasText: "Resumen" }).click();
+  await d.locator("[data-ficha-lateral] .d2-kv").waitFor({ timeout: 20000 });
   await capturar(d, "hecho-socios-compu");
   await d.locator("a.d2-x").click();
   await d.waitForFunction(() => !location.search.includes("socio="), null, { timeout: 15000 });
@@ -46,6 +57,9 @@ try {
   await c.locator("[data-ficha-lateral]:not([data-ficha-lateral=vacia])").first().waitFor({ timeout: 20000 });
   chequear(await c.locator(".d2-tabla").isHidden(), "celular: al elegir, la ficha ocupa la pantalla (✕ vuelve a la lista)", "celular: la lista sigue tapando la ficha");
   chequear(!(await c.evaluate(() => document.scrollingElement.scrollWidth > window.innerWidth + 1)), "celular: la ficha sin desborde", "celular: la ficha desborda");
+  const acts = await c.evaluate(() => [...document.querySelectorAll(".d2-acts2 .d2-pildora")].map((x) => { const r = x.getBoundingClientRect(); return { h: r.height, l: r.left, r: r.right, t: r.top, b: r.bottom }; }));
+  chequear(acts.length >= 3 && acts.every((a) => a.h >= 44), "celular: Cobrar, WhatsApp, Congelar y Más de 44 px de alto", "celular: botones de la ficha de menos de 44 px");
+  chequear(acts.every((a, i) => acts.every((o, j) => i === j || a.r <= o.l + 1 || o.r <= a.l + 1 || a.b <= o.t + 1 || o.b <= a.t + 1)), "celular: los botones de la ficha no se pisan", "celular: botones de la ficha encimados");
   await capturar(c, "hecho-socios-ficha-celular");
   await c.context().close();
 } catch (e) { falla(`se cortó: ${e.message}`); }

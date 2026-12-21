@@ -77,6 +77,7 @@ test("permisos en negativo: el dueño de otro gimnasio y el profe reciben error 
   // Un socio de este gimnasio pedido desde el otro: error, no "sin datos".
   await como(uOtro, () => t.falla(() => t.q(`select public.numeros_socio($1, $2, $3)`, [otro, t.ctx.socios.al_dia, momento]), /no es de este gimnasio/));
   await como(uOtro, () => t.falla(() => t.q(`select * from public.numeros_socios($1, $2::uuid[], $3)`, [otro, [t.ctx.socios.al_dia], momento]), /no son de este gimnasio/));
+  await como(uOtro, () => t.falla(() => t.q(`select public.asistencia_semanal_socio($1, $2, 8, $3)`, [otro, t.ctx.socios.al_dia, momento]), /no es de este gimnasio/));
   // La ocupación es del socio con sesión: el equipo no la pide por él.
   await como(u.dueno, () => t.falla(() => t.q(`select public.ocupacion_por_hora($1, $2, $3)`, [t.g, t.ctx.socios.al_dia, momento]), /Sin permiso/));
 });
@@ -99,6 +100,14 @@ test("asistencia: última vez, veces este mes, semanas seguidas, mejor racha y c
   const filas = await como(u.recepcion, () => t.q(`select * from public.numeros_socios($1, $2::uuid[], $3)`, [t.g, [s, s2], momento]));
   assert.equal(filas.find((f) => f.socio_id === s).veces_mes, 3);
   assert.equal(filas.length, 2);
+});
+
+test("asistencia semanal: 8 semanas, de la más vieja a la actual, y pide permiso", async () => {
+  const s = await socioCon("Semanal", [-5, -3, -12, -40]);
+  const [{ r }] = await como(u.recepcion, () => t.q(`select public.asistencia_semanal_socio($1, $2, 8, $3) r`, [t.g, s, momento]));
+  assert.equal(r.veces.length, 8);
+  assert.equal(r.veces.reduce((a, b) => a + b, 0), 4, "las cuatro entradas caen dentro de las 8 semanas");
+  assert.ok(r.veces[7] >= 1, "la semana actual cuenta lo de esta semana");
 });
 
 test("plata en juego: vencen hoy y deben con el precio del plan; los totales suman", async () => {

@@ -15,13 +15,17 @@ const iniciales = (n: string) => n.trim().split(/\s+/).slice(0, 2).map((x) => x[
 
 /** La palabra corta del estado y su tono (socios-referencia.html): AL DÍA, VENCE HOY, DEBE, NO PASA, SE PUEDE IR, CONGELADO. */
 export function estadoD2(s: FilaSocio): { texto: string; tono: "verde" | "amarillo" | "rojo" | "gris" } {
+  // Una palabra corta por fila; el detalle largo ("Venció el 19/12 · dentro de tolerancia…") va en la ficha (el texto completo queda en title).
   if (s.dado_de_baja) return { texto: "DE BAJA", tono: "gris" };
-  if (s.fuera_de_horario) return { texto: "FUERA DE HORARIO", tono: "gris" };
-  if (s.color === "verde") return { texto: s.dejo_de_venir ? "SE PUEDE IR" : "AL DÍA", tono: s.dejo_de_venir ? "rojo" : "verde" };
-  if (s.color === "amarillo") return { texto: (venceDe(s.color, s.texto) ?? s.texto).toUpperCase(), tono: "amarillo" };
-  if (s.color === "rojo") return { texto: /^Venci[óo]|deb/i.test(s.texto) ? "DEBE" : s.texto.length > 16 ? "NO PASA" : s.texto.toUpperCase(), tono: "rojo" };
-  if (s.color === "azul") return { texto: s.texto.toUpperCase(), tono: "gris" };
-  return { texto: s.texto.length > 18 ? "NO PASA" : s.texto.toUpperCase(), tono: "gris" };
+  if (s.fuera_de_horario || /fuera de horario|es de \d{2}:\d{2}/i.test(s.texto)) return { texto: "FUERA DE HORARIO", tono: "gris" };
+  if (/congel/i.test(s.texto)) return { texto: "CONGELADO", tono: "gris" };
+  if (s.color === "verde") return s.dejo_de_venir ? { texto: "SE PUEDE IR", tono: "rojo" } : { texto: "AL DÍA", tono: "verde" };
+  if (s.color === "amarillo") {
+    const v = venceDe(s.color, s.texto);
+    return { texto: v === "Vence hoy" ? "VENCE HOY" : v === "Vence mañana" ? "VENCE MAÑANA" : "POR VENCER", tono: "amarillo" };
+  }
+  if (s.color === "rojo") return { texto: /^Venci[óo]|deb/i.test(s.texto) ? "DEBE" : "NO PASA", tono: "rojo" };
+  return { texto: s.texto.length > 16 ? "NO PASA" : s.texto.toUpperCase(), tono: "gris" };
 }
 
 /** "hoy", "ayer", "hace 23 d" (como el molde). */

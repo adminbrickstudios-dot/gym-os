@@ -13,7 +13,7 @@ mkdirSync(SALIDA, { recursive: true });
 const COMPU = { width: 1366, height: 657 }, CELU = { width: 390, height: 844 };
 // [imagen aprobada, ruta, rol]. {socio} se reemplaza por un socio del demo.
 const ITEMS = [
-  ["inicio-nuevo", "/panel", "duena"], ["entrada-nueva", "/panel/entrada", "recepcion"], ["caja-simple", "/panel/caja", "recepcion"], ["caja-planilla", "/panel/caja/planilla", "recepcion"],
+  ["inicio-nuevo", "/panel", "duena"], ["entrada-nueva", "/panel/entrada", "recepcion"], ["caja-simple", "/panel/caja", "duena"], ["caja-planilla", "/panel/caja/planilla", "duena"],
   ["caja-nueva-v2", "/panel/caja/numeros", "duena"], ["cantina", "/panel/cantina", "duena"], ["clases", "/panel/clases", "duena"], ["interesados", "/panel/prospectos", "duena"],
   ["para-hacer-hoy", "/panel/tareas", "duena"], ["planes", "/panel/planes", "duena"], ["resultado", "/panel/resultado", "duena"], ["rutinas", "/panel/rutinas", "duena"],
   ["socios-ficha", "/panel/socios?socio={socio}", "duena"],
