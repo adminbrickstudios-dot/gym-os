@@ -723,3 +723,6 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-cn-wa { justify-content: center; }
 .d2-cn-top { margin-top: 8px; padding: 10px 14px; border-radius: 14px; background: var(--d2-bg); }
 .d2-cn-top p { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
+@media (min-width: 1024px) { html .d2.d2-clases .d2-cab, html .d2.d2-cantina .d2-cab { padding-right: 96px; flex-wrap: wrap; } }
+.d2-cl-nom { font-size: 13.5px; gap: 4px; }
+.d2-cl-sub { font-size: 12.5px; }
