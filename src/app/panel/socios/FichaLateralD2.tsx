@@ -40,7 +40,7 @@ export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona
           <h2 className="d2-fn">{nombre}</h2>
           <small>{[s.dni ? `DNI ${s.dni}` : null, `socio desde ${MESES[desde.getMonth()].slice(0, 3)} ${desde.getFullYear()}`, edad != null ? `${edad} años` : null].filter(Boolean).join(" · ")}</small>
         </div>
-        <Link href={volver} className="d2-x d2-toque" aria-label="Cerrar la ficha" scroll={false}>✕</Link>
+        <Link href={volver} className="d2-x d2-toque" aria-label="Cerrar la ficha" scroll={false}><Icono nombre="cerrar" /></Link>
       </div>
       <div className="d2-est" data-tn={tono} data-estado-ficha>
         <span className="d2-np2" data-tn={tono}>{palabra}</span>
