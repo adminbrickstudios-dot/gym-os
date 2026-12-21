@@ -13,7 +13,7 @@ const CLAVE = (s: string) => `pase.entrenar.cola.${s}`;
 const leerCola = (s: string): SerieCola[] => { try { return JSON.parse(localStorage.getItem(CLAVE(s)) ?? "[]"); } catch { return []; } };
 const num = (t: string) => { const n = Number(t.replace(",", ".")); return t.trim() === "" || !Number.isFinite(n) ? null : n; };
 
-export function Entrenar({ socioId, datos }: { socioId: string; datos: DatosEntreno }) {
+export function Entrenar({ socioId, datos, d2 = false }: { socioId: string; datos: DatosEntreno; d2?: boolean }) {
   const [lista, setLista] = useState<Item[]>(datos.items);
   const [idx, setIdx] = useState(0);
   const [hechas, setHechas] = useState<Record<string, Hecha[]>>(() => {
@@ -87,6 +87,55 @@ export function Entrenar({ socioId, datos }: { socioId: string; datos: DatosEntr
   const cambiar = (a: { ejercicio_id: string; nombre: string }) => { setLista(lista.map((x, i) => (i === idx ? { ...x, ejercicio_id: a.ejercicio_id, ejercicio: a.nombre, video_url: null, ultimo: null, sugerido: null } : x))); setCambiando(false); };
   const m = (d: number) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, "0")}`;
 
+  if (d2) {
+    const sig = lista[idx + 1];
+    const pct = Math.round(((idx + (completo ? 1 : hechasItem.length / Math.max(1, item.series))) / lista.length) * 100);
+    return (
+      <div className="d2 d2-en" data-entrenar data-entrenar-d2>
+        <div className="d2-en-top"><div><b>{datos.rutina}</b><span>ejercicio {Math.min(idx + 1, lista.length)} de {lista.length} · Día {datos.dia}</span></div>
+          <span data-entrenar-estado className={enLinea ? "d2-en-ok" : "d2-en-sin"}>{enLinea ? (pendientes ? `Subiendo ${pendientes}…` : "Todo guardado") : `Sin conexión · ${pendientes} para subir`}</span></div>
+        <div className="d2-en-barra" aria-hidden><i style={{ width: `${pct}%` }} /></div>
+        <div className="d2-en-nombre"><h1 data-entrenar-ejercicio>{item.ejercicio}</h1>{item.grupo && <span>{item.grupo}</span>}</div>
+        {item.nota && <p className="d2-en-nota">{item.nota}</p>}
+        {(item.calentamiento || item.superserie) && <p className="d2-en-tags" data-entrenar-etiquetas>
+          {item.calentamiento && <span>Calentamiento</span>}
+          {item.superserie && <span>Superserie {item.superserie}: {lista.filter((x) => x.superserie === item.superserie).map((x) => x.ejercicio).join(" + ")}</span>}</p>}
+        {item.sugerido && <p className="d2-en-sug" data-entrenar-sugerido>💪 {item.sugerido.texto}</p>}
+        {item.video_url && <a href={item.video_url} target="_blank" rel="noopener noreferrer" className="d2-en-video">▶ Ver cómo se hace</a>}
+        <div className="d2-en-tabla" aria-label="Series">
+          <div className="d2-en-fila d2-en-hd"><span>SERIE</span><span>ANTES</span><span>KG</span><span>REPS</span><span>✓</span></div>
+          {Array.from({ length: item.series }, (_, i) => i + 1).map((n) => {
+            const h = hechasItem.find((x) => x.n === n); const activa = !completo && n === siguienteSerie;
+            return (
+              <div key={n} className={`d2-en-fila${h ? " d2-en-hecha" : ""}${activa ? " d2-en-activa" : ""}`} data-serie={n}>
+                <span className="d2-en-n">{n}</span>
+                <span className="d2-en-antes">{item.ultimo?.peso != null ? `${String(item.ultimo.peso).replace(".", ",")} × ${item.ultimo.repeticiones ?? "–"}` : "–"}</span>
+                {activa ? <input className="d2-en-in" inputMode="decimal" aria-label="Peso (kg)" value={peso} onChange={(e) => setPeso(e.target.value)} data-entrenar-peso /> : <span className="d2-en-in">{h?.peso != null ? String(h.peso).replace(".", ",") : "·"}</span>}
+                {activa ? <input className="d2-en-in" inputMode="numeric" aria-label="Repeticiones" value={reps} onChange={(e) => setReps(e.target.value.replace(/\D/g, ""))} data-entrenar-reps /> : <span className="d2-en-in">{h?.reps ?? "·"}</span>}
+                {activa ? <button type="button" className="d2-en-ck" aria-label={`Hice la serie ${n}`} data-entrenar-serie onClick={registrar}>✓</button> : <span className="d2-en-ck" aria-hidden>{h ? "✓" : ""}</span>}
+              </div>
+            );
+          })}
+        </div>
+        {aviso && <p role="alert" className="d2-en-aviso">{aviso}</p>}
+        {descanso != null && (
+          <div className="d2-en-descanso" role="timer" data-entrenar-descanso><b>{m(descanso)}</b> descanso
+            <button type="button" onClick={() => setDescanso((d) => (d == null ? d : Math.max(0, d - 15)))}>−15 s</button>
+            <button type="button" onClick={() => setDescanso((d) => (d == null ? d : d + 15))}>+15 s</button>
+            <button type="button" onClick={() => setDescanso(null)}>saltear</button></div>
+        )}
+        {completo && <button type="button" className="d2-en-sigue" data-entrenar-siguiente onClick={() => (idx < lista.length - 1 ? setIdx(idx + 1) : setLista([]))}>Siguiente ejercicio →</button>}
+        <div className="d2-en-acciones">
+          <button type="button" disabled={lista.length < 2} onClick={saltar} data-entrenar-saltar>⏭ Saltear</button>
+          {item.alternativas.length > 0 && <button type="button" onClick={() => setCambiando(!cambiando)} data-entrenar-cambiar>🔄 Cambiar</button>}
+          <button type="button" onClick={quitar} data-entrenar-borrar>🗑 Sacar de hoy</button>
+        </div>
+        {cambiando && <ul className="d2-en-alt" data-entrenar-alternativas>{item.alternativas.map((a) => <li key={a.ejercicio_id}><button type="button" onClick={() => cambiar(a)}>{a.nombre}</button></li>)}</ul>}
+        <div className="d2-en-pie"><span>{sig ? `Sigue: ${sig.ejercicio} · ${sig.series} × ${sig.repeticiones}` : "Último ejercicio"}</span>
+          <button type="button" disabled={idx === 0} onClick={() => setIdx(idx - 1)} data-entrenar-volver>↶ Volver al anterior</button></div>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4" data-entrenar>
       <div className="flex items-center justify-between gap-2 texto-suave text-sm">
