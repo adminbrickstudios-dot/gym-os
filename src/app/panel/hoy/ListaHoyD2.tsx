@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs -- los pendientes del «Deshacer» viven en un ref y solo se leen en los manejadores, nunca para dibujar */
 "use client";
 // Diseño 2 · Para hacer hoy (docs/base/diseno/para-hacer-hoy.png + para-hacer-hoy-referencia.html). Solo con la llave diseno_2.
 // Los mismos datos y las mismas acciones que ListaHoy (cobrar, avisar por wa.me, aprobar, tildar, deshacer, «¿Qué te dijo?»): cambia el armado.
