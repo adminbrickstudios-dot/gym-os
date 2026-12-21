@@ -35,15 +35,15 @@ export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona
   return (
     <aside className="d2-ficha" aria-label={`Ficha de ${nombre}`} data-ficha-lateral={s.id}>
       <div className="d2-fh">
-        <span className="d2-av" data-tono={tono} aria-hidden>{iniciales(nombre)}</span>
+        <span className="d2-av" data-tn={tono} aria-hidden>{iniciales(nombre)}</span>
         <div className="min-w-0 flex-1">
           <h2 className="d2-fn">{nombre}</h2>
           <small>{[s.dni ? `DNI ${s.dni}` : null, `socio desde ${MESES[desde.getMonth()].slice(0, 3)} ${desde.getFullYear()}`, edad != null ? `${edad} años` : null].filter(Boolean).join(" · ")}</small>
         </div>
         <Link href={volver} className="d2-x d2-toque" aria-label="Cerrar la ficha" scroll={false}>✕</Link>
       </div>
-      <div className="d2-est" data-tono={tono} data-estado-ficha>
-        <span className="d2-np2" data-tono={tono}>{palabra}</span>
+      <div className="d2-est" data-tn={tono} data-estado-ficha>
+        <span className="d2-np2" data-tn={tono}>{palabra}</span>
         <span className="d2-est-t">{a.texto}{debe > 0 ? ` · debe ${formatearPesos(debe)}` : ""}</span>
       </div>
       <div className="d2-acts2">

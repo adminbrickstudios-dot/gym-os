@@ -64,7 +64,7 @@ export function SociosD2({ filas, filtros, total, q, estado, plan, elegido, zona
       <nav className="d2-chips" aria-label="Filtrar por estado" data-filtro-estados>
         {chips.map(([k, t, ic, n]) => (
           <a key={t} href={con({ estado: estado === k ? null : k, socio: null })} className="d2-chip d2-toque" aria-pressed={estado === k} data-estado={k ?? "todos"} data-transicion>
-            {ic.startsWith("punto:") ? <span className="d2-punto" data-tono={ic.slice(6)} aria-hidden /> : ic ? <Icono nombre={ic} /> : null} {t} <em>{n}</em>
+            {ic.startsWith("punto:") ? <span className="d2-punto" data-tn={ic.slice(6)} aria-hidden /> : ic ? <Icono nombre={ic} /> : null} {t} <em>{n}</em>
           </a>
         ))}
         {filtros.planes.length > 1 && (
@@ -87,7 +87,7 @@ export function SociosD2({ filas, filtros, total, q, estado, plan, elegido, zona
               <div key={s.socio_id} className={`d2-tr${elegido === s.socio_id ? " d2-sel" : ""}`} data-fila-socio={s.socio_id}>
                 <Link href={con({ socio: s.socio_id })} className="d2-tr-link" data-transicion scroll={false} aria-current={elegido === s.socio_id ? "true" : undefined}>
                   <span className="d2-n"><i aria-hidden>{iniciales(s.nombre)}</i><b>{s.nombre}</b></span>
-                  <span><span className="d2-etq d2-etq-estado" data-tono={e.tono} title={s.texto}>{e.texto}</span></span>
+                  <span><span className="d2-etq d2-etq-estado" data-tn={e.tono} title={s.texto}>{e.texto}</span></span>
                   <span className="d2-c">{s.plan ?? "—"}</span>
                   <span className="d2-u">{vino(s.ultima_vez, zona)}</span>
                 </Link>
