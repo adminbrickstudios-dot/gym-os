@@ -36,7 +36,7 @@ export type DatosEntrada = { sedeId: string; config: ConfigEntrada; conQr: boole
 
 /** Pase 2.0 · organización: el menú en bloques ya armado (lo arma el layout del panel, en el servidor: así organizacion.ts no viaja al navegador). */
 export type MenuOrganizacion = { bloques: BloqueMenu[]; barra: Omit<Acceso, "roles">[]; pestanas: PestanasDeBloque[] };
-export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false, cajaNueva = false }: { panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean; /** Llave caja_2: Vender vive dentro de Caja y sale del menú. */ cajaNueva?: boolean }) {
+export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false, cajaNueva = false, conCantina = false }: { conCantina?: boolean; panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean; /** Llave caja_2: Vender vive dentro de Caja y sale del menú. */ cajaNueva?: boolean }) {
   const { rol } = panel.yo;
   const secciones = seccionesPara(rol, panel.secciones_apagadas).filter((s) => !(cajaNueva && s.clave === "vender"));
   // Pase 2.0 · organización (llave pase_2_organizacion): el menú en bloques y la barra Inicio · Entrada · Hoy · Socios · Más. Sin la llave, lo de siempre.
@@ -53,7 +53,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
     <div {...propsMarca(panel.marca)} className={`min-h-dvh con-barra${d2 ? " d2" : ""}`} data-diseno-2={d2 ? "si" : undefined}>
       {d2 ? (
         <NavegacionD2 gimnasio={panel.gimnasio.nombre} logo={urlMarca(panel.marca.logo_path)} persona={panel.yo.nombre} rol={NOMBRE_ROL[rol]} rolClave={rol} apagadas={panel.secciones_apagadas} secciones={secciones}
-          buscaSocios={!panel.secciones_apagadas.includes("socios")} soloVerSocios={rol === "profe"} puedeCobrar={!!sedeCobro && !panel.secciones_apagadas.includes("socios")} cambiarGimnasio={enPlataforma} />
+          buscaSocios={!panel.secciones_apagadas.includes("socios")} soloVerSocios={rol === "profe"} puedeCobrar={!!sedeCobro && !panel.secciones_apagadas.includes("socios")} cambiarGimnasio={enPlataforma} conCantina={conCantina} />
       ) : <Navegacion
         gimnasio={panel.gimnasio.nombre}
         logo={urlMarca(panel.marca.logo_path)}

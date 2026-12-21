@@ -97,7 +97,7 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     // Diseño 2 (molde resultado-referencia): números arriba y tres paneles. Apagada la llave, la pantalla de siempre.
     if (await disenoDos()) {
       const profes = await rpc<{ profes: FilaProfe[] }>("liquidacion_profes", { ...g, p_mes: r.mes }).then((x) => x.profes).catch(() => null);
-      return <ResultadoD2 r={r} gastos={gastos} historia={historia} profes={profes} anterior={anterior} siguiente={r.en_curso ? null : moverMes(r.mes, 1)} meses={sp.meses === "12" ? 12 : 6} esDueno={panel.yo.rol === "dueno"} />;
+      return <><ResultadoD2 r={r} gastos={gastos} historia={historia} profes={profes} anterior={anterior} siguiente={r.en_curso ? null : moverMes(r.mes, 1)} meses={sp.meses === "12" ? 12 : 6} esDueno={panel.yo.rol === "dueno"} />{todoAnios && <div className="d2 d2-rs-anios" data-todos-los-anios-d2><TodosLosAnios t={todoAnios} /></div>}</>;
     }
     return (
       <div className="space-y-10">

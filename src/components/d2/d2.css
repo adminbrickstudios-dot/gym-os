@@ -820,3 +820,57 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 /* La campana fija no tapa los botones de la derecha (Resultado, Interesados, Planes, Rutinas). */
 @media (min-width: 1024px) { html .d2.d2-resultado .d2-cab, html .d2.d2-interesados .d2-cab, html .d2.d2-rutinas .d2-cab { padding-right: 96px; } }
 .d2-rs-panel .d2-h2, .d2-in-col .d2-h2, .d2-in-lado .d2-h2, .d2-ru-col .d2-h2 { text-transform: uppercase; font-family: var(--d2-fuente-titulo); font-size: 22px; letter-spacing: .5px; }
+
+/* El botón flotante de Entrada no tapa contenido: en el celular va a la derecha y más chico, y toda pantalla d2 deja un margen abajo para llegar a lo último. */
+.d2[data-d2-pagina] { padding-bottom: 96px; }
+@media (max-width: 1023px) {
+  html body:has([data-d2-pagina]) [data-boton-ventana] { left: auto; right: 12px; transform: none; width: 48px; height: 48px; font-size: 22px; opacity: .92; }
+}
+/* Los botones de las tarjetas no se cortan: el texto va en una línea y la tarjeta los deja crecer. */
+.d2 .d2-pildora, .d2 .d2-g, .d2 .d2-p { white-space: nowrap; flex-shrink: 0; }
+
+/* App del socio d2 (molde app-socio-referencia). */
+.d2-app { display: flex; flex-direction: column; gap: 12px; }
+.d2-app-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.d2-app-cab h1 { font: 900 34px/1.05 var(--d2-fuente-titulo); }
+.d2-app-camp { position: relative; width: 44px; height: 44px; border-radius: 22px; background: var(--d2-card); display: grid; place-items: center; flex: none; }
+.d2-app-camp i { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: #DC2626; color: #fff; font: 700 12px/20px sans-serif; text-align: center; font-style: normal; padding: 0 4px; }
+.d2-app-hero { border-radius: 28px; padding: 18px; color: #04210f; display: flex; flex-direction: column; gap: 6px; background: #16A34A; }
+.d2-app-hero[data-tn="amarillo"] { background: #EAB308; }
+.d2-app-hero[data-tn="rojo"] { background: #DC2626; color: #fff; }
+.d2-app-hero[data-tn="gris"] { background: var(--d2-card); color: var(--d2-tx); }
+.d2-app-hero-ar { display: flex; justify-content: space-between; gap: 8px; font-weight: 800; text-transform: uppercase; font-size: 13px; letter-spacing: .5px; }
+.d2-app-estado { font: 900 54px/1 var(--d2-fuente-titulo); text-transform: uppercase; }
+.d2-app-sub { font-weight: 600; font-size: 15px; }
+.d2-app-acc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.d2-app-acc a { min-height: 52px; border-radius: 18px; background: var(--d2-card); display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; font-size: 14px; }
+.d2-app-card { background: var(--d2-card); border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.d2-app-card li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; }
+.d2-app-hora { color: var(--d2-ve, #4ADE80); }
+.d2-app-mes { flex-direction: row; align-items: center; gap: 12px; }
+
+/* App del profe d2 (molde app-profe-referencia). */
+.d2-profe { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.d2-pf-ahora { border: 2px solid var(--d2-ac); border-radius: 28px; padding: 16px; background: var(--d2-card); display: flex; flex-direction: column; gap: 8px; }
+.d2-pf-ver { color: var(--d2-ve, #4ADE80); text-transform: uppercase; }
+.d2-pf-clase { font: 900 38px/1 var(--d2-fuente-titulo); text-transform: uppercase; }
+.d2-pf-ahora li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--d2-line); }
+.d2-pf-ck { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--d2-line); display: inline-grid; place-items: center; flex: none; }
+.d2-pf-ck.on { background: var(--d2-ac); border-color: var(--d2-ac); color: #04210f; }
+.d2-pf-n { font: 900 32px/1 var(--d2-fuente-titulo); }
+.d2-pf-fila { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; }
+@media (max-width: 600px) { .d2-pf-fila { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 0; } }
+
+/* Mi progreso d2 (molde app-progreso-referencia). */
+.d2-pg-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.d2-pg-nums section { background: var(--d2-card); border-radius: 18px; padding: 10px 12px; }
+.d2-pg-nums h2 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--d2-mu); font-weight: 800; }
+.d2-pg-nums b { font: 900 28px/1.1 var(--d2-fuente-titulo); }
+.d2-app-card ul { display: flex; flex-direction: column; gap: 10px; }
+.d2-pg-barra { display: block; height: 8px; border-radius: 4px; background: var(--d2-bg); overflow: hidden; margin: 4px 0; }
+.d2-pg-barra > i { display: block; height: 100%; border-radius: 4px; background: var(--d2-ac); }
+.d2-pg-barra > i[data-tn="amarillo"] { background: #EAB308; }
+.d2-pg-graf { width: 100%; height: 110px; }
+.d2-pg-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.d2-pg-sem span { height: 26px; border-radius: 6px; background: var(--d2-bg); }
+.d2-pg-sem span[data-vino="si"] { background: var(--d2-ac); }

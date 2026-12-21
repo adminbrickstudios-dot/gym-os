@@ -19,6 +19,12 @@ export const RUTAS_PANEL: Record<string, string> = {
   "/panel/planes": "planes",
   "/panel/configuracion": "configuracion",
   "/panel/control": "control",
+  "/panel/clases": "clases",
+  "/panel/cantina": "cantina",
+  "/panel/resultado": "resultado",
+  "/panel/prospectos": "interesados",
+  "/panel/rutinas": "rutinas",
+  "/panel/hoy": "tareas",
 };
 
 /** Pantalla de la app del socio → clave. */
@@ -70,6 +76,26 @@ export const AYUDAS: Record<string, Ayuda> = {
   planes: {
     emoji: "etiqueta", titulo: "Planes y servicios",
     texto: "Lo que vendés y cuánto cuesta: tocá un plan para cambiar precio o reglas (los socios que ya lo tienen no se tocan).",
+  },
+  clases: {
+    emoji: "calendario", titulo: "Clases",
+    texto: "La semana de un vistazo: tocá una clase para ver quién se anotó, tomar presente o avisar. «+ Clase» arma una nueva.",
+  },
+  cantina: {
+    emoji: "carrito", titulo: "Cantina",
+    texto: "Lo que vendés y cuánto stock queda. «Vender» cobra al toque, «± ajustar» corrige el conteo y «Pedido» arma lo que falta pedir.",
+  },
+  resultado: {
+    emoji: "tendencia", titulo: "Resultado",
+    texto: "Lo que entró, lo que salió y lo que te quedó del mes. Cambiá de mes con las flechas; «Para el contador» baja las planillas.",
+  },
+  interesados: {
+    emoji: "estrella", titulo: "Interesados",
+    texto: "Los que preguntaron y todavía no son socios, por etapa. «Contestar», «Invitar» y «Ofrecer plan» abren WhatsApp con el mensaje listo.",
+  },
+  rutinas: {
+    emoji: "pesa", titulo: "Rutinas",
+    texto: "Elegí una rutina a la izquierda, mirala por días y mandala a los socios. «Editar» cambia ejercicios, series y % del máximo.",
   },
   configuracion: {
     emoji: "ajustes", titulo: "Configuración",
