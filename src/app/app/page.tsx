@@ -41,6 +41,8 @@ import { Entraste } from "./Entraste";
 import { ProgresoInicio, type ProgresoSocio } from "./ProgresoInicio";
 import { textoRequisitos, type GradosSocio } from "@/lib/clases/grados";
 import { Icono } from "@/components/ui/Icono";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { AppInicioD2 } from "./AppInicioD2";
 
 /** P6: los dos precios, como en la web. Si son iguales (o falta uno), se muestra uno solo. */
 function PreciosPlan({ efectivo, transferencia }: { efectivo?: number | null; transferencia?: number | null }) {
@@ -57,6 +59,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
   const pedido = (await searchParams).socio;
   return intentar(async () => {
     const semaforo = await conSemaforo();
+    const d2app = await disenoDos();
     const host = (await headers()).get("x-gimnasio-host");
     const [{ g, yo }, agenda] = await Promise.all([miSocio(pedido), host ? traerAgenda(host) : null]);
     if (yo.elegir) {
@@ -158,7 +161,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
     return (
       <div className="space-y-6">
         {progreso?.bienvenida_pendiente && <Bienvenida socioId={s.socio_id} nombre={s.nombre} qr={!!qr || qrPared} clases={(yo.modo_clases ?? "ninguno") as "reserva" | "sin_reserva" | "ninguno"} pagos={!!yo.transferencia || !!online?.disponible} />}
-        <header className="flex items-start gap-3">
+        {!d2app && <header className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
             <p className="texto-suave text-lg" data-hola>Hola, {s.nombre}</p>
             {yo.socios.length > 1 && <Link href="/app" className="text-sm texto-tenue">Cambiar de socio</Link>}
@@ -175,7 +178,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
               )}
             </Link>
           )}
-        </header>
+        </header>}
 
         {documentos.reglamento_nuevo && <ReglamentoNuevo socioId={s.socio_id} version={documentos.reglamento_nuevo.version} texto={documentos.reglamento_nuevo.texto} />}
         {avisoClave && <AvisoClave socioId={s.socio_id} aviso={avisoClave} zona={zona} />}
@@ -193,7 +196,23 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
           </section>
         )}
 
-        {semaforo ? (
+        {d2app && (
+          <AppInicioD2 gimnasio={g.nombre} hoyTexto={new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "numeric", month: "numeric" }).format(new Date())} nombre={s.nombre}
+            sinLeer={campana ? campana.sin_leer : null} color={v.color} puede={v.puede} texto={v.texto ?? null} planNombre={yo.plan?.nombre ?? null}
+            hasta={v.vence_en && v.puede ? fechaCorta(new Date(new Date(v.vence_en).getTime() - 1), zona) : null} debePagar={debePagar} semanas={progreso?.semanas_seguidas ?? null} q={q}
+            reservasHoy={(yo.reservas ?? []).filter((r) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date(r.inicio)) === new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date()))}
+            zona={zona} rutina={rutina ?? null} entradasMes={progreso?.entradas_mes ?? null} hayClases={hayClases}>
+            <div id="mi-qr" className="space-y-4 scroll-mt-4" data-bloque-qr>
+              {qrPared && <EscanearEntrada gimnasioId={g.id} socioId={s.socio_id} principal={!debePagar} conSalida={registraSalida} />}
+              {qr && (v.puede
+                ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} respaldo={dni ? formatearDni(dni) : null} />
+                : <QrBloqueado socioId={s.socio_id} titulo={faltaPagar ? "Tu QR se activa cuando pagues" : "Tu QR está bloqueado"}
+                    detalle={faltaPagar ? "Apenas pagues se prende solo: no hace falta recargar." : (v.texto ?? "Hoy no podés entrar.")} />)}
+              {!qr && !qrPared && dni && <div data-tu-dni-inicio><p className="font-semibold">Tu DNI para entrar</p><p className="numero text-5xl mt-1">{formatearDni(dni)}</p></div>}
+            </div>
+          </AppInicioD2>
+        )}
+        {semaforo && !d2app ? (
           // Pista Semáforo (app-socio.png / app-socio-debe.png): el estado lleno del color, con el QR (o el DNI) adentro. El texto sale de la base.
           <ResultadoPuerta color={(["verde", "amarillo", "rojo"].includes(v.color) ? v.color : "gris") as ColorPuerta} puede={v.puede}
             titulo={v.puede ? "Podés entrar" : "No podés entrar"} data-estado-app={v.color}
@@ -209,7 +228,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
           </ResultadoPuerta>
           ) : null}
         {semaforo && debePagar && !faltaPagar && bloquePago}
-        {semaforo ? null : (<>
+        {semaforo || d2app ? null : (<>
         <section className="rounded-[var(--radio-grande)] p-6 border"
           style={{ background: `color-mix(in oklab, ${colorVar(v.color)}, var(--fondo) 82%)`, borderColor: `color-mix(in oklab, ${colorVar(v.color)}, var(--fondo) 55%)` }}>
           <p className="text-5xl" aria-hidden><Icono nombre={EMOJI[v.color] ?? "ayuda"} /></p>
