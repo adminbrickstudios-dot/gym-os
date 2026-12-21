@@ -19,7 +19,7 @@ try {
   const primera = d.locator("[data-fila-socio] .d2-tr-link").first();
   const nombre = (await primera.locator("b").innerText()).trim();
   await primera.click();
-  await d.locator("[data-ficha-lateral]").first().waitFor({ timeout: 20000 });
+  await d.locator("[data-ficha-lateral]:not([data-ficha-lateral=vacia])").first().waitFor({ timeout: 20000 });
   chequear(!!(await d.locator("[data-ficha-lateral] h2").innerText()).toLowerCase().includes(nombre.toLowerCase().split(" ")[0]), `la ficha de ${nombre} se abre al costado`, "la ficha no abrió o es de otro socio");
   chequear(/socio=/.test(d.url()), "el socio elegido queda en la dirección (se puede compartir)", "la dirección no guarda el socio");
   const ficha = await d.locator("aside[data-ficha-lateral]").boundingBox();
@@ -43,7 +43,7 @@ try {
   chequear(chicos === 0, "celular: filas, filtros y botones de 44 px o más", `celular: ${chicos} toques de menos de 44 px`);
   await capturar(c, "hecho-socios-celular");
   await c.locator("[data-fila-socio] .d2-tr-link").first().click();
-  await c.locator("[data-ficha-lateral]").first().waitFor({ timeout: 20000 });
+  await c.locator("[data-ficha-lateral]:not([data-ficha-lateral=vacia])").first().waitFor({ timeout: 20000 });
   chequear(await c.locator(".d2-tabla").isHidden(), "celular: al elegir, la ficha ocupa la pantalla (✕ vuelve a la lista)", "celular: la lista sigue tapando la ficha");
   chequear(!(await c.evaluate(() => document.scrollingElement.scrollWidth > window.innerWidth + 1)), "celular: la ficha sin desborde", "celular: la ficha desborda");
   await capturar(c, "hecho-socios-ficha-celular");
