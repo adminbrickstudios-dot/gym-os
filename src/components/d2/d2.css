@@ -530,3 +530,6 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
 @media (max-width: 1023px) { .d2-pl > * { min-height: 44px; padding: 0 14px; } }
 /* "Plata recuperada hoy" siempre a la vista al pie del mensaje, aunque el alto de la pantalla sea corto. */
 .d2-msg > .d2-rec { position: sticky; bottom: 0; margin-top: auto; box-shadow: 0 -10px 12px -6px var(--d2-card); }
+/* Con poco alto los bloques de la ficha y del mensaje se desplazan por dentro: ninguno se encoge hasta desaparecer. */
+.d2-ficha > *, .d2-msg > * { flex-shrink: 0; }
+.d2-msg > .d2-rec { flex-shrink: 0; }

@@ -80,7 +80,7 @@ export function FichaLateralD2({ f, numeros, historia, cierre, puedeCobrar, zona
         </ul>
       ) : (
         <>
-          {semanas && semanas.length > 0 && (
+          {semanas && semanas.some((v) => v > 0) && (
             <div className="d2-vez" data-veces-semana>
               <div className="d2-vez-t"><span>Veces por semana · últimas {semanas.length}</span>{bajo && bajo.ahora < bajo.antes && <span className="d2-baja">bajó de {bajo.antes} a {bajo.ahora}</span>}</div>
               <div className="d2-vez-barras">
