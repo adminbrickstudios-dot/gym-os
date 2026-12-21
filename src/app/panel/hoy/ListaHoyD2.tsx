@@ -33,6 +33,12 @@ const PLAZO_DESHACER = 5000;
 type Pendiente = { clave: string; texto: string; fn: () => Promise<{ error?: string }>; timer: ReturnType<typeof setTimeout> };
 const OPCIONES: [Respuesta["resultado"], string, string][] = [["va_a_pagar", "Va a pagar el…", "calendario"], ["respondio", "Respondió", "mensaje"], ["no_contesto", "No contestó", "reloj-arena"], ["se_da_de_baja", "Se da de baja", "salir"]];
 
+/** «Jueves 10/12», como en el molde. */
+function fechaCorta(zona: string): string {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "numeric", month: "numeric" }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return `${p.weekday} ${p.day}/${p.month}`;
+}
+
 function tonoEtiqueta(e: string): "azul" | "amarillo" | "rojo" | "gris" {
   if (e.startsWith("prometió")) return "azul";
   if (e === "de ayer") return "amarillo";
@@ -180,7 +186,7 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
     <div className="d2-hoy" data-d2-pagina data-para-hacer-hoy data-hoy-d2 data-en-juego={total}>
       <header className="d2-cab">
         <div className="min-w-0">
-          <p className="d2-fecha first-letter:uppercase">{new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "numeric", month: "numeric" }).format(new Date())} · ordenado por plata en juego</p>
+          <p className="d2-fecha first-letter:uppercase">{fechaCorta(zona)} · ordenado por plata en juego</p>
           <h1 className="d2-titulo">Para hacer hoy <Icono nombre="ok" /></h1>
         </div>
         <div className="d2-der">
@@ -205,7 +211,6 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
         <button type="button" className="d2-chip d2-toque" aria-pressed={filtro === "hechos"} onClick={() => setFiltro("hechos")} data-filtro-hoy="hechos"><Icono nombre="ok" /> Hechos hoy <em>{hechos.length}</em></button>
       </nav>
       {msj && <p role="alert" className="mensaje mensaje-error">{msj}</p>}
-      {primerMes}
       {nueva && <div className="d2-nueva"><NuevaTarea equipo={equipo as never} hoy={hoy} socio={null} abierta /></div>}
 
       <div className="d2-g2">
@@ -261,6 +266,7 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
           {extra && puedeAjustar && <NoMolestar dias={extra.no_molestar_dias} />}
         </aside>
       </div>
+      {primerMes}
       {aviso && (
         <div role="status" className="hoja fixed inset-x-3 bottom-20 lg:bottom-6 lg:left-auto lg:right-6 lg:w-96 z-40 tarjeta p-3 flex items-center gap-3 shadow-lg" data-deshacer-hoy>
           <Icono nombre="ok" /><span className="flex-1 min-w-0 truncate">{aviso.texto}</span>

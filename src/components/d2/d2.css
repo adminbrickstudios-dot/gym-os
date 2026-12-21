@@ -417,3 +417,7 @@ textarea.d2-edit { width: 92%; border: 0; resize: vertical; font-family: inherit
   .d2-hf { grid-template-columns: 18px minmax(0, 1.1fr) minmax(0, 1.3fr) 76px 104px; grid-template-areas: "cb n w m b"; height: 40px; padding: 0 6px 0 10px; gap: 10px; }
   .d2-hf .d2-pildora { height: 32px; min-width: 0; width: 100%; }
 }
+
+/* Las pantallas del diseño 2 traen su propio encabezado: la fila de pestañas del bloque (Pase 2.0) no va arriba. */
+.d2 main:has([data-d2-pagina]) [data-pestanas-bloque] { display: none; }
+.d2-hoy .d2-chip[aria-pressed="true"] { background: var(--d2-tx); color: var(--d2-bg); }
