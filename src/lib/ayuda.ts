@@ -25,6 +25,17 @@ export const RUTAS_PANEL: Record<string, string> = {
   "/panel/prospectos": "interesados",
   "/panel/rutinas": "rutinas",
   "/panel/hoy": "tareas",
+  "/panel/manejo": "manejo",
+  "/panel/asistente": "asistente",
+  "/panel/avisos": "avisos",
+  "/panel/equipo": "equipo",
+  "/panel/pin": "pin",
+  "/panel/retencion": "retencion",
+  "/panel/caja/planilla": "caja",
+  "/panel/caja/registro": "caja",
+  "/panel/caja/reporte": "resultado",
+  "/panel/caja/historial": "caja",
+  "/panel/caja/numeros": "caja",
 };
 
 /** Pantalla de la app del socio → clave. */
@@ -105,6 +116,30 @@ export const AYUDAS: Record<string, Ayuda> = {
     emoji: "escudo", titulo: "Control",
     texto: "Todo lo que pasó con la plata y la puerta, y quién lo hizo. Filtrá por día o por persona.",
   },
+  manejo: {
+    emoji: "ajustes", titulo: "Manejo",
+    texto: "Lo que se configura: marca, cobros, equipo y secciones. Elegí un grupo y cambialo; queda anotado quién lo cambió.",
+  },
+  asistente: {
+    emoji: "mensaje", titulo: "Asistente",
+    texto: "Preguntale lo que necesites del gimnasio con tus propias palabras. Te contesta con tus datos y te lleva a la pantalla.",
+  },
+  avisos: {
+    emoji: "campana", titulo: "Avisos y novedades",
+    texto: "Lo que pasó y lo que cambió en Pase. Tocá un aviso para ir directo a resolverlo.",
+  },
+  equipo: {
+    emoji: "usuarios", titulo: "Equipo",
+    texto: "Quién trabaja en el gimnasio y qué puede hacer cada uno. Cambiar un rol se aplica al instante.",
+  },
+  pin: {
+    emoji: "candado", titulo: "PIN de recepción",
+    texto: "Un código corto para que la recepción confirme acciones delicadas. La pantalla se bloquea sola si nadie la toca.",
+  },
+  retencion: {
+    emoji: "usuarios", titulo: "Retención",
+    texto: "Socios que dejaron de venir o están por irse. Escribiles con un toque y anotá qué te dijeron.",
+  },
   app_inicio: {
     emoji: "salir", titulo: "Tu inicio",
     texto: "Si estás al día y qué te toca hoy. Tu QR para entrar está más abajo.",
@@ -126,7 +161,13 @@ export const AYUDAS: Record<string, Ayuda> = {
 /** La ruta del panel o de la app → su clave de ayuda (o null si esa pantalla no lleva globo). */
 export function claveDeRuta(ruta: string, ambito: "panel" | "app"): string | null {
   const limpia = ruta.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
-  return (ambito === "panel" ? RUTAS_PANEL : RUTAS_APP)[limpia] ?? null;
+  const tabla = ambito === "panel" ? RUTAS_PANEL : RUTAS_APP;
+  if (tabla[limpia]) return tabla[limpia];
+  // Una subpantalla hereda la ayuda de su pantalla madre (la ruta más larga que la contiene), salvo la raíz.
+  const partes = limpia.split("/");
+  for (let i = partes.length - 1; i >= 3; i--) { const madre = tabla[partes.slice(0, i).join("/")]; if (madre) return madre; }
+  if (limpia.startsWith("/panel/bloque/")) return "manejo";
+  return null;
 }
 
 /** El texto de una ayuda para este rol (la recepción ve el suyo). */
