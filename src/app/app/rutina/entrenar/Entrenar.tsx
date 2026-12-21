@@ -100,8 +100,8 @@ export function Entrenar({ socioId, datos, d2 = false }: { socioId: string; dato
         {(item.calentamiento || item.superserie) && <p className="d2-en-tags" data-entrenar-etiquetas>
           {item.calentamiento && <span>Calentamiento</span>}
           {item.superserie && <span>Superserie {item.superserie}: {lista.filter((x) => x.superserie === item.superserie).map((x) => x.ejercicio).join(" + ")}</span>}</p>}
-        {item.sugerido && <p className="d2-en-sug" data-entrenar-sugerido>💪 {item.sugerido.texto}</p>}
-        {item.video_url && <a href={item.video_url} target="_blank" rel="noopener noreferrer" className="d2-en-video">▶ Ver cómo se hace</a>}
+        {item.sugerido && <p className="d2-en-sug" data-entrenar-sugerido><Icono nombre="pesa" /> {item.sugerido.texto}</p>}
+        {item.video_url && <a href={item.video_url} target="_blank" rel="noopener noreferrer" className="d2-en-video">Ver cómo se hace</a>}
         <div className="d2-en-tabla" aria-label="Series">
           <div className="d2-en-fila d2-en-hd"><span>SERIE</span><span>ANTES</span><span>KG</span><span>REPS</span><span>✓</span></div>
           {Array.from({ length: item.series }, (_, i) => i + 1).map((n) => {
@@ -126,9 +126,9 @@ export function Entrenar({ socioId, datos, d2 = false }: { socioId: string; dato
         )}
         {completo && <button type="button" className="d2-en-sigue" data-entrenar-siguiente onClick={() => (idx < lista.length - 1 ? setIdx(idx + 1) : setLista([]))}>Siguiente ejercicio →</button>}
         <div className="d2-en-acciones">
-          <button type="button" disabled={lista.length < 2} onClick={saltar} data-entrenar-saltar>⏭ Saltear</button>
-          {item.alternativas.length > 0 && <button type="button" onClick={() => setCambiando(!cambiando)} data-entrenar-cambiar>🔄 Cambiar</button>}
-          <button type="button" onClick={quitar} data-entrenar-borrar>🗑 Sacar de hoy</button>
+          <button type="button" disabled={lista.length < 2} onClick={saltar} data-entrenar-saltar>Saltear</button>
+          {item.alternativas.length > 0 && <button type="button" onClick={() => setCambiando(!cambiando)} data-entrenar-cambiar>Cambiar</button>}
+          <button type="button" onClick={quitar} data-entrenar-borrar>Sacar de hoy</button>
         </div>
         {cambiando && <ul className="d2-en-alt" data-entrenar-alternativas>{item.alternativas.map((a) => <li key={a.ejercicio_id}><button type="button" onClick={() => cambiar(a)}>{a.nombre}</button></li>)}</ul>}
         <div className="d2-en-pie"><span>{sig ? `Sigue: ${sig.ejercicio} · ${sig.series} × ${sig.repeticiones}` : "Último ejercicio"}</span>

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Icono } from "@/components/ui/Icono";
 import { esperarPantalla, pedirCodigo, type EstadoPuerta } from "./acciones";
 
 const LLAVE = "puerta-pantalla-token";
@@ -116,11 +117,11 @@ function PuertaD2({ estado, u, codigo, error, sinConexion, hora, clase, onClick 
           <p className={`${TIT} text-[clamp(4.5rem,15vw,13rem)]`}>¡PASÁ!</p>
           <p className={`${TIT} text-[clamp(2.5rem,7vw,5.5rem)]`} data-puerta-nombre>{nombre}</p>
         </>)}
-        {u?.estado === "no_pasa" && (<><p className={`${TIT} text-[clamp(3.5rem,12vw,10rem)]`}>UN MOMENTO</p><p className="text-4xl">Acercate a recepción, te ayudamos en un minuto 🙂</p></>)}
+        {u?.estado === "no_pasa" && (<><p className={`${TIT} text-[clamp(3.5rem,12vw,10rem)]`}>UN MOMENTO</p><p className="text-4xl">Acercate a recepción, te ayudamos en un minuto</p></>)}
         {u?.estado === "congelado" && (<><p className={`${TIT} text-[clamp(3rem,9vw,8rem)]`}>Tu plan está congelado</p><p className="text-4xl">Hablá con recepción</p></>)}
         {!u && estado?.vinculada && (
           <div className="space-y-5" data-puerta-reposo>
-            <p className={`${TIT} text-[clamp(4.5rem,15vw,13rem)]`}>¡HOLA! 👋</p>
+            <p className={`${TIT} text-[clamp(4.5rem,15vw,13rem)]`}>¡HOLA!</p>
             <p className="text-4xl opacity-80">Decí tu DNI en recepción o mostrá tu QR</p>
           </div>
         )}
@@ -128,8 +129,8 @@ function PuertaD2({ estado, u, codigo, error, sinConexion, hora, clase, onClick 
       <footer className="flex flex-wrap gap-3 text-2xl font-semibold">
         {u && (u.estado === "pasa" || u.estado === "pasa_aviso") && u.chips?.map((c) => <span key={c.tipo} data-chip={c.tipo} className="rounded-full bg-black/25 px-5 py-2">{c.texto}</span>)}
         {!u && estado?.vinculada && (<>
-          {estado.clase_ahora && <span className="rounded-full bg-white/10 px-5 py-2">🏋️ Ahora: {estado.clase_ahora}</span>}
-          {!!estado.entrenando && estado.entrenando > 0 && <span className="rounded-full bg-white/10 px-5 py-2">👥 {estado.entrenando} {estado.entrenando === 1 ? "entrena" : "entrenando"}</span>}
+          {estado.clase_ahora && <span className="rounded-full bg-white/10 px-5 py-2"><Icono nombre="pesa" /> Ahora: {estado.clase_ahora}</span>}
+          {!!estado.entrenando && estado.entrenando > 0 && <span className="rounded-full bg-white/10 px-5 py-2"><Icono nombre="usuarios" /> {estado.entrenando} {estado.entrenando === 1 ? "entrena" : "entrenando"}</span>}
         </>)}
         {u?.estado === "no_pasa" && <span className="text-base font-normal opacity-70">Nunca muestra montos ni el motivo: eso lo ve solo recepción</span>}
       </footer>
