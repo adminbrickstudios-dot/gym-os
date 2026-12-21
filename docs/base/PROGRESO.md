@@ -470,3 +470,79 @@ Regla: nunca se frena por una clave que falta; lo que la necesita va a PARA MATE
 
 **D. Cierre**
 - [ ] D.1 verificar, e2e y barrido completos · LOG.md · PARA MATEO · "LISTO, TERMINÉ TODO DE VERDAD" · frenar el loop
+
+---
+
+## ETAPA 17 · TERMINAR TODO (encargo final de Mateo, 21/12; reemplaza a los anteriores y conserva lo hecho)
+
+Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que necesita a Mateo va a PARA MATEO y se sigue.
+
+**A. Lista maestra**
+- [ ] A.1 Tabla maestra completa (abajo): dónde está, si anda en el demo con sesión real, qué falta
+- [ ] A.2 Cada fila "por probar" probada con sesión real y actualizada
+
+**B. Adenda 21/12**
+- [ ] B.1 Datos del demo (local y semilla, solo [demo]): stock/costo/ventas de Cantina, gastos fijos, equipo con sueldos (uno pagado, otro no), entradas 8 semanas, anotados en clases, interesados en cada columna, rutinas asignadas con entrenos
+- [ ] B.2 La campana tiene lugar fijo y no tapa nada
+- [ ] B.3 Ningún botón cortado
+- [ ] B.4 El botón flotante de Entrada no tapa contenido en celular
+- [ ] B.5 «?» y menú lateral como los moldes (Cantina, Planes y precios, Rutinas)
+- [ ] B.6 Todas las comparaciones regeneradas (con Caja y Rutinas) y e2e propios de Interesados y Rutinas
+
+**C. Diseño: B3 a B16** (se tilda solo si la comparación no tiene otra diferencia que los datos)
+- [ ] C.3 Caja · [ ] C.4 Clases · [ ] C.5 Cantina · [ ] C.6 Planes y precios · [ ] C.7 Resultado · [ ] C.8 Interesados · [ ] C.9 Rutinas
+- [ ] C.10 App del socio · [ ] C.11 Entrenar · [ ] C.12 Mi progreso · [ ] C.13 App del profe · [ ] C.14 Pantalla de la puerta · [ ] C.15 TV · [ ] C.16 Kiosco
+
+**D. Lo que falta de la lista maestra** (una casilla por fila marcada «falta», con su prueba y su PR)
+- [ ] D.1 Todas las filas «falta» de la tabla hechas
+
+**E. Todo conectado**
+- [ ] E.1 Cada número abre su lista; cada nombre abre su ficha
+- [ ] E.2 e2e de una acción que se ve al instante en todo (cobrar, vender, anular, congelar, alta → Caja, Para hacer hoy, ficha, Entrada, Resultado, Inicio)
+- [ ] E.3 Campana y Para hacer hoy no se repiten
+- [ ] E.4 Ctrl K encuentra todo y hace acciones según el rol
+- [ ] E.5 Glosario en docs/CONVENCIONES.md y textos revisados contra él
+- [ ] E.6 «?» por pantalla (qué es + 3 acciones) y guía de primera vez de 3 pasos salteable
+- [ ] E.7 «Novedades» para el pase a diseno_2, preparada y NO prendida en Temple
+- [ ] E.8 Vacíos con acción, errores que dicen qué pasó, cargas con forma real, confirmación y Deshacer en plata
+- [ ] E.9 Cierre de caja: «Mandarle el resumen a la dueña» por wa.me (nunca automático)
+
+**F. Liviano y sin romper**
+- [ ] F.1 Una RPC por pantalla; explain de listas (300 socios × 10 gimnasios × 2 años) bajo 100 ms
+- [ ] F.2 JS y viajes dentro de los topes de chequeos; imágenes y fuentes optimizadas
+- [ ] F.3 Con diseno_2 apagada, e2e viejos en verde en cada PR
+- [ ] F.4 Permisos en negativo y carreras con plata en toda función nueva
+- [ ] F.5 Chequeos contra producción en cada publicación, sin llaves nuevas en Temple
+
+**G. Rondas de pulido** (cada rol × 1366/1920/390 × cada pantalla)
+- [ ] G.1 Ronda 1 · [ ] G.2 Ronda 2 sin hallazgos · [ ] G.3 Ronda 3 sin hallazgos (dos seguidas en cero)
+
+**H. Cierre**
+- [ ] H.1 verificar, e2e con llave prendida y apagada, barrido, chequeos contra producción · LOG.md · PARA MATEO · «LISTO, TERMINÉ TODO DE VERDAD» · frenar el loop
+
+### Lista maestra (estado al 21/12; «por probar» = hay código, falta probarlo con sesión real en el demo)
+| # | Punto | Dónde | Estado |
+|---|---|---|---|
+| 1 | Rutinas: las mandan dueño, profe, recepción | /panel/rutinas (rol profe y dueño/encargado sí; recepción no entra) | falta recepción |
+| 2 | Rutinas fijas del gimnasio | rutinas_gimnasio, plantillas | por probar |
+| 3 | Biblioteca de 60 | biblioteca_pase (llave rutinas_2) | por probar (cuántas trae) |
+| 4 | Editor con superseries, calentamiento, % máx, semanas | rutinas/editar (guardar_rutina_2) | por probar |
+| 5 | «Mandar a…» | rutinas/editar/MandarA | por probar |
+| 6 | Entrenar paso a paso (saltar, cambiar, borrar, volver, descanso, la última vez), sin señal | app del socio /socio | por probar |
+| 7 | Seguimiento, objetivos, «A este ritmo llegás en…» | app del socio / panel | por probar |
+| 8 | Caja simple tipo Excel: carga rápida, masiva, deshacer, exportar | /panel/caja | carga masiva por probar; resto por probar |
+| 9 | Cantina con stock debajo de Resultado | /panel/cantina | hecho (d2); menú lateral pendiente |
+| 10 | Pantalla de la puerta aparte; Entrada con emergencia y animaciones | /pantalla, /panel/entrada | por probar |
+| 11 | Ningún panel tarda al cambiar de sección | marco/menú | por medir |
+| 12 | Volver, papelera, ⋯ y opciones en todo | varias | parcial |
+| 13 | Importar y exportar en todo, con vista previa | varias | parcial |
+| 14 | Selector con todos los años | Resultado/Caja | falta (Resultado: Mes/Año; todos los años no) |
+| 15 | App del socio completa | /socio | por probar |
+| 16 | Clases extra (clase suelta fuera de la grilla) | — | falta (no hay código) |
+| 17 | Plan a medida para una sola persona | planes | por probar |
+| 18 | Interesados con números, wa.me, links para Instagram/anuncios/WhatsApp | /panel/socios?vista=interesados | hecho; por probar links |
+| 19 | Color principal por gimnasio y claro/oscuro (oscuro por defecto) | configuración | por probar |
+| 20 | Varias sedes en todo | sede activa | por probar |
+| 21 | Ticket 58/80 | caja | por probar |
+| 22 | PIN de recepción y bloqueo por inactividad | /panel/pin | por probar |
+| 23 | Ayuda «?» en cada pantalla | — | falta en pantallas d2 |
