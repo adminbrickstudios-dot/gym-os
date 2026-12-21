@@ -44,6 +44,10 @@ on:
         description: "Solo para aplicar entre las 16 y las 22 h (hora de Argentina, hora pico): escribí URGENTE si es un arreglo de algo roto. Si no, no corre"
         required: false
         default: ""
+      autoriza_mateo:
+        description: "Mateo autoriza aplicar a cualquier hora (21/12): escribí SI y se saltea SOLO el horario pico. La copia previa sigue siendo obligatoria"
+        required: false
+        default: ""
       sin_copia:
         description: "Solo con permiso de Mateo: escribí SIN COPIA para aplicar sin la copia cifrada previa (si algo sale mal, no hay copia para volver)"
         required: false
@@ -104,6 +108,7 @@ jobs:
         if: inputs.accion == 'aplicar'
         env:
           URGENTE: ${{ inputs.urgente }}
+          AUTORIZA_MATEO: ${{ inputs.autoriza_mateo }}
         run: bash scripts/base/hora-pico.sh
       - name: Falta el secreto
         if: env.SUPABASE_DB_URL == ''

@@ -59,6 +59,16 @@ begin
                    ('Bruno Sosa', 'anuncio', 'socio', 3), ('Emi Rojas', 'referido', 'socio', 24), ('Nico Díaz', 'whatsapp', 'no', 200)) v(nombre, origen, estado, horas)
      where not exists (select 1 from public.prospectos p where p.gimnasio_id = g.id and p.nombre = v.nombre);
 
+    -- Una clase en curso ahora mismo (para la TV y la Entrada): suelta, 15 minutos adentro, con cupo.
+    if not exists (select 1 from public.clases where gimnasio_id = g.id and cancelada_en is null and inicio <= now() and fin > now()) then
+      insert into public.clases (gimnasio_id, sede_id, horario_id, actividad_id, inicio, fin, cupo, profe_id)
+      select g.id, (select id from public.sedes where gimnasio_id = g.id order by creado_en limit 1), null,
+             (select id from public.actividades where gimnasio_id = g.id and activa order by nombre limit 1),
+             now() - interval '15 minutes', now() + interval '45 minutes', 16,
+             (select id from public.equipo where gimnasio_id = g.id and rol = 'profe' order by nombre limit 1)
+       where exists (select 1 from public.actividades where gimnasio_id = g.id and activa) and exists (select 1 from public.sedes where gimnasio_id = g.id);
+    end if;
+
     -- Anotados en las clases de los próximos días.
     insert into public.reservas (gimnasio_id, clase_id, socio_id, estado)
     select g.id, c.id, s.id, 'confirmada'

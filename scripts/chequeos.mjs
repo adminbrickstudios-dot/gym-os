@@ -46,7 +46,7 @@ const EJECUTABLES = {
     "public.crear_cuenta_panel", "public.guardar_crear_cuenta", "public.aceptar_reglamento", "public.admin_funcion_gimnasio", "public.funciones_del_gimnasio", "public.cambios_restaurables", "public.restaurar_cambio_configuracion", "public.terminos_propios", "public.guardar_terminos", "public.terminos_publicos",
     "public.config_cierres", "public.guardar_config_cierres", "public.previsualizar_cierre",
     "public.fichar", "public.fichar_con_pin", "public.config_fichaje", "public.guardar_config_fichaje", "public.mi_fichaje", "public.mis_horas", "public.horas_equipo", "public.fichajes_persona", "public.corregir_fichaje", "public.anular_fichaje",
-    "public.clases_del_dia", "public.reservar", "public.cancelar_reserva", "public.cancelar_clase", "public.tomar_asistencia",
+    "public.clases_del_dia", "public.reservar", "public.cancelar_reserva", "public.cancelar_clase", "public.crear_clase_extra", "public.tomar_asistencia",
     "public.lista_clase", "public.anular_asistencia",
     "public.estado_emergencia_puerta", "public.habilitar_emergencia_puerta", "public.activar_emergencia_puerta", "public.entradas_de_emergencia", "public.cerrar_emergencia_puerta", "public.historial_emergencias_puerta",
     "public.mi_sesion", "public.mi_seguridad", "public.ayudas_vistas", "public.marcar_ayuda", "public.apagar_ayudas", "public.reiniciar_ayudas", "public.panel_gimnasio", "public.guardar_accesos_rapidos", "public.panel_inicio",

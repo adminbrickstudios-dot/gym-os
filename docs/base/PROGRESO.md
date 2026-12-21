@@ -482,16 +482,16 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 - [ ] A.2 Cada fila "por probar" probada con sesión real y actualizada
 
 **B. Adenda 21/12**
-- [ ] B.1 Datos del demo (local y semilla, solo [demo]): stock/costo/ventas de Cantina, gastos fijos, equipo con sueldos (uno pagado, otro no), entradas 8 semanas, anotados en clases, interesados en cada columna, rutinas asignadas con entrenos
-- [ ] B.2 La campana tiene lugar fijo y no tapa nada
-- [ ] B.3 Ningún botón cortado
-- [ ] B.4 El botón flotante de Entrada no tapa contenido en celular
-- [ ] B.5 «?» y menú lateral como los moldes (Cantina, Planes y precios, Rutinas)
-- [ ] B.6 Todas las comparaciones regeneradas (con Caja y Rutinas) y e2e propios de Interesados y Rutinas
+- [ ] B.1 (hecho en el demo local con scripts/datos/demo-d2.sql desde levantar.sh; FALTA la semilla del demo de producción) Datos del demo (local y semilla, solo [demo]): stock/costo/ventas de Cantina, gastos fijos, equipo con sueldos (uno pagado, otro no), entradas 8 semanas, anotados en clases, interesados en cada columna, rutinas asignadas con entrenos
+- [ ] B.2 (hecho con padding en las cabeceras d2; sin re-verificar visual en todas) La campana tiene lugar fijo y no tapa nada
+- [ ] B.3 (nowrap en botones d2, e2e de desborde en verde; falta barrido G) Ningún botón cortado
+- [x] B.4 El botón flotante de Entrada no tapa contenido en celular (a la derecha, 48 px, y margen abajo en toda pantalla d2) — PR #90
+- [x] B.5 Menú lateral del molde (Interesados, Rutinas, Planes y precios, Cantina) y «?» con texto en Clases, Cantina, Resultado, Interesados y Rutinas — PR #90 (e2e diseno2-interesados-rutinas 15/15). El «?» de Caja/Planes/Socios ya existía.
+- [ ] B.6 e2e propios de Interesados y Rutinas HECHOS (diseno2-interesados-rutinas); comparaciones de Planes, Resultado, Interesados, Cantina, Clases y App del socio regeneradas; FALTAN Caja, Rutinas y las demás de B10–B16
 
 **C. Diseño: B3 a B16** (se tilda solo si la comparación no tiene otra diferencia que los datos)
 - [ ] C.3 Caja · [ ] C.4 Clases · [ ] C.5 Cantina · [ ] C.6 Planes y precios · [ ] C.7 Resultado · [ ] C.8 Interesados · [ ] C.9 Rutinas
-- [ ] C.10 App del socio · [ ] C.11 Entrenar · [ ] C.12 Mi progreso · [ ] C.13 App del profe · [ ] C.14 Pantalla de la puerta · [ ] C.15 TV · [ ] C.16 Kiosco
+- [ ] C.10 App del socio (hecho el Inicio d2, PR #90; diferencias: Bienvenida del socio nuevo encima, «Congelar» no existe para el socio, falta Pagos en la barra, 4 vs 5 ítems) · [ ] C.11 Entrenar · [ ] C.12 Mi progreso (hecho con objetivos, ritmo, gráfico y semana; falta el mapa de 4 semanas y su comparación) · [ ] C.13 App del profe (hecho en Mis clases d2; falta «Rutinas a armar», «Todos vinieron» y su comparación) · [ ] C.14 Pantalla de la puerta · [ ] C.15 TV · [ ] C.16 Kiosco
 
 **D. Lo que falta de la lista maestra** (una casilla por fila marcada «falta», con su prueba y su PR)
 - [ ] D.1 Todas las filas «falta» de la tabla hechas
@@ -505,7 +505,7 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 - [ ] E.6 «?» por pantalla (qué es + 3 acciones) y guía de primera vez de 3 pasos salteable
 - [ ] E.7 «Novedades» para el pase a diseno_2, preparada y NO prendida en Temple
 - [ ] E.8 Vacíos con acción, errores que dicen qué pasó, cargas con forma real, confirmación y Deshacer en plata
-- [ ] E.9 Cierre de caja: «Mandarle el resumen a la dueña» por wa.me (nunca automático)
+- [x] E.9 Cierre de caja: «Mandarle el resumen a la dueña» por wa.me (nunca automático) — el texto ya existía; cambié la etiqueta
 
 **F. Liviano y sin romper**
 - [ ] F.1 Una RPC por pantalla; explain de listas (300 socios × 10 gimnasios × 2 años) bajo 100 ms
@@ -536,9 +536,9 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | 11 | Ningún panel tarda al cambiar de sección | marco/menú | por medir |
 | 12 | Volver, papelera, ⋯ y opciones en todo | varias | parcial |
 | 13 | Importar y exportar en todo, con vista previa | varias | parcial |
-| 14 | Selector con todos los años | Resultado/Caja | falta (Resultado: Mes/Año; todos los años no) |
+| 14 | Selector con todos los años | Resultado (resultado_todo, debajo del d2) | hecho en Resultado; falta en Caja |
 | 15 | App del socio completa | /socio | por probar |
-| 16 | Clases extra (clase suelta fuera de la grilla) | — | falta (no hay código) |
+| 16 | Clases extra (clase suelta fuera de la grilla) | Clases → «Clase extra» | hecho: crear_clase_extra (dueño y encargado), prueba de permisos en verde; falta e2e con la pantalla |
 | 17 | Plan a medida para una sola persona | planes | por probar |
 | 18 | Interesados con números, wa.me, links para Instagram/anuncios/WhatsApp | /panel/socios?vista=interesados | hecho; por probar links |
 | 19 | Color principal por gimnasio y claro/oscuro (oscuro por defecto) | configuración | por probar |
@@ -546,3 +546,25 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | 21 | Ticket 58/80 | caja | por probar |
 | 22 | PIN de recepción y bloqueo por inactividad | /panel/pin | por probar |
 | 23 | Ayuda «?» en cada pantalla | — | falta en pantallas d2 |
+
+## ETAPA 18 · TERMINAR, PRENDER Y LIMPIAR (21/12 · reemplaza el orden de la 17; conserva lo hecho y su lista maestra)
+Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` tiene el input `autoriza_mateo` = SI (saltea solo el horario; la copia previa sigue obligatoria). No frenar hasta «LISTO, TERMINÉ TODO DE VERDAD».
+- [x] 0. Commit y push de todo lo local (puerta d2 y clase extra).
+- [ ] 1. Ritmo: cada punto → e2e → PR → migración aplicada en el momento (prevuelo → aplicar, con copia) → merge → /api/salud con el commit nuevo → chequeos contra producción. Nunca más de una hora sin subir ni dos PR acumulados.
+- [ ] 2.1 Clase extra: e2e, migración aplicada, merge.
+- [ ] 2.2 Puerta d2: navegador, e2e puerta2 y comparación.
+- [ ] 2.3 Kiosco según el molde, detrás de diseno_2.
+- [ ] 2.4 TV con datos sembrados y reloj a las 19:00.
+- [ ] 2.5 Entrenar según el molde.
+- [ ] 2.6 Toda la lista maestra (D).
+- [ ] 2.7 E (todo conectado y claro) y F (liviano).
+- [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas.
+- [ ] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo).
+- [ ] 3c. Verificar en producción: /api/salud, páginas públicas, kiosco, TV y puerta de Temple, chequeos. Si falla: apagar la llave, anotar, arreglar.
+- [ ] 3d. docs/CONVENCIONES.md: cómo volver atrás en un paso (qué llave apagar y cómo).
+- [ ] 4. LIMPIAR (publicación aparte, después de 3c en verde): borrar diseño clásico, CSS sin uso, e2e viejos reemplazados, dependencias y scripts sin uso; las llaves prendidas en todos pasan a ser lo normal (la columna se contrae en una migración posterior); un solo componente por cosa y un solo sistema de tokens; medir antes y después (JS por ruta, viajes, tiempo) en docs/base/VELOCIDAD.md; todo en verde contra local y producción.
+- [ ] 5. DOCUMENTOS: releer todos los .md, corregir lo que ya no es verdad, borrar lo repetido, historia a docs/base/historia/, un tema = un documento, sin documentos nuevos.
+- [ ] 6. Rondas de pulido (dos seguidas sin hallazgos), con todo prendido.
+- [ ] 7. Cierre: reporte en LOG.md, PARA MATEO solo con lo que lo necesita, «LISTO, TERMINÉ TODO DE VERDAD» y frenar el loop.
+Reglas: manda CLAUDE.md; no pisar; nada de salud; WhatsApp solo por wa.me; nunca publicar con la CLI de Vercel; claves nunca en chat ni archivos; nunca tocar ni borrar DATOS de Temple (solo sus llaves); medir, decidir y anotar el porqué antes de cada cambio grande; un servidor y una build a la vez, e2e con 1 worker.
+- Estado 21/12 (noche): hecho y probado con build de producción y sesión real: Clase extra (migración aplicada en producción, e2e 3/3, prueba de base 3/3), Puerta d2 (puerta2 8/8, comparación vista), Kiosco d2 (CSS detrás de diseno_2, comparación vista), Entrenar d2 (entrenar 7/7), TV con clase en curso sembrada (diferencia que queda: la TV rota bloques, el molde es una grilla fija 2×2 con ranking y cumples; sin ranking ni cumples en los datos del demo).

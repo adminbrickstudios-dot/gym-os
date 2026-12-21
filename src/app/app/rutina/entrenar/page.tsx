@@ -4,6 +4,7 @@ import { miSocio } from "@/lib/app/socio";
 import { intentar } from "@/lib/panel/intentar";
 import { rpc } from "@/lib/panel/servidor";
 import { llavePrendida } from "@/lib/panel/llaves";
+import { disenoDos } from "@/lib/panel/diseno2";
 import { Entrenar, type DatosEntreno } from "./Entrenar";
 
 export const metadata: Metadata = { title: "Entrenar" };
@@ -18,6 +19,7 @@ export default async function PaginaEntrenar({ searchParams }: { searchParams: P
     if (!(await llavePrendida("rutinas_2"))) return <>{volver}<p className="texto-suave mt-4">Esta función no está prendida en tu gimnasio.</p></>;
     const datos = await rpc<DatosEntreno | null>("entrenar_datos", { p_socio_id: yo.socio.socio_id });
     if (!datos || datos.items.length === 0) return <>{volver}<p className="texto-suave mt-4 text-lg">Todavía no tenés una rutina. Pedísela a tu profe.</p></>;
-    return <div className="space-y-4">{volver}<Entrenar socioId={yo.socio.socio_id} datos={datos} /></div>;
+    const d2 = await disenoDos();
+    return <div className="space-y-4">{!d2 && volver}<Entrenar socioId={yo.socio.socio_id} datos={datos} d2={d2} /></div>;
   });
 }

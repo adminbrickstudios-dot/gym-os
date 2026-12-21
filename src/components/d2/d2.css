@@ -874,3 +874,40 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-pg-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .d2-pg-sem span { height: 26px; border-radius: 6px; background: var(--d2-bg); }
 .d2-pg-sem span[data-vino="si"] { background: var(--d2-ac); }
+
+/* Entrenar (molde app-entrenando): barra de avance, tabla de series con ANTES / KG / REPS / ✓, descanso con ±15 s. */
+.d2-en { display: flex; flex-direction: column; gap: 12px; font-family: var(--fuente); color: var(--d2-tx); }
+.d2-en-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 14px; }
+.d2-en-top b { display: block; font-size: 15px; }
+.d2-en-top span { color: var(--d2-mu); font-size: 12.5px; }
+.d2-en-top .d2-en-sin { color: #FBBF24; font-weight: 700; }
+.d2-en-barra { height: 6px; border-radius: 3px; background: var(--d2-card); }
+.d2-en-barra i { display: block; height: 100%; border-radius: 3px; background: var(--d2-ac); transition: width .2s; }
+.d2-en-nombre { display: flex; align-items: baseline; gap: 8px; }
+.d2-en-nombre h1 { font: 900 30px/1 var(--fuente-titulo); text-transform: uppercase; margin: 0; }
+.d2-en-nombre span { margin-left: auto; color: var(--d2-mu); font-size: 12.5px; }
+.d2-en-nota { font-size: 13px; color: #C9D3DB; margin: 0; }
+.d2-en-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; } .d2-en-tags span { background: var(--d2-card); border-radius: 12px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+.d2-en-sug { background: #123B23; border-radius: 14px; padding: 8px 12px; font-size: 13.5px; color: #BBF7D0; font-weight: 700; margin: 0; }
+.d2-en-video { display: inline-flex; min-height: 44px; align-items: center; color: var(--d2-ve); font-weight: 700; font-size: 13px; }
+.d2-en-tabla { background: var(--d2-card); border-radius: 20px; padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.d2-en-fila { display: grid; grid-template-columns: 38px 1fr 64px 52px 44px; gap: 8px; align-items: center; min-height: 44px; font-size: 15px; }
+.d2-en-hd { min-height: 22px; font-size: 11px; font-weight: 800; color: var(--d2-mu); }
+.d2-en-n, .d2-en-antes { color: var(--d2-mu); }
+.d2-en-in { height: 36px; border-radius: 10px; background: var(--d2-bg); display: flex; align-items: center; justify-content: center; font: 800 15px var(--fuente); color: inherit; border: 0; text-align: center; width: 100%; min-width: 0; }
+.d2-en-activa .d2-en-in { outline: 2px solid var(--d2-ac); }
+.d2-en-ck { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #4A5B6A; display: flex; align-items: center; justify-content: center; font-weight: 900; background: transparent; color: inherit; }
+button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
+.d2-en-hecha .d2-en-ck { background: var(--d2-ac); border-color: var(--d2-ac); color: #0B1117; } .d2-en-hecha .d2-en-in { background: #15301C; }
+.d2-en-aviso { color: #F87171; font-weight: 700; margin: 0; font-size: 13px; }
+.d2-en-descanso { min-height: 46px; border-radius: 23px; background: var(--d2-card); display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 800; flex-wrap: wrap; padding: 4px 12px; }
+.d2-en-descanso b { color: var(--d2-ve); font: 800 24px var(--fuente-titulo); }
+.d2-en-descanso button, .d2-en-acciones button, .d2-en-pie button, .d2-en-alt button, .d2-en-sigue { min-height: 44px; border: 0; border-radius: 22px; background: #2A3845; color: inherit; font: 700 13px var(--fuente); padding: 0 14px; cursor: pointer; }
+.d2-en-sigue { background: var(--d2-ac); color: #0B1117; font-size: 16px; font-weight: 800; }
+.d2-en-acciones { display: flex; gap: 6px; } .d2-en-acciones button { flex: 1; }
+.d2-en-alt { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; } .d2-en-alt button { width: 100%; }
+.d2-en-pie { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--d2-mu); } .d2-en-pie button { background: transparent; color: var(--d2-mu); padding: 0 4px; }
+.d2-en button:disabled { opacity: .45; }
+.d2-en-top { gap: 10px; } .d2-en-tit { flex: 1; min-width: 0; line-height: 1.2; }
+.d2-en-atras { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; font-size: 22px; color: inherit; }
+.d2-en-terminar { display: inline-flex; min-height: 44px; align-items: center; padding: 0 16px; border-radius: 22px; background: #4A1F1F; color: #F87171; font-weight: 800; font-size: 13px; }
