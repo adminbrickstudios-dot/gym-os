@@ -421,3 +421,10 @@ textarea.d2-edit { width: 92%; border: 0; resize: vertical; font-family: inherit
 /* Las pantallas del diseño 2 traen su propio encabezado: la fila de pestañas del bloque (Pase 2.0) no va arriba. */
 .d2 main:has([data-d2-pagina]) [data-pestanas-bloque] { display: none; }
 .d2-hoy .d2-chip[aria-pressed="true"] { background: var(--d2-tx); color: var(--d2-bg); }
+.d2-hoy .d2-pildora, .d2-hoy .d2-big2, .d2-hoy .d2-res2 button { text-transform: none; letter-spacing: 0; }
+@media (max-width: 1023px) {
+  .d2-hoy .d2-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .d2-hoy .d2-chip { flex: none; min-height: 44px; }
+  .d2-hoy .d2-cab { align-items: flex-start; flex-wrap: wrap; padding-right: 52px; }
+  .d2-hoy .d2-der { justify-content: flex-start; }
+}

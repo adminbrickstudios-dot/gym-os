@@ -199,6 +199,7 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
             </label>
           )}
           <button type="button" className="d2-pildora d2-p d2-toque" onClick={() => setNueva((v) => !v)} data-nueva-tarea-d2>+ Tarea</button>
+          <span className="d2-hueco-campana" aria-hidden />
           <Link href="/panel/ayuda" className="d2-red d2-o d2-toque" aria-label="Ayuda" data-ayuda-redonda>?</Link>
         </div>
       </header>
