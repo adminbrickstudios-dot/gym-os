@@ -62,10 +62,10 @@ export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia
         </section>
         <aside className="d2-ru-col" data-mandar-a>
           <h2 className="d2-h2">Mandar a…</h2>
-          {elegida && !esProfe || elegida ? (
+          {elegida ? (
             <>
               <p className="d2-mu">Les llega a la app y les avisa. Si ya tenían una, la anterior queda en su historial.</p>
-              <Link href={`/panel/rutinas/editar?id=${elegida!.id}`} className="d2-pildora d2-p d2-toque" data-mandar-rutina>Mandar a socios</Link>
+              <Link href={`/panel/rutinas/editar?id=${elegida.id}`} className="d2-pildora d2-p d2-toque" data-mandar-rutina>Mandar a socios</Link>
               <h3 className="d2-etq-t">Cómo van los que la tienen</h3>
               {suyos.length === 0 ? <p className="d2-mu">Todavía nadie la tiene asignada.</p> : (
                 <ul className="d2-ru-van">{suyos.slice(0, 6).map((p) => (
