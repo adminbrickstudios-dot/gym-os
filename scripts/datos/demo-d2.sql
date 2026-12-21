@@ -81,10 +81,10 @@ begin
        where r.gimnasio_id = g.id;
       insert into public.rutinas_socio (gimnasio_id, socio_id, rutina_id, asignada_por, asignada_en)
       select g.id, s.id, (select id from public.rutinas where gimnasio_id = g.id order by nombre offset (s.rn % 3) limit 1), dueno, now() - make_interval(days => (10 + s.rn)::int)
-        from (select id, row_number() over (order by id) rn from public.socios where gimnasio_id = g.id) s where s.rn <= 12;
+        from (select id, row_number() over (order by (usuario_id is null), id) rn from public.socios where gimnasio_id = g.id) s where s.rn <= 12;
       insert into public.rutina_dias_hechos (gimnasio_id, socio_id, rutina_id, dia, fecha)
       select g.id, rs.socio_id, rs.rutina_id, 1 + d % 3, (now() - make_interval(days => d * 2))::date
-        from public.rutinas_socio rs cross join generate_series(0, 5) d where rs.gimnasio_id = g.id and d <= 5 - (rs.socio_id::text < '8')::int * 3;
+        from public.rutinas_socio rs cross join generate_series(0, 5) d where rs.gimnasio_id = g.id;
     end if;
   end loop;
 end $$;
