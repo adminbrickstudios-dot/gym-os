@@ -605,3 +605,8 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
 html .d2.cja .d2-cab { padding-right: 96px; }
 .cja-planilla-d2 .d2-chips { order: 3; flex-basis: 100%; }
 .cja-planilla-d2 input[type="search"] { flex: 1 1 220px; min-width: 180px; }
+/* Para hacer hoy: la lista y el mensaje llenan el alto de la pantalla (mínimo 420 px); «Primer mes de los nuevos», si hay, queda debajo y se llega desplazando la página. */
+@media (min-width: 1024px) {
+  .d2-hoy { height: auto; min-height: calc(100dvh - 32px); }
+  .d2-hoy .d2-g2 { flex: none; min-height: 0; height: max(420px, calc(100dvh - 190px)); }
+}
