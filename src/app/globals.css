@@ -688,6 +688,14 @@ html[data-semaforo="si"] [data-ventana-veredicto] > div:first-child p { font-fam
 .kiosco-tecla-entrar { background: var(--acento); color: var(--acento-texto); font-family: var(--fuente); font-size: 22px; }
 @media (max-width: 900px) { .kiosco-semaforo { flex-direction: column; } .kiosco-der { width: 100%; } .kiosco-hola-titulo { font-size: 72px; } }
 
+/* Diseño 2 (molde kiosco): el teclado a la izquierda en una tarjeta y el resultado a la derecha en otra. Solo con diseno_2. */
+.kiosco-semaforo[data-kiosco-d2] { flex-direction: row-reverse; gap: 20px; padding: 20px; }
+.kiosco-semaforo[data-kiosco-d2] .kiosco-der { width: 440px; background: var(--tarjeta); border-radius: 28px; padding: 28px; }
+.kiosco-semaforo[data-kiosco-d2] .kiosco-tecla { background: var(--tarjeta-alta); }
+.kiosco-semaforo[data-kiosco-d2] .kiosco-tecla-entrar { background: var(--acento); }
+.kiosco-semaforo[data-kiosco-d2] .kiosco-izq > * { border-radius: 28px; overflow: hidden; }
+@media (max-width: 900px) { .kiosco-semaforo[data-kiosco-d2] { flex-direction: column; padding: 12px; } .kiosco-semaforo[data-kiosco-d2] .kiosco-der { width: 100%; } }
+
 /* El menú Semáforo: la barra lateral en su tono (más oscuro que el fondo), ítems de 46 con el emoji, el activo lleno con el acento;
    en el celular, la barra de abajo (Inicio, Entrada, Socios, Caja y Más) con el activo en el acento. */
 .etq-mas { display: none; }

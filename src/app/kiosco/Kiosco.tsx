@@ -84,7 +84,7 @@ function QrAlta({ url }: { url: string }) {
   );
 }
 
-export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, alta_url = null, semaforo = false }: { tablet: string; sede: string; gimnasio: string; con_qr: boolean; qr_pared: boolean; con_salida?: boolean; alta_url?: string | null; semaforo?: boolean }) {
+export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, alta_url = null, semaforo = false, d2 = false }: { tablet: string; sede: string; gimnasio: string; con_qr: boolean; qr_pared: boolean; con_salida?: boolean; alta_url?: string | null; semaforo?: boolean; d2?: boolean }) {
   const [dni, setDni] = useState("");
   const [r, setR] = useState<Resultado | null>(null);
   const [camara, setCamara] = useState(false);
@@ -166,7 +166,7 @@ export function Kiosco({ gimnasio, sede, con_qr, qr_pared, con_salida = false, a
     const arriba = <><span className="uppercase">{gimnasio}{sede ? ` · ${sede}` : ""}</span><span>{hora}</span></>;
     const enviar = () => { if (elegido) { if (dni.length === 3) conHabitual(dni); } else if (dni.length >= 6 || /^GYMOS1./.test(dni)) mandar(dni); };
     return (
-      <div className="kiosco-semaforo" data-kiosco={r ? "resultado" : "listo"}>
+      <div className="kiosco-semaforo" data-kiosco={r ? "resultado" : "listo"} data-kiosco-d2={d2 ? "" : undefined}>
         {avisoSinRed}
         <div className="kiosco-izq" onClick={() => r && setR(null)}>
           {r?.salida ? (

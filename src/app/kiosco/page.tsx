@@ -8,6 +8,7 @@ import { COOKIE_TABLET } from "./cookie";
 import { Kiosco } from "./Kiosco";
 import { urlGimnasio } from "@/lib/urls";
 import { conSemaforo } from "@/lib/semaforo";
+import { disenoDos } from "@/lib/panel/diseno2";
 
 export const metadata: Metadata = { title: "Entrada", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export default async function PaginaKiosco({ searchParams }: { searchParams: Pro
   } else if (!problema) problema = "Esta tablet no está autorizada. El dueño la autoriza desde Configuración → Reglas → Tablet en la puerta.";
   // Pista Semáforo: la tablet con el resultado a la izquierda y el teclado a la derecha (kiosco.png), en oscuro.
   if (estado && await conSemaforo()) {
-    return <main className="min-h-dvh" data-tono="oscuro"><Kiosco {...estado} semaforo /></main>;
+    return <main className="min-h-dvh" data-tono="oscuro"><Kiosco {...estado} semaforo d2={await disenoDos()} /></main>;
   }
   return (
     <main className="min-h-dvh grid place-items-center p-6">
