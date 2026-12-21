@@ -34,3 +34,9 @@ Cuando cambie cómo se ve o cómo se llama algo de esta lista, se revisan **toda
 | **Clase** | `panel/clases` (día, `[id]`, grilla, TV), Inicio del profe, `panel/profes` | `app/clases`, `tv`, landing | cancelación, lugar liberado, antes de clase | `clases`, `reservas`, `actividades`, `reservar_clase`, `cancelar_reserva` |
 | **Caja** | `panel/caja` (turno, registro, reporte, historial), hoja Cobrar (abrir turno), Inicio | — | alertas de diferencia | `abrir_caja`, `cerrar_caja`, `caja_para_cobrar`, `turnos_caja`, `cajas` |
 | **Interesado** (en la base: prospecto) | `panel/prospectos`, pestaña de Socios, "Para hacer hoy" | landing (probá una clase), `hacete-socio`, referidos | seguimiento | `prospectos`, `actualizar_prospecto`, `alta_online` |
+
+## Volver atrás en un paso: las llaves del diseño 2 (21/12)
+Todo lo del diseño 2 (Inicio, Entrada, Caja, Socios, Cantina, Planes, Clases, Interesados, Rutinas, Resultado, app del socio y del profe, puerta, TV, kiosco) cuelga de llaves por gimnasio, y con la llave apagada la pantalla queda exactamente como antes. No hace falta tocar el código ni publicar nada.
+- **Apagar todo el diseño nuevo en un gimnasio**: apagar `diseno_2`. Las llaves de cada pantalla (`hoy_2`, `caja_2`, `socios_2`, `cantina_2`, `planes_2`, `clases_2`, `interesados_2`, `rutinas_2`, `resultado_2`, `sueldos_2`, `app_2`, `puerta_2`, `tv_2`, `kiosco_2`) se apagan igual, de a una, si el problema es de una sola pantalla.
+- **Cómo**: Admin Brik → el gimnasio → Funciones (`admin_funcion_gimnasio(gimnasio, clave, false)`), o, con acceso a la base, `update public.funciones_nuevas_gimnasio set activa = false, cambiada_en = now() where gimnasio_id = '<id>' and clave = 'diseno_2'`. Cada cambio queda en la tabla de eventos de Brik con quién y cuándo. Se nota en la próxima carga de la pantalla (no hay caché que vaciar).
+- **Después de apagar**: anotar en `docs/LOG.md` qué falló y arreglarlo antes de volver a prender.
