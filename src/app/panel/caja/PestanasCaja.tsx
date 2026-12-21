@@ -13,17 +13,22 @@ const NUEVAS = [["hoy", "/panel/caja", "plata", "Cobrar y vender"], ["planilla",
 /** Diseño 2 (caja-planilla.png): tres pestañas; lo demás (turnos anteriores, cierre del día, registro) en «Más». */
 const D2_MAS = [["historial", "/panel/caja/historial", "Turnos anteriores"], ["reporte", "/panel/caja/reporte", "Cierre del día"], ["registro", "/panel/caja/registro", "Registro"]] as const;
 
-type Clave = (typeof PESTANAS)[number][0] | "planilla" | "numeros";
+type Clave = (typeof PESTANAS)[number][0] | "planilla" | "numeros" | "mes";
 
 export function PestanasCaja({ activa, sede, ve, nueva = false, d2 = false }: { activa: Clave; sede?: string; ve: boolean; nueva?: boolean; d2?: boolean }) {
   if (!ve && !nueva) return null;
   const q = sede ? `?sede=${sede}` : "";
   if (d2 && nueva) {
-    const tres = [["hoy", "/panel/caja", "Cobrar y vender"], ["planilla", "/panel/caja/planilla", "Planilla"], ...(ve ? [["numeros", "/panel/caja/numeros", "Números"] as const] : [])] as const;
+    // Molde caja-simple: Cobrar y vender · Lo de hoy · El mes. La Planilla se abre desde «Lo de hoy»; la recepción (sin totales) solo tiene la planilla de carga.
+    const tres = (ve
+      ? [["hoy", "/panel/caja", "Cobrar y vender"], ["numeros", "/panel/caja/numeros", "Lo de hoy"], ["mes", "/panel/caja/numeros?periodo=mes", "El mes"]]
+      : [["hoy", "/panel/caja", "Cobrar y vender"], ["planilla", "/panel/caja/planilla", "Planilla"]]) as readonly (readonly [Clave, string, string])[];
+    const marcada = (clave: Clave) => activa === clave || (clave === "numeros" && activa === "planilla");
+    const juntar = (ruta: string) => (q ? `${ruta}${ruta.includes("?") ? "&" : "?"}sede=${sede}` : ruta);
     return (
       <nav className="d2-tabsc" aria-label="Caja" data-pestanas-caja>
         {tres.map(([clave, ruta, texto]) => (
-          <Link key={clave} href={`${ruta}${q}`} aria-current={activa === clave ? "page" : undefined} data-pestana-caja={clave}>{texto}</Link>
+          <Link key={clave} href={juntar(ruta)} aria-current={marcada(clave) ? "page" : undefined} data-pestana-caja={clave}>{texto}</Link>
         ))}
         {ve && (
           <details className="d2-tabsc-mas" data-pestana-caja="mas">

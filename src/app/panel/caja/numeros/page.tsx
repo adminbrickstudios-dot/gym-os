@@ -15,6 +15,7 @@ import { ReabrirCaja } from "../ReabrirCaja";
 import { MEDIOS_PLANILLA, TIPOS, type Planilla } from "../planilla/tipos";
 import { Tabla } from "../planilla/Tabla";
 import { Icono } from "@/components/ui/Icono";
+import type { OperadorActual } from "@/components/panel/BotonPin";
 import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import "@/components/d2/d2.css";
 
@@ -49,7 +50,7 @@ function Barras({ titulo, filas, nombre, datos }: { titulo: string; filas: Par[]
 }
 
 /** Etapa 3 · C: Entró, salió y en el cajón, por medio y por tipo, en el tiempo y contra el período anterior (llave caja_2, dueño y encargado). */
-export default async function PaginaNumeros({ searchParams }: { searchParams: Promise<{ sede?: string; desde?: string; hasta?: string }> }) {
+export default async function PaginaNumeros({ searchParams }: { searchParams: Promise<{ sede?: string; desde?: string; hasta?: string; periodo?: string }> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
@@ -61,7 +62,7 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
     const diaDe = (m: string | Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date(m));
     const hoy = diaDe(new Date());
     const hasta = sp.hasta && FECHA.test(sp.hasta) && sp.hasta <= hoy ? sp.hasta : hoy;
-    const desde = sp.desde && FECHA.test(sp.desde) && sp.desde <= hasta ? sp.desde : hasta;
+    const desde = sp.desde && FECHA.test(sp.desde) && sp.desde <= hasta ? sp.desde : sp.periodo === "mes" && !sp.desde ? `${hoy.slice(0, 7)}-01` : hasta;
     const antes = (dias: number) => new Date(Date.parse(`${hoy}T12:00:00Z`) - dias * 86_400_000).toISOString().slice(0, 10);
     const g = { p_gimnasio_id: panel.gimnasio.id };
     const [n, turnos, porAprobar, cajas] = await rpcLote(
@@ -84,10 +85,11 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
     const contra = (ahora: number, previo: number) => previo > 0 ? `${ahora >= previo ? "+" : "−"}${Math.round((100 * Math.abs(ahora - previo)) / previo)} % contra ${formatearPesos(previo)}` : "Sin datos antes";
 
     if (await disenoDos()) {
-      const [pl, juego, cs] = await rpcLote(
+      const [pl, juego, cs, operador] = await rpcLote(
         lectura<Planilla>("planilla_caja", { p_sede_id: sede.id, p_desde: desde, p_hasta: hasta }),
         lectura<PlataEnJuegoDatos | null>("plata_en_juego", g, true),
         lectura<{ caja_id: string; nombre: string; activa: boolean; turno_id: string | null; abierta_en: string | null; abierta_por: string | null }[]>("cajas_sede", { p_sede_id: sede.id }),
+        lectura<OperadorActual>("operador_actual", g),
       );
       const actual = cs.find((c) => c.activa && c.turno_id);
       const resumen = actual ? resumenes[abiertas.findIndex((c) => c.turno_id === actual.turno_id)] : null;
@@ -101,13 +103,22 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
       const modo = desde === hasta ? "dia" : desde === antes(6) ? "semana" : desde === hoyMes ? "mes" : "otro";
       const fp = juego ? Number(juego.vencen_hoy.monto) + Number(juego.deben.monto) : null;
       const horaTxt = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
-      const periodo = desde === hasta ? "hoy" : "del período";
+      const periodo = desde === hasta ? (desde === hoy ? "hoy" : "ese día") : "del período";
+      const diasAtras = (d: string) => Math.round((Date.parse(`${hoy}T12:00:00Z`) - Date.parse(`${d}T12:00:00Z`)) / 86_400_000);
+      const diaTxt = (d: string) => new Intl.DateTimeFormat("es-AR", { timeZone: "UTC", weekday: "short", day: "2-digit", month: "2-digit" }).format(new Date(`${d}T12:00:00Z`)).replace(",", "");
       return (
         <div className="d2 cja d2-plan-caja" data-d2-pagina data-numeros-d2>
           <header className="d2-cab">
             <div className="flex flex-wrap items-center gap-3 min-w-0">
               <h1 className="d2-titulo">Caja <Icono nombre="plata" /></h1>
-              <PestanasCaja activa="numeros" sede={sp.sede} ve nueva d2 />
+              <PestanasCaja activa={modo === "mes" ? "mes" : "numeros"} sede={sp.sede} ve nueva d2 />
+              {modo === "dia" && (
+                <span className="d2-dia" data-dia-d2>
+                  <Link href={vaA(antes(diasAtras(desde) + 1), antes(diasAtras(desde) + 1))} aria-label="Día anterior" data-dia-anterior>‹</Link>
+                  <b>{desde === hoy ? "Hoy · " : ""}{diaTxt(desde)}</b>
+                  {desde < hoy ? <Link href={vaA(antes(diasAtras(desde) - 1), antes(diasAtras(desde) - 1))} aria-label="Día siguiente" data-dia-siguiente>›</Link> : <span aria-hidden className="d2-dia-off">›</span>}
+                </span>
+              )}
             </div>
             <div className="d2-der">
               <nav className="d2-seg" aria-label="Período" data-periodo-d2>
@@ -115,6 +126,8 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
                 <Link href={vaA(antes(6), hoy)} aria-current={modo === "semana" ? "true" : undefined}>Semana</Link>
                 <Link href={vaA(hoyMes, hoy)} aria-current={modo === "mes" ? "true" : undefined}>Mes</Link>
               </nav>
+              <Link className="d2-pill d2-toque" data-como-va href={`/panel/caja/reporte${sp.sede ? `?sede=${sp.sede}` : ""}`}>Cómo va</Link>
+              <Link className="d2-pill d2-toque" data-abrir-planilla href={`/panel/caja/planilla?desde=${desde}&hasta=${hasta}${q}`}>Planilla</Link>
               <a className="d2-pill d2-toque" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${q}`} download>Excel</a>
             </div>
           </header>
@@ -123,6 +136,9 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
             <div className="d2-turno" data-turno-d2>
               <span><i className="cja-punto" aria-hidden /> <b>{actual.nombre} · {sede.nombre}</b>{actual.abierta_en ? <small> abrió {horaTxt(actual.abierta_en)}{resumen ? ` con ${formatearPesos(Number(resumen.monto_inicial))}` : ""}{actual.abierta_por ? ` · ${actual.abierta_por}` : ""}</small> : null}</span>
               <div><Link href={`/panel/caja${sp.sede ? `?sede=${sp.sede}` : ""}`} className="d2-pildora d2-p d2-toque"><Icono nombre="plata" /> Cobrar</Link>
+                <Link href={`/panel/caja${sp.sede ? `?sede=${sp.sede}` : ""}`} className="d2-pildora d2-g d2-toque" data-turno-vender><Icono nombre="carrito" /> Vender</Link>
+                <Link href={`/panel/caja?accion=plata${q}`} className="d2-pildora d2-g d2-toque" data-turno-plata>± Plata</Link>
+                {operador.hay_pines && <Link href={`/panel/pin?volver=${encodeURIComponent("/panel/caja/numeros")}`} className="d2-pildora d2-g d2-toque" data-turno-cambiar><Icono nombre="persona" /> Cambiar</Link>}
                 <Link href={`/panel/caja?accion=cerrar${q}`} className="d2-pildora d2-g d2-toque"><Icono nombre="candado" sistema /> Contar y cerrar</Link></div>
             </div>
           )}

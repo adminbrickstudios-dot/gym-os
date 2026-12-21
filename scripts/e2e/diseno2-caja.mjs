@@ -13,10 +13,12 @@ try {
   await d.goto(`${G}/panel/caja`, { waitUntil: "load", timeout: 90000 });
   await d.locator("[data-pestanas-caja]").waitFor({ timeout: 30000 });
   const tabs = await d.locator("[data-pestanas-caja] > a").allInnerTexts();
-  chequear(tabs.join("|") === "Cobrar y vender|Planilla|Números", "las tres pestañas del molde: Cobrar y vender, Planilla, Números", `pestañas: ${tabs.join("|")}`);
+  chequear(tabs.join("|") === "Cobrar y vender|Lo de hoy|El mes", "las tres pestañas del molde: Cobrar y vender, Lo de hoy, El mes", `pestañas: ${tabs.join("|")}`);
   chequear(await d.locator("[data-pestana-caja=mas]").count() === 1, "Turnos anteriores, Cierre del día y Registro siguen en «⋯»", "falta el «⋯»");
 
-  await d.locator("[data-pestana-caja=planilla]").click();
+  await d.locator("[data-pestana-caja=numeros]").click();
+  await d.locator("[data-numeros-d2]").waitFor({ timeout: 30000 });
+  await d.locator("[data-abrir-planilla]").click();
   await d.locator("[data-planilla-d2]").waitFor({ timeout: 30000 });
   chequear(await d.locator("[data-totales-planilla] > div").count() === 6, "la planilla tiene los seis totales (Entró, Salió, Efectivo, Transf., MP + tarjeta, En el cajón)", "faltan totales");
   chequear(await d.locator("[data-filtros-planilla] .d2-chip").count() >= 1, "la tabla se filtra con chips por tipo", "faltan los chips");
@@ -25,9 +27,15 @@ try {
 
   await d.locator("[data-pestana-caja=numeros]").click();
   await d.locator("[data-numeros-d2]").waitFor({ timeout: 30000 });
+  chequear(await d.locator("[data-dia-d2] b").innerText().then((t) => t.startsWith("Hoy")), "‹ Hoy · día › con flechas", "falta el selector de día");
+  chequear(await d.locator("[data-como-va]").count() === 1 && await d.locator("[data-turno-vender]").count() + await d.locator("[data-turno-plata]").count() === 0 || await d.locator("[data-turno-vender]").count() === 1 && await d.locator("[data-turno-plata]").count() === 1, "«Cómo va» en la cabecera y, con caja abierta, Vender y ± Plata en la barra del turno", "falta «Cómo va»");
   chequear(await d.locator(".d2-bigcard").count() === 3, "Lo de hoy: Entró, Salió y En el cajón", "faltan las tres tarjetas");
   chequear(await d.locator("[data-periodo-d2] a").count() === 3, "Día / Semana / Mes", "falta el selector de período");
   chequear(await d.locator("[data-planilla]").count() === 1, "los movimientos del período en la misma pantalla", "faltan los movimientos");
+  chequear(await d.locator("[data-planilla] tbody tr[data-fila]").count() === await d.locator("[data-planilla] [data-ic-concepto]").count() && await d.locator("[data-planilla] [data-mas-fila]").count() === await d.locator("[data-planilla] tbody tr[data-fila]").count(), "cada movimiento con su «···»", "faltan los «···»");
+  await d.locator("[data-pestana-caja=mes]").click();
+  await d.locator("[data-numeros-d2]").waitFor({ timeout: 30000 });
+  chequear(await d.locator("[data-periodo-d2] a[aria-current]").innerText() === "Mes", "El mes abre los números del mes", "El mes no abrió el mes");
   await capturar(d, "hecho-caja-numeros");
   await d.context().close();
 

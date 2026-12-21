@@ -610,3 +610,16 @@ html .d2.cja .d2-cab { padding-right: 96px; }
   .d2-hoy { height: auto; min-height: calc(100dvh - 32px); }
   .d2-hoy .d2-g2 { flex: none; min-height: 0; height: max(420px, calc(100dvh - 190px)); }
 }
+
+/* Caja d2 · ‹ Hoy · jue 10/12 › (molde caja-numeros), ícono por concepto y «···» en cada movimiento. */
+.d2-dia { display: inline-flex; align-items: center; gap: 2px; height: 38px; padding: 0 4px; border-radius: 19px; background: var(--d2-card); font-size: 14px; }
+.d2-dia > a, .d2-dia > .d2-dia-off { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 16px; font-weight: 800; font-size: 18px; }
+.d2-dia > .d2-dia-off { opacity: .35; }
+.d2-dia > b { padding: 0 6px; font-weight: 700; white-space: nowrap; }
+.d2-ic { display: inline-flex; width: 22px; margin-right: 8px; color: var(--d2-mu); vertical-align: middle; }
+.d2-mas-fila { display: inline-block; position: relative; margin-left: 8px; }
+.d2-mas-fila > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; border-radius: 16px; color: var(--d2-mu); }
+.d2-mas-fila > summary::-webkit-details-marker { display: none; }
+.d2-mas-fila > div { position: absolute; right: 0; z-index: 5; margin-top: 4px; padding: 6px; border-radius: 12px; background: var(--d2-card); border: 1px solid var(--d2-line, #243240); white-space: nowrap; }
+.d2-mas-fila > div button { min-height: 44px; padding: 0 12px; font-weight: 700; }
+@media (max-width: 1023px) { .d2-dia { height: 44px; } .d2-dia > a, .d2-dia > .d2-dia-off { width: 44px; height: 44px; } .d2-mas-fila > summary { min-width: 44px; min-height: 44px; } }

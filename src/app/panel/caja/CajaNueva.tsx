@@ -74,7 +74,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
           {enCajon != null && <span className="d2-pill" data-en-el-cajon>En el cajón <b>{formatearPesos(enCajon)}</b></span>}
           <BotonPin gimnasioId={panel.gimnasio.id} volver="/panel/caja" operador={operador} />
           {cajas.length > 0 && (
-            <HojaD2 enLugar titulo="La caja" etiqueta={<><Icono nombre={actual?.turno_id ? "candado" : "candado-abierto"} sistema /> {actual?.turno_id ? "± Plata · Cerrar caja" : "Abrir caja"}</>} datos={{ "data-hoja-caja": "" }}>
+            <HojaD2 enLugar abierta={sp.accion === "plata" || sp.accion === "cerrar"} titulo="La caja" etiqueta={<><Icono nombre={actual?.turno_id ? "candado" : "candado-abierto"} sistema /> {actual?.turno_id ? "± Plata · Cerrar caja" : "Abrir caja"}</>} datos={{ "data-hoja-caja": "" }}>
               <div className="space-y-4">{turnos}</div>
             </HojaD2>
           )}
