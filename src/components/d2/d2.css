@@ -726,3 +726,26 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 @media (min-width: 1024px) { html .d2.d2-clases .d2-cab, html .d2.d2-cantina .d2-cab { padding-right: 96px; flex-wrap: wrap; } }
 .d2-cl-nom { font-size: 13.5px; gap: 4px; }
 .d2-cl-sub { font-size: 12.5px; }
+
+/* Planes y precios d2 (molde planes-referencia): partes con su cuenta, tarjetas de plan y «Subir precios» al costado. */
+.d2-pl-partes { margin: 0; }
+.d2-pl-partes .d2-chip { text-decoration: none; }
+.d2-pl-partes .d2-chip[aria-current] { background: var(--d2-tx); color: #0B1117; }
+.d2-pl-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 1100px) { .d2-pl-pos { grid-template-columns: minmax(0, 1fr) 360px; } }
+.d2-pl-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .d2-pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1280px) { .d2-pl-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.d2-pl-card { background: var(--d2-card); border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.d2-pl-card.apagada { opacity: .6; }
+.d2-pl-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.d2-pl-cab b { font: 800 20px/1.1 var(--d2-fuente-titulo); text-transform: uppercase; }
+.d2-pl-precio { display: flex; align-items: baseline; gap: 8px; }
+.d2-pl-precio b { font: 900 36px/1 var(--d2-fuente-titulo); }
+.d2-pl-precio span { color: var(--d2-mu); }
+.d2-pl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.d2-pl-prox { color: var(--d2-ve, #4ADE80); font-size: 13.5px; font-weight: 600; }
+.d2-pl-acc { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px; }
+.d2-pl-mas { margin-left: auto; }
+.d2-pl-mas > div { right: 0; display: flex; flex-direction: column; }
+.d2-pl-lado { background: var(--d2-card); border-radius: 20px; padding: 14px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }

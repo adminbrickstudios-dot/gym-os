@@ -27,8 +27,8 @@ export type Actividad = { actividad_id: string; nombre: string; emoji: string | 
 
 export type Matricula = { monto: number; anual: boolean };
 
-function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajustes, mover }: {
-  p: Plan; lista?: ListaPrecios; fecha: (d: string) => string; hoy: string; actividades: Actividad[]; incluye: string[]; matricula?: Matricula;
+function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajustes, mover, d2 = false }: {
+  d2?: boolean; p: Plan; lista?: ListaPrecios; fecha: (d: string) => string; hoy: string; actividades: Actividad[]; incluye: string[]; matricula?: Matricula;
   ajustes: AjustesPlanes | null; mover: (id: string, delta: -1 | 1) => Promise<{ error?: string }>;
 }) {
   const [abierto, setAbierto] = useState<null | "precio" | "editar" | "ajustes" | "vista">(null);
@@ -54,8 +54,16 @@ function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajust
     p.socios_activos ? `${p.socios_activos} socios activos` : null,
   ].filter(Boolean).join(" · ");
   return (
-    <li className={`tarjeta p-5 ${p.activo ? "" : "opacity-55"}`} data-plan={p.nombre}>
-      <div className="flex flex-wrap items-start gap-4">
+    <li className={d2 ? `d2-pl-card ${p.activo ? "" : "apagada"}` : `tarjeta p-5 ${p.activo ? "" : "opacity-55"}`} data-plan={p.nombre}>
+      {d2 && (
+        <>
+          <div className="d2-pl-cab"><b>{p.nombre}</b><span className="d2-mu">{p.activo ? `${p.socios_activos} socios` : "No se vende"}</span></div>
+          <div className="d2-pl-precio"><b>{p.precio != null ? formatearPesos(p.precio) : "Sin precio"}</b><span>{p.tipo === "membresia" ? "por mes" : p.tipo === "pase_diario" ? "por día" : ""}</span></div>
+          <p className="d2-pl-chips" data-chips-plan>{detalle.split(" · ").filter((d) => d && !/socios activos/.test(d)).map((d) => <span key={d} className="d2-chip">{d}</span>)}</p>
+          {p.proximo_precio != null && p.proximo_desde && <p className="d2-pl-prox"><Icono nombre="calendario" /> Desde el {fecha(p.proximo_desde)}: {formatearPesos(p.proximo_precio)}</p>}
+        </>
+      )}
+      {!d2 && <div className="flex flex-wrap items-start gap-4">
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-lg">{p.nombre}{!p.activo && <span className="pildora ml-2 text-sm">No se vende</span>}</p>
           {detalle && <p className="texto-suave text-sm">{detalle}</p>}
@@ -64,8 +72,23 @@ function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajust
           {p.proximo_precio != null && p.proximo_desde && <p className="text-sm mt-1" style={{ color: "var(--acento)" }}><Icono nombre="calendario" /> Desde el {fecha(p.proximo_desde)}: {formatearPesos(p.proximo_precio)}{lista?.proxima?.variantes.length ? ` (${resumenVariantes(lista.proxima)})` : ""}</p>}
         </div>
         <p className="numero text-3xl">{p.precio != null ? formatearPesos(p.precio) : "Sin precio"}</p>
-      </div>
-      {!abierto && (
+      </div>}
+      {d2 && !abierto && (
+        <div className="d2-pl-acc">
+          <button type="button" className="d2-pildora d2-g d2-toque" onClick={() => setAbierto("editar")}><Icono nombre="lapiz" /> Editar</button>
+          <button type="button" className="d2-pildora d2-toque d2-pl-pausar" disabled={ocupado} onClick={() => correr(() => activarPlan(p.plan_id, !p.activo))}>{p.activo ? "Pausar" : "Activar"}</button>
+          <details className="d2-mas-fila d2-pl-mas" data-mas-plan><summary aria-label={`Más de ${p.nombre}`}><Icono nombre="puntos" /></summary>
+            <div>
+              <button type="button" onClick={() => setAbierto("precio")}>Precios</button>
+              {aj && ajustes && <button type="button" data-ajustes-abrir onClick={() => setAbierto("ajustes")}>Ajustes</button>}
+              <button type="button" data-vista-abrir onClick={() => setAbierto("vista")}>Cómo lo ve el socio</button>
+              <button type="button" aria-label={`Subir ${p.nombre}`} disabled={ocupado} onClick={() => correr(() => mover(p.plan_id, -1))}>Subir en la lista</button>
+              <button type="button" aria-label={`Bajar ${p.nombre}`} disabled={ocupado} onClick={() => correr(() => mover(p.plan_id, 1))}>Bajar en la lista</button>
+            </div>
+          </details>
+        </div>
+      )}
+      {!d2 && !abierto && (
         <div className="flex flex-wrap gap-2 mt-4">
           <button type="button" className="boton boton-chico" onClick={() => setAbierto("precio")}><Icono nombre="plata" /> Precios</button>
           <button type="button" className="boton boton-chico" onClick={() => setAbierto("editar")}><Icono nombre="lapiz" /> Editar</button>
@@ -199,7 +222,8 @@ function NuevoPlan() {
   );
 }
 
-export function Editor({ planes, listas, productos, zona, actividades, incluyen, matriculas, stock, ajustes, servicios }: {
+export function Editor({ planes, listas, productos, zona, actividades, incluyen, matriculas, stock, ajustes, servicios, d2 = false, parte = "membresias" }: {
+  d2?: boolean; parte?: string;
   planes: Plan[]; listas: Record<string, ListaPrecios>; productos: Producto[]; zona: string; actividades: Actividad[]; incluyen: Record<string, string[]>;
   matriculas: Record<string, Matricula>; stock: Record<string, Stock>; ajustes: AjustesPlanes | null; servicios: Servicio[];
 }) {
@@ -216,6 +240,22 @@ export function Editor({ planes, listas, productos, zona, actividades, incluyen,
   };
   const fecha = (d: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, day: "2-digit", month: "2-digit" }).format(new Date(d));
   const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date());
+  if (d2) {
+    const mostrar = parte === "pases" ? planes.filter((p) => p.tipo !== "membresia") : planes.filter((p) => p.tipo === "membresia");
+    return (
+      <div className="d2-pl-contenido" data-planes-d2>
+        {(parte === "membresias" || parte === "pases") && (
+          <>
+            <NuevoPlan />
+            {planes.length === 0 && <p className="d2-mu">Todavía no hay planes. Creá el primero: sin planes no se puede cobrar una cuota ni dar de alta con plan.</p>}
+            {planes.length > 0 && mostrar.length === 0 && <p className="d2-mu">No hay {parte === "pases" ? "pases ni packs" : "membresías"} cargados.</p>}
+            <ul className="d2-pl-grid">{mostrar.map((p) => <FilaPlan key={p.plan_id} d2 p={p} lista={listas[p.plan_id]} fecha={fecha} hoy={hoy} actividades={actividades} incluye={incluyen[p.plan_id] ?? []} matricula={matriculas[p.plan_id]} ajustes={ajustes} mover={mover} />)}</ul>
+          </>
+        )}
+        {parte === "productos" && <div className="space-y-12"><Productos productos={productos} stock={stock} /><Servicios servicios={servicios} /></div>}
+      </div>
+    );
+  }
   return (
     <div className="space-y-12">
       <NuevoPlan />
