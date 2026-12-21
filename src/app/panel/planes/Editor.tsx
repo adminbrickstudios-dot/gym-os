@@ -77,7 +77,7 @@ function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajust
         <div className="d2-pl-acc">
           <button type="button" className="d2-pildora d2-g d2-toque" onClick={() => setAbierto("editar")}><Icono nombre="lapiz" /> Editar</button>
           <button type="button" className="d2-pildora d2-toque d2-pl-pausar" disabled={ocupado} onClick={() => correr(() => activarPlan(p.plan_id, !p.activo))}>{p.activo ? "Pausar" : "Activar"}</button>
-          <details className="d2-mas-fila d2-pl-mas" data-mas-plan><summary aria-label={`Más de ${p.nombre}`}><Icono nombre="puntos" /></summary>
+          <details className="d2-mas-fila d2-pl-mas" data-mas-plan><summary aria-label={`Más de ${p.nombre}`}><span aria-hidden>···</span></summary>
             <div>
               <button type="button" onClick={() => setAbierto("precio")}>Precios</button>
               {aj && ajustes && <button type="button" data-ajustes-abrir onClick={() => setAbierto("ajustes")}>Ajustes</button>}

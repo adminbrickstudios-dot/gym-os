@@ -75,7 +75,7 @@ export function Tabla({ filas, zona, variosDias, d2 = false }: { filas: Fila[]; 
                   {anotando === f.id
                     ? <Notas abierta sobre={f.venta_id ? "venta" : "movimiento_caja"} id={f.venta_id ?? f.id} alCambiar={() => router.refresh()} />
                     : d2
-                      ? <details className="d2-mas-fila" data-mas-fila><summary aria-label="Más sobre este movimiento"><Icono nombre="puntos" /></summary><div><button type="button" data-anotar onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement).open = false; setAnotando(f.id); }}>Anotar una nota</button></div></details>
+                      ? <details className="d2-mas-fila" data-mas-fila><summary aria-label="Más sobre este movimiento"><span aria-hidden>···</span></summary><div><button type="button" data-anotar onClick={(e) => { (e.currentTarget.closest("details") as HTMLDetailsElement).open = false; setAnotando(f.id); }}>Anotar una nota</button></div></details>
                       : <button type="button" className="cja-anotar" onClick={() => setAnotando(f.id)} data-anotar>Nota</button>}
                 </td>
                 <td data-col="socio">{f.socio}</td>
