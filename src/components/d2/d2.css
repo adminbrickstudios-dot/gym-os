@@ -816,3 +816,7 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-ru-venc { color: #FBBF24; font-size: 13.5px; margin-top: auto; }
 .d2-ru-pie { margin-top: auto; font-size: 13px; }
 .d2-etq-t { font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; font-weight: 800; color: var(--d2-mu); margin-top: 6px; }
+
+/* La campana fija no tapa los botones de la derecha (Resultado, Interesados, Planes, Rutinas). */
+@media (min-width: 1024px) { html .d2.d2-resultado .d2-cab, html .d2.d2-interesados .d2-cab, html .d2.d2-rutinas .d2-cab { padding-right: 96px; } }
+.d2-rs-panel .d2-h2, .d2-in-col .d2-h2, .d2-in-lado .d2-h2, .d2-ru-col .d2-h2 { text-transform: uppercase; font-family: var(--d2-fuente-titulo); font-size: 22px; letter-spacing: .5px; }
