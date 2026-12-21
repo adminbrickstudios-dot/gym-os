@@ -533,3 +533,64 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
 /* Con poco alto los bloques de la ficha y del mensaje se desplazan por dentro: ninguno se encoge hasta desaparecer. */
 .d2-ficha > *, .d2-msg > * { flex-shrink: 0; }
 .d2-msg > .d2-rec { flex-shrink: 0; }
+
+/* ── Caja d2 (caja-planilla.png): pestañas en píldora, 6 totales, tabla con chips, Por hora / Para aprobar / Carga masiva al costado ── */
+.d2-tabsc { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 24px; background: var(--d2-card); flex-wrap: wrap; }
+.d2-tabsc > a, .d2-tabsc summary { min-height: 40px; padding: 0 16px; border-radius: 20px; display: inline-flex; align-items: center; font-weight: 700; color: var(--d2-tx); cursor: pointer; list-style: none; }
+.d2-tabsc > a[aria-current="page"] { background: var(--d2-tx); color: var(--d2-bg); }
+.d2-tabsc-mas { position: relative; }
+.d2-tabsc-mas > div { position: absolute; z-index: 30; top: 44px; right: 0; min-width: 200px; background: var(--d2-card); border: 2px solid var(--d2-line); border-radius: 16px; padding: 6px; display: flex; flex-direction: column; }
+.d2-tabsc-mas > div a { min-height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: 12px; font-weight: 600; }
+.d2-tabsc-mas > div a[aria-current="page"] { background: var(--d2-tx); color: var(--d2-bg); }
+.d2-der .d2-pill[aria-current="true"] { background: var(--d2-tx); color: var(--d2-bg); }
+.d2-fechas { position: relative; }
+.d2-fechas summary { list-style: none; cursor: pointer; }
+.d2-fechas form { position: absolute; z-index: 30; right: 0; top: 44px; min-width: 260px; background: var(--d2-card); border: 2px solid var(--d2-line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.d2-fechas label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--d2-mu); font-weight: 700; }
+.d2-totales6 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.d2-totales6 > div { background: var(--d2-card); border-radius: 16px; padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; border: 2px solid transparent; }
+.d2-totales6 span { color: var(--d2-mu); font-size: 12.5px; font-weight: 800; text-transform: uppercase; display: inline-flex; align-items: center; gap: 5px; }
+.d2-totales6 b { font: 900 26px/1.1 var(--d2-fuente-titulo); }
+.d2-totales6 > [data-tn="rojo"] b { color: var(--d2-ro); }
+.d2-totales6 > [data-tn="verde"] { border-color: var(--d2-ve); background: color-mix(in oklab, var(--d2-card), var(--d2-ve) 14%); }
+.d2-planilla-g { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+.d2-planilla-izq, .d2-planilla-der { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.d2-caja-bloque { background: var(--d2-card); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.d2-caja-bloque h2 { font: 900 17px var(--d2-fuente-titulo); text-transform: uppercase; letter-spacing: .5px; margin: 0; }
+.d2-hora { height: 90px !important; padding-bottom: 0 !important; margin-top: 4px; }
+.d2-mu { color: var(--d2-mu); font-size: 12.5px; display: flex; justify-content: space-between; margin: 0; }
+.d2-tp { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 11px; background: var(--d2-gris); color: #fff; font-size: 11.5px; font-weight: 800; text-transform: uppercase; }
+.d2-tp[data-tp="cuota"] { background: var(--d2-tag-verde); color: var(--d2-ve); } .d2-tp[data-tp="producto"] { background: #14325A; color: #7DB4FF; }
+.d2-tp[data-tp="pase"] { background: #33224F; color: #C9A5FF; } .d2-tp[data-tp="retiro"] { background: var(--d2-gris); color: #C9D3DB; }
+.cja-planilla-d2 { background: var(--d2-card); border-radius: 20px; padding: 12px 14px; }
+.cja-planilla-d2 .cja-tabla { overflow-x: auto; }
+.cja-planilla-d2 table { width: 100%; border-collapse: collapse; }
+.cja-planilla-d2 th { color: var(--d2-mu); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; text-align: left; padding: 6px 8px; }
+.cja-planilla-d2 th button { color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; min-height: 44px; }
+.cja-planilla-d2 td { padding: 8px; border-top: 1px solid var(--d2-line); font-size: 14px; }
+@media (min-width: 1024px) {
+  .d2-totales6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .d2-planilla-g { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+/* Caja · Lo de hoy (caja-nueva-v2.png) */
+.d2-seg { display: inline-flex; padding: 4px; border-radius: 22px; background: var(--d2-card); }
+.d2-seg a { min-height: 40px; padding: 0 16px; border-radius: 20px; display: inline-flex; align-items: center; font-weight: 700; }
+.d2-seg a[aria-current="true"] { background: var(--d2-tx); color: var(--d2-bg); }
+.d2-turno { background: var(--d2-card); border-radius: 20px; padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.d2-turno > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.d2-turno small { color: var(--d2-mu); font-size: 13.5px; margin-left: 6px; }
+.d2-num3 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.d2-bigcard { background: var(--d2-card); border-radius: 20px; padding: 14px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; border: 2px solid transparent; }
+.d2-bigcard h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--d2-mu); display: flex; align-items: center; gap: 6px; }
+.d2-bigcard > em { position: absolute; top: 14px; right: 18px; font-style: normal; color: var(--d2-mu); font-weight: 700; }
+.d2-bigcard ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.d2-bigcard li, .d2-ln { display: flex; justify-content: space-between; gap: 10px; color: var(--d2-mu); }
+.d2-bigcard li b, .d2-ln b { color: var(--d2-tx); }
+.d2-v { font: 900 40px/1 var(--d2-fuente-titulo); }
+.d2-v[data-tn="verde"] { color: var(--d2-ve); } .d2-v[data-tn="rojo"] { color: var(--d2-ro); }
+.d2-v2 { font: 900 32px/1 var(--d2-fuente-titulo); color: var(--d2-am); }
+.d2-bigcard-verde { border-color: var(--d2-ve); background: color-mix(in oklab, var(--d2-card), var(--d2-ve) 16%); }
+.d2-bigcard-verde h2 { color: var(--d2-ve); }
+.d2-h2 { font: 900 24px var(--d2-fuente-titulo); text-transform: uppercase; margin: 0; }
+.d2-ln b[data-tn="verde"] { color: var(--d2-ve); } .d2-ln b[data-tn="amarillo"] { color: var(--d2-am); }
+@media (min-width: 1024px) { .d2-num3 { grid-template-columns: 1fr 1fr 1fr; } }

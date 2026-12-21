@@ -20,12 +20,14 @@ import { ParaRevisar } from "./TurnoDiferido";
 import { PestanasCaja } from "./PestanasCaja";
 import { AbrirCaja, TurnoAbierto } from "./TurnoDiferido";
 import type { CobrosMedio, ConfigCaja, MiTurno, ParaRevisar as ParaRevisarT } from "./tipos";
+import { disenoDos } from "@/lib/panel/diseno2";
 import "@/components/d2/d2.css";
 
 type Caja = { caja_id: string; nombre: string; activa: boolean; turno_id: string | null; abierta_en: string | null; abierta_por: string | null; vencida: boolean };
 export type BuscaCaja = { sede?: string; accion?: string; socio?: string; cuota?: string; desde?: string };
 
 export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: BuscaCaja }) {
+  const d2 = await disenoDos();
   const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
   const ve = panel.yo.rol !== "recepcion";   // arqueo ciego: la recepción no ve lo esperado con la caja abierta
   const revisar = ve ? await rpc<ParaRevisarT[]>("cajas_para_revisar", { p_gimnasio_id: panel.gimnasio.id }) : [];
@@ -65,7 +67,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
       <header className="d2-cab">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           <h1 className="d2-titulo">Caja</h1>
-          <PestanasCaja activa="hoy" sede={sp.sede} ve={ve} nueva />
+          <PestanasCaja activa="hoy" sede={sp.sede} ve={ve} nueva d2={d2} />
         </div>
         <div className="d2-der">
           {actual && <span className="d2-pill" data-caja-turno={actual.turno_id ? "abierta" : "cerrada"}><span className="cja-punto" aria-hidden />{actual.nombre} · {sede.nombre}{actual.turno_id ? "" : " · cerrada"}</span>}
