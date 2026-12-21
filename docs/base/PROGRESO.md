@@ -558,10 +558,10 @@ Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` 
 - [x] 2.5 Entrenar según el molde (entrenar 7/7).
 - [ ] 2.6 Toda la lista maestra (D).
 - [ ] 2.7 E (todo conectado y claro) y F (liviano).
-- [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas.
-- [ ] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo).
-- [ ] 3c. Verificar en producción: /api/salud, páginas públicas, kiosco, TV y puerta de Temple, chequeos. Si falla: apagar la llave, anotar, arreglar.
-- [ ] 3d. docs/CONVENCIONES.md: cómo volver atrás en un paso (qué llave apagar y cómo).
+- [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas. OLA 1 hecha (run 50885868262: 0 hallazgos en los 4 roles; antes había 3/16/14/6 y arreglé el «?» que tapaba la campana). Ola 2 (plata: caja_2, cantina, cantina_2, sueldos_2) pendiente.
+- [ ] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo). OLA 1 prendida el 21/12 (migración 20261221210000 aplicada con copia, PR #92, commit c22154f; rastro en historial_configuracion). Ola 2 pendiente.
+- [ ] 3c. (ola 1: /api/salud, landing, hacete-socio, ingresar, puerta, kiosco y tv de Temple responden 200 con d2 prendido; sin login real de Temple no pude abrir el panel) Verificar en producción: /api/salud, páginas públicas, kiosco, TV y puerta de Temple, chequeos. Si falla: apagar la llave, anotar, arreglar.
+- [x] 3d. docs/CONVENCIONES.md: cómo volver atrás en un paso (qué llave apagar y cómo).
 - [ ] 4. LIMPIAR (publicación aparte, después de 3c en verde): borrar diseño clásico, CSS sin uso, e2e viejos reemplazados, dependencias y scripts sin uso; las llaves prendidas en todos pasan a ser lo normal (la columna se contrae en una migración posterior); un solo componente por cosa y un solo sistema de tokens; medir antes y después (JS por ruta, viajes, tiempo) en docs/base/VELOCIDAD.md; todo en verde contra local y producción.
 - [ ] 5. DOCUMENTOS: releer todos los .md, corregir lo que ya no es verdad, borrar lo repetido, historia a docs/base/historia/, un tema = un documento, sin documentos nuevos.
 - [ ] 6. Rondas de pulido (dos seguidas sin hallazgos), con todo prendido.
