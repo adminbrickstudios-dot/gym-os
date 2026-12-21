@@ -446,8 +446,8 @@ Regla: nunca se frena por una clave que falta; lo que la necesita va a PARA MATE
 - [ ] A.3 Demo de producción `demo-mateo`: faltan los secretos `CLAVE_PRUEBA_MATEO`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `BRIK_ADMIN_MAIL`, `BRIK_ADMIN_CLAVE` → PARA MATEO. Se mira en cada vuelta si aparecieron.
 
 **B. Diseño de verdad** (molde `docs/base/diseno/<pantalla>-referencia.html`, detrás de `diseno_2`; comparación aprobada | 1366 | 390 con build de producción)
-- [ ] B1 Para hacer hoy
-- [ ] B2 Socios (lista + ficha al costado)
+- [x] B1 Para hacer hoy — e2e diseno2-hoy 14/14, comparación `comparado/para-hacer-hoy.jpg` (solo difieren los datos)
+- [x] B2 Socios (lista + ficha al costado) — e2e diseno2-socios 15/15, comparación `comparado/socios-ficha.jpg` (la ficha usa ficha_socio/numeros_socio/historia_socio; sin pestañas Rutina/Historial ni «Vino por»: la ficha de siempre no los trae en una sola llamada)
 - [ ] B3 Caja (Lo de hoy, El mes, Planilla, Números)
 - [ ] B4 Clases (grilla + clase al costado)
 - [ ] B5 Cantina
