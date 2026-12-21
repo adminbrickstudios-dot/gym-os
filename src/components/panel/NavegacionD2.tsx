@@ -15,14 +15,14 @@ import "@/components/d2/d2.css";
 
 type Props = {
   gimnasio: string; logo?: string | null; persona: string; rol: string; rolClave?: string; apagadas?: string[];
-  secciones: Seccion[]; buscaSocios: boolean; soloVerSocios?: boolean; puedeCobrar?: boolean; cambiarGimnasio?: boolean;
+  secciones: Seccion[]; buscaSocios: boolean; soloVerSocios?: boolean; puedeCobrar?: boolean; cambiarGimnasio?: boolean; conCantina?: boolean;
 };
 
 /** El menú de la imagen: grupos y orden fijos; cada ítem aparece solo si la sección existe para este rol y este gimnasio. */
 const GRUPOS: { titulo: string; items: { clave: string; titulo: string }[] }[] = [
   { titulo: "Hoy", items: [{ clave: "entrada", titulo: "Entrada" }, { clave: "tareas", titulo: "Para hacer hoy" }, { clave: "clases", titulo: "Clases" }] },
-  { titulo: "Socios", items: [{ clave: "socios", titulo: "Socios" }, { clave: "prospectos", titulo: "Interesados" }] },
-  { titulo: "Plata", items: [{ clave: "caja", titulo: "Caja" }, { clave: "vender", titulo: "Vender" }, { clave: "resultado", titulo: "Resultado" }] },
+  { titulo: "Socios", items: [{ clave: "socios", titulo: "Socios" }, { clave: "prospectos", titulo: "Interesados" }, { clave: "rutinas", titulo: "Rutinas" }] },
+  { titulo: "Plata", items: [{ clave: "caja", titulo: "Caja" }, { clave: "planes", titulo: "Planes y precios" }, { clave: "resultado", titulo: "Resultado" }, { clave: "cantina", titulo: "Cantina" }] },
 ];
 /** La barra del celular: Inicio / Entrada / Socios / Caja / Más. */
 const BARRA = ["entrada", "socios", "caja"];
@@ -36,7 +36,9 @@ export function NavegacionD2(props: Props) {
   const [pendientes, setPendientes] = useState<Pendientes | null>(null);
   const [mas, setMas] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
-  const porClave = new Map(props.secciones.map((s) => [s.clave, s]));
+  // Cantina no es una sección del menú de siempre: entra solo con su llave y para dueño y encargado (lo decide el layout).
+  const cantina = { clave: "cantina", ruta: "/panel/cantina", emoji: "carrito", titulo: "Cantina" } as unknown as Seccion;
+  const porClave = new Map([...props.secciones, ...(props.conCantina ? [cantina] : [])].map((s) => [s.clave, s]));
   // La recepción contesta Mensajes desde el mostrador (R5): en su menú va a la vista, no detrás de "Más".
   const conMensajes = props.rolClave === "recepcion" ? GRUPOS.map((g) => (g.titulo === "Socios" ? { ...g, items: [...g.items, { clave: "mensajes", titulo: "Mensajes" }] } : g)) : GRUPOS;
   const grupos = conMensajes.map((g) => ({ ...g, items: g.items.filter((i) => porClave.has(i.clave)).map((i) => ({ ...i, s: porClave.get(i.clave)! })) })).filter((g) => g.items.length);
