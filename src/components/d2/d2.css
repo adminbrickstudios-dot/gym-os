@@ -207,6 +207,8 @@ html:not([data-modo="oscuro"]) .d2 {
 
 /* Más específico que html[data-semaforo] (Pista), que también pisa el alto y el tipo del menú y los títulos. */
 .d2 .d2-nav a.d2-it, .d2 .d2-nav a.d2-it[aria-current="page"] { min-height: 0; height: 36px; border-radius: 18px; font-size: 15px; gap: 10px; }
+.d2 .d2-nav a.d2-it { flex: none; }
+.d2-nav { overflow-y: auto; }
 .d2 .d2-nav a.d2-it { font-weight: 600; }
 .d2 .d2-nav a.d2-it[aria-current="page"] { font-weight: 700; }
 html .d2 .d2-fn, html .d2 .d2-np2, html .d2 .d2-titulo, html .d2 .d2-logo, html .d2 .d2-tt h2, html .d2 .d2-gr, html .d2 .d2-g, html .d2 .d2-np, html .d2 .d2-nom, html .d2 .d2-v { text-transform: uppercase !important; }

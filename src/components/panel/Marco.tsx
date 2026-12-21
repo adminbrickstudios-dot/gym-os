@@ -90,7 +90,6 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
             {fichar && <Link href="/panel/fichar" className="boton boton-chico" data-boton-fichar-arriba><Icono nombre="reloj" /> Fichar</Link>}
             <Campana rol={panel.yo.rol} apagadas={panel.secciones_apagadas} />
           </div>
-          {conNovedad && ["dueno", "encargado"].includes(panel.yo.rol) && <NovedadDiseno2 />}
           <SinConexion />
           <VersionNueva />
           {abono?.estado === "vencido" && (
@@ -104,6 +103,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
             // VD-61: fija arriba mientras se scrollea: cambiar de persona (con el PIN, sin cerrar sesión) siempre a un toque.
             <p className="pildora mb-6 !text-base sticky top-2 z-30 !pr-1" data-atiende={atiende}><Icono nombre="persona" /> Atiende {atiende} · <Link href="/panel/pin" className="underline inline-flex items-center min-h-11 px-3" data-cambiar-persona>Cambiar</Link></p>
           )}
+          {conNovedad && ["dueno", "encargado"].includes(panel.yo.rol) && <NovedadDiseno2 />}
           {/* Pase 2.0 · organización: la fila de pestañas de una entrada que junta varias pantallas (la pantalla es la de siempre). */}
           {organizacion && <Suspense fallback={null}><PestanasBloque bloques={organizacion.pestanas} /></Suspense>}
           {/* Ítem 14: al cambiar de pantalla, un fundido corto (View Transitions de React; con "reducir movimiento", nada). */}
