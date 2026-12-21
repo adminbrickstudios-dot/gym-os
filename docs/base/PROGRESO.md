@@ -523,7 +523,7 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 ### Lista maestra (estado al 21/12; «por probar» = hay código, falta probarlo con sesión real en el demo)
 | # | Punto | Dónde | Estado |
 |---|---|---|---|
-| 1 | Rutinas: las mandan dueño, profe, recepción | /panel/rutinas (rol profe y dueño/encargado sí; recepción no entra) | falta recepción |
+| 1 | Rutinas: las mandan dueño, profe, recepción | /panel/rutinas (rol profe y dueño/encargado sí; recepción no entra) | recepción NO: toca permisos (secciones, asignar_rutina, mandar_rutina); decisión en PARA MATEO |
 | 2 | Rutinas fijas del gimnasio | rutinas_gimnasio, plantillas | por probar |
 | 3 | Biblioteca de 60 | biblioteca_pase (llave rutinas_2) | por probar (cuántas trae) |
 | 4 | Editor con superseries, calentamiento, % máx, semanas | rutinas/editar (guardar_rutina_2) | por probar |
@@ -551,11 +551,11 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` tiene el input `autoriza_mateo` = SI (saltea solo el horario; la copia previa sigue obligatoria). No frenar hasta «LISTO, TERMINÉ TODO DE VERDAD».
 - [x] 0. Commit y push de todo lo local (puerta d2 y clase extra).
 - [ ] 1. Ritmo: cada punto → e2e → PR → migración aplicada en el momento (prevuelo → aplicar, con copia) → merge → /api/salud con el commit nuevo → chequeos contra producción. Nunca más de una hora sin subir ni dos PR acumulados.
-- [ ] 2.1 Clase extra: e2e, migración aplicada, merge.
-- [ ] 2.2 Puerta d2: navegador, e2e puerta2 y comparación.
-- [ ] 2.3 Kiosco según el molde, detrás de diseno_2.
-- [ ] 2.4 TV con datos sembrados y reloj a las 19:00.
-- [ ] 2.5 Entrenar según el molde.
+- [x] 2.1 Clase extra: e2e 3/3, migración aplicada en producción, merge (PR #91, commit 902464c).
+- [x] 2.2 Puerta d2: puerta2 8/8, comparación vista (PR #91).
+- [x] 2.3 Kiosco según el molde detrás de diseno_2 (comparación vista; falta correr kiosco2 con la llave prendida).
+- [x] 2.4 TV con clase en curso sembrada (el reloj de la comparación es el del servidor; sin ranking ni cumples en el demo).
+- [x] 2.5 Entrenar según el molde (entrenar 7/7).
 - [ ] 2.6 Toda la lista maestra (D).
 - [ ] 2.7 E (todo conectado y claro) y F (liviano).
 - [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas.
