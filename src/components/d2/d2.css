@@ -412,7 +412,8 @@ textarea.d2-edit { width: 92%; border: 0; resize: vertical; font-family: inherit
 .d2-nm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--d2-mu); }
 .d2-nm input { width: 64px; height: 36px; border-radius: 10px; background: var(--d2-chip); border: 2px solid var(--d2-line); color: var(--d2-tx); padding: 0 8px; }
 @media (min-width: 1024px) {
-  .d2-hoy { min-height: calc(100dvh - 32px); }
+  .d2-hoy { height: calc(100dvh - 32px); }
+  .d2-lista, .d2-msg { overflow-y: auto; }
   .d2-g2 { grid-template-columns: minmax(0, 1fr) 360px; flex: 1; min-height: 0; }
   .d2-hf { grid-template-columns: 18px minmax(0, 1.1fr) minmax(0, 1.3fr) 76px 104px; grid-template-areas: "cb n w m b"; height: 40px; padding: 0 6px 0 10px; gap: 10px; }
   .d2-hf .d2-pildora { height: 32px; min-width: 0; width: 100%; }
