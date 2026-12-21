@@ -130,7 +130,7 @@ jobs:
       - name: Prender el diseño 2 y las llaves nuevas en el clon (lo que se va a prender en Temple)
         run: |
           URL="$(scripts/db/local.sh url)"
-          for clave in diseno_2 hoy_2 pase_2_organizacion caja_2 socios_2 cantina cantina_2 planes_2 clases_2 interesados_2 rutinas_2 resultado_2 sueldos_2 app_2 puerta_2 tv_2 kiosco_2 origen_altas; do
+          for clave in diseno_2 hoy_2 pase_2_organizacion caja_2 socios_2 cantina cantina_2 planes_2 clases_2 interesados_2 rutinas_2 resultado_2 sueldos_2 app_2 puerta_2 tv_2 kiosco_2 origen_altas novedades_d2; do
             psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, '$clave', true, now(), now() from public.gimnasios where slug = '$SLUG_CLON' on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
           done
       - name: Logins del equipo del clon

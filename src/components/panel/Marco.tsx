@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NovedadDiseno2 } from "./NovedadDiseno2";
 import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";
 import { propsMarca } from "@/lib/marca";
@@ -36,7 +37,7 @@ export type DatosEntrada = { sedeId: string; config: ConfigEntrada; conQr: boole
 
 /** Pase 2.0 · organización: el menú en bloques ya armado (lo arma el layout del panel, en el servidor: así organizacion.ts no viaja al navegador). */
 export type MenuOrganizacion = { bloques: BloqueMenu[]; barra: Omit<Acceso, "roles">[]; pestanas: PestanasDeBloque[] };
-export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false, cajaNueva = false, conCantina = false }: { conCantina?: boolean; panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean; /** Llave caja_2: Vender vive dentro de Caja y sale del menú. */ cajaNueva?: boolean }) {
+export function Marco({ panel, children, enPlataforma = false, atiende = null, abono = null, entrada = null, organizacion = null, d2 = false, cajaNueva = false, conCantina = false, conNovedad = false }: { conNovedad?: boolean; conCantina?: boolean; panel: PanelGimnasio; children: ReactNode; enPlataforma?: boolean; atiende?: string | null; abono?: Abono | null; entrada?: DatosEntrada | null; organizacion?: MenuOrganizacion | null; /** Diseño 2: la llave diseno_2 de este gimnasio (menú compacto de 220 px). */ d2?: boolean; /** Llave caja_2: Vender vive dentro de Caja y sale del menú. */ cajaNueva?: boolean }) {
   const { rol } = panel.yo;
   const secciones = seccionesPara(rol, panel.secciones_apagadas).filter((s) => !(cajaNueva && s.clave === "vender"));
   // Pase 2.0 · organización (llave pase_2_organizacion): el menú en bloques y la barra Inicio · Entrada · Hoy · Socios · Más. Sin la llave, lo de siempre.
@@ -89,6 +90,7 @@ export function Marco({ panel, children, enPlataforma = false, atiende = null, a
             {fichar && <Link href="/panel/fichar" className="boton boton-chico" data-boton-fichar-arriba><Icono nombre="reloj" /> Fichar</Link>}
             <Campana rol={panel.yo.rol} apagadas={panel.secciones_apagadas} />
           </div>
+          {conNovedad && ["dueno", "encargado"].includes(panel.yo.rol) && <NovedadDiseno2 />}
           <SinConexion />
           <VersionNueva />
           {abono?.estado === "vencido" && (

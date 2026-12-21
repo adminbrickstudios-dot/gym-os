@@ -135,7 +135,7 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
       <RegistrarSesion />
       {!temaCookie && <SincronizarTema />}
       {/* Pase 2.0 · organización: la llave viaja con la dirección (el proxy la resolvió con el gimnasio): no es un viaje más. */}
-      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2} cajaNueva={cajaNueva} conCantina={d2 && ["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("cantina"))}>
+      <Marco panel={panel} enPlataforma={enPlataforma} atiende={atiende ?? null} abono={abono} entrada={entrada} organizacion={organizacion} d2={d2} cajaNueva={cajaNueva} conNovedad={d2 && (await llavePrendida("novedades_d2"))} conCantina={d2 && ["dueno", "encargado"].includes(panel.yo.rol) && (await llavePrendida("cantina"))}>
         <FranjaMantenimiento />
         {(d2 || cajaNueva) && <Suspense fallback={null}><Navegando /></Suspense>}
         {soporte?.activo && <BannerSoporte gimnasioId={panel.gimnasio.id} gimnasio={panel.gimnasio.nombre} rol={soporte.rol} motivo={soporte.motivo ?? ""} minutos={soporte.minutos ?? 0} />}
