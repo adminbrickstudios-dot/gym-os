@@ -105,7 +105,7 @@ export function Entrenar({ socioId, datos, d2 = false }: { socioId: string; dato
         {item.sugerido && <p className="d2-en-sug" data-entrenar-sugerido><Icono nombre="pesa" /> {item.sugerido.texto}</p>}
         {item.video_url && <a href={item.video_url} target="_blank" rel="noopener noreferrer" className="d2-en-video">Ver cómo se hace</a>}
         <div className="d2-en-tabla" aria-label="Series">
-          <div className="d2-en-fila d2-en-hd"><span>SERIE</span><span>ANTES</span><span>KG</span><span>REPS</span><span>✓</span></div>
+          <div className="d2-en-fila d2-en-hd"><span>SERIE</span><span>ANTES</span><span>KG</span><span>REPS</span><span aria-label="Hecha"><Icono nombre="ok" /></span></div>
           {Array.from({ length: item.series }, (_, i) => i + 1).map((n) => {
             const h = hechasItem.find((x) => x.n === n); const activa = !completo && n === siguienteSerie;
             return (
@@ -114,7 +114,7 @@ export function Entrenar({ socioId, datos, d2 = false }: { socioId: string; dato
                 <span className="d2-en-antes">{item.ultimo?.peso != null ? `${String(item.ultimo.peso).replace(".", ",")} × ${item.ultimo.repeticiones ?? "–"}` : "–"}</span>
                 {activa ? <input className="d2-en-in" inputMode="decimal" aria-label="Peso (kg)" value={peso} onChange={(e) => setPeso(e.target.value)} data-entrenar-peso /> : <span className="d2-en-in">{h?.peso != null ? String(h.peso).replace(".", ",") : "·"}</span>}
                 {activa ? <input className="d2-en-in" inputMode="numeric" aria-label="Repeticiones" value={reps} onChange={(e) => setReps(e.target.value.replace(/\D/g, ""))} data-entrenar-reps /> : <span className="d2-en-in">{h?.reps ?? "·"}</span>}
-                {activa ? <button type="button" className="d2-en-ck" aria-label={`Hice la serie ${n}`} data-entrenar-serie onClick={registrar}>✓</button> : <span className="d2-en-ck" aria-hidden>{h ? "✓" : ""}</span>}
+                {activa ? <button type="button" className="d2-en-ck" aria-label={`Hice la serie ${n}`} data-entrenar-serie onClick={registrar}><Icono nombre="ok" /></button> : <span className="d2-en-ck" aria-hidden>{h ? <Icono nombre="ok" /> : null}</span>}
               </div>
             );
           })}
