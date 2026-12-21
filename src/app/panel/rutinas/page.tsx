@@ -7,6 +7,9 @@ import { Ejercicios } from "./Ejercicios";
 import type { Ejercicio } from "./tipos";
 import { Icono } from "@/components/ui/Icono";
 import { llavePrendida } from "@/lib/panel/llaves";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { RutinasD2, type DetalleD2 } from "./RutinasD2";
+import "@/components/d2/d2.css";
 import { Biblioteca, type PlantillaPase } from "./Biblioteca";
 
 export const metadata: Metadata = { title: "Rutinas" };
@@ -16,7 +19,8 @@ type Progreso = { socio_id: string; nombre: string; rutina: string; asignada_en:
 const fecha = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 
 /** RUT-1 + VD-20: las rutinas y plantillas, quién la hizo, y la biblioteca de ejercicios. */
-export default async function Rutinas() {
+export default async function Rutinas({ searchParams }: { searchParams: Promise<{ rutina?: string; dia?: string }> }) {
+  const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado", "profe"]);
@@ -33,6 +37,20 @@ export default async function Rutinas() {
     const hayEjercicios = ejercicios.some((e) => e.activo);
     const plantillas = rutinas.filter((r) => r.plantilla);
     const propias = rutinas.filter((r) => !r.plantilla);
+    if (await disenoDos()) {
+      const todas = [...plantillas, ...propias];
+      const elegida = todas.find((r) => r.id === sp.rutina) ?? todas[0] ?? null;
+      const detalle = elegida ? await rpc<DetalleD2>(activas.includes("rutinas_2") ? "rutina_detalle_2" : "rutina_detalle", { p_rutina_id: elegida.id }) : null;
+      return (
+        <>
+          <RutinasD2 rutinas={todas} elegida={elegida} detalle={detalle} ejercicios={ejercicios} progreso={progreso} dia={Number(sp.dia) || 1} puedeCrear={hayEjercicios} esProfe={panel.yo.rol === "profe"} />
+          <div className="space-y-12 mt-10" id="ejercicios-rutinas">
+            {biblioteca && panel.yo.rol !== "profe" && <Biblioteca plantillas={biblioteca} />}
+            <Ejercicios ejercicios={ejercicios} confirmarSacar={activas.includes("mejoras_listas")} />
+          </div>
+        </>
+      );
+    }
     const tarjeta = (r: Rutina) => (
       <li key={r.id}><Link href={`/panel/rutinas/editar?id=${r.id}`} className="tarjeta flex flex-col gap-1 px-4 py-3 min-h-[68px] hover:bg-[var(--tarjeta-alta)] transition-colors">
         <span className="font-semibold text-lg break-words">{r.plantilla ? "" : ""}{r.nombre}</span>

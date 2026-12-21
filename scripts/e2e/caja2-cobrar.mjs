@@ -138,13 +138,19 @@ try {
 
   // Entrada · "Si hoy no puede pagar todo": pase del día al precio del plan, o transferencia pendiente como "Dejar pasar igual" (sin crear pago).
   await d.goto(`${G}/panel/socios?estado=vencidos`);
-  const deudor = d.locator('main ul a[href^="/panel/socios/"]').first();
-  await deudor.waitFor({ timeout: 30000 });
-  const nombre = (await deudor.locator(".font-semibold").first().innerText()).replace(/#\d+/, "").trim();
-  await d.goto(`${G}/panel/entrada`);
-  await d.getByLabel("Buscar socio").fill(nombre);
-  await d.locator("button.fila", { hasText: nombre }).first().click();
+  await d.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+  // Con historial de entradas en el demo el orden de los vencidos cambia: se prueba con los primeros hasta dar con uno que se puede regularizar hoy.
   const caja = d.locator("[data-no-paga-todo]");
+  let nombre = "";
+  const hay = await d.locator('main ul a[href^="/panel/socios/"]').count();
+  for (let i = 0; i < Math.min(hay, 10); i++) {
+    await d.goto(`${G}/panel/socios?estado=vencidos`);
+    nombre = (await d.locator('main ul a[href^="/panel/socios/"]').nth(i).locator(".font-semibold").first().innerText()).replace(/#\d+/, "").trim();
+    await d.goto(`${G}/panel/entrada`);
+    await d.getByLabel("Buscar socio").fill(nombre);
+    await d.locator("button.fila", { hasText: nombre }).first().click();
+    if (await aparece(caja, 8000)) break;
+  }
   chequear(await aparece(caja, 30000), "con deuda, la Entrada ofrece “Si hoy no puede pagar todo”", "no aparece la opción");
   await caja.locator("summary").click();
   chequear(await aparece(caja.locator("[data-pase-del-dia]"), 30000), "muestra el pase del día con su precio", "sin pase del día");

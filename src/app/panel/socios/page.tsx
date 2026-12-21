@@ -11,6 +11,7 @@ import { Vacio } from "@/components/ui/Vacio";
 import { Atenuable } from "@/components/panel/Atenuable";
 import { Pestanas } from "@/components/ui/Pestanas";
 import { cargarInteresados } from "../prospectos/Interesados";
+import { InteresadosD2 } from "../prospectos/InteresadosD2";
 import { Prospectos } from "../prospectos/Prospectos";
 import { Embudo } from "../prospectos/Embudo";
 import { MemoriaSocios } from "./MemoriaSocios";
@@ -65,6 +66,21 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       const { lista, pagina, invitados, activas, embudo, herramientas } = await cargarInteresados(panel, sp);
       const nuevos = lista.filter((p) => p.estado === "nuevo").length;
       const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
+      if (await disenoDos()) {
+        const sedeQ = "/panel/socios?vista=interesados";
+        return (
+          <>
+            <InteresadosD2 lista={lista} embudo={embudo?.datos ?? null} periodo={embudo?.periodo ?? { clave: "mes", desde: "", hasta: "" }} base={sedeQ} pagina={pagina} ahora={Date.now()} />
+            <div className="d2 d2-in-resto" id="lista-interesados" data-lista-interesados>
+              <h2 className="d2-h2">Todos los interesados · cambiar estado y cargar a mano</h2>
+              <InvitadosPorSeguir invitados={invitados} />
+              {herramientas && <Herramientas orden={herramientas.orden} />}
+              <Prospectos lista={lista} pagina={pagina} zona={panel.gimnasio.zona_horaria} puedeAltas embudo={!!embudo} pegar={await llavePrendida("interesados_2")} />
+              {origenAltas && <OrigenAltas datos={origenAltas} zona={panel.gimnasio.zona_horaria} />}
+            </div>
+          </>
+        );
+      }
       return (
         <>
           <Encabezado icono="usuarios" titulo="Socios" bajada="Buscá, filtrá y abrí la ficha de cualquiera. En Interesados, los que preguntaron y todavía no son socios." />

@@ -14,6 +14,10 @@ import { LinkPanel } from "@/components/panel/LinkPanel";
 import { DeudaSocios, type DeudaConSocios } from "./DeudaSocios";
 import { PorSede, type ResultadoPorSede } from "./PorSede";
 import { Icono } from "@/components/ui/Icono";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { ResultadoD2 } from "./ResultadoD2";
+import type { FilaProfe } from "../profes/Liquidacion";
+import "@/components/d2/d2.css";
 import { HorariosPico, type IngresosPorHoraYDia } from "./HorariosPico";
 import { ValorSocio, type ValorDelSocio } from "./ValorSocio";
 import { HistoriaResultado, type Historia } from "./Historia";
@@ -90,6 +94,11 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     const horaDesde = Math.min(6, conEntradas[0] ?? 6);
     const horaHasta = Math.max(22, conEntradas[conEntradas.length - 1] ?? 22);
     const totalConcepto = r.por_concepto.reduce((a, c) => a + Number(c.total), 0) || 1;
+    // Diseño 2 (molde resultado-referencia): números arriba y tres paneles. Apagada la llave, la pantalla de siempre.
+    if (await disenoDos()) {
+      const profes = await rpc<{ profes: FilaProfe[] }>("liquidacion_profes", { ...g, p_mes: r.mes }).then((x) => x.profes).catch(() => null);
+      return <ResultadoD2 r={r} gastos={gastos} historia={historia} profes={profes} anterior={anterior} siguiente={r.en_curso ? null : moverMes(r.mes, 1)} meses={sp.meses === "12" ? 12 : 6} esDueno={panel.yo.rol === "dueno"} />;
+    }
     return (
       <div className="space-y-10">
         <Encabezado icono="tendencia" titulo="Resultado" bajada={`La plata de ${nombreMes(r.mes)}${r.en_curso ? " hasta hoy" : ""}: cuánto entró, de dónde y contra el mes anterior.`} />

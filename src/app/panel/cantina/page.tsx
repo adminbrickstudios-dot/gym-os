@@ -8,6 +8,11 @@ import { intentar } from "@/lib/panel/intentar";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { contextoPanel, exigirRol, lectura, rpcLote } from "@/lib/panel/servidor";
 import { Cantina2 } from "./Cantina2";
+import Link from "next/link";
+import { disenoDos } from "@/lib/panel/diseno2";
+import { Icono } from "@/components/ui/Icono";
+import { NumerosD2, PedidoD2, TarjetasD2 } from "./CantinaD2";
+import "@/components/d2/d2.css";
 import type { Combo, ProductoC2 } from "./acciones-2";
 import { urlFotoProducto } from "@/lib/url-producto";
 import { ConteoStock, FormLlegada, FormMerma, ImportarPrecios, PedidoPorWhatsApp, Proveedores, type Pedido, type Prod, type Proveedor } from "./Formularios";
@@ -37,7 +42,9 @@ export default async function Cantina({ searchParams }: { searchParams: Promise<
     const c2 = await llavePrendida("cantina_2");
     const pestanas = c2 ? [...PESTANAS, { clave: "combos" as const, texto: "Combos y vencimientos", emoji: "etiqueta" }] : [...PESTANAS];
     const pest: Pest = pestanas.some((p) => p.clave === sp.pestana) ? (sp.pestana as Pest) : "productos";
-    const dias = DIAS.find((d) => String(d) === sp.dias) ?? 30;
+    const d2 = await disenoDos();
+    // Diseño 2: «Vendiste esta semana» son 7 días; las demás pestañas siguen con su período de siempre.
+    const dias = DIAS.find((d) => String(d) === sp.dias) ?? (d2 && pest === "productos" ? 7 : 30);
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date());
     const g = panel.gimnasio.id;
     // Un solo viaje. Sin permiso la base responde con error y se ve (nunca una lista vacía).
@@ -51,11 +58,8 @@ export default async function Cantina({ searchParams }: { searchParams: Promise<
     const extra = new Map(c2prods.map((x) => [x.producto_id, x]));
     const codigos = Object.fromEntries(c2prods.filter((x) => x.codigo_barras).map((x) => [x.codigo_barras as string, x.producto_id]));
     const conStock = prods.filter((p) => p.stock !== null);
-    return (
-      <div className="space-y-8" data-cantina>
-        <Encabezado icono="carrito" titulo="Cantina" bajada="Lo que vendés, lo que ganás y lo que tenés que reponer." volver={{ href: "/panel/manejo", texto: "Manejo" }} />
-        <Pestanas etiqueta="Partes de la cantina" activa={pest} pestanas={pestanas.map((p) => ({ ...p, href: `/panel/cantina?pestana=${p.clave}` }))} />
-
+    const cuerpo = (
+      <>
         {pest === "productos" && (prods.length === 0 ? (
           <div className="tarjeta p-6 space-y-3" data-cantina-vacia><p className="texto-suave">Todavía no cargaste productos.</p>
             <LinkPanel href="/panel/planes" className="boton boton-principal min-h-13">Cargar mi primer producto</LinkPanel></div>
@@ -120,6 +124,56 @@ export default async function Cantina({ searchParams }: { searchParams: Promise<
           ? <div className="tarjeta p-6"><p className="texto-suave">Ningún producto lleva stock todavía.</p></div>
           : <ConteoStock productos={conStock} codigos={codigos} camara={c2} />)}
         {pest === "combos" && c2 && <Cantina2 productos={c2prods} combos={c2combos} />}
+      </>
+    );
+    if (d2) {
+      const prin = [["productos", "Productos"], ["reponer", "Reponer"], ["ventas", "Ventas"], ["proveedores", "Proveedores"]] as const;
+      const mas = pestanas.filter((x) => !prin.some(([k]) => k === x.clave));
+      const en7 = (() => { const d = new Date(`${hoy}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + 7); return d.toISOString().slice(0, 10); })();
+      const vencen = c2 ? c2prods.filter((x) => x.vence_en && x.vence_en <= en7).length : null;
+      const masVendidos = [...prods].filter((x) => x.unidades > 0).sort((a, b) => b.unidades - a.unidades).slice(0, 3);
+      return (
+        <div className="d2 d2-cantina" data-d2-pagina data-cantina data-cantina-d2>
+          <header className="d2-cab">
+            <div className="flex flex-wrap items-center gap-3 min-w-0">
+              <h1 className="d2-titulo">Cantina <Icono nombre="carrito" /></h1>
+              <nav className="d2-tabsc" aria-label="Partes de la cantina" data-pestanas-cantina>
+                {prin.map(([k, t]) => <Link key={k} href={`/panel/cantina?pestana=${k}`} aria-current={pest === k ? "page" : undefined} data-pestana-cantina={k}>{t}</Link>)}
+                <details className="d2-tabsc-mas" data-pestana-cantina="mas">
+                  <summary aria-label="Más de la cantina">⋯</summary>
+                  <div>{mas.map((x) => <Link key={x.clave} href={`/panel/cantina?pestana=${x.clave}`} aria-current={pest === x.clave ? "page" : undefined} data-pestana-cantina={x.clave}>{x.texto}</Link>)}</div>
+                </details>
+              </nav>
+            </div>
+            <div className="d2-der">
+              <Link href="/panel/cantina?pestana=precios" className="d2-pildora d2-g d2-toque"><Icono nombre="subir" /> Importar lista</Link>
+              <Link href="/panel/cantina?pestana=reponer" className="d2-pildora d2-g d2-toque"><Icono nombre="caja" /> Llegó mercadería</Link>
+              <Link href="/panel/planes" className="d2-pildora d2-p d2-toque" data-nuevo-producto><Icono nombre="mas" /> Producto</Link>
+            </div>
+          </header>
+          {pest === "productos" ? (
+            <>
+              <NumerosD2 t={res.totales} unidades={prods.reduce((s, x) => s + Number(x.unidades), 0)} pedido={pedido.length} vencen={vencen} />
+              {prods.length === 0 ? (
+                <div className="tarjeta p-6 space-y-3" data-cantina-vacia><p className="texto-suave">Todavía no cargaste productos.</p>
+                  <LinkPanel href="/panel/planes" className="boton boton-principal min-h-13">Cargar mi primer producto</LinkPanel></div>
+              ) : (
+                <div className="d2-cn-pos">
+                  <TarjetasD2 prods={prods} pedido={pedido} extra={extra} hoy={hoy} tope={12} />
+                  <PedidoD2 pedido={pedido} provs={provs} gimnasio={panel.gimnasio.nombre} masVendidos={masVendidos} />
+                </div>
+              )}
+              {prods.length > 12 && <p className="d2-mu" data-cantina-mas>Se ven 12 de {prods.length} productos. El resto está en <Link href="/panel/cantina?pestana=reponer">Reponer</Link> y en <Link href="/panel/cantina?pestana=ventas">Ventas</Link>.</p>}
+            </>
+          ) : <div className="space-y-8">{cuerpo}</div>}
+        </div>
+      );
+    }
+    return (
+      <div className="space-y-8" data-cantina>
+        <Encabezado icono="carrito" titulo="Cantina" bajada="Lo que vendés, lo que ganás y lo que tenés que reponer." volver={{ href: "/panel/manejo", texto: "Manejo" }} />
+        <Pestanas etiqueta="Partes de la cantina" activa={pest} pestanas={pestanas.map((p) => ({ ...p, href: `/panel/cantina?pestana=${p.clave}` }))} />
+        {cuerpo}
       </div>
     );
   });
