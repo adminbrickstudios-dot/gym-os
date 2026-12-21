@@ -692,3 +692,34 @@ html .d2.cja .d2-cab { padding-right: 96px; }
   .d2-cl-card { min-height: 64px; }
   .d2-cl-pie a, .d2-cl-profe > summary { min-height: 44px; display: inline-flex; align-items: center; }
 }
+
+/* Cantina d2 (molde cantina-referencia): cuatro números, tarjetas de producto y el pedido de mañana al costado. */
+.d2-cn-nums { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 1024px) { .d2-cn-nums { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.d2-cn-nums section { background: var(--d2-card); border-radius: 18px; padding: 10px 16px 11px; min-width: 0; border: 2px solid transparent; }
+.d2-cn-nums section.atencion { border-color: #5C4710; }
+.d2-cn-nums h2 { color: var(--d2-mu); font-size: 13.5px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+.d2-cn-nums b { display: block; font: 800 36px/1.05 var(--d2-fuente-titulo); white-space: nowrap; }
+.d2-cn-nums p { color: var(--d2-mu); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.d2-cn-pos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (min-width: 1100px) { .d2-cn-pos { grid-template-columns: minmax(0, 1fr) 330px; } }
+.d2-cn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 1100px) { .d2-cn-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.d2-cn-card { background: var(--d2-card); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.d2-cn-cab { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.d2-cn-cab b { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.d2-cn-cab img { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; }
+.d2-cn-ico { display: inline-flex; width: 32px; justify-content: center; color: var(--d2-mu); }
+.d2-cn-precio { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.d2-cn-precio b { font: 800 28px/1 var(--d2-fuente-titulo); }
+.d2-cn-precio span { color: var(--d2-mu); font-size: 13.5px; }
+.d2-cn-barra { margin-top: 0; height: 8px; border-radius: 4px; }
+.d2-cn-stock { display: flex; justify-content: space-between; color: var(--d2-mu); font-size: 14px; }
+.d2-cn-stock b { font-weight: 800; }
+.d2-cn-acc { display: flex; gap: 6px; margin-top: auto; padding-top: 8px; }
+.d2-cn-acc .d2-p { flex: 1; justify-content: center; }
+.d2-cn-lado { background: var(--d2-card); border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.d2-cn-pedido li { display: flex; justify-content: space-between; min-height: 40px; align-items: center; border-bottom: 1px solid var(--d2-line); }
+.d2-cn-wa { justify-content: center; }
+.d2-cn-top { margin-top: 8px; padding: 10px 14px; border-radius: 14px; background: var(--d2-bg); }
+.d2-cn-top p { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; }
