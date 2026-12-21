@@ -538,7 +538,7 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | 13 | Importar y exportar en todo, con vista previa | varias | parcial |
 | 14 | Selector con todos los años | Resultado (resultado_todo, debajo del d2) | hecho en Resultado; falta en Caja |
 | 15 | App del socio completa | /socio | por probar |
-| 16 | Clases extra (clase suelta fuera de la grilla) | — | falta (no hay código) |
+| 16 | Clases extra (clase suelta fuera de la grilla) | Clases → «Clase extra» | hecho: crear_clase_extra (dueño y encargado), prueba de permisos en verde; falta e2e con la pantalla |
 | 17 | Plan a medida para una sola persona | planes | por probar |
 | 18 | Interesados con números, wa.me, links para Instagram/anuncios/WhatsApp | /panel/socios?vista=interesados | hecho; por probar links |
 | 19 | Color principal por gimnasio y claro/oscuro (oscuro por defecto) | configuración | por probar |
