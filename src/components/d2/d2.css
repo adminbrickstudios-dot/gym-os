@@ -513,3 +513,20 @@ html .d2 .d2-pildora.d2-g { text-transform: none !important; }
 
 .d2-etq-estado { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; line-height: 24px; }
 .d2-tr-link > span:nth-child(2) { min-width: 0; }
+
+/* Adenda 21/12: estado de una palabra que no pisa al plan; ficha con "Veces por semana"; botones de la ficha con aire a 390 px. */
+@media (min-width: 1024px) {
+  .d2-th { grid-template-columns: minmax(0, 1fr) 172px 128px 96px 44px; }
+  .d2-tr-link { grid-template-columns: minmax(0, 1fr) 172px 128px 96px; }
+}
+.d2-etq-estado { font-size: 11.5px; letter-spacing: 0; padding: 0 9px; }
+.d2-baja { color: var(--d2-ro); }
+.d2-vez-barras i[data-tope="cero"] { background: var(--d2-rojo-etq); }
+.d2-acts2 .d2-pildora { min-height: 44px; }
+@media (max-width: 520px) { .d2-acts2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
+.d2-tabs2 > * { min-height: 44px; }
+.d2-pl > button:disabled { opacity: .45; }
+.d2-pl > button:not(:disabled) { cursor: pointer; }
+@media (max-width: 1023px) { .d2-pl > * { min-height: 44px; padding: 0 14px; } }
+/* "Plata recuperada hoy" siempre a la vista al pie del mensaje, aunque el alto de la pantalla sea corto. */
+.d2-msg > .d2-rec { position: sticky; bottom: 0; margin-top: auto; box-shadow: 0 -10px 12px -6px var(--d2-card); }

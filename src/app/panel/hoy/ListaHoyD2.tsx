@@ -40,6 +40,11 @@ function fechaCorta(zona: string): string {
   return `${p.weekday} ${p.day}/${p.month}`;
 }
 
+/** Qué mensaje es: por la razón del aviso que arma la base (por_vencer, vencido, no_viene). */
+type Clase = "vence" | "debe" | "extra";
+const claseDe = (f: FilaHoy): Clase | null => (f.tipo === "cobrar" || f.avisoClave === "vencido" ? "debe" : f.avisoClave === "no_viene" ? "extra" : f.tipo === "vencen" ? "vence" : null);
+const CLASES: [Clase, string][] = [["vence", "Vence hoy"], ["debe", "Debe"], ["extra", "Te extrañamos"]];
+
 function tonoEtiqueta(e: string): "azul" | "amarillo" | "rojo" | "gris" {
   if (e.startsWith("prometió")) return "azul";
   if (e === "de ayer") return "amarillo";
@@ -243,7 +248,10 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
             <>
               <div className="d2-tt"><h2>Mensaje para {primerNombre}</h2><span>{sel.motivo ?? sel.linea}{sel.linea && sel.motivo !== sel.linea ? ` · ${sel.linea}` : ""}</span></div>
               <div className="d2-pl">
-                <span aria-current={!escribiendo ? "true" : undefined}>{sel.tipo === "cobrar" ? "Debe" : sel.tipo === "interesados" ? "Interesado" : sel.motivo ? sel.motivo.charAt(0).toUpperCase() + sel.motivo.slice(1) : "Aviso"}</span>
+                {claseDe(sel) ? CLASES.map(([c, nombre]) => {
+                  const otro = conMensaje.find((f) => claseDe(f) === c);
+                  return <button key={c} type="button" aria-current={!escribiendo && claseDe(sel) === c ? "true" : undefined} disabled={!otro} onClick={() => { if (otro) { setElegida(otro.clave); setEscribiendo(false); } }} data-clase-mensaje={c}>{nombre}</button>;
+                }) : <span aria-current={!escribiendo ? "true" : undefined}>{sel.tipo === "interesados" ? "Interesado" : sel.motivo ? sel.motivo.charAt(0).toUpperCase() + sel.motivo.slice(1) : "Aviso"}</span>}
                 <button type="button" aria-current={escribiendo ? "true" : undefined} onClick={() => setEscribiendo((v) => !v)} data-escribir-hoy><Icono nombre="lapiz" /> Escribir</button>
               </div>
               <div className="d2-wa">

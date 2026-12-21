@@ -5,7 +5,7 @@ import { conSemaforo } from "@/lib/semaforo";
 import Link from "next/link";
 import { Encabezado } from "@/components/panel/Marco";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, exigirSeccion, fijo, lectura, lecturaPorCada, rpcLote } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, exigirSeccion, fijo, lectura, lecturaPorCada, rpc, rpcLote } from "@/lib/panel/servidor";
 import { headers } from "next/headers";
 import { Vacio } from "@/components/ui/Vacio";
 import { Atenuable } from "@/components/panel/Atenuable";
@@ -45,7 +45,7 @@ type Estado = (typeof ESTADOS)[number][0];
 const POR_PAGINA = 60, TOPE_LISTA = 600;
 const uuid = (x?: string) => (/^[0-9a-f-]{36}$/.test(x ?? "") ? x! : null);
 
-export default async function Socios({ searchParams }: { searchParams: Promise<{ socio?: string; q?: string; etiqueta?: string; estado?: string; plan?: string; vista?: string; web?: string; n?: string; periodo?: string; desde?: string; hasta?: string }> }) {
+export default async function Socios({ searchParams }: { searchParams: Promise<{ ver?: string; socio?: string; q?: string; etiqueta?: string; estado?: string; plan?: string; vista?: string; web?: string; n?: string; periodo?: string; desde?: string; hasta?: string }> }) {
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
   // VD-30: la lista se pide de a 60 y "Ver 60 más" suma otras 60 (hasta 600); para el resto, buscar.
@@ -104,20 +104,24 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     // Diseño 2: la lista y, al costado, la ficha del elegido (?socio=). Los mismos datos; el profe no entra a Socios.
     if (await disenoDos()) {
       const elegido = uuid(sp.socio);
-      const conD2 = (c: { estado?: string | null; plan?: string | null; socio?: string | null }) => {
-        const v = { estado, plan, socio: elegido, ...c };
+      const verHistorial = sp.ver === "historial";
+      const conD2 = (c: { estado?: string | null; plan?: string | null; socio?: string | null; ver?: string | null }) => {
+        const v = { estado, plan, socio: elegido, ver: verHistorial ? "historial" : null, ...c };
         const u = new URLSearchParams(); if (q) u.set("q", q);
-        if (v.estado) u.set("estado", v.estado); if (v.plan) u.set("plan", v.plan); if (v.socio) u.set("socio", v.socio);
+        if (v.estado) u.set("estado", v.estado); if (v.plan) u.set("plan", v.plan); if (v.socio) u.set("socio", v.socio); if (v.socio && v.ver) u.set("ver", v.ver);
         const x = u.toString(); return `/panel/socios${x ? `?${x}` : ""}`;
       };
       let ficha: ReactNode = null;
       if (elegido) {
-        const [f, numeros, historia] = await rpcLote(
+        const [[f, numeros, historia], canal, semanas] = await Promise.all([rpcLote(
           lectura<Ficha>("ficha_socio", { p_socio_id: elegido }),
           lectura<NumerosFicha | null>("numeros_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: elegido }, true),
           lectura<Historia | null>("historia_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: elegido }, true),
-        );
-        ficha = <FichaLateralD2 f={f} numeros={numeros} historia={historia} cierre={null} puedeCobrar={rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas)} zona={panel.gimnasio.zona_horaria} volver={conD2({ socio: null })} />;
+        ),
+          rpc<string | null>("origen_alta_socio", { p_socio_id: elegido }).catch(() => null),
+          rpc<{ veces: number[] } | null>("asistencia_semanal_socio", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: elegido, p_semanas: 8 }, { lectura: true }).catch(() => null),
+        ]);
+        ficha = <FichaLateralD2 f={f} numeros={numeros} historia={historia} cierre={null} puedeCobrar={rutaDisponible("/panel/vender", panel.yo.rol, panel.secciones_apagadas)} zona={panel.gimnasio.zona_horaria} volver={conD2({ socio: null, ver: null })} canal={canal} semanas={semanas?.veces ?? null} ver={verHistorial ? "historial" : "resumen"} hrefVer={(x) => conD2({ ver: x === "historial" ? "historial" : null })} verRutina={panel.yo.rol === "dueno" || panel.yo.rol === "encargado"} />;
       }
       const exportar = panel.yo.rol !== "recepcion" && filas.length > 0 ? `/panel/socios/exportar${con({}).replace("/panel/socios", "")}` : null;
       return (
