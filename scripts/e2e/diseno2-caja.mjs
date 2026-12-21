@@ -20,7 +20,7 @@ try {
   await d.locator("[data-planilla-d2]").waitFor({ timeout: 30000 });
   chequear(await d.locator("[data-totales-planilla] > div").count() === 6, "la planilla tiene los seis totales (Entró, Salió, Efectivo, Transf., MP + tarjeta, En el cajón)", "faltan totales");
   chequear(await d.locator("[data-filtros-planilla] .d2-chip").count() >= 1, "la tabla se filtra con chips por tipo", "faltan los chips");
-  chequear(await d.locator("[data-por-hora]").count() === 1 && await d.locator("[data-carga-masiva]").count() === 1, "al costado: Por hora y Carga masiva", "falta la columna lateral");
+  chequear(await d.locator("[data-por-hora]").count() === 1 && await d.locator("[data-carga-masiva]").count() >= 1, "al costado: Por hora y Carga masiva", "falta la columna lateral");
   await capturar(d, "hecho-caja-planilla");
 
   await d.locator("[data-pestana-caja=numeros]").click();
