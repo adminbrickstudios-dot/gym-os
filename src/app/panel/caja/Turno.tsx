@@ -85,7 +85,7 @@ export function TurnoAbierto({ turnoId, cajaId, nombre, desde, resumen, cobros =
           {/* CAJ-2: el cierre, escrito, para mandárselo al dueño. */}
           <a className="boton" data-compartir-cierre target="_blank" rel="noopener noreferrer"
             href={linkCompartir(textoCierre({ ...cierre, caja: nombre, cuando: `${desde.replace(/^Desde las /, "de ").replace(/ · la abrió .*/, "")} a ${new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date())}` }))}>
-            <Icono nombre="celular" /> Mandar el cierre por WhatsApp</a>
+            <Icono nombre="celular" /> Mandarle el resumen a la dueña</a>
         </div>
       </section>
     );
