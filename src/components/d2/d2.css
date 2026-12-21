@@ -860,3 +860,17 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-pf-n { font: 900 32px/1 var(--d2-fuente-titulo); }
 .d2-pf-fila { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; }
 @media (max-width: 600px) { .d2-pf-fila { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 0; } }
+
+/* Mi progreso d2 (molde app-progreso-referencia). */
+.d2-pg-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.d2-pg-nums section { background: var(--d2-card); border-radius: 18px; padding: 10px 12px; }
+.d2-pg-nums h2 { font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--d2-mu); font-weight: 800; }
+.d2-pg-nums b { font: 900 28px/1.1 var(--d2-fuente-titulo); }
+.d2-app-card ul { display: flex; flex-direction: column; gap: 10px; }
+.d2-pg-barra { display: block; height: 8px; border-radius: 4px; background: var(--d2-bg); overflow: hidden; margin: 4px 0; }
+.d2-pg-barra > i { display: block; height: 100%; border-radius: 4px; background: var(--d2-ac); }
+.d2-pg-barra > i[data-tn="amarillo"] { background: #EAB308; }
+.d2-pg-graf { width: 100%; height: 110px; }
+.d2-pg-sem { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.d2-pg-sem span { height: 26px; border-radius: 6px; background: var(--d2-bg); }
+.d2-pg-sem span[data-vino="si"] { background: var(--d2-ac); }
