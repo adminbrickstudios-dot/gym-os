@@ -848,3 +848,15 @@ html .d2.cja .d2-cab { padding-right: 96px; }
 .d2-app-card li { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; }
 .d2-app-hora { color: var(--d2-ve, #4ADE80); }
 .d2-app-mes { flex-direction: row; align-items: center; gap: 12px; }
+
+/* App del profe d2 (molde app-profe-referencia). */
+.d2-profe { display: flex; flex-direction: column; gap: 12px; max-width: 560px; }
+.d2-pf-ahora { border: 2px solid var(--d2-ac); border-radius: 28px; padding: 16px; background: var(--d2-card); display: flex; flex-direction: column; gap: 8px; }
+.d2-pf-ver { color: var(--d2-ve, #4ADE80); text-transform: uppercase; }
+.d2-pf-clase { font: 900 38px/1 var(--d2-fuente-titulo); text-transform: uppercase; }
+.d2-pf-ahora li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--d2-line); }
+.d2-pf-ck { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--d2-line); display: inline-grid; place-items: center; flex: none; }
+.d2-pf-ck.on { background: var(--d2-ac); border-color: var(--d2-ac); color: #04210f; }
+.d2-pf-n { font: 900 32px/1 var(--d2-fuente-titulo); }
+.d2-pf-fila { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; }
+@media (max-width: 600px) { .d2-pf-fila { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 6px 0; } }
