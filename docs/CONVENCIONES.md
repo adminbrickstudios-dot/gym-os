@@ -35,11 +35,11 @@ Cuando cambie cómo se ve o cómo se llama algo de esta lista, se revisan **toda
 | **Caja** | `panel/caja` (turno, registro, reporte, historial), hoja Cobrar (abrir turno), Inicio | — | alertas de diferencia | `abrir_caja`, `cerrar_caja`, `caja_para_cobrar`, `turnos_caja`, `cajas` |
 | **Interesado** (en la base: prospecto) | `panel/prospectos`, pestaña de Socios, "Para hacer hoy" | landing (probá una clase), `hacete-socio`, referidos | seguimiento | `prospectos`, `actualizar_prospecto`, `alta_online` |
 
-## Volver atrás en un paso: las llaves del diseño 2 (21/12)
-Todo lo del diseño 2 (Inicio, Entrada, Caja, Socios, Cantina, Planes, Clases, Interesados, Rutinas, Resultado, app del socio y del profe, puerta, TV, kiosco) cuelga de llaves por gimnasio, y con la llave apagada la pantalla queda exactamente como antes. No hace falta tocar el código ni publicar nada.
-- **Apagar todo el diseño nuevo en un gimnasio**: apagar `diseno_2`. Las llaves de cada pantalla (`hoy_2`, `caja_2`, `socios_2`, `cantina_2`, `planes_2`, `clases_2`, `interesados_2`, `rutinas_2`, `resultado_2`, `sueldos_2`, `app_2`, `puerta_2`, `tv_2`, `kiosco_2`) se apagan igual, de a una, si el problema es de una sola pantalla.
-- **Cómo**: el dueño, en Configuración → Funciones nuevas (`cambiar_funcion_nueva(gimnasio, clave, false)`), o, con acceso a la base, `update public.funciones_nuevas_gimnasio set activa = false, cambiada_en = now() where gimnasio_id = '<id>' and clave = 'diseno_2'`. El cambio hecho por la función queda en `historial_configuracion` (campo `funcion_nueva.<clave>`, quién y cuándo). Las llaves viajan con la dirección del gimnasio: se nota en la próxima carga de la pantalla, sin caché que vaciar.
-- **Después de apagar**: anotar en `docs/LOG.md` qué falló y arreglarlo antes de volver a prender.
+## Las llaves del diseño 2 ya son lo normal (22/12)
+Todo el diseño 2 (Inicio, Entrada, Caja, Socios, Cantina, Planes, Clases, Interesados, Rutinas, Resultado, app del socio y del profe, puerta, TV, kiosco) está prendido para todos los gimnasios y **no se apaga por gimnasio**: `llavePrendida()` devuelve true para las claves de `LLAVES_NORMALES` (`src/lib/panel/llaves-normales.ts`), y los gimnasios nuevos nacen con sus filas. El diseño clásico se borró del código.
+- **Volver atrás** ya no es apagar una llave: es revertir el commit en `main` (el commit anterior de cada publicación queda anotado en `docs/LOG.md`).
+- **Llaves que siguen siendo por gimnasio**: las de funciones que cambian lo que ve un gimnasio real y no son parte del diseño (Configuración → Funciones nuevas, `cambiar_funcion_nueva(gimnasio, clave, activa)`). El cambio queda en `historial_configuracion` (campo `funcion_nueva.<clave>`, quién y cuándo).
+- La columna y las filas de las llaves normales se contraen en una migración posterior (primero se dejó de leerlas, después se sacan).
 
 **Cuánto tarda en notarse.** La dirección del gimnasio (y con ella sus llaves) se recuerda 60 segundos en `src/proxy.ts`. Al apagar una llave, durante ese minuto una pantalla puede mostrar «Esta función no está prendida» en vez de la versión vieja; pasado el minuto vuelve sola. Al prenderla pasa lo contrario: el cambio se ve dentro del minuto.
 
@@ -61,6 +61,6 @@ Una palabra, un significado, en todos lados. Si una pantalla dice otra cosa, se 
 | Para hacer hoy | La lista de cosas pendientes del día (la campana avisa lo nuevo; no repite) | `/panel/hoy`, `tareas` |
 | Resultado | Ingresos, gastos y ganancia del mes | `/panel/resultado` |
 | Llave (Configuración → Funciones nuevas) | Lo nuevo que se prende o apaga por gimnasio | `funciones_nuevas_gimnasio`, `llavePrendida()` |
-| Diseño nuevo | La interfaz «d2» (menú Hoy / Socios / Plata) | llave `diseno_2`, `src/components/d2/` |
+| Diseño nuevo | La interfaz «d2» (menú Hoy / Socios / Plata); es la única | `src/components/d2/` |
 | Pestaña / grupo | Pantallas que se juntan en una entrada del menú | `src/lib/panel/organizacion.ts`, `/panel/bloque/<grupo>` |
 | «?» | La ayuda de la pantalla; sus textos están todos en un archivo | `src/lib/ayuda.ts` |

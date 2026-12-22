@@ -1,12 +1,11 @@
 #!/usr/bin/env node
-// App del socio (llave app_2): contacto de emergencia y consentimiento de WhatsApp desde «Mi membresía»; llave apagada; 390 px.
+// App del socio (diseño 2): contacto de emergencia y consentimiento de WhatsApp desde «Mi membresía»; 390 px.
 //   node scripts/e2e/app2.mjs     (con scripts/local/levantar.sh corriendo; gimnasio demo)
-import { CELU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, pagina, ponerLlave, resultado } from "./comun.mjs";
+import { CELU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
 import pg from "pg";
 
 const G = GIMNASIO();
 const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL }); await db.connect();
-const antes = await ponerLlave("app_2", true);
 const b = await navegador();
 let socio;
 const limpiar = async () => { if (socio) await db.query(`delete from public.preferencias_socio where socio_id = $1`, [socio]); };
@@ -40,17 +39,7 @@ try {
   chequear((await db.query(`select whatsapp_acepta from public.preferencias_socio where socio_id = $1`, [socio])).rows[0].whatsapp_acepta === false, "retirar el consentimiento queda guardado", "no quedó retirado");
   chequear(await s.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "a 390 px el perfil no desborda", "desborda a 390 px");
 
-  await ponerLlave("app_2", false);
-  // La dirección se resuelve con una memoria de 60 s (proxy.ts): hasta que vence, la pantalla todavía cree que la llave está prendida. Se espera esa condición, no un sleep fijo.
-  for (let i = 0; i < 9; i++) {
-    await s.goto(`${G}/app/cuenta`, { waitUntil: "load", timeout: 90000 });
-    await s.waitForTimeout(2000);
-    if (!(await s.getByText("No se pudo cargar esta pantalla").count()) && (await s.locator("h1").count())) break;
-    await s.waitForTimeout(10000);
-  }
-  await s.locator("h1").first().waitFor({ timeout: 30000 });
-  chequear((await s.locator("[data-mis-preferencias]").count()) === 0, "con la llave apagada no aparece", "aparece con la llave apagada");
   if (s.errores.length) falla(`errores en la página: ${s.errores.join(" | ")}`);
 } catch (e) { falla(`se cortó: ${e.message.split("\n")[0]}`); }
-finally { await limpiar().catch(() => {}); await b.close(); await db.end(); await ponerLlave("app_2", antes); }
+finally { await limpiar().catch(() => {}); await b.close(); await db.end(); }
 resultado();
