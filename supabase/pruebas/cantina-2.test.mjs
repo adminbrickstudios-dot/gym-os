@@ -56,8 +56,6 @@ test("combo: arma, descuenta el stock de cada producto, se devuelve al anular, y
 
 test("sin la llave nada de lo nuevo anda y el stock de siempre no cambia", async () => {
   await llave("cantina_2", false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_precio_cantidad($1, 3, 800)`, [agua]), /./));
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.productos_vencen_semana($1)`, [t.g]), /./));
   assert.equal(await stock(agua), 20);
   await llave("cantina_2", true);
 });

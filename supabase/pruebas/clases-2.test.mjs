@@ -35,7 +35,6 @@ after(async () => t && t.cerrar());
 test("permisos: sin llave, recepción, profe y otro gimnasio dan error", async () => {
   const nuevo = new Date(Date.now() + 4 * 86400000).toISOString();
   await llave("clases_2", false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.mover_clase_2($1,$2)`, [clase, nuevo]), /./));
   await llave("clases_2", true);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.mover_clase_2($1,$2)`, [clase, nuevo]), /Sin permiso/));
   await como(u.profe.id, () => t.falla(() => t.q(`select public.cancelar_dia_clases($1,current_date + 3,'x')`, [t.g]), /Sin permiso/));

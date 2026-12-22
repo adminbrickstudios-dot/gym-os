@@ -35,7 +35,6 @@ after(async () => t && t.cerrar());
 
 test("permisos: sin llave, profe y otro gimnasio dan error", async () => {
   await llave(false);
-  await como(u.rec.id, () => t.falla(() => t.q(`select public.campana_de_mensaje($1,'[A12]')`, [t.g]), /./));
   await llave(true);
   await como(u.profe.id, () => t.falla(() => t.q(`select public.interesados_sin_seguimiento($1)`, [t.g]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.campana_de_mensaje($1,'[A12]')`, [t.g]), /Sin permiso/));

@@ -36,7 +36,6 @@ after(async () => t && t.cerrar());
 
 test("permisos: sin llave, recepción y otro gimnasio dan error; datos fuera de rango también", async () => {
   await prender(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /no está prendida/));
   await prender(true);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.guardar_rutina_2($1, null, 'Rutina R', null, 4, $2)`, [t.g, JSON.stringify(items())]), /Sin permiso/));

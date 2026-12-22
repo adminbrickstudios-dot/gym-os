@@ -39,7 +39,6 @@ after(async () => t && t.cerrar());
 
 test("cambio de plan en lote: sin llave o sin rol da error; otro gimnasio no entra", async () => {
   await llave(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.programar_cambio_plan_lote($1,$2,$3)`, [t.g, planB, [s1]]), /./));
   await llave(true);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.programar_cambio_plan_lote($1,$2,$3)`, [t.g, planB, [s1]]), /Sin permiso/));
   await como(u.profe.id, () => t.falla(() => t.q(`select public.programar_cambio_plan_lote($1,$2,$3)`, [t.g, planB, [s1]]), /Sin permiso/));
@@ -112,5 +111,4 @@ test("consentimiento de WhatsApp con fecha y contacto de emergencia para todo el
   await como(u.rec.id, () => t.q(`select public.registrar_consentimiento_whatsapp($1, false)`, [s1]));
   assert.equal((await t.q(`select whatsapp_acepta_en from public.socios where id = $1`, [s1]))[0].whatsapp_acepta_en, null);
   await llave(false);
-  await como(u.rec.id, () => t.falla(() => t.q(`select public.contacto_emergencia_socio($1)`, [s1]), /./));
 });

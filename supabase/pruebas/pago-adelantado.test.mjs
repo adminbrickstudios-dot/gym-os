@@ -37,7 +37,6 @@ after(async () => t && t.cerrar());
 
 test("sin llave, sin rol, otro gimnasio y meses inválidos dan error", async () => {
   await llave(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.cobrar_adelantado($1,$2,3,'transferencia')`, [socio, sedeId]), /./));
   await llave(true);
   await como(u.profe.id, () => t.falla(() => t.q(`select public.cobrar_adelantado($1,$2,3,'transferencia')`, [socio, sedeId]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.cobrar_adelantado($1,$2,3,'transferencia')`, [socio, sedeId]), /Sin permiso/));

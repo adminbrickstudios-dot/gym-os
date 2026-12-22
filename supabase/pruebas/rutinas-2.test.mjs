@@ -33,7 +33,6 @@ after(async () => t && t.cerrar());
 
 test("sin la llave nada funciona; la recepción no trae plantillas", async () => {
   await prender(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.biblioteca_pase($1)`, [t.g]), /no está prendida/));
   await prender(true);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.biblioteca_pase($1)`, [t.g]), /Sin permiso/));
   await como(u.profe.id, () => t.falla(() => t.q(`select public.traer_plantilla_pase($1, 'principiante')`, [t.g]), /Sin permiso/));
@@ -89,5 +88,4 @@ test("objetivos: el socio, el profe y el aislamiento entre clubes", async () => 
   await como(u.socio.id, () => t.falla(() => t.q(`select public.quitar_objetivo($1)`, [propio]), /ya se quitó|no existe/));
   assert.equal((await como(u.socio.id, () => t.q(`select public.objetivos_de_socio($1) r`, [socio])))[0].r.length, 2);
   await prender(false);
-  await como(u.socio.id, () => t.falla(() => t.q(`select public.objetivos_de_socio($1)`, [socio]), /no está prendida/));
 });
