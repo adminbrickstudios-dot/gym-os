@@ -572,16 +572,25 @@ Reglas: manda CLAUDE.md; no pisar; nada de salud; WhatsApp solo por wa.me; nunca
 ## ETAPA 19 · TERMINAR YA (22/12 · reemplaza el orden de la 18; conserva todo lo hecho)
 Objetivo único: terminar lo que falta, probarlo, publicarlo y dejar Pase listo para profesionalizar. Nada de pulir detalles que nadie pidió.
 Velocidad: en local solo las pruebas de lo tocado (e2e de esa pantalla, pruebas de base, tsc); la suite completa corre en Actions, en el PR, y mientras corre se sigue con el punto siguiente. Un PR por grupo, máximo uno por hora; migraciones aplicadas desde Actions (`autoriza_mateo=SI`, con copia) antes del merge. Un solo servidor y una sola build local; nada de `tail -f`.
-- [ ] 1a. Filas «por probar» de la lista maestra, con sesión real: PIN de recepción y bloqueo por inactividad, ticket 58/80, varias sedes, color por gimnasio y claro/oscuro, plan a medida, Entrenar sin señal, «Mandar a…», biblioteca de 60, editor de rutinas, carga masiva de Caja, links de Interesados, app del socio.
-- [ ] 1b.1 Rutinas desde recepción.
-- [ ] 1b.2 Todos los años en Caja.
-- [ ] 1b.3 Ayuda «?» en todas las pantallas (hecha con acciones en la 18; confirmar).
-- [ ] 1b.4 Papelera de 30 días con Restaurar, menú ⋯ y selección en lote en Socios, Interesados, Cantina, Planes, Clases y Rutinas (UN componente compartido).
-- [ ] 1b.5 Importar con vista previa y exportar .xlsx/CSV/PDF en esas listas (mismo componente).
-- [ ] 1c. Cada fila termina en «hecho y probado» o con el motivo escrito; tabla final en el reporte.
+- [x] 1a. (hecho y probado 22/12: e2e lista-maestra, 13 pasos con sesión real: ticket 58 y 80 mm, tema claro/oscuro, color del gimnasio, carga masiva con tope de 200, Todos los años, varias sedes, PIN de recepción en celular, opciones de inactividad; antes, en la 18: plan a medida, Entrenar sin señal, Mandar a…, biblioteca de 60, editor, links de Interesados. No probado ejecutando: que el cierre por inactividad dispare tras N minutos reales ni imprimir en papel de verdad.) Filas «por probar» de la lista maestra, con sesión real: PIN de recepción y bloqueo por inactividad, ticket 58/80, varias sedes, color por gimnasio y claro/oscuro, plan a medida, Entrenar sin señal, «Mandar a…», biblioteca de 60, editor de rutinas, carga masiva de Caja, links de Interesados, app del socio.
+- [x] 1b.1 Rutinas desde recepción (hecho y probado: PR #101; recepción ve y manda, no edita; e2e rutinas-recepcion, db rutinas-recepcion).
+- [x] 1b.2 Todos los años en Caja (hecho y probado: atajos por año y «Todos los años» en la planilla; e2e lista-maestra).
+- [x] 1b.3 Ayuda «?» en todas las pantallas (hecho y probado en la 18).
+- [x] 1b.4 (hecho y probado: PR #102, e2e papelera-listas 19 pasos; Socios NO entra: dar de baja es un hecho con plata) Papelera de 30 días con Restaurar, menú ⋯ y selección en lote en Socios, Interesados, Cantina, Planes, Clases y Rutinas (UN componente compartido).
+- [x] 1b.5 (hecho y probado: importar solo CSV y solo Interesados y Cantina, porque Planes, Clases y Rutinas son estructuras anidadas; exportar CSV/Excel/PDF en todas) Importar con vista previa y exportar .xlsx/CSV/PDF en esas listas (mismo componente).
+- [x] 1c. Cada fila termina en «hecho y probado» o con el motivo escrito; tabla final en el reporte.
 - [~] 2. LIMPIEZA: e2e que fallan (borrar SOLO los de pantallas o funciones que ya no existen; lo que sigue existiendo se arregla o pasa al diseño 2; anotar en LOG cuáles y por qué); código, CSS y dependencias sin uso; medir antes y después.
 - [~] 3. DOCUMENTOS: repasar docs/base/*.md (máximo una hora).
 - [ ] 4. PRUEBA FINAL (una vez, en Actions): verificar, e2e completos, barrido y barrido-rotos, botones-temple con el clon, chequeos contra producción; ronda por rol (dueña, encargado, recepción, profe, socio) en 1366 y 390.
 - [ ] 5. LISTO PARA PROFESIONALIZAR (verificar y anotar dónde está): planes/precios/límites/módulos en datos; alta de gimnasio en una función; estado de suscripción; origen del gimnasio; eventos; datos aislados y exportables; tokens y componentes.
 - [ ] 6. CIERRE: reporte en LOG.md, PARA MATEO mínimo, «LISTO, TERMINÉ TODO DE VERDAD», frenar el loop.
 Avance 22/12: el run 50944261029 de Actions terminó cancelado con 181 e2e fallados; 75 de los primeros 76 también fallan en local con base fresca (no es contaminación; son recorridos de la pantalla clásica ya borrada). Reglas como las de la 18 (permisos/plata sin decidir: lo más simple y seguro y a PARA MATEO).
+
+### Etapa 19 · punto 5 · Listo para profesionalizar (verificado 22/12, dónde está cada cosa)
+- **Planes, precios, límites y módulos en datos: SÍ.** `plataforma_planes` (precio_mensual, max_socios, max_sedes, modulos, publico, activo); se editan con `admin_guardar_limites_plan`, se leen con `admin_planes_con_limites` y `admin_limites_gimnasios`.
+- **Alta de gimnasio en UNA función: SÍ.** `admin_alta_gimnasio(slug, nombre, dominio, dueño, tipo, acento, fondo, plan)` siembra el gimnasio, el dueño, la plantilla por tipo y sus llaves.
+- **Estado de suscripción en datos: A MEDIAS.** Hay `plataforma_plan_id`, `plataforma_desde`, `prueba_dias`, `demo_hasta`, `suspension_manual_en` y `baja_en/baja_motivo` en `gimnasios`, y los pagos en `plataforma_pagos` (`cubre_hasta`); el estado (prueba, activo, pago pendiente, suspendido, baja) se deduce, no existe una función única que lo devuelva. Falta: `estado_suscripcion(gimnasio)` calculado (no guardado, como manda CLAUDE.md).
+- **Origen del gimnasio: A MEDIAS.** `gimnasios.origen` (alta_super, demo, demo_prospecto). Falta canal y vendedor.
+- **Hechos importantes en la tabla de eventos: NO.** Hay `eventos_webhook`, `historial_bajas`, `historial_configuracion` y `prospectos_eventos`, cada uno con lo suyo; no existe una tabla única de hechos de plataforma (alta, cambio de plan, pago, suspensión). Falta para la profesionalización.
+- **Datos de cada gimnasio aislados y exportables: SÍ.** `gimnasio_id` con FK compuesta y RLS en todas las tablas (lo vigila `npm run chequeos`); `exportar_gimnasio(gimnasio, tabla)` y `admin_exportar_gimnasio(gimnasio)`.
+- **Estilo con tokens y componentes reutilizables: SÍ.** Tokens de Pista en `DISENO.md` y `globals.css`; componentes compartidos en `src/components/d2/` (incluido `MenuLista`).

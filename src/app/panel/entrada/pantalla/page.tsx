@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Encabezado } from "@/components/panel/Marco";
 import { intentar } from "@/lib/panel/intentar";
-import { llavePrendida } from "@/lib/panel/llaves";
 import { contextoPanel, exigirRol, rpc } from "@/lib/panel/servidor";
 import { Vincular, type PantallaVinculada } from "./Vincular";
 
@@ -14,7 +12,7 @@ export default async function PaginaPantallaPuerta() {
   return intentar(async () => {
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
-    if (!(await llavePrendida("puerta_2"))) notFound();
+
     const pantallas = await rpc<PantallaVinculada[]>("pantallas_puerta_gimnasio_2", { p_gimnasio_id: panel.gimnasio.id }, { lectura: true });
     return (
       <>

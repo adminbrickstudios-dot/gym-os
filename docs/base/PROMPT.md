@@ -40,12 +40,12 @@ le queda solo su pasada visual y la prueba del dueño (`PRUEBA-DUENO.md`).
    `git pull --rebase origin base/2026-11-07`. En Windows, los comandos de base
    con `source /c/Users/consu/pg-portable/env.sh &&` adelante.
 2. Leé `CLAUDE.md`, `docs/base/00-LEEME.md`, `docs/base/RECTA-FINAL.md`,
-   `docs/base/REPARTO.md`, y de
+   `docs/base/historia/REPARTO.md`, y de
    `docs/base/PREGUNTAS.md` lo abierto. Del resto, solo lo que el ítem señala:
    - `PROGRESO.md`, para los BASE-*.
    - `SUPER-ADMIN.md`.
    - `FLUIDEZ.md`.
-   - `DETALLES-70.md`.
+   - `historia/DETALLES-70.md`.
    - `historia/FALTANTES.md`.
    - `DISENO.md`.
    - `REGLAS-NEGOCIO.md`.
@@ -64,7 +64,7 @@ le queda solo su pasada visual y la prueba del dueño (`PRUEBA-DUENO.md`).
    orden (la fase U va antes que todo).
 2. **Antes de codear, buscá lo que ya existe** (código, base, e2e) y abrilo con
    sesión real y la app compilada. Casi todo existe: completá, no rehagas.
-3. **Pensá antes de construir** (`PENSAR.md`): intención de Mateo, cómo lo
+3. **Pensá antes de construir** (`historia/PENSAR.md`): intención de Mateo, cómo lo
    resuelve un producto profesional, las 5 formas en que se rompe, lo que no
    pidió pero necesita, y la decisión. Después de construir, probás esas 5
    formas.
@@ -150,7 +150,7 @@ datos → `estado` no muestra ningún gimnasio real (sin `[demo]`):
 Si hay un gimnasio real: dejás la rama, el PR abierto y los pasos 3 a 5
 escritos arriba en `PROGRESO.md` para Mateo.
 
-## Agentes en paralelo (`REPARTO.md`)
+## Agentes en paralelo (`historia/REPARTO.md`)
 
 Trabajás con **hasta 3 ayudantes a la vez**, en worktrees, cada uno en su
 carril (B super admin, C socio y página, D diseño y detalles del panel). Vos

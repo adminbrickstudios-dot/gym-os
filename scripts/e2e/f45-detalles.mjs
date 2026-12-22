@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// F4.1 · Detalles de DETALLES-70.md que no tenían recorrido propio, en el gimnasio demo:
+// F4.1 · Detalles de historia/DETALLES-70.md que no tenían recorrido propio, en el gimnasio demo:
 //   #2 la tecla "/" abre la ventana de Entrada y un número suelto también; #6 y #7 panel lateral con la ficha rápida y COBRAR AHORA
 //   que abre la hoja Cobrar (no otra pantalla); #20 las notas del socio se ven en el panel lateral (con la función "más datos del panel" prendida).
 // Prende "panel_pago" para la prueba y la deja apagada al terminar (el demo vuelve a como estaba).

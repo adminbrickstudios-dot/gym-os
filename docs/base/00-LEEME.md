@@ -31,7 +31,7 @@ legales y su pasada visual. Todo en `PASE-1.0.md` § Lo de Mateo, cada punto con
 - Plataforma: `PLATAFORMA.md`, `DOMINIO.md`, `SUPER-ADMIN.md`, `COPIAS.md`, `ENSAYO.md` (probar migraciones antes de producción), `ESCALA.md`, `PREVENCION.md` (qué se rompe y la hora pico).
 - Camino del socio: `SOCIO-FLUJO.md`, `PRIMER-DIA.md` (la guía del dueño).
 - Diseñado y todavía apagado: `DEBITO-AUTOMATICO.md`, `FACTURA-ARCA.md`, `MOLINETE-API.md`.
-- Método: `PENSAR.md` (las 5 preguntas antes de cada bloque), `REPARTO.md` (carriles), `DETALLES-70.md`.
+- Método: `historia/PENSAR.md` (las 5 preguntas antes de cada bloque), `historia/REPARTO.md` (carriles), `historia/DETALLES-70.md`.
 
 ## Historia (`historia/`: ya hecho, sirve de registro; no se reescribe)
 `LEEME-0711.md`, `PEDIDO-ORIGINAL.md`, `AJUSTES-0911-NOCHE.md`, `NOCHE-1211.md`, `LANDING-SOCIO-1411.md`, `DIAGNOSTICO-BASE0.md`, `PULIDO.md`, `FALTANTES.md`, `RECOMENDACIONES.md`, `INVESTIGACION.md`, `CONTEXTO.md`, `PLAN.md` (el plan original) y `DISENO-v2.md`.
