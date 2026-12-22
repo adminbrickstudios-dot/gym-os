@@ -24,10 +24,9 @@ const UNIQUE_GLOBAL = new Set([
 // (LOG 25/11: pista_semaforo, landing_nueva, aviso_vencimiento, vuelto_efectivo, panel_pago; y horarios_pico y borrador_alta, de la Fase N). Toda llave nueva
 // (Pase 2.0 en adelante: pase_2_organizacion, diseno_2, *_2…) entra acá solo cuando Mateo la aprueba tras la prueba en producción.
 const LLAVES_APROBADAS_PARA_REALES = new Set(["pista_semaforo", "landing_nueva", "aviso_vencimiento", "vuelto_efectivo", "panel_pago", "horarios_pico", "borrador_alta",
-  // Etapa 18 · ola 1 del diseño 2 (21/12): Mateo la aprobó para los reales tras «Botones Temple» sin hallazgos (migración 20261221210000).
-  "diseno_2", "hoy_2", "pase_2_organizacion", "socios_2", "clases_2", "interesados_2", "rutinas_2", "planes_2", "resultado_2", "app_2", "puerta_2", "tv_2", "kiosco_2", "novedades_d2", "origen_altas",
-  // Ola 2 (plata y sueltas), migración 20261221220000, tras Botones Temple en 0 (run 50891646866).
-  "caja_2", "cantina", "cantina_2", "sueldos_2", "trae_amigo", "algo_especial", "opinion_clase", "pantalla_gimnasio", "prospectos_embudo", "riesgo_puntaje", "primer_mes", "pases_externos", "mejoras_listas", "ranking_constancia"]);
+  // Las que siguen siendo llave (se prenden por gimnasio); aprobadas por Mateo tras Botones Temple en 0 (ola 2, migración 20261221220000).
+  "origen_altas", "cantina", "trae_amigo", "algo_especial", "opinion_clase", "pantalla_gimnasio", "prospectos_embudo", "riesgo_puntaje", "primer_mes", "pases_externos", "mejoras_listas", "ranking_constancia"]);
+// Etapa 20: las 17 llaves del diseño 2 ya no son llaves (la base da que sí: migración 20261222150000): este chequeo no las mira; privado.llaves_normales() es la lista.
 const EJECUTABLES = {
   anon: new Set(["public.tv_bloques", "public.puerta_pantalla_nueva", "public.puerta_pantalla_estado", "public.puerta_pantalla_estado_2", "public.tv_codigo_nuevo", "public.tv_codigo_estado", "public.tv_bloques_2", "public.kiosco_entrar_2", "public.puerta_pantalla_esperar", "public.interesado_por_campana", "public.politica_privacidad_publica", "public.terminos_publicos", "public.gimnasio_por_host", "public.gimnasio_por_slug", "public.slug_actual_de", "public.landing_publica", "public.agenda_publica", "public.clases_semana_publica", "public.quiero_probar", "public.alta_publica", "public.alta_online", "public.kiosco_estado", "public.kiosco_emergencia", "public.kiosco_entrar", "public.kiosco_qr", "public.kiosco_ultimo", "public.kiosco_habituales", "public.kiosco_entrar_habitual", "public.kiosco_salida_activa", "public.kiosco_alta", "public.kiosco_salir", "public.clases_para_probar", "public.reservar_prueba_publica", "public.eventos_publicos", "public.medicion_publica", "public.tv_estado", "public.inscribirse_evento_publico", "public.pedir_demo_brik", "public.mantenimiento_vigente", "public.planes_brik_publicos", "public.contacto_plataforma_publico", "public.foto_equipo"]),
   authenticated: new Set([
@@ -345,7 +344,7 @@ if (!url) {
   chequeo("Ningún gimnasio real tiene prendida una llave que no está aprobada para reales", (await q(`
     select g.slug || ': ' || f.clave as p
       from public.funciones_nuevas_gimnasio f join public.gimnasios g on g.id = f.gimnasio_id
-     where f.activa and not g.es_demo and g.slug not like 'prueba-%' and f.clave <> all ($1::text[])
+     where f.activa and not g.es_demo and g.slug not like 'prueba-%' and f.clave <> all ($1::text[]) and f.clave <> all (privado.llaves_normales())
      order by 1`, [[...LLAVES_APROBADAS_PARA_REALES]])).map((r) => r.p));
 
   chequeo("Gimnasios demo sin teléfonos con pinta de reales", (await q(`

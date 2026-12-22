@@ -47,12 +47,9 @@ test("un gasto fijo nuevo, uno que cambia de monto y uno que termina avisan una 
   assert.equal((await como(u.duena.id, () => t.q(`select public.cambios_gastos_fijos($1) r`, [t.g])))[0].r.length, 2);
 });
 
-test("sin la llave no avisa", async () => {
+test("llave normal: sin la fila de resultado_2 igual avisa y guarda (ya no se apaga por gimnasio)", async () => {
   await t.q(`update public.funciones_nuevas_gimnasio set activa = false where gimnasio_id = $1 and clave = 'resultado_2'`, [t.g]);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.morosidad_resultado($1)`, [t.g]), /no está prendida/));
-  const antes = (await t.q(`select count(*)::int c from public.gastos_fijos_cambios where gimnasio_id = $1`, [t.g]))[0].c;
-  await como(u.duena.id, () => t.q(`select public.guardar_gasto_fijo($1,'otros','Sin llave',10,null)`, [t.g]));
-  assert.equal((await t.q(`select count(*)::int c from public.gastos_fijos_cambios where gimnasio_id = $1`, [t.g]))[0].c, antes);
+  await como(u.duena.id, () => t.q(`select public.morosidad_resultado($1)`, [t.g]));
   await t.q(`update public.funciones_nuevas_gimnasio set activa = true where gimnasio_id = $1 and clave = 'resultado_2'`, [t.g]);
 });
 

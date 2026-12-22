@@ -63,6 +63,5 @@ test("permisos: otro gimnasio, valor ajeno y vacío dan error", async () => {
   await como(u.duena.id, () => t.falla(() => t.q(`select public.destinos_rutina($1,'cosa',$2)`, [t.g, et]), /Elegí grupo/));
   const [{ id: vacia }] = await t.q(`insert into public.etiquetas (gimnasio_id, nombre) values ($1,'Vacía T5') returning id`, [t.g]);
   await como(u.duena.id, () => t.falla(() => t.q(`select public.mandar_rutina($1,'grupo',$2,null)`, [rid, vacia]), /No hay socios/));
-  await t.q(`update public.funciones_nuevas_gimnasio set activa = false where gimnasio_id = $1 and clave = 'rutinas_2'`, [t.g]);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.destinos_rutina($1,'grupo',$2)`, [t.g, et]), /no está prendida/));
+  // Etapa 20: rutinas_2 es llave normal (no se apaga por gimnasio): ya no hay caso «sin la llave».
 });
