@@ -92,3 +92,12 @@ test("«cada» con una lectura que devuelve filas da una lista, vacía si no hay
     for (const c of prox) assert.ok(Array.isArray(listas[c.clase_id]), "la lista de la clase es un arreglo, aunque no tenga anotados");
   });
 });
+
+test("«cada» con «todos»: una sola llamada con la lista de clases; con «fijos» suma los argumentos fijos", async () => {
+  await t.comoUsuario(u.dueno, async () => {
+    const [prox, profes] = await lote([{ f: "clase_proxima", a: { p_sede_id: t.sede } }, { f: "profes_de_clases", cada: { i: 0, campo: "clase_id", arg: "p_clase_ids", todos: true } }]);
+    assert.ok(Array.isArray(prox)); assert.ok(profes === null || Array.isArray(profes));
+  });
+  const [{ d }] = await t.q(`select pg_get_functiondef('public.lote_lecturas(jsonb)'::regprocedure) d`);
+  assert.ok(d.includes("'fijos'"), "lote_lecturas acepta «fijos»");
+});

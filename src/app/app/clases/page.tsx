@@ -44,7 +44,7 @@ export default async function ClasesSocio({ searchParams }: { searchParams: Prom
       // VD-24: "se liberó un lugar", "se canceló una clase" (lo que la base le avisó en los últimos días).
       lectura<Aviso[]>("avisos_lugar_socio", ps),
       // VD-24: el motivo de cada clase que todavía no reservó, calculado por la base.
-      reserva ? lecturaConTodos<Record<string, Motivo> | null>("motivos_reserva", 0, "clase_id", "p_clase_ids", false) : fijo<Record<string, Motivo> | null>({}),
+      reserva ? lecturaConTodos<Record<string, Motivo> | null>("motivos_reserva", 0, "clase_id", "p_clase_ids", false, { p_socio_id: yo.socio.socio_id }) : fijo<Record<string, Motivo> | null>({}),
       // VD-44: "Profe: Ana" con su foto, solo si el dueño mostró al equipo (la base devuelve vacío si no).
       lecturaConTodos<{ clase_id: string; equipo_id: string; nombre: string; tiene_foto: boolean }[] | null>("profes_de_clases", 0, "clase_id", "p_clase_ids", false),
     );
