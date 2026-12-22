@@ -25,8 +25,8 @@ async function lote(funcion: "archivar_lote" | "restaurar_lote", tipo: string, i
     return { n };
   } catch (e) { return { error: mensaje(e) }; }
 }
-export const archivarLote = (tipo: string, ids: string[]) => lote("archivar_lote", tipo, ids);
-export const restaurarLote = (tipo: string, ids: string[]) => lote("restaurar_lote", tipo, ids);
+export async function archivarLote(tipo: string, ids: string[]): Promise<R<{ n?: number }>> { return lote("archivar_lote", tipo, ids); }
+export async function restaurarLote(tipo: string, ids: string[]): Promise<R<{ n?: number }>> { return lote("restaurar_lote", tipo, ids); }
 
 export type FilaVista = { fila: number; ok: boolean; motivo: string | null; valores: Record<string, string | number | null> | null };
 export async function vistaPreviaImportar(tipo: string, filas: Record<string, string>[]): Promise<R<{ vista?: FilaVista[] }>> {
