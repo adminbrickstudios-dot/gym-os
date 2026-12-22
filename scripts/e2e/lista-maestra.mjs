@@ -64,7 +64,7 @@ try {
 
   // Varias sedes: con una segunda sede aparece el selector en Caja y cada sede muestra lo suyo (la sede de prueba se borra al final).
   const [{ id: gim }] = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows;
-  const [{ id: sede2 }] = (await db.query(`insert into public.sedes (gimnasio_id, nombre) values ($1, 'Sede E2E') returning id`, [gim])).rows;
+  const [{ id: sede2 }] = (await db.query(`insert into public.sedes (gimnasio_id, nombre) values ($1, 'Sede E2E ' || to_char(clock_timestamp(), 'HH24MISSMS')) returning id`, [gim])).rows;
   try {
     const s = await pagina(b, COMPU);
     await entrar(s, 'duena@ejemplo.invalid');
@@ -73,7 +73,7 @@ try {
     chequear((await s.locator('nav[aria-label="Sede"] a').count()) >= 2, 'varias sedes: Caja ofrece elegir la sede', 'no aparece el selector de sede');
     chequear(!!(await s.locator('nav[aria-label="Sede"] a[aria-current="page"]').filter({ hasText: 'Sede E2E' }).count()), 'varias sedes: queda elegida la sede nueva', 'no quedó elegida la sede');
     await s.context().close();
-  } finally { await db.query(`delete from public.sedes where id = $1`, [sede2]).catch(() => {}); }
+  } finally { await db.query(`delete from public.sedes where id = $1`, [sede2]).catch(() => db.query(`update public.sedes set activa = false where id = $1`, [sede2]).catch(() => {})); }
 
   // PIN de recepción y bloqueo por inactividad.
   const r = await pagina(b, CELU);

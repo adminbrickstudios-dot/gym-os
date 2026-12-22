@@ -585,3 +585,12 @@ Velocidad: en local solo las pruebas de lo tocado (e2e de esa pantalla, pruebas 
 - [ ] 5. LISTO PARA PROFESIONALIZAR (verificar y anotar dónde está): planes/precios/límites/módulos en datos; alta de gimnasio en una función; estado de suscripción; origen del gimnasio; eventos; datos aislados y exportables; tokens y componentes.
 - [ ] 6. CIERRE: reporte en LOG.md, PARA MATEO mínimo, «LISTO, TERMINÉ TODO DE VERDAD», frenar el loop.
 Avance 22/12: el run 50944261029 de Actions terminó cancelado con 181 e2e fallados; 75 de los primeros 76 también fallan en local con base fresca (no es contaminación; son recorridos de la pantalla clásica ya borrada). Reglas como las de la 18 (permisos/plata sin decidir: lo más simple y seguro y a PARA MATEO).
+
+### Etapa 19 · punto 5 · Listo para profesionalizar (verificado 22/12, dónde está cada cosa)
+- **Planes, precios, límites y módulos en datos: SÍ.** `plataforma_planes` (precio_mensual, max_socios, max_sedes, modulos, publico, activo); se editan con `admin_guardar_limites_plan`, se leen con `admin_planes_con_limites` y `admin_limites_gimnasios`.
+- **Alta de gimnasio en UNA función: SÍ.** `admin_alta_gimnasio(slug, nombre, dominio, dueño, tipo, acento, fondo, plan)` siembra el gimnasio, el dueño, la plantilla por tipo y sus llaves.
+- **Estado de suscripción en datos: A MEDIAS.** Hay `plataforma_plan_id`, `plataforma_desde`, `prueba_dias`, `demo_hasta`, `suspension_manual_en` y `baja_en/baja_motivo` en `gimnasios`, y los pagos en `plataforma_pagos` (`cubre_hasta`); el estado (prueba, activo, pago pendiente, suspendido, baja) se deduce, no existe una función única que lo devuelva. Falta: `estado_suscripcion(gimnasio)` calculado (no guardado, como manda CLAUDE.md).
+- **Origen del gimnasio: A MEDIAS.** `gimnasios.origen` (alta_super, demo, demo_prospecto). Falta canal y vendedor.
+- **Hechos importantes en la tabla de eventos: NO.** Hay `eventos_webhook`, `historial_bajas`, `historial_configuracion` y `prospectos_eventos`, cada uno con lo suyo; no existe una tabla única de hechos de plataforma (alta, cambio de plan, pago, suspensión). Falta para la profesionalización.
+- **Datos de cada gimnasio aislados y exportables: SÍ.** `gimnasio_id` con FK compuesta y RLS en todas las tablas (lo vigila `npm run chequeos`); `exportar_gimnasio(gimnasio, tabla)` y `admin_exportar_gimnasio(gimnasio)`.
+- **Estilo con tokens y componentes reutilizables: SÍ.** Tokens de Pista en `DISENO.md` y `globals.css`; componentes compartidos en `src/components/d2/` (incluido `MenuLista`).
