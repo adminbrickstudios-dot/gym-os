@@ -568,3 +568,20 @@ Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` 
 - [ ] 7. Cierre: reporte en LOG.md, PARA MATEO solo con lo que lo necesita, «LISTO, TERMINÉ TODO DE VERDAD» y frenar el loop.
 Reglas: manda CLAUDE.md; no pisar; nada de salud; WhatsApp solo por wa.me; nunca publicar con la CLI de Vercel; claves nunca en chat ni archivos; nunca tocar ni borrar DATOS de Temple (solo sus llaves); medir, decidir y anotar el porqué antes de cada cambio grande; un servidor y una build a la vez, e2e con 1 worker.
 - Estado 21/12 (noche): hecho y probado con build de producción y sesión real: Clase extra (migración aplicada en producción, e2e 3/3, prueba de base 3/3), Puerta d2 (puerta2 8/8, comparación vista), Kiosco d2 (CSS detrás de diseno_2, comparación vista), Entrenar d2 (entrenar 7/7), TV con clase en curso sembrada (diferencia que queda: la TV rota bloques, el molde es una grilla fija 2×2 con ranking y cumples; sin ranking ni cumples en los datos del demo).
+
+## ETAPA 19 · TERMINAR YA (22/12 · reemplaza el orden de la 18; conserva todo lo hecho)
+Objetivo único: terminar lo que falta, probarlo, publicarlo y dejar Pase listo para profesionalizar. Nada de pulir detalles que nadie pidió.
+Velocidad: en local solo las pruebas de lo tocado (e2e de esa pantalla, pruebas de base, tsc); la suite completa corre en Actions, en el PR, y mientras corre se sigue con el punto siguiente. Un PR por grupo, máximo uno por hora; migraciones aplicadas desde Actions (`autoriza_mateo=SI`, con copia) antes del merge. Un solo servidor y una sola build local; nada de `tail -f`.
+- [ ] 1a. Filas «por probar» de la lista maestra, con sesión real: PIN de recepción y bloqueo por inactividad, ticket 58/80, varias sedes, color por gimnasio y claro/oscuro, plan a medida, Entrenar sin señal, «Mandar a…», biblioteca de 60, editor de rutinas, carga masiva de Caja, links de Interesados, app del socio.
+- [ ] 1b.1 Rutinas desde recepción.
+- [ ] 1b.2 Todos los años en Caja.
+- [ ] 1b.3 Ayuda «?» en todas las pantallas (hecha con acciones en la 18; confirmar).
+- [ ] 1b.4 Papelera de 30 días con Restaurar, menú ⋯ y selección en lote en Socios, Interesados, Cantina, Planes, Clases y Rutinas (UN componente compartido).
+- [ ] 1b.5 Importar con vista previa y exportar .xlsx/CSV/PDF en esas listas (mismo componente).
+- [ ] 1c. Cada fila termina en «hecho y probado» o con el motivo escrito; tabla final en el reporte.
+- [~] 2. LIMPIEZA: e2e que fallan (borrar SOLO los de pantallas o funciones que ya no existen; lo que sigue existiendo se arregla o pasa al diseño 2; anotar en LOG cuáles y por qué); código, CSS y dependencias sin uso; medir antes y después.
+- [~] 3. DOCUMENTOS: repasar docs/base/*.md (máximo una hora).
+- [ ] 4. PRUEBA FINAL (una vez, en Actions): verificar, e2e completos, barrido y barrido-rotos, botones-temple con el clon, chequeos contra producción; ronda por rol (dueña, encargado, recepción, profe, socio) en 1366 y 390.
+- [ ] 5. LISTO PARA PROFESIONALIZAR (verificar y anotar dónde está): planes/precios/límites/módulos en datos; alta de gimnasio en una función; estado de suscripción; origen del gimnasio; eventos; datos aislados y exportables; tokens y componentes.
+- [ ] 6. CIERRE: reporte en LOG.md, PARA MATEO mínimo, «LISTO, TERMINÉ TODO DE VERDAD», frenar el loop.
+Avance 22/12: el run 50944261029 de Actions terminó cancelado con 181 e2e fallados; 75 de los primeros 76 también fallan en local con base fresca (no es contaminación; son recorridos de la pantalla clásica ya borrada). Reglas como las de la 18 (permisos/plata sin decidir: lo más simple y seguro y a PARA MATEO).
