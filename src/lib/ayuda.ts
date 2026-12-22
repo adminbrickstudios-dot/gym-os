@@ -126,7 +126,7 @@ export const AYUDAS: Record<string, Ayuda> = {
   },
   avisos: {
     emoji: "campana", titulo: "Avisos y novedades",
-    texto: "Lo que pasó y lo que cambió en Pase. Tocá un aviso para ir directo a resolverlo.",
+    texto: "Lo que pasó y lo que cambió en tu gimnasio. Tocá un aviso para ir directo a resolverlo.",
   },
   equipo: {
     emoji: "usuarios", titulo: "Equipo",
