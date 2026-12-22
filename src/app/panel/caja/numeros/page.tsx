@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { fechaHoraHumana, formatearPesos } from "@/lib/formato";
 import { Pendiente } from "../../transferencias/Pendiente";
 import { intentar } from "@/lib/panel/intentar";
-import { llavePrendida } from "@/lib/panel/llaves";
 import { sedeActiva } from "@/lib/panel/sede";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLectura, rpcLote } from "@/lib/panel/servidor";
 import type { Resumen } from "../acciones";
@@ -38,7 +36,7 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
     const panel = await contextoPanel();
     exigirSeccion(panel, "caja");
     exigirRol(panel, ["dueno", "encargado"]);
-    if (!(await llavePrendida("caja_2"))) redirect("/panel/caja");
+
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
     const zona = panel.gimnasio.zona_horaria;
     const diaDe = (m: string | Date) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date(m));

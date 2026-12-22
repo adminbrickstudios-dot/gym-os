@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Encabezado } from "@/components/panel/Marco";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { intentar } from "@/lib/panel/intentar";
-import { llavePrendida } from "@/lib/panel/llaves";
 import { sedeActiva } from "@/lib/panel/sede";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLote } from "@/lib/panel/servidor";
 import { CopiarSemana } from "./CopiarSemana";
@@ -23,7 +21,7 @@ export default async function EstadisticasClases({ searchParams }: { searchParam
     const panel = await contextoPanel();
     exigirSeccion(panel, "clases");
     exigirRol(panel, ["dueno", "encargado"]);
-    if (!(await llavePrendida("clases_2"))) notFound();
+
     const { sede } = sedeActiva(panel, sp.sede);
     const dias = PERIODOS.find((d) => String(d) === sp.dias) ?? 30;
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date());

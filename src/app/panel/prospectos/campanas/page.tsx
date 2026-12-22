@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Encabezado } from "@/components/panel/Marco";
 import { intentar } from "@/lib/panel/intentar";
-import { llavePrendida } from "@/lib/panel/llaves";
 import { contextoPanel, exigirRol, rpc } from "@/lib/panel/servidor";
 import { hostGimnasio, urlGimnasio } from "@/lib/urls";
 import { traerLanding } from "@/lib/landing";
@@ -16,7 +14,7 @@ export default async function PaginaCampanas() {
   return intentar(async () => {
     const panel = await contextoPanel();
     exigirRol(panel, ["dueno", "encargado"]);
-    if (!(await llavePrendida("interesados_2"))) notFound();
+
     const campanas = await rpc<Campana[]>("campanas_interesados_resumen", { p_gimnasio_id: panel.gimnasio.id }, { lectura: true });
     const landing = await traerLanding(hostGimnasio(panel.gimnasio.slug)).catch(() => null);
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date());

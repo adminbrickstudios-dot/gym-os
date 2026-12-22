@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { intentar } from "@/lib/panel/intentar";
-import { llavePrendida } from "@/lib/panel/llaves";
 import { disenoDos } from "@/lib/panel/diseno2";
 import { formatearPesos, fechaHoraHumana } from "@/lib/formato";
 import { Pendiente } from "../../transferencias/Pendiente";
@@ -31,7 +29,7 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
     const panel = await contextoPanel();
     exigirSeccion(panel, "caja");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
-    if (!(await llavePrendida("caja_2"))) redirect("/panel/caja");
+
     const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
     const ve = panel.yo.rol !== "recepcion";
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria }).format(new Date());
@@ -73,6 +71,7 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
               <div className="d2-der">
                 {([["Hoy", hoy], ["7 días", antes(6)], ["30 días", antes(29)]] as const).map(([t, d]) => <Link key={t} href={vaA(d)} className="d2-pill d2-toque" aria-current={desde === d && hasta === hoy ? "true" : undefined}>{t}</Link>)}
                 {[0, 1, 2, 3].map((k) => { const y = Number(hoy.slice(0, 4)) - k; const d = `${y}-01-01`; const h = k === 0 ? hoy : `${y}-12-31`; return <Link key={y} href={`/panel/caja/planilla?desde=${d}&hasta=${h}${sp.sede ? `&sede=${sp.sede}` : ""}`} className="d2-pill d2-toque" data-anio={y} aria-current={desde === d && hasta === h ? "true" : undefined}>{y}</Link>; })}
+                {(() => { const d = `${Number(hoy.slice(0, 4)) - 9}-01-01`; return <Link href={`/panel/caja/planilla?desde=${d}&hasta=${hoy}${sp.sede ? `&sede=${sp.sede}` : ""}`} className="d2-pill d2-toque" data-anio="todos" aria-current={desde === d && hasta === hoy ? "true" : undefined}>Todos los años</Link>; })()}
                 <a className="d2-pill d2-toque" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>Exportar</a>
                 <details className="d2-fechas"><summary className="d2-pill d2-toque">{desde === hasta ? (desde === hoy ? "Hoy, " : "") + dm(desde) : `${dm(desde)} a ${dm(hasta)}`}</summary>
                   <form action="/panel/caja/planilla">
