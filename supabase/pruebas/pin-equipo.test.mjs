@@ -37,16 +37,18 @@ test("cada uno pone su PIN; distinto y no trivial", async () => {
   await como(uAna, () => t.falla(() => t.q(`select * from privado.pines_equipo`), /permission denied/));
 });
 
-test("en la PC: queda anotado quien puso el PIN, y nunca con más permisos que la sesión", async () => {
+test("en la PC: queda anotado quien puso el PIN, y manda el rol de quien lo puso (Etapa 21: ni más ni menos)", async () => {
   const ana = await como(uPc, async () => (await t.q(`select public.entrar_con_pin($1, '4827') as r`, [t.g]))[0].r);
   assert.equal(ana.nombre, "Ana");
   const turno = await como(uPc, async () => (await t.q(`select public.abrir_caja($1, 0) as id`, [caja]))[0].id, ana.token);
   const [{ por }] = await t.q(`select abierto_por as por from public.turnos_caja where id = $1`, [turno]);
   assert.equal(por, eAna);
   assert.equal((await como(uPc, async () => (await t.q(`select public.operador_actual($1) as o`, [t.g]))[0].o, ana.token)).nombre, "Ana");
-  // La dueña pone su PIN en la PC de la recepción: sigue sin poder lo de dueña.
+  // La dueña pone su PIN en la PC de la recepción: puede lo de dueña (manda su rol).
   const sofia = await como(uPc, async () => (await t.q(`select public.entrar_con_pin($1, '9051') as r`, [t.g]))[0].r);
-  await como(uPc, () => t.falla(() => t.q(`select public.alertas_caja($1)`, [t.g]), /Sin permiso/), sofia.token);
+  await como(uPc, () => t.q(`select public.alertas_caja($1)`, [t.g]), sofia.token);
+  // Sin PIN, la PC de recepción sigue sin poder lo de dueña.
+  await como(uPc, () => t.falla(() => t.q(`select public.alertas_caja($1)`, [t.g]), /Sin permiso/));
   // Y una recepcionista con la sesión de la dueña tampoco hace cosas de dueña.
   await como(uDueno, () => t.falla(() => t.q(`select public.alertas_caja($1)`, [t.g]), /Ana \(puso su PIN\) no puede/), ana.token);
 });
