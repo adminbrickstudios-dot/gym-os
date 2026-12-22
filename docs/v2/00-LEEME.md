@@ -1,4 +1,4 @@
-> Reemplazado por docs/base/00-LEEME.md en qué manda: desde el 07/11 manda docs/base/ (la lista es docs/base/RECTA-FINAL.md y el estado de cada función, docs/base/ESTADO-GENERAL.md). Esto describe lo construido de Gym OS v2; donde choque con docs/base/, gana docs/base/.
+> Reemplazado por docs/base/00-LEEME.md en qué manda: desde el 07/11 manda docs/base/ (la lista es docs/base/RECTA-FINAL.md y el estado de cada función, docs/base/PROGRESO.md). Esto describe lo construido de Gym OS v2; donde choque con docs/base/, gana docs/base/.
 
 # Gym OS v2 — dueño, recepción y socio
 

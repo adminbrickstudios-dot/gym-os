@@ -1,4 +1,4 @@
-# Empezar acá — Gym OS en tu compu
+# Empezar acá — Pase (gym-os) en tu compu
 
 Esta carpeta es el repo de Gym OS completo (con su historia de git y conectado
 a GitHub). Se trabaja con Claude Code abierto en esta carpeta.
@@ -49,15 +49,12 @@ claude
 Claude Code lee solo el `CLAUDE.md` y `docs/` (reglas, schema, hoja de ruta).
 Le hablás normal: "vamos con el panel de socios", "esto quiero que sea así".
 
-Para ver la app mientras trabajan, en **otra** PowerShell:
-
-```powershell
-cd $HOME\proyectos\gym-os
-npm run dev
-```
-
-y abrí http://localhost:3000/g/demo → después http://localhost:3000/ingresar
-con tu mail de super admin → /admin → Gimnasio demo → **Entrar al panel**.
+Para ver la app mientras trabajan: lo normal es el stack local con sesión real
+(base local + Supabase simulado + app con el gimnasio demo), que se levanta con
+`scripts/local/levantar.sh` (ver "Cómo se prueba" en `CLAUDE.md`). El demo vive
+en `http://demo.localhost:<puerto>` y los usuarios de prueba están en
+`scripts/datos/usuarios-demo.mjs` (contraseña `demo-gymos`). `npm run dev` solo
+sirve si `.env.local` apunta a una base de pruebas, nunca a la del cliente.
 
 ## 4. Cómo se publica
 
@@ -69,8 +66,7 @@ con tu mail de super admin → /admin → Gimnasio demo → **Entrar al panel**.
 
 ## Links
 
-- App: https://gym-os-pied.vercel.app
-- Super admin: https://gym-os-pied.vercel.app/admin
-- Demo: https://gym-os-pied.vercel.app/g/demo
+- App: https://pasegym.com
+- Super admin: https://pasegym.com/admin
 - GitHub: https://github.com/adminbrickstudios-dot/gym-os
 - Actions (base de datos): https://github.com/adminbrickstudios-dot/gym-os/actions/workflows/base-de-datos.yml
