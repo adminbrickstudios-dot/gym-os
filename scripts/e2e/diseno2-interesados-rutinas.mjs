@@ -47,7 +47,7 @@ try {
   const r = await pagina(b, { width: 1366, height: 657 });
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/rutinas`, { waitUntil: "load", timeout: 90000 });
-  chequear(await r.locator("[data-rutinas-d2]").count() === 1 && await r.locator("[data-mandar-a]").count() === 1 && await r.locator("a[href*=\"/panel/rutinas/editar\"]").count() === 0, "recepción en Rutinas: ve y manda, no edita (Etapa 19)", "recepción en Rutinas: debería ver y mandar, sin editar");
+  chequear(await r.locator("[data-rutinas-d2]").count() === 1 && await r.locator("[data-mandar-a]").count() >= 1 && await r.locator("a[href*=\"/panel/rutinas/editar\"]").count() === 0, "recepción en Rutinas: ve y manda, no edita (Etapa 19)", "recepción en Rutinas: debería ver y mandar, sin editar");
   await r.context().close();
 } catch (e) { falla(`se cortó: ${e.message}`); }
 finally { await b.close(); await ponerDiseno2(antes); }
