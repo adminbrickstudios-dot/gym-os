@@ -17,7 +17,7 @@ try {
   chequear(await d.locator("[data-estado]").count() >= 5, "los filtros con su número (Todos, Al día, Vencen, Deben, Congelados, Se fueron)", "faltan filtros");
   chequear(await d.locator("[data-fila-socio]").count() > 5, "la tabla trae socios con estado, plan y cuándo vino", "la tabla está vacía");
   const estados = await d.locator(".d2-etq-estado").evaluateAll((l) => l.map((x) => x.textContent.trim()));
-  const PERMITIDOS = ["AL DÍA", "VENCE HOY", "VENCE MAÑANA", "POR VENCER", "DEBE", "NO PASA", "SE PUEDE IR", "FUERA DE HORARIO", "CONGELADO", "DE BAJA"];
+  const PERMITIDOS = ["AL DÍA", "VENCE HOY", "VENCE MAÑANA", "POR VENCER", "DEBE", "NO PASA", "SE PUEDE IR", "FUERA DE HORARIO", "CONGELADO", "DE BAJA", "SIN PLAN ACTIVO"];
   chequear(estados.length > 5 && estados.every((e) => PERMITIDOS.includes(e)), "el estado de cada fila es UNA palabra corta (el detalle va en la ficha)", `estados fuera de la lista: ${[...new Set(estados.filter((e) => !PERMITIDOS.includes(e)))].join(" | ")}`);
   const pisa = await d.evaluate(() => [...document.querySelectorAll(".d2-tr-link")].some((f) => { const e = f.querySelector(".d2-etq-estado")?.getBoundingClientRect(), p = f.querySelector(".d2-c")?.getBoundingClientRect(); return e && p && e.right > p.left - 4 && e.left < p.right; }));
   chequear(!pisa, "el estado no pisa a la columna Plan", "el estado se pisa con el plan");

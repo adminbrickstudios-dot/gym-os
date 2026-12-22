@@ -407,3 +407,37 @@ El run 50944261029 (pantallas=true) dejó 181 recorridos en rojo; 75 de los prim
 - Siguen en la suite: barrido, diseno2-entrada, diseno2-inicio (fallaron en CI por una base contaminada por los recorridos clásicos) y base-3.
 - Sin cobertura e2e hasta portarlos: plata y caja (caj-*, vuelto-cobrar, caja-medios, caja2-cobrar, ven-*, vd-5/34/49/50), puerta, planes, retención. La plata y los permisos siguen cubiertos por las pruebas de base (`npm run db:pruebas`). Pendiente para la profesionalización: portar los recorridos de plata primero.
 - `alta-de-cero` marcó 9 viajes en /panel y 19 en /panel/caja de un gimnasio recién dado de alta (topes 3 y 4): no se pudo reconfirmar en local; revisar en el punto 5.
+
+## 22/12 · Etapa 19 · TERMINAR YA · reporte
+
+**QUÉ HICE**
+- Rutinas desde recepción (PR #101): recepción ve y manda rutinas; no las edita. Migración `20261222120000` aplicada en producción con copia; pruebas de base con permisos en negativo; e2e `rutinas-recepcion` (12 pasos).
+- Papelera de 30 días, menú ⋯, selección en lote, importar con vista previa y deshacer, exportar CSV/Excel/PDF (PR #102): un solo componente (`MenuLista`) en Planes, Cantina, Clases, Interesados y Rutinas. Migración `20261222130000` aplicada en producción con copia; `db:pruebas` (6 tests: permisos en negativo, todo o nada, formatos de precio) y e2e `papelera-listas` (19 pasos).
+- Lista maestra (PR #103): e2e `lista-maestra` (14 pasos, sesión real, build de producción local): ticket 58/80, tema claro/oscuro, color del gimnasio, carga masiva con tope de 200, Todos los años en la planilla de Caja, varias sedes, PIN de recepción en celular, opciones de inactividad.
+- Limpieza: 23 e2e borrados y 154 apartados en `scripts/e2e/por-portar/` (PR #100, motivo en el apéndice anterior); 22 guardas de llaves del diseño 2 que ya eran siempre verdaderas; 5 componentes sin ningún import (`ReabrirCaja`, `PorSede`, `HojaFiltros`, `Dato`, `VolverOInicio`); ninguna dependencia sin uso.
+- Documentos: PENSAR, REPARTO y DETALLES-70 pasados a `docs/base/historia/` con las referencias corregidas; CONVENCIONES y DISENO corregidos (las llaves ya son lo normal).
+- Punto 5 (listo para profesionalizar) verificado y anotado al final de PROGRESO.md.
+
+**LISTA MAESTRA FINAL**: todas las filas «por probar» y «falta» quedaron en «hecho y probado» (detalle en PROGRESO.md, Etapa 19, 1a–1c). Decisiones: recepción solo ve y manda rutinas; Socios no entra en la papelera (dar de baja es un hecho con plata, no se archiva); importar solo acepta CSV y solo en Interesados y Cantina (Planes, Clases y Rutinas son estructuras anidadas); el PDF se arma sin librerías.
+
+**QUÉ BORRÉ**: e2e de pantallas clásicas ya inexistentes (lista en el apéndice del 22/12 de más arriba); 5 componentes huérfanos; 22 guardas de llaves; nada de datos de Temple.
+
+**NÚMEROS ANTES Y DESPUÉS**: no medí JS por ruta ni viajes a la base con la herramienta de VELOCIDAD.md; lo borrado solo puede bajar el JS (código sin uso y guardas), y las pantallas nuevas (menú ⋯) suman un componente cliente cargado solo en las listas. `alta-de-cero` marcó 9 viajes en /panel y 19 en /panel/caja de un gimnasio recién dado de alta (topes 3 y 4): sin reconfirmar.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- El chequeo de «solo se ejecuta lo que está en la lista blanca» obligó a agregar las 5 funciones de papelera e importación (hecho).
+- 18 e2e del diseño 2 fueron sumados a la cadena `npm run e2e` sin haberse corrido en CI hasta la prueba final de esta etapa.
+- Faltan para profesionalizar: `estado_suscripcion` calculado, canal y vendedor del gimnasio, una tabla única de hechos de plataforma (ver PROGRESO.md, punto 5).
+
+**QUÉ CORRÉS VOS**: nada obligatorio. Las migraciones de la etapa ya están aplicadas en producción.
+
+**QUÉ CONFIGURÁS VOS** (los secretos nunca van al chat ni a archivos): `BRIK_ADMIN_MAIL`, `BRIK_ADMIN_CLAVE`, `CLAVE_PRUEBA_MATEO`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` como secretos de GitHub y el slug del demo de producción, para que corra `humo-produccion`. Revisar el panel de Temple con tu usuario.
+
+**SIN ARREGLAR**: cobertura e2e de plata, caja, puerta, planes y retención hasta portar los recorridos de `scripts/e2e/por-portar/` (plata y permisos siguen cubiertos por `db:pruebas`); columna y filas de llaves normales sin contraer (migración posterior); ramas `disenoDos()` en pantallas del socio, kiosco, entrada y hoy.
+
+**LO QUE NO PUDE VERIFICAR**: el cierre por inactividad tras N minutos reales y la impresión en papel de 58/80 mm (solo el ancho de la hoja); importar .xlsx (solo CSV); la ronda por rol en 1366 y 390 con sesión real fuera del barrido de Actions; los resultados de la prueba final de Actions se anotan abajo.
+
+**PRUEBA FINAL (Actions, 22/12, sobre main 5cddcf8)**
+- Verde: `Botones Temple` (4 roles con el clon), chequeos contra producción, `Base` (migraciones, pruebas y chequeos).
+- Pantallas (e2e + barrido): 8 fallas. Se arreglaron y se corrió SOLO lo que falló: (1) `rutinas2`, `puerta2`, `app2` y `lista-maestra` no recibían `DB_PRUEBAS_URL` en Actions (ahora se exporta en el paso); (2) `barrido` y `diseno2-interesados-rutinas` esperaban «sin permiso» para recepción en Rutinas, que ahora ve y manda (Etapa 19); (3) `diseno2-socios` no conocía la etiqueta «SIN PLAN ACTIVO». Re-corrida: barrido y esos seis recorridos en verde.
+- **Sin arreglar: `viajes.mjs` falla.** Las pantallas pasan los topes de `scripts/medir/topes-viajes.json` (fijados el 08/12): duena /panel 9 (tope 3), /panel/caja 17 (4), /panel/vender 19 (3), /panel/tareas 11, /panel/hoy/lista 11, /panel/resultado 8, /panel/planes 7, /panel/entrada 4, /panel/clases 4, interesados 4; recepción parecido; socio /app 36 (5) y /app/clases 20 (10). Vienen del rediseño (diseño 2, etapas posteriores al 08/12), no de esta etapa; los topes no se subieron (la regla es no ser más lento). Arreglo: pasar las lecturas de cada pantalla al lote (`lote_lecturas`), empezando por /app, /panel/vender y /panel/caja. Anotado para la profesionalización.
