@@ -32,7 +32,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
   const ve = panel.yo.rol !== "recepcion";   // arqueo ciego: la recepción no ve lo esperado con la caja abierta
   const revisar = ve ? await rpc<ParaRevisarT[]>("cajas_para_revisar", { p_gimnasio_id: panel.gimnasio.id }) : [];
   const g = { p_gimnasio_id: panel.gimnasio.id };
-  const [todas, config, mi, operador, precios, miCaja, ficha, stock, ventas, botones, codigos, porAprobar] = await rpcLote(
+  const [todas, config, mi, operador, precios, miCaja, ficha, stock, ventas, botones, codigos, porAprobar, olvidadas] = await rpcLote(
     lectura<Caja[]>("cajas_sede", { p_sede_id: sede.id }),
     lectura<ConfigCaja>("config_caja", g),
     lectura<MiTurno>("mi_turno_caja", { p_sede_id: sede.id }),
@@ -45,6 +45,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
     lectura<Botones>("botones_caja", g),
     lectura<Record<string, string>>("codigos_productos", g),
     lectura<{ pago_id: string }[] | null>("pagos_por_aprobar", g, true),
+    lectura<{ turno_id: string }[]>("cajas_olvidadas", g),
   );
   const cajas = todas.filter((c) => c.activa);
   const abiertas = cajas.filter((c) => c.turno_id);
@@ -58,7 +59,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
 
   const turnos = cajas.map((c, i) => (c.turno_id
     ? <TurnoAbierto key={c.caja_id} turnoId={c.turno_id} cajaId={c.caja_id} nombre={c.nombre} desde={`Desde las ${hora(c.abierta_en!)}${c.abierta_por ? ` · la abrió ${c.abierta_por}` : ""}`} resumen={resumenes[i]} cobros={cobros[i]}
-        conGasto pendientes={porAprobar?.length ?? 0} vencida={c.vencida} pedirBilletes={config.pedir_billetes} abrirCierre={sp.accion === "cerrar"} zona={panel.gimnasio.zona_horaria} />
+        conGasto pendientes={porAprobar?.length ?? 0} olvidada={olvidadas.some((o) => o.turno_id === c.turno_id)} vencida={c.vencida} pedirBilletes={config.pedir_billetes} abrirCierre={sp.accion === "cerrar"} zona={panel.gimnasio.zona_horaria} />
     : <AbrirCaja key={c.caja_id} cajaId={c.caja_id} nombre={c.nombre} fondoSugerido={mi.libres.find((l) => l.caja_id === c.caja_id)?.fondo_sugerido ?? 0} />));
 
   return (
