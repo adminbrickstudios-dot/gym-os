@@ -603,3 +603,11 @@ Mismo ritmo que la 19: en local solo las pruebas de lo tocado; la suite completa
 - [x] 4. (hecho en lo principal: llaves normales contraídas con la migración 20261222150000, chequeo de Temple ajustado, ramas de socio/kiosco/entrada/hoy/puerta sacadas; quedan `disenoDos()` en caja/planilla, cantina y layout) CONTRAER: sacar las ramas `disenoDos()` que quedan (socio, kiosco, entrada, hoy) y lo solo-clásico; migración aditiva con guarda y verificación para las llaves normales; el chequeo de Temple mira solo las llaves que siguen existiendo.
 - [ ] 5. PRUEBA FINAL EN ACTIONS: verificar, e2e completos sin nada apartado, barrido, barrido-rotos, viajes, botones-temple, chequeos contra producción; todo verde.
 - [ ] 6. CIERRE: reporte en LOG.md, números de viajes antes y después, «LISTO, ETAPA 20», frenar el loop.
+
+## ETAPA 21 · COBERTURA COMPLETA Y CIERRE (22/12)
+Mismo ritmo: en local solo lo que se toca; la suite completa en Actions; un PR por grupo; migraciones en el momento con `autoriza_mateo=SI` y copia; merge y `/api/salud`.
+- [ ] 1. caj-3 (autorizado por Mateo): arreglar el «Sin permiso» de Caja con operador PIN (`/panel/caja?socio=…`); caracterización antes; pruebas de base (PIN de recepción cobra; otro gimnasio y rol sin permiso dan ERROR); revisar Vender, Entrada, Socios; LOG: qué era, desde cuándo, si pudo afectar a Temple.
+- [ ] 2. MAPA DE COBERTURA: tabla función × rol × e2e; los 119 rojos: portar si la función existe, borrar con motivo en LOG si ya no existe; toda fila sin e2e recibe uno. Primero plata, caja, permisos y acceso. Termina con la tabla sin filas sin cobertura y `npm run e2e` sin nada afuera.
+- [ ] 3. Sacar las ramas `disenoDos()` que quedan (caja/planilla, cantina, layout).
+- [ ] 4. PRUEBA FINAL en Actions, completa y sin nada apartado: verificar, e2e, barrido, barrido-rotos, viajes, botones-temple, chequeos contra producción.
+- [ ] 5. CIERRE: reporte en LOG.md con el mapa final y lo borrado; «LISTO, ETAPA 21»; frenar el loop.
