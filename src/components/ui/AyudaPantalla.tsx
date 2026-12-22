@@ -102,6 +102,9 @@ export function AyudaPantalla({ ambito, rol, inicial, ruta: rutaDada }: { ambito
             <p className="texto-suave mt-0.5">{texto.texto}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" data-ayuda-entendido onClick={entendido} className="boton !min-h-11">Entendido</button>
+              {ambito === "panel" && texto.acciones?.slice(0, 3).map((a) => (
+                <Link key={a.href + a.texto} href={a.href} onClick={entendido} data-ayuda-accion className="boton boton-suave !min-h-11">{a.texto}</Link>
+              ))}
               <Link href={ambito === "panel" ? "/panel/ayuda" : "/app/ayuda"} onClick={entendido} data-ayuda-mas className="underline texto-suave inline-flex items-center min-h-11 px-2">Más ayuda</Link>
             </div>
           </div>

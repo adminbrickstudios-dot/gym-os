@@ -4,7 +4,8 @@
 // acá (la clave es lo que se guarda) y la ruta en RUTAS_PANEL o RUTAS_APP.
 import type { Rol } from "@/lib/panel/secciones";
 
-export type TextoAyuda = { emoji: string; titulo: string; texto: string };
+export type AccionAyuda = { texto: string; href: string };
+export type TextoAyuda = { emoji: string; titulo: string; texto: string; acciones?: AccionAyuda[] };
 type Ayuda = TextoAyuda & { porRol?: Partial<Record<Rol, string>> };
 
 /** Pantalla del panel (ruta sin barra final) → clave de ayuda. */
@@ -44,6 +45,17 @@ export const RUTAS_APP: Record<string, string> = {
   "/app/clases": "app_clases",
   "/app/rutina": "app_rutina",
   "/app/yo": "app_yo",
+};
+
+/** Etapa 18 · E: lo que más se hace en cada pantalla, hasta 3 atajos en el «?» (si la pantalla no está disponible para el rol, el enlace lo lleva a su mensaje de siempre). */
+export const ACCIONES_AYUDA: Record<string, AccionAyuda[]> = {
+  inicio: [{ texto: "Cobrar", href: "/panel/entrada" }, { texto: "Ver quién vence hoy", href: "/panel/vencen-hoy" }, { texto: "Para hacer hoy", href: "/panel/hoy" }],
+  entrada: [{ texto: "Cobrar un pase", href: "/panel/entrada" }, { texto: "Nuevo socio", href: "/panel/socios/nuevo" }, { texto: "Caja", href: "/panel/caja" }],
+  socios: [{ texto: "Nuevo socio", href: "/panel/socios/nuevo" }, { texto: "Interesados", href: "/panel/socios?vista=interesados" }, { texto: "Quién vence hoy", href: "/panel/vencen-hoy" }],
+  caja: [{ texto: "Abrir o cerrar la caja", href: "/panel/caja" }, { texto: "Planilla del día", href: "/panel/caja/planilla" }, { texto: "Números", href: "/panel/caja/numeros" }],
+  clases: [{ texto: "Grilla de la semana", href: "/panel/clases/grilla" }, { texto: "Mis clases", href: "/panel/clases/mis-clases" }, { texto: "Pantalla TV", href: "/panel/clases/tv" }],
+  tareas: [{ texto: "Quién vence hoy", href: "/panel/vencen-hoy" }, { texto: "Interesados", href: "/panel/socios?vista=interesados" }, { texto: "Avisos", href: "/panel/avisos" }],
+  resultado: [{ texto: "Caja de hoy", href: "/panel/caja" }, { texto: "Planes", href: "/panel/planes" }, { texto: "Retención", href: "/panel/retencion" }],
 };
 
 export const AYUDAS: Record<string, Ayuda> = {
@@ -174,5 +186,5 @@ export function claveDeRuta(ruta: string, ambito: "panel" | "app"): string | nul
 export function textoAyuda(clave: string, rol?: Rol): TextoAyuda | null {
   const a = AYUDAS[clave];
   if (!a) return null;
-  return { emoji: a.emoji, titulo: a.titulo, texto: (rol && a.porRol?.[rol]) || a.texto };
+  return { emoji: a.emoji, titulo: a.titulo, texto: (rol && a.porRol?.[rol]) || a.texto, acciones: ACCIONES_AYUDA[clave] };
 }
