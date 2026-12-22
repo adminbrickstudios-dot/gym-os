@@ -524,12 +524,12 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | # | Punto | Dónde | Estado |
 |---|---|---|---|
 | 1 | Rutinas: las mandan dueño, profe, recepción | /panel/rutinas (rol profe y dueño/encargado sí; recepción no entra) | recepción NO: toca permisos (secciones, asignar_rutina, mandar_rutina); decisión en PARA MATEO |
-| 2 | Rutinas fijas del gimnasio | rutinas_gimnasio, plantillas | probado con sesión real (rutinas2 9/9, build de producción, 21/12) |
-| 3 | Biblioteca de 60 | biblioteca_pase (llave rutinas_2) | probado (rutinas2/rutinas4 en verde) |
-| 4 | Editor con superseries, calentamiento, % máx, semanas | rutinas/editar (guardar_rutina_2) | probado (rutinas5/rutinas7 en verde) |
-| 5 | «Mandar a…» | rutinas/editar/MandarA | probado (rutinas7 en verde) |
+| 2 | Rutinas fijas del gimnasio | rutinas_gimnasio, plantillas | probado en parte (rutinas2 9/9: biblioteca, objetivos y permisos); las «fijas del gimnasio» sin prueba propia |
+| 3 | Biblioteca de 60 | biblioteca_pase (llave rutinas_2) | probado (rutinas7 4/4: se ven las 60, el buscador filtra, se trae una) |
+| 4 | Editor con superseries, calentamiento, % máx, semanas | rutinas/editar (guardar_rutina_2) | probado (rutinas4 4/4) |
+| 5 | «Mandar a…» | rutinas/editar/MandarA | probado (rutinas5 5/5) |
 | 6 | Entrenar paso a paso (saltar, cambiar, borrar, volver, descanso, la última vez), sin señal | app del socio /socio | probado (entrenar 7/7) |
-| 7 | Seguimiento, objetivos, «A este ritmo llegás en…» | app del socio / panel | probado (app3 6/6) |
+| 7 | Seguimiento, objetivos, «A este ritmo llegás en…» | app del socio / panel | por probar con sesión real (sin e2e propio todavía) |
 | 8 | Caja simple tipo Excel: carga rápida, masiva, deshacer, exportar | /panel/caja | probado: caja2-cobrar 52/52 en base limpia; falta probar la carga masiva con archivo grande |
 | 9 | Cantina con stock debajo de Resultado | /panel/cantina | hecho (d2); menú lateral pendiente |
 | 10 | Pantalla de la puerta aparte; Entrada con emergencia y animaciones | /pantalla, /panel/entrada | probado (puerta2 8/8, diseno2-entrada 11/11) |
@@ -537,7 +537,7 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | 12 | Volver, papelera, ⋯ y opciones en todo | varias | parcial |
 | 13 | Importar y exportar en todo, con vista previa | varias | parcial |
 | 14 | Selector con todos los años | Resultado (resultado_todo, debajo del d2) | hecho en Resultado y en la planilla de Caja (atajos por año, 21/12) |
-| 15 | App del socio completa | /socio | probado (app2 pasos 1–5 y app3); el paso 6 (llave apagada) quedó sin sentido: ya es normal |
+| 15 | App del socio completa | /socio | probado en parte (app2 pasos 1–5: contacto y WhatsApp; app3 6/6: avisos y sin conexión); el resto del /socio sin prueba propia |
 | 16 | Clases extra (clase suelta fuera de la grilla) | Clases → «Clase extra» | hecho: crear_clase_extra (dueño y encargado), prueba de permisos en verde; falta e2e con la pantalla |
 | 17 | Plan a medida para una sola persona | planes | probado (diseno2-planes-resultado 13/13) |
 | 18 | Interesados con números, wa.me, links para Instagram/anuncios/WhatsApp | /panel/socios?vista=interesados | probado (diseno2-interesados-rutinas 14/14) |
