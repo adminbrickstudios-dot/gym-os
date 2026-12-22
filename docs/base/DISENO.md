@@ -133,6 +133,7 @@ search_path = ''`, `revoke` y su prueba en negativo (otro gimnasio y un rol sin 
 
 ### Cómo entra
 
+- **Estado al 22/12: las llaves del diseño 2 (incluida `pase_2_organizacion`) son lo normal, prendidas en todos los gimnasios y sin apagado por gimnasio (`LLAVES_NORMALES`). Lo que sigue describe cómo entraron.**
 - **Llave `pase_2_organizacion`** (Funciones nuevas: "Pase 2.0: menú en bloques y ver sin entrar"): prendida en
   los `[demo]`, apagada en Temple Gym hasta que Mateo la prenda.
 - Con la llave apagada, todo se ve exactamente como hoy (inventario de pantallas en verde contra la foto de antes).
