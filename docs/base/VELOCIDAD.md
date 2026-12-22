@@ -459,3 +459,16 @@ Recorrido `scripts/e2e/diseno2-velocidad.mjs` (reloj del navegador, CI con topes
 | Caja | 20 ms | 156 ms | 16 ms |
 
 Antes (menú de siempre, mismo recorrido con la llave apagada): no se midió en esta vuelta; el recorrido lo hace solo al correrlo con `diseno_2` apagada. Solo quedan 2 animaciones en el diseño nuevo (toque 0,97 y el color del resultado en 150 ms). Sin hacer: pantallas viejas mostradas mientras se actualizan (stale-while-revalidate) y loading.tsx por forma real: a Pase 2.0.
+
+## Etapa 18 · limpieza del diseño clásico (22/12/2026)
+
+Medido con `scripts/medir/js-rutas.mjs` sobre la misma build de producción local, antes (`2b8af0f`) y después (`8d3cfb0`) de sacar la rama clásica de Clases, Planes, Rutinas, Resultado, Socios, Mis clases y Números de Caja:
+
+| | antes | después |
+|---|---:|---:|
+| JS de las 68 rutas del panel (suma, KB) | 50.296 | 50.232 |
+| `/panel/socios` (KB) | 759,7 | 741,4 |
+| lecturas a la base de Resultado | 13 | 4 |
+| lecturas a la base de Socios (lista) | 7 | 2 |
+
+El JS casi no cambia: lo que se sacó era código de servidor. Lo que baja es el trabajo en el servidor y los viajes. Lo pesado que queda está dentro de componentes de cliente que todavía tienen una rama `d2` interna (Editor de Planes, Entrada, Caja); es el próximo corte. Todos los e2e `diseno2-*` siguen en verde contra la build nueva.
