@@ -67,7 +67,7 @@ export const SECCIONES: Seccion[] = [
   { clave: "control", ruta: DESTINO.control, emoji: "escudo", titulo: "Control", descripcion: "Todo lo que pasó con la plata y la puerta, en una línea de tiempo", grupo: "Plata", roles: GESTION, apagable: "control", tambien: "auditoria" },
   { clave: "resumen", ruta: DESTINO.resumen, emoji: "grafico", titulo: "Resumen", descripcion: "El día y la semana: quién cobró, caja, altas y bajas", grupo: "Plata", secundaria: true, roles: GESTION },
   // GIMNASIO
-  { clave: "rutinas", ruta: DESTINO.rutinas, emoji: "pesa", titulo: "Rutinas", descripcion: "Ejercicios y rutinas para los socios", grupo: "Gimnasio", roles: ["dueno", "encargado", "profe"], apagable: "rutinas" },
+  { clave: "rutinas", ruta: DESTINO.rutinas, emoji: "pesa", titulo: "Rutinas", descripcion: "Ejercicios y rutinas para los socios", grupo: "Gimnasio", roles: ["dueno", "encargado", "recepcion", "profe"], apagable: "rutinas" },
   { clave: "planes", ruta: DESTINO.planes, emoji: "etiqueta", titulo: "Planes y servicios", descripcion: "Lo que vendés, cuánto cuesta y el stock", grupo: "Gimnasio", roles: GESTION, tambien: "planes y precios productos stock" },
   { clave: "pagina", ruta: DESTINO.pagina, emoji: "web", titulo: "Tu página", descripcion: "Lo que ve la gente antes de hacerse socio", grupo: "Gimnasio", roles: GESTION },
   { clave: "equipo", ruta: DESTINO.equipo, emoji: "llave", titulo: "Equipo", descripcion: "Quién trabaja y qué puede hacer", grupo: "Gimnasio", roles: GESTION },

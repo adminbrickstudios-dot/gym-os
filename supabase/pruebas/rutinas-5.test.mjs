@@ -57,8 +57,7 @@ test("plan y clase", async () => {
   assert.deepEqual(l.map((x) => x.nombre), ["Beto"]);
 });
 
-test("permisos: recepción, otro gimnasio, valor ajeno y vacío dan error", async () => {
-  await como(u.rec.id, () => t.falla(() => t.q(`select public.destinos_rutina($1,'grupo',$2)`, [t.g, et]), /Sin permiso/));
+test("permisos: otro gimnasio, valor ajeno y vacío dan error", async () => {
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.mandar_rutina($1,'grupo',$2,null)`, [rid, et]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.destinos_rutina($1,'grupo',$2)`, [g2, et]), /no es de este gimnasio/));
   await como(u.duena.id, () => t.falla(() => t.q(`select public.destinos_rutina($1,'cosa',$2)`, [t.g, et]), /Elegí grupo/));
