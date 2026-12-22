@@ -167,7 +167,8 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
     const faltasP = hostPagina
       ? Promise.all([traerLanding(hostPagina).catch(() => null), traerAgenda(hostPagina).catch(() => null)]).then(([l, a]) => faltasDePagina(l, a))
       : Promise.resolve([] as FaltaPagina[]);
-    const [datos, numerosElegidos, pasos, cumples, pedidosPausa, dejados, invitados, anular, stock, productos, alertasCaja, olvidadas, pedidosBaja, novedadesGymOSTodas, tareas, paraHacer, entradasVivo, fichaje, maquinasFuera, lockersVencen, datosEjemplo, seguridad, extraSemaforo, plataEnJuego, volvieron, opinionesBajas] = await rpcLote(
+    const [llaveCantina, llaveClases, llaveInteresados] = await Promise.all([llavePrendida("cantina_2"), llavePrendida("clases_2"), llavePrendida("interesados_2")]);
+    const [datos, numerosElegidos, pasos, cumples, pedidosPausa, dejados, invitados, anular, stock, productos, alertasCaja, olvidadas, pedidosBaja, novedadesGymOSTodas, tareas, paraHacer, entradasVivo, fichaje, maquinasFuera, lockersVencen, datosEjemplo, seguridad, extraSemaforo, plataEnJuego, volvieron, opinionesBajas, vencenCantina, porAvisar, sinSeg] = await rpcLote(
       lectura<Inicio>("panel_inicio", g),
       // VD-12: los 4 números elegidos, en un solo viaje (el profe conserva los suyos de panel_inicio).
       rol !== "profe" ? lectura<NumerosElegidos>("numeros_inicio", g) : fijo<NumerosElegidos | null>(null),
@@ -213,18 +214,18 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
       organizacion ? lectura<{ cantidad: number } | null>("volvieron_mes", g, true) : fijo<{ cantidad: number } | null>(null),
       // Ítem 20: las opiniones de 1 a 3 sin hablar (con la llave opinion_clase apagada la base da vacío; si falla, no se muestra).
       rol !== "profe" ? lectura<OpinionBaja[] | null>("opiniones_bajas", g, true) : fijo<OpinionBaja[] | null>(null),
+      // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir. Todo en el mismo viaje.
+      (rol === "dueno" || rol === "encargado") && llaveCantina ? lectura<{ producto_id: string; nombre: string; vencido: boolean }[] | null>("productos_vencen_semana", g, true) : fijo<{ producto_id: string; nombre: string; vencido: boolean }[] | null>(null),
+      ["dueno", "encargado", "recepcion"].includes(rol) && llaveClases ? lectura<{ clase_id: string; anotados: number }[] | null>("clases_por_avisar", g, true) : fijo<{ clase_id: string; anotados: number }[] | null>(null),
+      ["dueno", "encargado", "recepcion"].includes(rol) && llaveInteresados ? lectura<{ prospecto_id: string; motivo: string }[] | null>("interesados_sin_seguimiento", g, true) : fijo<{ prospecto_id: string; motivo: string }[] | null>(null),
     );
     const faltas = await faltasP;
     const plata = <>{faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}<PlataEnJuego datos={plataEnJuego} /></>;
     const volvieronEsteMes = organizacion ? <VolvieronMes cantidad={volvieron?.cantidad ?? null} /> : null;
     const novedadesGymOS = novedadesGymOSTodas ?? [];
-    // Lo que lleva a una pantalla apagada (o que el rol no ve) no se muestra: no hay a dónde ir.
-    const vencenCantina = (rol === "dueno" || rol === "encargado") && (await llavePrendida("cantina_2")) ? (await rpcLote(lectura<{ producto_id: string; nombre: string; vencido: boolean }[] | null>("productos_vencen_semana", g, true)))[0] : null;
-    const porAvisar = ["dueno", "encargado", "recepcion"].includes(rol) && (await llavePrendida("clases_2")) ? (await rpcLote(lectura<{ clase_id: string; anotados: number }[] | null>("clases_por_avisar", g, true)))[0] : null;
     const conAvisos = porAvisar && porAvisar.length > 0
       ? [...paraHacer, { clave: "avisar_anotados", emoji: "campana", texto: `${porAvisar.reduce((a, x) => a + x.anotados, 0)} anotados de clases canceladas o movidas esperan tu aviso`, cantidad: porAvisar.length, href: "/clases/por-avisar" }]
       : paraHacer;
-    const sinSeg = ["dueno", "encargado", "recepcion"].includes(rol) && (await llavePrendida("interesados_2")) ? (await rpcLote(lectura<{ prospecto_id: string; motivo: string }[] | null>("interesados_sin_seguimiento", g, true)))[0] : null;
     const conSeg = sinSeg && sinSeg.length > 0
       ? [...conAvisos, { clave: "interesados_sin_seguimiento", emoji: "mensaje", texto: `${sinSeg.filter((x) => x.motivo === "no_vino").length} interesados no vinieron y ${sinSeg.filter((x) => x.motivo === "no_volvio").length} no volvieron: escribirles`, cantidad: sinSeg.length, href: "/prospectos" }]
       : conAvisos;

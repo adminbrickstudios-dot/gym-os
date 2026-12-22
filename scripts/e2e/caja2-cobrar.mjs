@@ -285,7 +285,7 @@ try {
   await du.locator("[data-reabrir]").first().click();
   await du.locator("[data-reabrir-form] input").fill("Faltó cargar un gasto");
   await du.locator("[data-reabrir-form] button[type=submit]").click();
-  chequear(await aparece(du.locator("[data-turnos] .pildora-azul").first(), 20000), "reabrir la caja cerrada la deja abierta", "la caja no volvió a abrirse");
+  chequear(await aparece(du.locator("[data-turnos] [data-tn=gris]").first(), 20000), "reabrir la caja cerrada la deja abierta", "la caja no volvió a abrirse");
 
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");

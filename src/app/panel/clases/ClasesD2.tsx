@@ -5,7 +5,7 @@ import { ClaseExtra } from "./ClaseExtra";
 import { Icono } from "@/components/ui/Icono";
 import { sedeActiva } from "@/lib/panel/sede";
 import { SelectorSede } from "@/components/panel/SelectorSede";
-import { fijo, lectura, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
+import { fijo, lectura, lecturaPorCada, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
 import "@/components/d2/d2.css";
 
 type Clase = { clase_id: string; actividad: string; emoji: string | null; color: string | null; inicio: string; fin: string; profe: string | null; profe_id?: string | null;
@@ -29,10 +29,13 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
   const lunes = sumar(base, -((diaSemana(base) + 6) % 7));
   const soloHoy = sp.vista === "hoy";
   const siete = Array.from({ length: 7 }, (_, i) => sumar(lunes, i));
-  const [clasesSemana, cfg] = await rpcLote(
+  // Todo en UN viaje: la semana, la config y, de yapa, la lista de la próxima clase (la que se elige por defecto; si la elegida es otra, se pide aparte).
+  const [clasesSemana, cfg, proxima, listaProxima] = await rpcLote(
     ...siete.map((d) => lectura<Clase[]>("clases_del_dia", { p_sede_id: sede.id, p_dia: d })),
     lectura<{ casi_lleno_pct: number } | null>("config_clases_panel", { p_gimnasio_id: panel.gimnasio.id }, true),
-  ).then((r) => [r.slice(0, 7) as unknown as Clase[][], r[7] as unknown as { casi_lleno_pct: number } | null] as const);
+    lectura<{ clase_id: string; inicio: string }[] | null>("clase_proxima", { p_sede_id: sede.id }, true),
+    lecturaPorCada<Fila[] | null>("lista_clase", 8, "clase_id", "p_clase_id", false, true),   // tolerante: la lista de la clase de otro profe da error y entonces no se usa
+  ).then((r) => [r.slice(0, 7) as unknown as Clase[][], r[7] as unknown as { casi_lleno_pct: number } | null, r[8] as unknown as { clase_id: string }[] | null, r[9] as unknown as Record<string, Fila[] | null> | null] as const);
   const umbral = cfg?.casi_lleno_pct ?? 85;
   const dias = soloHoy ? [hoy] : siete.filter((d, i) => i < 6 || clasesSemana[6].length > 0);
   const delDia = (d: string) => (clasesSemana[siete.indexOf(d)] ?? []).filter((c) => !sp.profe || c.profe === sp.profe);
@@ -47,7 +50,8 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
     ?? visibles.find((c) => !c.cancelada && new Date(c.fin).getTime() >= ahora) ?? visibles[0] ?? null;
   const ajena = (c: Clase) => panel.yo.rol === "profe" && (c.profe_id !== undefined ? c.profe_id !== panel.yo.equipo_id : c.profe !== panel.yo.nombre);
   const [lista] = elegida && !ajena(elegida)
-    ? await rpcLote(lectura<Fila[]>("lista_clase", { p_clase_id: elegida.clase_id })).catch(() => [null] as const)
+    ? (proxima?.[0]?.clase_id === elegida.clase_id && listaProxima && listaProxima[elegida.clase_id] ? [listaProxima[elegida.clase_id]] as const
+      : await rpcLote(lectura<Fila[]>("lista_clase", { p_clase_id: elegida.clase_id })).catch(() => [null] as const))
     : await rpcLote(fijo<Fila[] | null>(null));
   const anotados = (lista ?? []).filter((f) => f.estado !== "espera");
   const espera = (lista ?? []).filter((f) => f.estado === "espera");

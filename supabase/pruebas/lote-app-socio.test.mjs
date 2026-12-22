@@ -47,6 +47,6 @@ test("la ficha de otra persona o de otro gimnasio da error en el lote (las no to
 });
 
 test("lo que no está en la lista cerrada sigue sin poder pedirse en lote", async () => {
-  await como(u.socio, () => t.falla(() => t.q(`select public.lote_lecturas($1::jsonb)`, [JSON.stringify([{ f: "mi_socio", a: { p_gimnasio_id: t.g, p_socio_id: socio } }])]), /no se puede pedir en lote/));
+  await como(u.socio, () => t.falla(() => t.q(`select public.lote_lecturas($1::jsonb)`, [JSON.stringify([{ f: "anular_pago", a: { p_gimnasio_id: t.g, p_socio_id: socio } }])]), /no se puede pedir en lote/));
   await como(u.socio, () => t.falla(() => t.q(`select public.lote_lecturas($1::jsonb)`, [JSON.stringify([{ f: "borrar_todo", a: {} }])]), /no se puede pedir en lote/));
 });

@@ -1,6 +1,6 @@
 {
   "duena /panel": 3,
-  "duena /panel/caja": 4,
+  "duena /panel/caja": 3,
   "duena /panel/clases": 3,
   "duena /panel/configuracion": 3,
   "duena /panel/control": 3,
@@ -12,7 +12,7 @@
   "duena /panel/pagina": 3,
   "duena /panel/planes": 3,
   "duena /panel/profes": 3,
-  "duena /panel/prospectos": 5,
+  "duena /panel/prospectos": 3,
   "duena /panel/resultado": 3,
   "duena /panel/resumen": 3,
   "duena /panel/retencion": 3,
@@ -35,7 +35,7 @@
   "recepcion /panel/pagina": 2,
   "recepcion /panel/planes": 2,
   "recepcion /panel/profes": 2,
-  "recepcion /panel/prospectos": 5,
+  "recepcion /panel/prospectos": 3,
   "recepcion /panel/resultado": 2,
   "recepcion /panel/resumen": 2,
   "recepcion /panel/retencion": 3,
@@ -45,6 +45,6 @@
   "recepcion /panel/transferencias": 3,
   "recepcion /panel/vencen-hoy": 3,
   "recepcion /panel/vender": 3,
-  "socio /app": 5,
-  "socio /app/clases": 10
+  "socio /app": 3,
+  "socio /app/clases": 3
 }

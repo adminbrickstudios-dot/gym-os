@@ -472,3 +472,43 @@ Medido con `scripts/medir/js-rutas.mjs` sobre la misma build de producción loca
 | lecturas a la base de Socios (lista) | 7 | 2 |
 
 El JS casi no cambia: lo que se sacó era código de servidor. Lo que baja es el trabajo en el servidor y los viajes. Lo pesado que queda está dentro de componentes de cliente que todavía tienen una rama `d2` interna (Editor de Planes, Entrada, Caja); es el próximo corte. Todos los e2e `diseno2-*` siguen en verde contra la build nueva.
+
+## Etapa 20 · viajes a la base por pantalla (22/12/2026)
+
+Medido con `APP_MODO=produccion node scripts/medir/viajes.mjs` sobre la build de producción local (sesión real, sin precarga). «Antes» es el código de la Etapa 19 contra la base sin la migración nueva
+(lo que el lote no conocía caía a una lectura por viaje); «después» es esta Etapa. Lo que se hizo:
+
+- Migración `20261222140000_lote_lecturas_etapa20`: `lote_lecturas` acepta 34 lecturas más (caja, vender, inicio, resultado, planes, interesados, app del socio), la lectura «cada» salta los elementos
+  sin valor y acepta pasar el valor como lista (`lista`) o la lista entera (`todos`), y la lectura «cada» sobre una función que devuelve filas da una lista (vacía si no hay). Función nueva `clase_proxima`.
+- Caja: el resumen y los cobros de cada caja abierta, las cajas para revisar y los precios por cantidad van en el mismo viaje (antes: uno por caja, más dos del carrito al montar).
+- Vender es la dirección vieja de Caja: ahora la redirección está en `next.config.ts` (sin pasar por la base).
+- Inicio, Resultado, Planes, Interesados, Clases y Clases del socio: lo que iba en un segundo viaje va en el primero. La app del socio guarda la copia sin conexión una vez cada 6 horas (antes, dos
+  pantallas enteras en cada apertura). El aviso previo de «Subir precios» se consulta cuando hay un aumento escrito.
+- Los topes de `scripts/medir/topes-viajes.json` solo bajaron.
+
+| Pantalla | Tope anterior | Antes (hoy) | Después | Tope nuevo |
+|---|---|---|---|---|
+| duena /panel | 3 | 9 | 3 | 3 |
+| duena /panel/entrada | 3 | 4 | 3 | 3 |
+| duena /panel/caja | 4 | 20 | 3 | 3 |
+| duena /panel/vender | 3 | 22 | 3 | 3 |
+| duena /panel/clases | 3 | 4 | 3 | 3 |
+| duena /panel/planes | 3 | 7 | 3 | 3 |
+| duena /panel/tareas | 3 | 11 | 3 | 3 |
+| duena /panel/prospectos | 5 | 4 | 3 | 3 |
+| duena /panel/socios?vista=interesados | 3 | 4 | 3 | 3 |
+| duena /panel/hoy/lista | 3 | 11 | 3 | 3 |
+| duena /panel/resultado | 3 | 8 | 3 | 3 |
+| recepcion /panel | 3 | 7 | 3 | 3 |
+| recepcion /panel/entrada | 3 | 4 | 3 | 3 |
+| recepcion /panel/caja | 3 | 17 | 3 | 3 |
+| recepcion /panel/vender | 3 | 19 | 3 | 3 |
+| recepcion /panel/clases | 3 | 4 | 3 | 3 |
+| recepcion /panel/tareas | 3 | 11 | 3 | 3 |
+| recepcion /panel/prospectos | 5 | 4 | 3 | 3 |
+| recepcion /panel/socios?vista=interesados | 3 | 4 | 3 | 3 |
+| recepcion /panel/hoy/lista | 3 | 11 | 3 | 3 |
+| socio /app | 5 | 37 | 3 | 3 |
+| socio /app/clases | 10 | 20 | 3 | 3 |
+
+Las demás pantallas quedaron como estaban (ya cumplían). Pruebas: `supabase/pruebas/lote-etapa20.test.mjs` (lo que da el lote es lo mismo que sueltas; otro gimnasio, rol sin permiso y sin sesión dan error, nunca una lista vacía).

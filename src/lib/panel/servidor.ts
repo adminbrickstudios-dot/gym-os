@@ -61,12 +61,15 @@ export const rpcLectura = <T,>(nombre: string, args?: Record<string, unknown>) =
  * E8: una lectura para pedir en lote (ver `lote_lecturas`). `a` son los parámetros p_*; `tolerante` devuelve null si esa lectura falla
  * (como un `.catch(() => null)`); sin eso un error corta el lote con el mismo mensaje de siempre.
  */
-export type Lectura<T> = { f: string; a?: Record<string, unknown>; t?: boolean; cada?: { i: number; campo: string; arg: string }; _t?: T } | { fijo: T };
+export type Lectura<T> = { f: string; a?: Record<string, unknown>; t?: boolean; cada?: { i: number; campo: string; arg: string; lista?: boolean; todos?: boolean }; _t?: T } | { fijo: T };
 export const lectura = <T,>(f: string, a?: Record<string, unknown>, tolerante = false): Lectura<T> => ({ f, a, ...(tolerante ? { t: true } : {}) });
 /** Lo que no hace falta pedir (por el rol o por una sección apagada) se deja fijo: no viaja, ocupa su lugar en el resultado. */
 export const fijo = <T,>(valor: T): Lectura<T> => ({ fijo: valor });
 /** Una lectura por cada elemento del resultado `i` del mismo lote: devuelve un objeto con `campo` de cada elemento como clave. */
-export const lecturaPorCada = <T,>(f: string, i: number, campo: string, arg: string): Lectura<Record<string, T>> => ({ f, cada: { i, campo, arg } });
+/** Los elementos sin `campo` (una caja cerrada no tiene turno) se saltean. Con `lista`, el valor viaja como lista de uno (p_turno_ids). */
+export const lecturaPorCada = <T,>(f: string, i: number, campo: string, arg: string, lista = false, tolerante = false): Lectura<Record<string, T>> => ({ f, cada: { i, campo, arg, ...(lista ? { lista: true } : {}) }, ...(tolerante ? { t: true } : {}) });
+/** UNA llamada con la lista de todos los `campo` del resultado `i` (p_clase_ids de una lista de clases). */
+export const lecturaConTodos = <T,>(f: string, i: number, campo: string, arg: string, tolerante = false): Lectura<T> => ({ f, cada: { i, campo, arg, todos: true }, ...(tolerante ? { t: true } : {}) });
 type Resultados<L extends readonly Lectura<unknown>[]> = { [K in keyof L]: L[K] extends Lectura<infer T> ? T : never };
 
 /** Varias lecturas del panel en UN viaje a la base. El resultado va en el mismo orden. Solo lecturas de la lista de `lote_lecturas`. */
@@ -89,8 +92,9 @@ export async function rpcLote<const L extends readonly Lectura<unknown>[]>(...le
         const hacer = (a?: Record<string, unknown>) => rpcLectura<unknown>(l.f, a);
         const una = async () => {
           if (!l.cada) return hacer(l.a);
-          const lista = (sal[l.cada.i] as Record<string, unknown>[] | null) ?? [];
-          return Object.fromEntries(await Promise.all(lista.map(async (x) => [String(x[l.cada!.campo]), await hacer({ [l.cada!.arg]: x[l.cada!.campo] })] as const)));
+          const lista = ((sal[l.cada.i] as Record<string, unknown>[] | null) ?? []).filter((x) => x[l.cada!.campo] != null);
+          if (l.cada.todos) return hacer({ [l.cada.arg]: lista.map((x) => x[l.cada!.campo]) });
+          return Object.fromEntries(await Promise.all(lista.map(async (x) => [String(x[l.cada!.campo]), await hacer({ [l.cada!.arg]: l.cada!.lista ? [x[l.cada!.campo]] : x[l.cada!.campo] })] as const)));
         };
         try { return await una(); } catch (err) { if (l.t) return null; throw err; }
       };

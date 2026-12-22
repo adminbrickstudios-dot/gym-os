@@ -8,7 +8,7 @@ import { FilaVenta } from "@/components/panel/Venta";
 import type { Venta } from "../ventas-acciones";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
-import { fijo, lectura, rpc, rpcLectura, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
+import { fijo, lectura, lecturaPorCada, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
 import { sedeActiva } from "@/lib/panel/sede";
 import type { Ficha } from "../socios/[id]/tipos";
 import type { PreciosVenta } from "../vender/tipos";
@@ -30,9 +30,11 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
   const d2 = await disenoDos();
   const { sede, puedeCambiar } = sedeActiva(panel, sp.sede);
   const ve = panel.yo.rol !== "recepcion";   // arqueo ciego: la recepción no ve lo esperado con la caja abierta
-  const revisar = ve ? await rpc<ParaRevisarT[]>("cajas_para_revisar", { p_gimnasio_id: panel.gimnasio.id }) : [];
   const g = { p_gimnasio_id: panel.gimnasio.id };
-  const [todas, config, mi, operador, precios, miCaja, ficha, stock, ventas, botones, codigos, porAprobar, olvidadas] = await rpcLote(
+  // Todo en UN viaje: lo de cada caja abierta (resumen y cobros) va con «cada» sobre la lista de cajas.
+  const [revisar, todas, config, mi, operador, precios, miCaja, ficha, stock, ventas, botones, codigos, porAprobar, olvidadas, resumenes, cobros, precioPorCantidad] = await rpcLote(
+    // Primero: el dueño y el encargado, al mirar, registran las cajas que quedaron abiertas de otro día (VD-9); va antes de leer las cajas.
+    ve ? lectura<ParaRevisarT[]>("cajas_para_revisar", g) : fijo<ParaRevisarT[]>([]),
     lectura<Caja[]>("cajas_sede", { p_sede_id: sede.id }),
     lectura<ConfigCaja>("config_caja", g),
     lectura<MiTurno>("mi_turno_caja", { p_sede_id: sede.id }),
@@ -46,19 +48,20 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
     lectura<Record<string, string>>("codigos_productos", g),
     lectura<{ pago_id: string }[] | null>("pagos_por_aprobar", g, true),
     lectura<{ turno_id: string }[]>("cajas_olvidadas", g),
+    ve ? lecturaPorCada<Resumen>("resumen_caja", 1, "turno_id", "p_turno_id") : fijo<Record<string, Resumen>>({}),
+    ve ? lecturaPorCada<CobrosMedio[]>("cobros_de_turnos", 1, "turno_id", "p_turno_ids", true) : fijo<Record<string, CobrosMedio[]>>({}),
+    lectura<Record<string, { desde: number; precio: number }> | null>("precios_cantidad", g, true),
   );
   const cajas = todas.filter((c) => c.activa);
   const abiertas = cajas.filter((c) => c.turno_id);
   // La del cobro (mi turno) primero.
   const actual = abiertas.find((c) => c.turno_id === miCaja.turno_id) ?? abiertas[0] ?? cajas[0];
-  const resumenes = await Promise.all(cajas.map((c) => (c.turno_id && ve ? rpcLectura<Resumen>("resumen_caja", { p_turno_id: c.turno_id }) : Promise.resolve(null))));
-  const cobros = await Promise.all(cajas.map((c) => (c.turno_id && ve ? rpcLectura<CobrosMedio[]>("cobros_de_turnos", { p_turno_ids: [c.turno_id] }) : Promise.resolve(null))));
-  const enCajon = actual ? resumenes[cajas.indexOf(actual)]?.esperado ?? null : null;
+  const enCajon = actual ? resumenes[actual.turno_id ?? ""]?.esperado ?? null : null;
   const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: panel.gimnasio.zona_horaria, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
   const socio = ficha ? { socio_id: ficha.socio.id, nombre: `${ficha.socio.nombre} ${ficha.socio.apellido}`.trim(), color: ficha.acceso.color, texto: ficha.acceso.texto } : null;
 
-  const turnos = cajas.map((c, i) => (c.turno_id
-    ? <TurnoAbierto key={c.caja_id} turnoId={c.turno_id} cajaId={c.caja_id} nombre={c.nombre} desde={`Desde las ${hora(c.abierta_en!)}${c.abierta_por ? ` · la abrió ${c.abierta_por}` : ""}`} resumen={resumenes[i]} cobros={cobros[i]}
+  const turnos = cajas.map((c) => (c.turno_id
+    ? <TurnoAbierto key={c.caja_id} turnoId={c.turno_id} cajaId={c.caja_id} nombre={c.nombre} desde={`Desde las ${hora(c.abierta_en!)}${c.abierta_por ? ` · la abrió ${c.abierta_por}` : ""}`} resumen={c.turno_id ? resumenes[c.turno_id] ?? null : null} cobros={c.turno_id ? cobros[c.turno_id] ?? null : null}
         conGasto pendientes={porAprobar?.length ?? 0} olvidada={olvidadas.some((o) => o.turno_id === c.turno_id)} vencida={c.vencida} pedirBilletes={config.pedir_billetes} abrirCierre={sp.accion === "cerrar"} zona={panel.gimnasio.zona_horaria} />
     : <AbrirCaja key={c.caja_id} cajaId={c.caja_id} nombre={c.nombre} fondoSugerido={mi.libres.find((l) => l.caja_id === c.caja_id)?.fondo_sugerido ?? 0} />));
 
@@ -89,7 +92,7 @@ export async function CajaNueva({ panel, sp }: { panel: PanelGimnasio; sp: Busca
       {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja" />}
       <VentasSinMandar sedeId={sede.id} />
       <CobrarYVender sedeId={sede.id} turnoId={miCaja.turno_id} socioInicial={socio} preciosIniciales={precios} conCuota={!!socio && sp.cuota === "1"} desdeEntrada={sp.desde === "entrada"}
-        puedeAnular={ve} botonesIniciales={botones} codigosIniciales={codigos} stockInicial={stock} sinProductos={panel.yo.rol === "recepcion" && !panel.permisos.recepcion_vende_productos} />
+        puedeAnular={ve} botonesIniciales={botones} codigosIniciales={codigos} stockInicial={stock} cantidadInicial={precioPorCantidad ?? {}} sinProductos={panel.yo.rol === "recepcion" && !panel.permisos.recepcion_vende_productos} />
       {ventas.length > 0 && (
         <section className="cja-ultimo" data-lo-ultimo>
           <h2>Lo último que cobraste{ve ? " hoy" : ""}</h2>

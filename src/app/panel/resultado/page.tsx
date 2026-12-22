@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, fijo, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { type GastosMes } from "./Gastos";
 import { ResultadoD2 } from "./ResultadoD2";
 import type { FilaProfe } from "../profes/Liquidacion";
@@ -30,15 +30,17 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     const esDueno = panel.yo.rol === "dueno";
     const mesesVer = sp.meses === "6" ? 6 : 12;
     // Etapa 18: solo se pide lo que la pantalla dibuja (antes se traían 13 lecturas y casi todas eran de la pantalla clásica). Todo en UN viaje.
-    const [r, gastos, historia, todoAnios] = await rpcLote(
+    const [r, gastos, historia, todoAnios, liquidacion] = await rpcLote(
       lectura<Resultado>("resultado_mes", { ...g, p_mes: pedido }),
       // RES-3: los gastos (hay sueldos) los ve solo el dueño.
       esDueno && !panel.secciones_apagadas.includes("gastos") ? lectura<GastosMes>("ganancia_mes_2", { ...g, p_mes: pedido }) : fijo<GastosMes | null>(null),
       esDueno ? lectura<Historia>("resultado_historia", { ...g, p_meses: mesesVer }) : fijo<Historia | null>(null),
       esDueno ? lectura<TodoResultado>("resultado_todo", g) : fijo<TodoResultado | null>(null),
+      // El sueldo de los profes del mes pedido, en el mismo viaje (si falla, no se muestra).
+      lectura<{ profes: FilaProfe[] } | null>("liquidacion_profes", { ...g, p_mes: pedido ?? `${new Intl.DateTimeFormat("en-CA", { timeZone: panel.gimnasio.zona_horaria, year: "numeric", month: "2-digit" }).format(new Date())}-01` }, true),
     );
     const anterior = moverMes(r.mes, -1);
-    const profes = await rpc<{ profes: FilaProfe[] }>("liquidacion_profes", { ...g, p_mes: r.mes }).then((x) => x.profes).catch(() => null);
+    const profes = liquidacion?.profes ?? null;
     return <><ResultadoD2 r={r} gastos={gastos} historia={historia} profes={profes} anterior={anterior} siguiente={r.en_curso ? null : moverMes(r.mes, 1)} meses={sp.meses === "12" ? 12 : 6} esDueno={esDueno} />{todoAnios && <div className="d2 d2-rs-anios" data-todos-los-anios-d2><TodosLosAnios t={todoAnios} /></div>}</>;
   });
 }

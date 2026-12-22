@@ -48,8 +48,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     // VD-15 (D22): Socios · Interesados. Los Interesados (ex-Prospectos) viven en la segunda pestaña.
     if (interesados) {
-      const { lista, pagina, invitados, activas, embudo, herramientas } = await cargarInteresados(panel, sp);
-      const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
+      const { lista, pagina, invitados, activas, embudo, herramientas, reporte } = await cargarInteresados(panel, sp);
+      const origenAltas = await cargarOrigenAltas(panel, activas, reporte);   // N4: null si el gimnasio no prendió la función
       const sedeQ = "/panel/socios?vista=interesados";
       return (
         <>

@@ -2,7 +2,6 @@ import { llavePrendida } from "@/lib/panel/llaves";
 import { saldoPendiente } from "@/lib/saldo";
 import { headers } from "next/headers";
 import { conSemaforo } from "@/lib/semaforo";
-import { ResultadoPuerta, type ColorPuerta } from "@/components/ResultadoPuerta";
 import Link from "next/link";
 import { Recomendacion } from "./Recomendacion";
 import { AvisosDelDia, type AvisoDelDia } from "./AvisosDelDia";
@@ -10,7 +9,6 @@ import { AvisoClave, type AvisoClaveDatos } from "./AvisoClave";
 import type { OfertaLugarDatos } from "./OfertasLugar";
 import type { AvisoApp } from "./AvisosSocio";
 import type { ResumenApp } from "@/lib/app/resumen";
-import { colorVar } from "@/components/panel/Estado";
 import { Aviso } from "@/components/panel/Marco";
 import { fechaCorta, formatearDni, formatearPesos } from "@/lib/formato";
 import { miSocio } from "@/lib/app/socio";
@@ -41,7 +39,6 @@ import { Entraste } from "./Entraste";
 import { ProgresoInicio, type ProgresoSocio } from "./ProgresoInicio";
 import { textoRequisitos, type GradosSocio } from "@/lib/clases/grados";
 import { Icono } from "@/components/ui/Icono";
-import { disenoDos } from "@/lib/panel/diseno2";
 import { AppInicioD2 } from "./AppInicioD2";
 
 /** P6: los dos precios, como en la web. Si son iguales (o falta uno), se muestra uno solo. */
@@ -53,13 +50,11 @@ function PreciosPlan({ efectivo, transferencia }: { efectivo?: number | null; tr
   return uno != null ? <> · <strong className="numero">{formatearPesos(uno)}</strong></> : null;
 }
 
-const EMOJI: Record<string, string> = { verde: "ok", amarillo: "alerta", naranja: "alerta", rojo: "prohibido", gris: "ayuda" };
 
 export default async function AppSocio({ searchParams }: { searchParams: Promise<{ socio?: string }> }) {
   const pedido = (await searchParams).socio;
   return intentar(async () => {
     const semaforo = await conSemaforo();
-    const d2app = await disenoDos();
     const host = (await headers()).get("x-gimnasio-host");
     const [{ g, yo }, agenda] = await Promise.all([miSocio(pedido), host ? traerAgenda(host) : null]);
     if (yo.elegir) {
@@ -161,24 +156,6 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
     return (
       <div className="space-y-6">
         {progreso?.bienvenida_pendiente && <Bienvenida socioId={s.socio_id} nombre={s.nombre} qr={!!qr || qrPared} clases={(yo.modo_clases ?? "ninguno") as "reserva" | "sin_reserva" | "ninguno"} pagos={!!yo.transferencia || !!online?.disponible} />}
-        {!d2app && <header className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="texto-suave text-lg" data-hola>Hola, {s.nombre}</p>
-            {yo.socios.length > 1 && <Link href="/app" className="text-sm texto-tenue">Cambiar de socio</Link>}
-          </div>
-          {campana && (
-            <Link href={`/app/novedades?socio=${s.socio_id}`} data-campana={campana.sin_leer}
-              aria-label={campana.sin_leer ? `Novedades: ${campana.sin_leer} sin ver` : "Novedades"}
-              className="relative grid place-items-center size-11 flex-none rounded-full border border-[var(--borde)] bg-[var(--tarjeta)] text-xl active:scale-95 transition">
-              <span aria-hidden><Icono nombre="campana" /></span>
-              {campana.sin_leer > 0 && (
-                <span aria-hidden className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full text-xs font-bold grid place-items-center text-white" style={{ background: "var(--rojo)" }}>
-                  {campana.sin_leer > 99 ? "99+" : campana.sin_leer}
-                </span>
-              )}
-            </Link>
-          )}
-        </header>}
 
         {documentos.reglamento_nuevo && <ReglamentoNuevo socioId={s.socio_id} version={documentos.reglamento_nuevo.version} texto={documentos.reglamento_nuevo.texto} />}
         {avisoClave && <AvisoClave socioId={s.socio_id} aviso={avisoClave} zona={zona} />}
@@ -196,7 +173,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
           </section>
         )}
 
-        {d2app && (
+        {(
           <AppInicioD2 hoyTexto={new Intl.DateTimeFormat("es-AR", { timeZone: zona, weekday: "long", day: "numeric", month: "numeric" }).format(new Date())} nombre={s.nombre}
             sinLeer={campana ? campana.sin_leer : null} color={v.color} puede={v.puede} texto={v.texto ?? null} planNombre={yo.plan?.nombre ?? null}
             hasta={v.vence_en && v.puede ? fechaCorta(new Date(new Date(v.vence_en).getTime() - 1), zona) : null} debePagar={debePagar} semanas={progreso?.semanas_seguidas ?? null} q={q}
@@ -212,51 +189,7 @@ export default async function AppSocio({ searchParams }: { searchParams: Promise
             </div>
           </AppInicioD2>
         )}
-        {semaforo && !d2app ? (
-          // Pista Semáforo (app-socio.png / app-socio-debe.png): el estado lleno del color, con el QR (o el DNI) adentro. El texto sale de la base.
-          <ResultadoPuerta color={(["verde", "amarillo", "rojo"].includes(v.color) ? v.color : "gris") as ColorPuerta} puede={v.puede}
-            titulo={v.puede ? "Podés entrar" : "No podés entrar"} data-estado-app={v.color}
-            detalle={<>{v.texto}{v.vence_en && v.puede && <span className="block" data-cubierto-hasta>Cubierto hasta el {fechaCorta(new Date(new Date(v.vence_en).getTime() - 1), zona)}{(() => { const n = Math.ceil((new Date(v.vence_en).getTime() - Date.now()) / 86400000); return n === 0 ? " · vence hoy" : n > 0 ? ` · te ${n === 1 ? "queda 1 día" : `quedan ${n} días`}` : ""; })()}</span>}</>}>
-            <div id="mi-qr" className="space-y-4 scroll-mt-4" data-bloque-qr>
-              {qrPared && <EscanearEntrada gimnasioId={g.id} socioId={s.socio_id} principal={!debePagar} conSalida={registraSalida} />}
-              {qr && (v.puede
-                ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} respaldo={dni ? formatearDni(dni) : null} />
-                : <QrBloqueado socioId={s.socio_id} titulo={faltaPagar ? "Tu QR se activa cuando pagues" : "Tu QR está bloqueado"}
-                    detalle={faltaPagar ? "Apenas pagues se prende solo: no hace falta recargar." : (v.texto ?? "Hoy no podés entrar.")} />)}
-              {!qr && !qrPared && dni && <div data-tu-dni-inicio><p className="font-semibold">Tu DNI para entrar</p><p className="numero text-5xl mt-1">{formatearDni(dni)}</p></div>}
-            </div>
-          </ResultadoPuerta>
-          ) : null}
         {semaforo && debePagar && !faltaPagar && bloquePago}
-        {semaforo || d2app ? null : (<>
-        <section className="rounded-[var(--radio-grande)] p-6 border"
-          style={{ background: `color-mix(in oklab, ${colorVar(v.color)}, var(--fondo) 82%)`, borderColor: `color-mix(in oklab, ${colorVar(v.color)}, var(--fondo) 55%)` }}>
-          <p className="text-5xl" aria-hidden><Icono nombre={EMOJI[v.color] ?? "ayuda"} /></p>
-          <p className="titular text-5xl mt-4">{v.puede ? "Podés entrar" : "No podés entrar"}</p>
-          <p className="text-xl mt-2 font-semibold">{v.texto}</p>
-          {v.vence_en && v.puede && <p className="texto-suave mt-1" data-cubierto-hasta>Cubierto hasta el {fechaCorta(new Date(new Date(v.vence_en).getTime() - 1), zona)}{(() => { const n = Math.ceil((new Date(v.vence_en).getTime() - Date.now()) / 86400000); return n === 0 ? " · vence hoy" : n > 0 ? ` · te ${n === 1 ? "queda 1 día" : `quedan ${n} días`}` : ""; })()}</p>}
-          <p className="texto-tenue text-sm mt-4">Socio #{s.numero}</p>
-        </section>
-
-        {/* VD-23b y SOCIO-FLUJO §4 ("Tenés que pagar… con el botón Pagar"): quien debe ve Pagar pegado al estado, sin bajar la pantalla. */}
-        {debePagar && !faltaPagar && bloquePago}
-
-        {/* SOCIO-FLUJO §4: lo primero después del estado es cómo entra: el QR (que cambia) o, si el gimnasio no lo usa, su DNI. */}
-        <div id="mi-qr" className="space-y-6 scroll-mt-4" data-bloque-qr>
-        {qrPared && <EscanearEntrada gimnasioId={g.id} socioId={s.socio_id} principal={!debePagar} conSalida={registraSalida} />}
-        {qr && (v.puede
-          ? <MiQR gimnasioId={g.id} socioId={s.socio_id} inicial={qr} respaldo={dni ? formatearDni(dni) : null} />
-          : <QrBloqueado socioId={s.socio_id} titulo={faltaPagar ? "Tu QR se activa cuando pagues" : "Tu QR está bloqueado"}
-              detalle={faltaPagar ? "Apenas pagues se prende solo: no hace falta recargar." : (v.texto ?? "Hoy no podés entrar.")} />)}
-        {!qr && !qrPared && dni && (
-          <section className="tarjeta p-6" data-tu-dni-inicio>
-            <p className="texto-suave">Tu DNI para entrar</p>
-            <p className="numero text-5xl mt-1">{formatearDni(dni)}</p>
-          </section>
-        )}
-
-        </div>
-        </>)}
 
         {/* D83 · 6: pocos botones grandes, los de todos los días. Sin pagar: lo que lo lleva a entrar (pagar, su QR bloqueado, clases, planes, su perfil, el gimnasio).
             Pagando: su QR, reservar, sus pagos, su perfil y el gimnasio. El resto (rutina, eventos, invitar…) sigue más abajo. */}

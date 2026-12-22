@@ -37,11 +37,12 @@ function BotonGrande({ nombre, precio, nota, foto, elegido, apagado, onClick, da
   );
 }
 
-export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, desdeEntrada = false, puedeAnular = false, stockInicial = {}, sinProductos = false, botonesIniciales, codigosIniciales }: {
+export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, desdeEntrada = false, puedeAnular = false, stockInicial = {}, sinProductos = false, botonesIniciales, codigosIniciales, cantidadInicial }: {
   sedeId: string; turnoId: string | null; socioInicial: Socio | null; preciosIniciales: PreciosVenta; conCuota?: boolean; desdeEntrada?: boolean;
   botonesIniciales: Botones; /** código de barras → producto */ codigosIniciales: Record<string, string>; puedeAnular?: boolean; sinProductos?: boolean; stockInicial?: Record<string, { stock: number; minimo: number | null; negativo?: boolean }>;
+  cantidadInicial?: Record<string, { desde: number; precio: number }>;
 }) {
-  const c = useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota, stockInicial });
+  const c = useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota, stockInicial, cantidadInicial });
   const { socio, precios, lineas, total, medioPrecio, medioOk, mixto, ocupado, venta, doble } = c;
   const [dio, setDio] = useState<number | null>(null);
   const [busca, setBusca] = useState("");
