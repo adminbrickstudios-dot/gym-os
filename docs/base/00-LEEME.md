@@ -17,7 +17,7 @@ con `docs/v2/`, gana `docs/base/`.
 1. `PASE-1.0.md`: lo que manda. **Lo de Mateo** (por urgencia) y Para Pase 2.0 (en orden).
 2. `CAMBIOS-MATEO.md`: lo que Mateo pide; es lo primero de cada vuelta. `PROMPT.md`: cómo trabaja el loop.
 3. `PROGRESO.md`: arriba lo último y cómo volver atrás; abajo el detalle de cada BASE-*.
-4. `RECTA-FINAL.md` (la lista por ítem con su LISTO SI) y `ESTADO-GENERAL.md` (el mapa de todo, por panel y por rol).
+4. `RECTA-FINAL.md` (la lista por ítem con su LISTO SI) y `PROGRESO.md` (el estado de cada cosa; el mapa viejo por panel y rol quedó en `historia/ESTADO-GENERAL-hasta-19-11.md`).
 5. `PREGUNTAS.md`: las decisiones (gana la más nueva). `REGLAS-NEGOCIO.md` y `PERMISOS.md` (sale de la base: `node scripts/datos/permisos-md.mjs`).
 6. `DISENO.md`: el diseño (§ Pase 2.0 = Pista, con los tokens; los dibujos de la página en `src/components/ilustraciones/`).
 7. `PRUEBA-DUENO.md`: la pasada de Mateo.

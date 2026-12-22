@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { AYUDAS, RUTAS_PANEL, claveDeRuta } from "./ayuda";
+import { ACCIONES_AYUDA, AYUDAS, RUTAS_PANEL, claveDeRuta } from "./ayuda";
 
 describe("Etapa 18 · el «?» en todas las pantallas del panel", () => {
   it("toda clave de ruta tiene su texto", () => {
@@ -15,5 +15,15 @@ describe("Etapa 18 · el «?» en todas las pantallas del panel", () => {
   });
   it("la raíz no se hereda hacia abajo", () => {
     expect(claveDeRuta("/panel/cualquier-cosa", "panel")).toBeNull();
+  });
+});
+
+describe("acciones del «?»", () => {
+  it("cada pantalla ofrece hasta 3 acciones, de una ayuda que existe y hacia el panel", () => {
+    for (const [clave, acciones] of Object.entries(ACCIONES_AYUDA)) {
+      expect(AYUDAS[clave], clave).toBeDefined();
+      expect(acciones.length, clave).toBeLessThanOrEqual(3);
+      for (const a of acciones) { expect(a.href.startsWith("/panel"), a.href).toBe(true); expect(a.texto.length, a.texto).toBeLessThanOrEqual(30); }
+    }
   });
 });

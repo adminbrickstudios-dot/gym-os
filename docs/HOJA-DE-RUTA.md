@@ -1,4 +1,4 @@
-> Reemplazado por docs/base/RECTA-FINAL.md en el **orden** de lo que se hace (la lista que manda) y por docs/base/ESTADO-GENERAL.md en el estado de cada función; los ítems de la COLA sin tildar se reconcilian en el ítem Q4 de RECTA-FINAL. Esta hoja sigue valiendo por las decisiones de Mateo y el detalle por panel.
+> Reemplazado por docs/base/RECTA-FINAL.md en el **orden** de lo que se hace (la lista que manda) y por docs/base/PROGRESO.md en el estado de cada función (el mapa viejo está en docs/base/historia/ESTADO-GENERAL-hasta-19-11.md); los ítems de la COLA sin tildar se reconcilian en el ítem Q4 de RECTA-FINAL. Esta hoja sigue valiendo por las decisiones de Mateo y el detalle por panel.
 
 # Gym OS — Hoja de ruta, panel por panel
 
