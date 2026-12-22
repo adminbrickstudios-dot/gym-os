@@ -35,7 +35,6 @@ import { headers } from "next/headers";
 import { PlataEnJuego, VolvieronMes, type PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { faltasDePagina, type FaltaPagina } from "@/lib/panel/faltas-pagina";
 import { traerAgenda, traerLanding } from "@/lib/landing";
-import { disenoDos } from "@/lib/panel/diseno2";
 import { CabezaD2, TopeD2 } from "./InicioD2";
 import { HojaD2 } from "@/components/d2/HojaD2";
 

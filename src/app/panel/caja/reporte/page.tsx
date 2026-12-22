@@ -5,7 +5,7 @@ import { Encabezado } from "@/components/panel/Marco";
 import { PestanasCaja } from "../PestanasCaja";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { Vacio } from "@/components/ui/Vacio";
-import { MEDIO, linkCompartir, textoCierre, textoDia, veredictoCaja } from "@/lib/caja";
+import { linkCompartir, textoCierre, textoDia, veredictoCaja } from "@/lib/caja";
 import { formatearPesos } from "@/lib/formato";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirRol, exigirSeccion, rpc } from "@/lib/panel/servidor";

@@ -29,23 +29,7 @@ type Turno = { turno_id: string; caja: string; abierto_en: string; cerrado_en: s
 type PorAprobar = { pago_id: string; socio_id: string; socio: string; monto: number; descripcion: string | null; informado_en: string };
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
-const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 const dm = (f: string) => `${f.slice(8, 10)}/${f.slice(5, 7)}`;
-
-function Barras({ titulo, filas, nombre, datos }: { titulo: string; filas: Par[]; nombre: (clave: string) => string; datos: string }) {
-  if (filas.length === 0) return null;
-  const tope = Math.max(...filas.map((f) => Number(f.monto)), 1);
-  return (
-    <section className="cja-bloque" data-barras={datos}>
-      <h2>{titulo}</h2>
-      <ul>{filas.map((f) => (
-        <li key={f.clave} data-barra={f.clave}>
-          <span>{nombre(f.clave)}</span><i aria-hidden><i style={{ width: `${Math.max((100 * Number(f.monto)) / tope, 1)}%` }} /></i><b>{formatearPesos(f.monto)}</b>
-        </li>
-      ))}</ul>
-    </section>
-  );
-}
 
 /** Etapa 3 · C: Entró, salió y en el cajón, por medio y por tipo, en el tiempo y contra el período anterior (llave caja_2, dueño y encargado). */
 export default async function PaginaNumeros({ searchParams }: { searchParams: Promise<{ sede?: string; desde?: string; hasta?: string; periodo?: string }> }) {
@@ -74,13 +58,7 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
     const resumenes = await Promise.all(abiertas.map((c) => rpcLectura<Resumen>("resumen_caja", { p_turno_id: c.turno_id })));
     const enCajon = abiertas.length ? resumenes.reduce((s, r) => s + Number(r.esperado), 0) : null;
     const delPeriodo = turnos.filter((t) => diaDe(t.abierto_en) >= desde && diaDe(t.abierto_en) <= hasta);
-    const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: zona, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
     const vaA = (d: string, h: string) => `/panel/caja/numeros?desde=${d}&hasta=${h}${sp.sede ? `&sede=${sp.sede}` : ""}`;
-    const primero = n.primer_anio ?? Number(hoy.slice(0, 4));
-    const anios = Array.from({ length: Number(hoy.slice(0, 4)) - primero + 1 }, (_, i) => String(Number(hoy.slice(0, 4)) - i));
-    const atajos: [string, string, string][] = [["Hoy", hoy, hoy], ["7 días", antes(6), hoy], ["30 días", antes(29), hoy], ["Este mes", `${hoy.slice(0, 7)}-01`, hoy],
-      ...anios.map((a): [string, string, string] => [a, `${a}-01-01`, a === hoy.slice(0, 4) ? hoy : `${a}-12-31`])];
-    const contra = (ahora: number, previo: number) => previo > 0 ? `${ahora >= previo ? "+" : "−"}${Math.round((100 * Math.abs(ahora - previo)) / previo)} % contra ${formatearPesos(previo)}` : "Sin datos antes";
 
     const [pl, juego, cs, operador] = await rpcLote(
       lectura<Planilla>("planilla_caja", { p_sede_id: sede.id, p_desde: desde, p_hasta: hasta }),

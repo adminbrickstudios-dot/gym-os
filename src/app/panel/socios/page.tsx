@@ -2,9 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, exigirSeccion, fijo, lectura, lecturaPorCada, rpc, rpcLote } from "@/lib/panel/servidor";
-import { headers } from "next/headers";
-import { Pestanas } from "@/components/ui/Pestanas";
+import { contextoPanel, exigirRol, exigirSeccion, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
 import { cargarInteresados } from "../prospectos/Interesados";
 import { InteresadosD2 } from "../prospectos/InteresadosD2";
 import { Prospectos } from "../prospectos/Prospectos";
@@ -49,12 +47,9 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     const panel = await contextoPanel();
     exigirSeccion(panel, "socios");
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
-    // 29/11: con la llave, las pestañas del bloque ya están arriba: la pantalla no dibuja las suyas (eran dos filas).
-    const conBloque = (await headers()).get("x-gimnasio-organizacion") === "si";
     // VD-15 (D22): Socios · Interesados. Los Interesados (ex-Prospectos) viven en la segunda pestaña.
     if (interesados) {
       const { lista, pagina, invitados, activas, embudo, herramientas } = await cargarInteresados(panel, sp);
-      const nuevos = lista.filter((p) => p.estado === "nuevo").length;
       const origenAltas = await cargarOrigenAltas(panel, activas);   // N4: null si el gimnasio no prendió la función
       const sedeQ = "/panel/socios?vista=interesados";
       return (
@@ -71,19 +66,11 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       );
     }
     // E8: todo en UN viaje a la base (lote_lecturas).
-    // Pase 2.0 · organización: con la llave, "Este mes" de cada fila (una lectura por fila, en el MISMO viaje; tolerante: si falla, no se muestra).
-    const organizacion = (await headers()).get("x-gimnasio-organizacion") === "si" && panel.yo.rol !== "profe";
-    const [filas, etiquetas, filtros, autoaltas, prospectosTodos, esteMes, orden] = await rpcLote(
+    // Etapa 18: solo la lista y los filtros que la pantalla dibuja (antes también etiquetas, autoaltas, interesados, «Este mes» y el orden, que eran de la pantalla clásica).
+    const [filas, filtros] = await rpcLote(
       lectura<Fila[]>("buscar_socios", { p_gimnasio_id: panel.gimnasio.id, p_texto: q, p_limite: limite, p_etiqueta: etiqueta, p_estado: estado, p_plan: plan, p_origen: web ? "web" : null }),
-      lectura<Etiqueta[]>("etiquetas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Filtros>("filtros_socios", { p_gimnasio_id: panel.gimnasio.id }),
-      lectura<number>("autoaltas_web", { p_gimnasio_id: panel.gimnasio.id }),
-      lectura<{ estado: string }[]>("prospectos_panel", { p_gimnasio_id: panel.gimnasio.id }),
-      organizacion ? { ...lecturaPorCada<{ veces_mes: number } | null>("numeros_fila_socio", 0, "socio_id", "p_socio_id"), t: true } : fijo<Record<string, { veces_mes: number } | null> | null>(null),
-      // Vuelta 3: el orden elegido (con la llave apagada, null y no se muestra nada).
-      lectura<Record<string, string> | null>("mi_orden_listas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
-    const nuevosInteresados = prospectosTodos.filter((p) => p.estado === "nuevo").length;
     // Un link con los filtros de ahora, cambiando uno (null lo saca).
     const con = (cambio: { etiqueta?: string | null; estado?: string | null; plan?: string | null; web?: boolean }) => {
       const v = { etiqueta, estado, plan, web, ...cambio };
@@ -92,7 +79,6 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       if (v.web) u.set("web", "1");
       const x = u.toString(); return `/panel/socios${x ? `?${x}` : ""}`;
     };
-    const filtrado = !!(estado || plan || etiqueta || web);
     // Diseño 2: la lista y, al costado, la ficha del elegido (?socio=). Los mismos datos; el profe no entra a Socios.
     const elegido = uuid(sp.socio);
     const verHistorial = sp.ver === "historial";
@@ -123,16 +109,4 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       </>
     );
   });
-}
-
-/** Socios · Interesados (VD-15, D22). */
-function PestanasSocios({ activa, nuevos }: { activa: "socios" | "interesados"; nuevos: number }) {
-  return (
-    <div className="mb-4" data-pestanas-socios>
-      <Pestanas etiqueta="Socios e interesados" activa={activa} pestanas={[
-        { clave: "socios", texto: "Socios", emoji: "usuarios", href: "/panel/socios" },
-        { clave: "interesados", texto: nuevos > 0 ? `Interesados (${nuevos} nuevos)` : "Interesados", emoji: "hoja", href: "/panel/socios?vista=interesados" },
-      ]} />
-    </div>
-  );
 }
