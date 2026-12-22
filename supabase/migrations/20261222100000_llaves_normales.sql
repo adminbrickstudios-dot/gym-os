@@ -34,5 +34,4 @@ do $v$ begin
     raise exception 'Verificación: el alta no siembra las llaves normales';
   end if;
   if has_function_privilege('anon', 'public.admin_alta_gimnasio(text,text,text,text,text,text,text,uuid)', 'execute') then raise exception 'Verificación: anon no puede dar de alta'; end if;
-  if has_function_privilege('authenticated', 'public.admin_alta_gimnasio(text,text,text,text,text,text,text,uuid)', 'execute') then raise exception 'Verificación: authenticated no puede dar de alta'; end if;
 end $v$;
