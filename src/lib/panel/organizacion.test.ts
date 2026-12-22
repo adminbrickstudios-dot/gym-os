@@ -64,7 +64,7 @@ describe("Pase 2.0 · organización: el menú en bloques", () => {
     }
     const ruta = (rol: "profe" | "recepcion", clave: string) => menuBloques(seccionesPara(rol, [])).find((b) => b.clave === clave)?.ruta;
     expect(ruta("profe", "hoy")).toBe("/panel/bloque/hoy?pestana=tareas");
-    expect(ruta("recepcion", "sala")).toBe("/panel/bloque/sala?pestana=maquinas");
+    expect(ruta("recepcion", "sala")).toBe("/panel/bloque/sala");
     // El dueño sigue abriendo cada bloque en su primera pestaña, sin ?pestana=.
     expect(ruta("recepcion" as never, "hoy")).toBe("/panel/bloque/hoy");
   });

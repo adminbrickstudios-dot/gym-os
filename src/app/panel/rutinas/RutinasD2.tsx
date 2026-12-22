@@ -4,14 +4,18 @@ import Link from "next/link";
 import { Icono } from "@/components/ui/Icono";
 import type { ItemRutina } from "./acciones";
 import type { Ejercicio } from "./tipos";
+import { MandarA, type OpcionesMandar } from "./editar/MandarA";
 
 export type RutinaD2 = { id: string; nombre: string; descripcion: string | null; dias: number; ejercicios: number; plantilla?: boolean; asignados?: number };
 export type ProgresoD2 = { socio_id: string; nombre: string; rutina: string; toca_cambiar: boolean; veces_30: number; ultima: string | null; hoy: boolean };
 export type DetalleD2 = { nombre: string; descripcion: string | null; semanas?: number | null; items: ItemRutina[] };
 
-export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia, puedeCrear, esProfe }: {
+export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia, puedeCrear, esProfe, opcionesMandar }: {
   rutinas: RutinaD2[]; elegida: RutinaD2 | null; detalle: DetalleD2 | null; ejercicios: Ejercicio[]; progreso: ProgresoD2[]; dia: number; puedeCrear: boolean; esProfe: boolean;
+  /** Solo la recepción: ve y manda, no edita. Trae las opciones de «Mandar a…» y esconde Editar, Alumnos y Ejercicios. */
+  opcionesMandar?: OpcionesMandar | null;
 }) {
+  const soloMandar = !!opcionesMandar;
   const nombreEj = new Map(ejercicios.map((e) => [e.id, e.nombre]));
   const dias = detalle ? [...new Set(detalle.items.map((i) => i.dia))].sort((a, b) => a - b) : [];
   const diaVer = dias.includes(dia) ? dia : dias[0] ?? 1;
@@ -26,8 +30,8 @@ export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia
           <h1 className="d2-titulo">Rutinas <Icono nombre="pesa" /></h1>
           <nav className="d2-seg" aria-label="Partes" data-partes-rutinas>
             <Link href="/panel/rutinas" aria-current="true">Rutinas</Link>
-            <a href="#alumnos-rutinas">Alumnos</a>
-            <a href="#ejercicios-rutinas">Ejercicios</a>
+            {!soloMandar && <a href="#alumnos-rutinas">Alumnos</a>}
+            {!soloMandar && <a href="#ejercicios-rutinas">Ejercicios</a>}
           </nav>
         </div>
         <div className="d2-der">{puedeCrear && <Link href="/panel/rutinas/editar" className="d2-pildora d2-p d2-toque" data-rutina-nueva><Icono nombre="mas" /> Rutina nueva</Link>}</div>
@@ -46,7 +50,7 @@ export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia
         <section className="d2-ru-col d2-ru-centro" data-rutina-elegida>
           {!elegida || !detalle ? <p className="d2-mu">Elegí una rutina de la lista.</p> : (
             <>
-              <div className="d2-cl-lado-cab"><h2 className="d2-h2">{detalle.nombre}</h2><Link href={`/panel/rutinas/editar?id=${elegida.id}`} className="d2-pildora d2-g d2-toque" data-editar-rutina><Icono nombre="lapiz" /> Editar</Link></div>
+              <div className="d2-cl-lado-cab"><h2 className="d2-h2">{detalle.nombre}</h2>{!soloMandar && <Link href={`/panel/rutinas/editar?id=${elegida.id}`} className="d2-pildora d2-g d2-toque" data-editar-rutina><Icono nombre="lapiz" /> Editar</Link>}</div>
               <div className="d2-chips" data-dias-rutina>{dias.map((d) => <Link key={d} href={ir(elegida.id, d)} className="d2-chip" aria-current={d === diaVer ? "true" : undefined}>Día {d}</Link>)}</div>
               {filas.length === 0 ? <p className="d2-mu">Esta rutina todavía no tiene ejercicios.</p> : (
                 <ul className="d2-ru-filas">{filas.map((i, n) => (
@@ -65,7 +69,7 @@ export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia
           {elegida ? (
             <>
               <p className="d2-mu">Les llega a la app y les avisa. Si ya tenían una, la anterior queda en su historial.</p>
-              <Link href={`/panel/rutinas/editar?id=${elegida.id}`} className="d2-pildora d2-p d2-toque" data-mandar-rutina>Mandar a socios</Link>
+              {opcionesMandar ? <MandarA rutinaId={elegida.id} opciones={opcionesMandar} /> : <Link href={`/panel/rutinas/editar?id=${elegida.id}`} className="d2-pildora d2-p d2-toque" data-mandar-rutina>Mandar a socios</Link>}
               <h3 className="d2-etq-t">Cómo van los que la tienen</h3>
               {suyos.length === 0 ? <p className="d2-mu">Todavía nadie la tiene asignada.</p> : (
                 <ul className="d2-ru-van">{suyos.slice(0, 6).map((p) => (

@@ -69,7 +69,7 @@ test("plantilla: se copia y la copia se edita sin tocar la original", async () =
 });
 
 test("asignar a varios: una rutina activa por socio, los dados de baja se saltean, fecha de cambio", async () => {
-  await como(u.recepcion, () => t.falla(() => t.q(`select public.asignar_rutina_varios($1, array[$2]::uuid[])`, [rutina, S().al_dia]), /permiso|rol|acceso/i));
+  // Desde la etapa 19 la recepción también manda rutinas (rutinas-recepcion.test.mjs); acá se prueba lo que no cambia.
   await como(u.profe, async () => {
     await t.falla(() => t.q(`select public.asignar_rutina_varios($1, '{}'::uuid[])`, [rutina]), /al menos un socio/);
     await t.falla(() => t.q(`select public.asignar_rutina_varios($1, array[$2]::uuid[], (now() at time zone $3::text)::date - 1)`, [rutina, S().al_dia, t.ctx.zona]), /anterior a hoy/);
