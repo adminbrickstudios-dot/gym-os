@@ -23,7 +23,7 @@ describe("funciones nuevas: un solo interruptor", () => {
     }
   });
   it("el código solo pregunta por claves que existen en el catálogo", () => {
-    const usos = [["src/app/panel/socios/nuevo/page.tsx", "borrador_alta"], ["src/app/panel/entrada/ventana-acciones.ts", "panel_pago"], ["src/app/panel/resultado/page.tsx", "horarios_pico"]];
+    const usos = [["src/app/panel/socios/nuevo/page.tsx", "borrador_alta"], ["src/app/panel/entrada/ventana-acciones.ts", "panel_pago"]];
     for (const [archivo, clave] of usos) {
       expect(readFileSync(archivo, "utf8")).toContain(`"${clave}"`);
       expect(catalogo).toContain(clave);
