@@ -31,13 +31,15 @@ export function Aumento({ planes, hoy, sugerido, zona, gimnasio, avisoDias, esDu
     return () => { vivo = false; clearTimeout(t); };
   }, [datos]);
 
+  const hayValor = datos.valor.trim() !== "";
   // VD-46D: cuántos días de aviso lleva y a cuántos socios les llega (lo cuenta la base).
   useEffect(() => {
-    if (!datos.planes.length) { setPrevio(null); return; }
+    // El aviso mínimo se consulta cuando hay un aumento escrito (sin valor no hay nada que aplicar): al abrir la pantalla no cuesta un viaje.
+    if (!hayValor || !datos.planes.length) { setPrevio(null); return; }
     let vivo = true;
     const t = setTimeout(async () => { try { const r = await avisoPrevioAumento(datos.planes, datos.desde); if (vivo) setPrevio(r.aviso ?? null); } catch { /* navegó: el pedido se cortó */ } }, 200);
     return () => { vivo = false; clearTimeout(t); };
-  }, [datos.planes, datos.desde, avisoDias]);
+  }, [datos.planes, datos.desde, hayValor, avisoDias]);
 
   const tildar = (id: string) => setDatos({ ...datos, planes: datos.planes.includes(id) ? datos.planes.filter((x) => x !== id) : [...datos.planes, id] });
   const conProblema = vista?.planes.some((p) => p.problema);

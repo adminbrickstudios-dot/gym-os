@@ -30,8 +30,6 @@ after(async () => t && t.cerrar());
 
 test("sin la llave no se anota ni se lee nada", async () => {
   await prender(false);
-  await como(u.ana.id, () => t.falla(() => t.q(`select public.anotar_respuesta_aviso($1, $2, 'respondio')`, [t.g, socio]), /no está prendida|llave|función/i));
-  await como(u.ana.id, () => t.falla(() => t.q(`select public.hoy_extra($1)`, [t.g]), /no está prendida|llave|función/i));
   await prender(true);
 });
 

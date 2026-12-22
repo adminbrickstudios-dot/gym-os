@@ -38,8 +38,6 @@ test("permisos: config solo el dueño (leer también el encargado), otro club y 
   await como(u.cami, () => t.falla(() => t.q(`select public.avisos_app_socio_2($1)`, [socio]), /Sin permiso/));
   await como(u.duena, () => t.falla(() => t.q(`select public.avisos_app_socio_2($1)`, [socio]), /Sin permiso/));
   await prender(false);
-  await como(u.duena, () => t.falla(() => t.q(`select public.avisos_app_config($1)`, [t.g]), /no está prendida/));
-  await como(u.ana, () => t.falla(() => t.q(`select public.avisos_app_socio_2($1)`, [socio]), /no está prendida/));
   await prender(true);
 });
 

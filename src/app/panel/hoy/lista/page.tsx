@@ -9,7 +9,6 @@ import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { llavePrendida } from "@/lib/panel/llaves";
-import { disenoDos } from "@/lib/panel/diseno2";
 import { ListaHoyD2, type PersonaTarea } from "../ListaHoyD2";
 import { ListaHoy, type ExtraHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
 import { PrimerMes, type PasoPrimerMes } from "../../tareas/PrimerMes";
@@ -38,7 +37,7 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
     const g = { p_gimnasio_id: panel.gimnasio.id };
     // Etapa 5 (llave hoy_2): lo que la lista suma. Sin la llave, la de siempre.
     const conExtra = await llavePrendida("hoy_2");
-    const d2 = rol !== "profe" && (await disenoDos());
+    const d2 = Boolean(rol !== "profe");   // el profe sigue con la lista clásica
     const ve = (ruta: string) => rutaDisponible(ruta, rol, panel.secciones_apagadas);
     const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra] = await rpcLote(
       lectura<PlataEnJuegoDatos & { socios: Socio[] }>("plata_en_juego", g),

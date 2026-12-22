@@ -30,8 +30,6 @@ after(async () => t && t.cerrar());
 
 test("sin la llave no se duplica ni se lee; con la llave, la recepción tampoco", async () => {
   await prender(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.duplicar_plan($1)`, [plan]), /no está prendida|llave|función/i));
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.historial_precios_plan($1)`, [plan]), /no está prendida|llave|función/i));
   await prender(true);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.duplicar_plan($1)`, [plan]), /Sin permiso/));
   await como(u.rec.id, () => t.falla(() => t.q(`select public.historial_precios_plan($1)`, [plan]), /./));

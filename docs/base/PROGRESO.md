@@ -594,3 +594,12 @@ Avance 22/12: el run 50944261029 de Actions terminó cancelado con 181 e2e falla
 - **Hechos importantes en la tabla de eventos: NO.** Hay `eventos_webhook`, `historial_bajas`, `historial_configuracion` y `prospectos_eventos`, cada uno con lo suyo; no existe una tabla única de hechos de plataforma (alta, cambio de plan, pago, suspensión). Falta para la profesionalización.
 - **Datos de cada gimnasio aislados y exportables: SÍ.** `gimnasio_id` con FK compuesta y RLS en todas las tablas (lo vigila `npm run chequeos`); `exportar_gimnasio(gimnasio, tabla)` y `admin_exportar_gimnasio(gimnasio)`.
 - **Estilo con tokens y componentes reutilizables: SÍ.** Tokens de Pista en `DISENO.md` y `globals.css`; componentes compartidos en `src/components/d2/` (incluido `MenuLista`).
+
+## ETAPA 20 · CERRAR LO QUE QUEDÓ ABIERTO (22/12)
+Mismo ritmo que la 19: en local solo las pruebas de lo tocado; la suite completa en Actions mientras se sigue; un PR por grupo; migraciones en el momento (`autoriza_mateo = SI`, con copia); merge y `/api/salud`. No se sube ningún tope.
+- [ ] 1. PRUEBAS DE PLATA PRIMERO: portar al diseño 2 lo apartado en `scripts/e2e/por-portar/`: plata y caja (caj-*, caja-medios, caja2-cobrar, vuelto-cobrar, ven-*, vd-5/34/49/50); después puerta, planes, retención, alta-de-cero, camino-socio; después el resto. Cada uno vuelve a la suite y queda verde en CI; el que ya no tiene sentido se borra con motivo en LOG. La carpeta queda vacía.
+- [x] 2. VIAJES A LA BASE: cada pantalla a su tope de `scripts/medir/topes-viajes.json` con UNA función de lote por pantalla (/app 36→5, /app/clases 20→10, /panel/vender 19→3, /panel/caja 17→4, /panel 9→3, tareas, hoy/lista, resultado, planes y el resto, también recepción); permisos en negativo; números antes/después en VELOCIDAD.md; `viajes.mjs` verde.
+- [x] 3. IMPORTAR EXCEL (.xlsx además de CSV, misma vista previa) en Interesados y Cantina, y en Socios si ya existe su importación.
+- [ ] 4. CONTRAER: sacar las ramas `disenoDos()` que quedan (socio, kiosco, entrada, hoy) y lo solo-clásico; migración aditiva con guarda y verificación para las llaves normales; el chequeo de Temple mira solo las llaves que siguen existiendo.
+- [ ] 5. PRUEBA FINAL EN ACTIONS: verificar, e2e completos sin nada apartado, barrido, barrido-rotos, viajes, botones-temple, chequeos contra producción; todo verde.
+- [ ] 6. CIERRE: reporte en LOG.md, números de viajes antes y después, «LISTO, ETAPA 20», frenar el loop.

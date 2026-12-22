@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, fijo, lectura, lecturaPorCada, rpc, rpcLote } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, fijo, lectura, lecturaPorCada, rpcLote } from "@/lib/panel/servidor";
 import { Aumento } from "./aumento/Aumento";
 import type { AumentoHecho } from "./acciones";
 import "@/components/d2/d2.css";
@@ -24,7 +24,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
     // Qué clases incluye cada plan (PLA-2): solo si el gimnasio usa clases.
     const conClases = !panel.secciones_apagadas.includes("clases");
     // E8: todo en UN viaje a la base (lote_lecturas). La lista de precios de cada plan (general, por medio y por día: PLA-5) sale en el mismo viaje, una por plan.
-    const [planes, productos, matriculas, stock, convenios, ajustes, servicios, listas, actividadesTodas, incluyen, privados] = await rpcLote(
+    const [planes, productos, matriculas, stock, convenios, ajustes, servicios, listas, actividadesTodas, incluyen, privados, cfgAumento, hechosAumento] = await rpcLote(
       lectura<Plan[]>("planes_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Producto[]>("productos_mostrador", { p_gimnasio_id: panel.gimnasio.id }),
       lectura<Record<string, Matricula>>("matriculas_planes", { p_gimnasio_id: panel.gimnasio.id }),
@@ -37,13 +37,15 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
       conClases ? lectura<Record<string, string[]>>("actividades_por_plan", { p_gimnasio_id: panel.gimnasio.id }) : fijo<Record<string, string[]>>({}),
       // Ítem 11: los planes privados (con la llave algo_especial; tolerante: contra una base sin la función, no se muestra).
       lectura<DatosPlanesPrivados | null>("planes_privados", { p_gimnasio_id: panel.gimnasio.id, p_socio_id: para }, true),
+      // «Subir precios» (solo en Membresías y Pases): en el mismo viaje, no uno aparte.
+      sp.parte === "productos" ? fijo<{ aviso_dias: number } | null>(null) : lectura<{ aviso_dias: number } | null>("config_aumento", { p_gimnasio_id: panel.gimnasio.id }, true),
+      sp.parte === "productos" ? fijo<AumentoHecho[] | null>(null) : lectura<AumentoHecho[] | null>("aumentos_hechos", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
     const actividades = actividadesTodas.filter((a) => a.activa);
     // Diseño 2 (molde planes-referencia): partes arriba con su cuenta, los planes en tarjetas y «Subir precios» al costado.
     const parte = ["membresias", "pases", "productos"].includes(sp.parte ?? "") ? sp.parte! : "membresias";
     const conPrecio = planes.filter((x) => x.activo && x.precio != null);
-    const aumento = conPrecio.length > 0 && parte !== "productos"
-      ? await Promise.all([rpc<{ aviso_dias: number }>("config_aumento", { p_gimnasio_id: panel.gimnasio.id }), rpc<AumentoHecho[]>("aumentos_hechos", { p_gimnasio_id: panel.gimnasio.id })]) : null;
+    const aumento = conPrecio.length > 0 && parte !== "productos" && cfgAumento && hechosAumento ? ([cfgAumento, hechosAumento] as const) : null;
     const zona = panel.gimnasio.zona_horaria;
     const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date());
     const sugerido = (() => { if (!aumento) return hoy; const [a, m, d] = hoy.split("-").map(Number); const piso = new Date(Date.UTC(a, m - 1, d + aumento[0].aviso_dias));

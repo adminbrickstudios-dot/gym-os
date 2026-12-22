@@ -89,7 +89,7 @@ echo "Llave pase_2_organizacion en los demo: ${ORGANIZACION_DEMO:-si}."
 # Vuelta grande · ítem 11: "Algo especial" (precio acordado y planes privados) prendido en los [demo], como en producción (el seed corre
 # después de la migración que la prende).
 # Ítems 20 y 24 (opinión después de la clase, pantalla del gimnasio): igual, prendidos en los [demo] como en producción.
-for clave in algo_especial opinion_clase pantalla_gimnasio prospectos_embudo riesgo_puntaje primer_mes pases_externos mejoras_listas origen_altas cantina cantina_2 planes_2 clases_2 interesados_2 rutinas_2 resultado_2 sueldos_2 novedades_d2 app_2 puerta_2 tv_2 kiosco_2 trae_amigo; do
+for clave in socios_2 hoy_2 algo_especial opinion_clase pantalla_gimnasio prospectos_embudo riesgo_puntaje primer_mes pases_externos mejoras_listas origen_altas cantina cantina_2 planes_2 clases_2 interesados_2 rutinas_2 resultado_2 sueldos_2 novedades_d2 app_2 puerta_2 tv_2 kiosco_2 trae_amigo; do
   psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, '$clave', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
 done
 # Historial de entradas (8 semanas) y de dónde vino cada socio, solo en los [demo]: las fichas dibujan "Veces por semana" y "Vino por" con datos.

@@ -64,7 +64,4 @@ test("un adelanto también es gasto; el recibo sale; anular deshace el pago y el
   assert.equal((await como(u.duena.id, () => t.q(`select public.recibo_sueldo($1) r`, [adel])))[0].r.anulado, true);
 });
 
-test("sin la llave no se puede pagar por esta vía", async () => {
-  await t.q(`update public.funciones_nuevas_gimnasio set activa = false where gimnasio_id = $1 and clave = 'sueldos_2'`, [t.g]);
-  await t.falla(() => pagar(u.duena.id, 1000, "Sueldo", randomUUID()), /no está prendida/);
-});
+// Etapa 20: sueldos_2 es llave normal (no se apaga por gimnasio): ya no hay caso «sin la llave».

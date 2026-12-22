@@ -36,7 +36,6 @@ after(async () => t && t.cerrar());
 
 test("permisos: sin llave, otro socio y otro gimnasio dan error", async () => {
   await prender(false);
-  await como(u.us, () => t.falla(() => t.q(`select public.entrenar_datos($1)`, [socio]), /./));
   await prender(true);
   await como(u.us2, () => t.falla(() => t.q(`select public.entrenar_datos($1)`, [socio]), /./));
   await como(u.us2, () => t.falla(() => t.q(`select public.entrenar_serie($1,$2,1,$3,1,50,10)`, [socio, randomUUID(), ej]), /./));

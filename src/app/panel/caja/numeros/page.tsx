@@ -8,6 +8,7 @@ import { sedeActiva } from "@/lib/panel/sede";
 import { contextoPanel, exigirRol, exigirSeccion, lectura, rpcLectura, rpcLote } from "@/lib/panel/servidor";
 import type { Resumen } from "../acciones";
 import { PestanasCaja } from "../PestanasCaja";
+import { ReabrirCaja } from "../ReabrirCaja";
 import { MEDIOS_PLANILLA, TIPOS, type Planilla } from "../planilla/tipos";
 import { Tabla } from "../planilla/Tabla";
 import { Icono } from "@/components/ui/Icono";
@@ -141,7 +142,7 @@ export default async function PaginaNumeros({ searchParams }: { searchParams: Pr
               <section className="d2-caja-bloque" data-turnos={delPeriodo.length}><h2>Turnos {desde === hasta ? "de hoy" : "del período"}</h2>
                 <ul>{delPeriodo.map((t) => { const dif = t.diferencia == null ? null : Number(t.diferencia); return (
                   <li key={t.turno_id} className="d2-ln"><span>{desde === hasta ? "" : `${dm(diaDe(t.abierto_en))} · `}{t.abierto_por ?? t.caja} · {t.caja}</span>
-                    <b data-tn={!t.cerrado_en ? "gris" : dif === 0 ? "verde" : "amarillo"}>{!t.cerrado_en ? "Abierto" : dif == null ? "Sin contar" : dif === 0 ? <>Cuadró <Icono nombre="ok" /></> : dif > 0 ? `Sobraron ${formatearPesos(dif)}` : `Faltaron ${formatearPesos(-dif)}`}</b></li>); })}</ul></section>
+                    <b data-tn={!t.cerrado_en ? "gris" : dif === 0 ? "verde" : "amarillo"}>{!t.cerrado_en ? "Abierto" : dif == null ? "Sin contar" : dif === 0 ? <>Cuadró <Icono nombre="ok" /></> : dif > 0 ? `Sobraron ${formatearPesos(dif)}` : `Faltaron ${formatearPesos(-dif)}`}</b>{t.cerrado_en && <ReabrirCaja turnoId={t.turno_id} />}</li>); })}</ul></section>
             )}
           </aside>
         </div>

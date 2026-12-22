@@ -37,6 +37,8 @@ const ENCABEZADOS = [
 ];
 
 const nextConfig: NextConfig = {
+  // Vender vive en Caja (llave caja_2, ya normal): la dirección vieja lleva allá con lo que traía, sin pasar por la base (cada viaje cuenta).
+  async redirects() { return [{ source: "/panel/vender", destination: "/panel/caja", permanent: false }]; },
   async headers() { return [{ source: "/:path*", headers: ENCABEZADOS }]; },
   images: {
     formats: ["image/avif", "image/webp"],

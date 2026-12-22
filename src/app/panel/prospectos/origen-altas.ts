@@ -16,10 +16,10 @@ export type OrigenAltasDatos = { reporte: ReporteOrigen; links: { canal: CanalAl
 const PARAMETRO: Record<CanalAlta, string> = { instagram: "instagram", qr_cartel: "qr", whatsapp: "whatsapp", recomendado: "recomendado" };
 
 /** `activas`: las funciones prendidas, si la pantalla ya las leyó en su lote (si no, se piden acá). */
-export async function cargarOrigenAltas(panel: PanelGimnasio, activasLeidas?: string[]): Promise<OrigenAltasDatos | null> {
+export async function cargarOrigenAltas(panel: PanelGimnasio, activasLeidas?: string[], reporteLeido?: ReporteOrigen | null): Promise<OrigenAltasDatos | null> {
   const activas = activasLeidas ?? await rpcLectura<string[]>("funciones_nuevas_activas", { p_gimnasio_id: panel.gimnasio.id });
   if (!activas.includes("origen_altas")) return null;
-  const reporte = await rpcLectura<ReporteOrigen>("origen_altas_reporte", { p_gimnasio_id: panel.gimnasio.id, p_dias: 30 });
+  const reporte = reporteLeido ?? await rpcLectura<ReporteOrigen>("origen_altas_reporte", { p_gimnasio_id: panel.gimnasio.id, p_dias: 30 });
   const links = (Object.keys(PARAMETRO) as CanalAlta[]).map((canal) => ({ canal, url: urlGimnasio(panel.gimnasio.slug, `/hacete-socio?o=${PARAMETRO[canal]}`) }));
   return { reporte, links };
 }

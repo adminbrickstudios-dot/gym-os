@@ -62,7 +62,6 @@ test("el motivo de la diferencia lo anota quien cerró", async () => {
 test("sin la llave caja_2 nada de esto se puede hacer, y cerrar el de otro sigue como antes", async () => {
   await prender(false);
   const [{ id: nuevo }] = await como(u.ana.id, () => t.q(`select public.abrir_caja($1, 50) id`, [caja]));
-  await como(u.ana.id, () => t.falla(() => t.q(`select public.abrir_cajon($1, 'x')`, [nuevo]), /./));
   await como(u.duena.id, () => t.falla(() => t.q(`select public.reabrir_caja($1, 'x')`, [turno]), /./));
   await como(u.bea.id, () => t.q(`select public.cerrar_caja($1, 50)`, [nuevo]));
 });

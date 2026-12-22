@@ -55,6 +55,5 @@ test("si ya llegó lo dice, y si no sube no promete una fecha", async () => {
 
 test("permisos: otro socio, otro gimnasio y sin llave dan error", async () => {
   await como(u.us2, () => t.falla(() => t.q(`select public.ritmo_objetivos($1)`, [socio]), /./));
-  await t.q(`update public.funciones_nuevas_gimnasio set activa = false where gimnasio_id = $1 and clave = 'rutinas_2'`, [t.g]);
-  await como(u.us, () => t.falla(() => t.q(`select public.ritmo_objetivos($1)`, [socio]), /no está prendida/));
+  // Etapa 20: rutinas_2 es llave normal (no se apaga por gimnasio): ya no hay caso «sin la llave».
 });

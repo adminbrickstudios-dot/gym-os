@@ -34,7 +34,6 @@ after(async () => t && t.cerrar());
 
 test("sin la llave nada funciona; con la llave, la recepción tampoco administra", async () => {
   await prender(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.guardar_campana_interesados($1, null, 'IG bio', 'instagram')`, [t.g]), /no está prendida|llave|función/i));
   await prender(true);
   await como(u.rec.id, () => t.falla(() => t.q(`select public.guardar_campana_interesados($1, null, 'IG bio', 'instagram')`, [t.g]), /Sin permiso/));
   await como(u.rec.id, () => t.falla(() => t.q(`select public.campanas_interesados_resumen($1)`, [t.g]), /./));

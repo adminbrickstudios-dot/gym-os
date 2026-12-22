@@ -46,8 +46,14 @@ export function MenuLista({ tipo }: { tipo: TipoLista }) {
 
   const leerArchivo = async (f: File) => {
     setError(null); setPrevia(null); setHechos(null); setAviso(null);
-    const crudas = leerCsv(await f.text());
-    if (crudas.length < 2) { setError("El archivo no tiene filas. Guardalo como CSV, con los títulos en la primera fila."); return; }
+    let crudas: string[][];
+    try {
+      if (/\.xlsx$/i.test(f.name)) {
+        const { default: leerExcel } = await import("read-excel-file");
+        crudas = ((await leerExcel(f)) as unknown[][]).map((fila) => fila.map((c) => (c instanceof Date ? c.toISOString().slice(0, 10) : String(c ?? ""))));
+      } else crudas = leerCsv(await f.text());
+    } catch { setError("No se pudo leer el archivo. Guardalo como .xlsx o como CSV."); return; }
+    if (crudas.length < 2) { setError("El archivo no tiene filas. Guardalo como Excel o CSV, con los títulos en la primera fila."); return; }
     const campos = CAMPOS_IMPORTAR[tipo as "interesados" | "productos"];
     const titulos = crudas[0].map((t) => t.trim().toLowerCase());
     const col = campos.map((c) => titulos.findIndex((t) => c.sinonimos.includes(t)));
@@ -117,8 +123,8 @@ export function MenuLista({ tipo }: { tipo: TipoLista }) {
 
         {vista === "importar" && (
           <div className="space-y-3" data-lista-vista="importar">
-            <p className="d2-mu">Subí un archivo CSV con los títulos en la primera fila ({CAMPOS_IMPORTAR[tipo as "interesados" | "productos"].map((c) => c.etiqueta).join(", ")}). Antes de guardar ves cada fila; las que están mal van en rojo con su motivo y no se importan.</p>
-            <input ref={archivo} type="file" accept=".csv,text/csv" data-importar-archivo onChange={(e) => { const f = e.target.files?.[0]; if (f) void leerArchivo(f); }} />
+            <p className="d2-mu">Subí un archivo Excel (.xlsx) o CSV con los títulos en la primera fila ({CAMPOS_IMPORTAR[tipo as "interesados" | "productos"].map((c) => c.etiqueta).join(", ")}). Antes de guardar ves cada fila; las que están mal van en rojo con su motivo y no se importan.</p>
+            <input ref={archivo} type="file" accept=".xlsx,.csv,text/csv" data-importar-archivo onChange={(e) => { const f = e.target.files?.[0]; if (f) void leerArchivo(f); }} />
             {previa && (
               <>
                 <p data-importar-resumen>{buenas} de {previa.length} filas están bien{previa.length - buenas > 0 ? ` · ${previa.length - buenas} con problemas (no se importan)` : ""}.</p>

@@ -73,7 +73,7 @@ try {
     chequear((await s.locator('nav[aria-label="Sede"] a').count()) >= 2, 'varias sedes: Caja ofrece elegir la sede', 'no aparece el selector de sede');
     chequear(!!(await s.locator('nav[aria-label="Sede"] a[aria-current="page"]').filter({ hasText: 'Sede E2E' }).count()), 'varias sedes: queda elegida la sede nueva', 'no quedó elegida la sede');
     await s.context().close();
-  } finally { await db.query(`delete from public.sedes where id = $1`, [sede2]).catch(() => db.query(`update public.sedes set activa = false where id = $1`, [sede2]).catch(() => {})); }
+  } finally { await db.query(`delete from public.cajas where sede_id = $1`, [sede2]).then(() => db.query(`delete from public.sedes where id = $1`, [sede2])).catch(() => db.query(`update public.sedes set activa = false where id = $1`, [sede2]).catch(() => {})); }
 
   // PIN de recepción y bloqueo por inactividad.
   const r = await pagina(b, CELU);

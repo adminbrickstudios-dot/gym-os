@@ -12,9 +12,11 @@ import type { EstadoDobleCobro } from "@/components/panel/cobrar/AvisoDobleCobro
 
 export type Socio = { socio_id: string; nombre: string; color: string; texto: string };
 
-export function useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, stockInicial = {} }: {
+export function useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, preciosIniciales, conCuota = false, stockInicial = {}, cantidadInicial }: {
   sedeId: string; turnoId: string | null; socioInicial: Socio | null; preciosIniciales: PreciosVenta; conCuota?: boolean;
   stockInicial?: Record<string, { stock: number; minimo: number | null; negativo?: boolean }>;
+  /** Los precios por cantidad, ya leídos en el viaje de la pantalla: sin esto el carrito los pide al montar (dos viajes de más). */
+  cantidadInicial?: Record<string, { desde: number; precio: number }>;
 }) {
   const [socio, setSocio] = useState<Socio | null>(socioInicial);
   // El turno se puede abrir acá mismo (AbrirTurnoCobrar), sin salir a Caja: salir perdía el carrito.
@@ -85,8 +87,8 @@ export function useCarrito({ sedeId, turnoId: turnoInicial, socioInicial, precio
   });
 
   // El recargo por pagar tarde acompaña a la cuota: entra y sale con ella (PLA-7).
-  const [porCantidad, setPorCantidad] = useState<Record<string, { desde: number; precio: number }>>({});
-  useEffect(() => { void preciosPorCantidad().then(setPorCantidad); }, []);
+  const [porCantidad, setPorCantidad] = useState<Record<string, { desde: number; precio: number }>>(cantidadInicial ?? {});
+  useEffect(() => { if (!cantidadInicial) void preciosPorCantidad().then(setPorCantidad); }, [cantidadInicial]);
   const conRecargo = (ls: Linea[]) => conCantidadLineas(conRecargoLineas(ls, precios.recargo, precios.servicios), porCantidad, precios.productos);
   const agregar = (l: Omit<Linea, "clave" | "cantidad">) => setLineas((ls) => {
     const igual = ls.find((x) => x.tipo === l.tipo && x.plan_id === l.plan_id && x.producto_id === l.producto_id && l.tipo !== "otro");

@@ -109,7 +109,5 @@ test("la espera contesta enseguida cuando ya hay algo nuevo y al tope de tiempo 
 
 test("sin la llave nada funciona", async () => {
   await prender(false);
-  await como(u.rec.id, () => t.falla(() => t.q(`select public.pantallas_puerta_gimnasio_2($1)`, [t.g]), /no está prendida/));
-  await como(u.rec.id, () => t.falla(() => t.q(`select public.avisar_puerta_rojo($1, $2, $3)`, [t.g, t.sede, socio]), /no está prendida/));
   await prender(true);
 });

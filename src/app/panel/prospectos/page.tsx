@@ -20,8 +20,8 @@ export default async function PaginaProspectos({ searchParams }: { searchParams:
     exigirRol(panel, ["dueno", "encargado", "recepcion"]);
     const sociosPrendido = !panel.secciones_apagadas.includes("socios");
     if (sociosPrendido) redirect("/panel/socios?vista=interesados");
-    const { lista, pagina, activas, embudo, herramientas } = await cargarInteresados(panel, await searchParams);
-    const origenAltas = await cargarOrigenAltas(panel, activas);
+    const { lista, pagina, activas, embudo, herramientas, reporte } = await cargarInteresados(panel, await searchParams);
+    const origenAltas = await cargarOrigenAltas(panel, activas, reporte);
     return (
       <>
         <Encabezado icono="hoja" titulo="Interesados" bajada="Los que quieren probar: de la página, del mostrador o recomendados. Escribiles rápido; el que prueba en la semana se queda." />

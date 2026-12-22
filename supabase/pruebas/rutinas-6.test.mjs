@@ -51,6 +51,5 @@ test("el profe ve la clase de ahora con su lista y solo las suyas en el mes", as
 test("permisos: recepción, otro gimnasio y sin llave dan error", async () => {
   await como(u.rec.id, () => t.falla(() => t.q(`select public.mis_clases_profe($1)`, [t.g]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.mis_clases_profe($1)`, [t.g]), /Sin permiso/));
-  await t.q(`update public.funciones_nuevas_gimnasio set activa = false where gimnasio_id = $1 and clave = 'rutinas_2'`, [t.g]);
-  await como(u.p1.id, () => t.falla(() => t.q(`select public.mis_clases_profe($1)`, [t.g]), /no está prendida/));
+  // Etapa 20: rutinas_2 es llave normal (no se apaga por gimnasio): ya no hay caso «sin la llave».
 });

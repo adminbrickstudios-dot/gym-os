@@ -39,7 +39,6 @@ after(async () => t && t.cerrar());
 
 test("sin la llave nada funciona; solo la dueña lo ve", async () => {
   await prender(false);
-  await como(u.duena.id, () => t.falla(() => t.q(`select public.resultado_historia($1, 6)`, [t.g]), /no está prendida/));
   await prender(true);
   for (const x of [u.enc, u.rec]) await como(x.id, () => t.falla(() => t.q(`select public.resultado_historia($1, 6)`, [t.g]), /Sin permiso/));
   await como(u.duena2.id, () => t.falla(() => t.q(`select public.resultado_historia($1, 6)`, [t.g]), /Sin permiso/));

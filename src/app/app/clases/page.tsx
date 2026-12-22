@@ -3,7 +3,7 @@ import { Cargando } from "./Cargando";
 import { CancelarReserva } from "../CancelarReserva";
 import { miSocio } from "@/lib/app/socio";
 import { intentar } from "@/lib/panel/intentar";
-import { ErrorDatos, rpc } from "@/lib/panel/servidor";
+import { ErrorDatos, fijo, lectura, lecturaConTodos, rpc, rpcLote } from "@/lib/panel/servidor";
 import { Reservar } from "./Reservar";
 import { ElegirLugar } from "./ElegirLugar";
 import type { MapaLugares } from "@/lib/clases/lugares";
@@ -30,31 +30,32 @@ export default async function ClasesSocio({ searchParams }: { searchParams: Prom
     const dia = dias.includes(sp.dia ?? "") ? sp.dia! : dias[0];
     const sede = yo.sedes?.[0];
     if (!sede) throw new ErrorDatos("El gimnasio no tiene sedes activas todavía, así que no hay clases para mostrar.");
-    const [todas, politica, turnos, horarios, wods, avisos] = await Promise.all([
-      rpc<Clase[]>("clases_del_dia", { p_sede_id: sede.sede_id, p_dia: dia, p_socio_id: yo.socio.socio_id }),
+    const ps = { p_socio_id: yo.socio.socio_id };
+    // Todo en UN viaje (lote_lecturas): las clases del día y, con ellas, el motivo de cada una y su profe (la base los calcula sobre la lista de clases).
+    const [todas, politica, turnos, horarios, wods, avisos, motivosTodos, profesLista] = await rpcLote(
+      lectura<Clase[]>("clases_del_dia", { p_sede_id: sede.sede_id, p_dia: dia, p_socio_id: yo.socio.socio_id }),
       // CLA-1: las reglas (cancelar, faltas) y si hoy no puede reservar por una falta.
-      rpc<{ reglas: string[]; bloqueo: { texto: string } | null }>("politica_reservas", { p_socio_id: yo.socio.socio_id }),
+      lectura<{ reglas: string[]; bloqueo: { texto: string } | null }>("politica_reservas", ps),
       // CLA-2: sus turnos fijos (si el gimnasio los usa) y los horarios para elegir.
-      rpc<{ prendido: boolean; turnos: Turno[] }>("turnos_socio", { p_socio_id: yo.socio.socio_id }),
-      rpc<HorarioLibre[]>("horarios_para_turno", { p_socio_id: yo.socio.socio_id }),
+      lectura<{ prendido: boolean; turnos: Turno[] }>("turnos_socio", ps),
+      lectura<HorarioLibre[]>("horarios_para_turno", ps),
       // CLA-4: el WOD de las clases que reservó.
-      rpc<{ clase_id: string; wod: string }[]>("wods_socio", { p_socio_id: yo.socio.socio_id }),
+      lectura<{ clase_id: string; wod: string }[]>("wods_socio", ps),
       // VD-24: "se liberó un lugar", "se canceló una clase" (lo que la base le avisó en los últimos días).
-      rpc<Aviso[]>("avisos_lugar_socio", { p_socio_id: yo.socio.socio_id }),
-    ]);
+      lectura<Aviso[]>("avisos_lugar_socio", ps),
+      // VD-24: el motivo de cada clase que todavía no reservó, calculado por la base.
+      reserva ? lecturaConTodos<Record<string, Motivo> | null>("motivos_reserva", 0, "clase_id", "p_clase_ids", false, { p_socio_id: yo.socio.socio_id }) : fijo<Record<string, Motivo> | null>({}),
+      // VD-44: "Profe: Ana" con su foto, solo si el dueño mostró al equipo (la base devuelve vacío si no).
+      lecturaConTodos<{ clase_id: string; equipo_id: string; nombre: string; tiene_foto: boolean }[] | null>("profes_de_clases", 0, "clase_id", "p_clase_ids", false),
+    );
     const wodDe = new Map(wods.map((w) => [w.clase_id, w.wod]));
     const clases = todas.filter((c) => !c.cancelada && new Date(c.inicio) > new Date());
-    // VD-24: el motivo de cada clase que todavía no reservó, calculado por la base, en un solo pedido.
-    const sinReserva = clases.filter((c) => !c.mi_reserva).map((c) => c.clase_id);
-    const motivos = reserva && sinReserva.length > 0
-      ? await rpc<Record<string, Motivo>>("motivos_reserva", { p_socio_id: yo.socio.socio_id, p_clase_ids: sinReserva }) : {};
-    // COM-12: en las clases que tiene confirmadas, el mapa de la sala si está numerada.
+    const motivos = motivosTodos ?? {};
+    // COM-12: en las clases que tiene confirmadas, el mapa de la sala si está numerada (solo si hay alguna: casi nunca).
     const mapas = new Map((await Promise.all(clases.filter((c) => reserva && c.mi_reserva === "confirmada")
       .map(async (c) => [c.clase_id, await rpc<MapaLugares | null>("lugares_clase", { p_clase_id: c.clase_id, p_socio_id: yo.socio!.socio_id })] as const)))
       .filter((x): x is readonly [string, MapaLugares] => x[1] != null));
-    // VD-44: "Profe: Ana" con su foto, solo si el dueño mostró al equipo (la base devuelve vacío si no).
-    const profes = new Map((clases.length ? await rpc<{ clase_id: string; equipo_id: string; nombre: string; tiene_foto: boolean }[]>("profes_de_clases", { p_clase_ids: clases.map((c) => c.clase_id) }, { lectura: true }) : [])
-      .map((p) => [p.clase_id, p] as const));
+    const profes = new Map((profesLista ?? []).map((p) => [p.clase_id, p] as const));
     const reservaDe = new Map((yo.reservas ?? []).map((r) => [r.clase_id, r.reserva_id]));
     const hora = (m: string) => new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(m));
     const q = (d: string) => `/app/clases?dia=${d}${yo.socios.length > 1 ? `&socio=${yo.socio!.socio_id}` : ""}`;

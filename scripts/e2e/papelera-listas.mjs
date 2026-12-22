@@ -68,6 +68,16 @@ try {
   await d.locator("[data-lista-aviso]").filter({ hasText: "deshecha" }).waitFor({ timeout: 20000 });
   const quedo = await d.evaluate(async (n) => (await (await fetch("/panel/lista/exportar?tipo=productos&formato=csv")).text()).includes(n), `Producto E2E ${sufijo}`);
   chequear(!quedo, "deshacer: lo importado salió de la lista (quedó en la papelera)", "sigue en la lista");
+
+  // 4b) Importar desde Excel: se baja el .xlsx de la lista, se sube y arma la misma vista previa (Etapa 20).
+  await d.goto(`${G}/panel/cantina`, { waitUntil: "load", timeout: 90000 });
+  await abrirMenu(d);
+  await d.locator('[data-lista-abrir="importar"]').click();
+  const xlsx = Buffer.from(await d.evaluate(async () => Array.from(new Uint8Array(await (await fetch("/panel/lista/exportar?tipo=productos&formato=xlsx")).arrayBuffer()))));
+  chequear(xlsx.length > 200 && xlsx[0] === 0x50 && xlsx[1] === 0x4b, "el Excel de la lista se baja (.xlsx)", "no se bajó el .xlsx");
+  await d.locator("[data-importar-archivo]").setInputFiles({ name: "productos.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: xlsx });
+  await d.locator("[data-importar-resumen]").waitFor({ timeout: 20000 });
+  chequear((await d.locator('[data-fila-ok]').count()) > 0, "importar acepta .xlsx: arma la vista previa con sus filas", "el .xlsx no armó vista previa");
   await d.context().close();
 
   // 5) El celular: el menú abre y no desborda; la recepción no lo ve.

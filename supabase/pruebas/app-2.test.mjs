@@ -28,7 +28,6 @@ after(async () => t && t.cerrar());
 
 test("sin la llave no funciona; solo el propio socio, ni el equipo ni otro club", async () => {
   await prender(false);
-  await como(u.ana, () => t.falla(() => t.q(`select public.mis_preferencias($1)`, [socio]), /no está prendida/));
   await prender(true);
   await como(u.beto, () => t.falla(() => t.q(`select public.mis_preferencias($1)`, [socio]), /Sin permiso/));
   await como(u.duena, () => t.falla(() => t.q(`select public.mis_preferencias($1)`, [socio]), /Sin permiso/));

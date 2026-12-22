@@ -330,3 +330,34 @@ export async function ponerLlave(clave, activa) {
     return antes;
   } finally { await db.end(); }
 }
+
+/** Etapa 20: el id de un socio buscándolo por nombre en la lista del diseño 2 (la fila trae data-fila-socio). */
+export async function socioPorNombre(p, nombre, base = GIMNASIO()) {
+  await p.goto(`${base}/panel/socios?q=${encodeURIComponent(nombre)}`, { waitUntil: "load", timeout: 90000 });
+  const f = p.locator("[data-fila-socio]").first();
+  await f.waitFor({ timeout: 30000 });
+  return f.getAttribute("data-fila-socio");
+}
+
+/** Etapa 20: en la Caja del diseño 2 abrir/cerrar, ± Plata y el cierre viven en una hoja («La caja»). Abre la hoja si está cerrada. */
+export async function abrirHojaCaja(p) {
+  const hoja = p.locator("dialog[data-hoja-d2][open]");
+  if (await hoja.count()) return;
+  await p.locator("[data-hoja-caja]").click();
+  await p.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 });
+}
+/** Cierra la hoja abierta (si hay una). */
+export async function cerrarHoja(p) {
+  if (await p.locator("dialog[data-hoja-d2][open]").count()) {
+    await p.locator("dialog[data-hoja-d2][open] [data-cerrar-hoja-d2]").click();
+    await p.locator("dialog[data-hoja-d2][open]").waitFor({ state: "detached", timeout: 15000 });
+  }
+}
+
+/** Etapa 20: en Inicio los avisos (cajas olvidadas, alertas de caja, retiros) viven en la hoja «Avisos y más». La abre si hay. */
+export async function abrirMasInicio(p) {
+  const b = p.locator("[data-mas-inicio]");
+  await b.waitFor({ timeout: 30000 });
+  await b.click();
+  await p.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 });
+}
