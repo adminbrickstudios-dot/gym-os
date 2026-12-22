@@ -152,7 +152,8 @@ Valen para todo trabajo desde ahora, en Pase 1.0, 2.0 y después.
   nunca deja la app rota contra la base nueva.
 - **Detrás de una llave.** Lo nuevo que cambia lo que ve o hace un gimnasio entra apagado para los
   gimnasios reales (`funciones` por gimnasio) y prendido en los `[demo]`. Se prende para el gimnasio
-  real después de la prueba en producción.
+  real después de la prueba en producción. Las llaves del diseño 2 (`LLAVES_NORMALES` en
+  `src/lib/panel/llaves-normales.ts`) ya son lo normal: están prendidas para todos y no se apagan por gimnasio.
 - **Carreras con plata.** Toda función que mueve plata o cupos tiene una prueba con dos llamadas a la
   vez sobre lo mismo (dos cobros, dos cierres de caja, dos reservas del último lugar), y el resultado es
   uno solo. Si hace falta, `for update` o un candado consultivo.
