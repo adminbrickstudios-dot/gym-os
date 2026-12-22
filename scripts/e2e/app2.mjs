@@ -44,7 +44,8 @@ try {
   // La dirección se resuelve con una memoria de 60 s (proxy.ts): hasta que vence, la pantalla todavía cree que la llave está prendida. Se espera esa condición, no un sleep fijo.
   for (let i = 0; i < 9; i++) {
     await s.goto(`${G}/app/cuenta`, { waitUntil: "load", timeout: 90000 });
-    if (!(await s.getByText("No se pudo cargar esta pantalla").count())) break;
+    await s.waitForTimeout(2000);
+    if (!(await s.getByText("No se pudo cargar esta pantalla").count()) && (await s.locator("h1").count())) break;
     await s.waitForTimeout(10000);
   }
   await s.locator("h1").first().waitFor({ timeout: 30000 });
