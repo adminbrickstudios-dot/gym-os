@@ -52,8 +52,8 @@ Una palabra, un significado, en todos lados. Si una pantalla dice otra cosa, se 
 | Socio | Persona con (o que tuvo) membresía | `socios` |
 | Plan | Lo que se vende con precio y reglas | `planes` |
 | Cobertura / «al día hasta» | Tramo de días pagado `[desde, hasta)` | `coberturas`, `socios.cubierto_hasta` |
-| Entrada | Una vez que alguien pasa por la puerta | `entradas` (la pantalla y el menú se llaman «Entrada») |
-| Pase diario / Invitado | Entrada suelta que no es membresía | `pases` |
+| Entrada | Una vez que alguien pasa por la puerta | `ingresos` (la pantalla y el menú se llaman «Entrada») |
+| Pase diario / Invitado | Entrada suelta que no es membresía | `pases_diarios` |
 | Caja / Turno | La plata del día; un turno es de quien abre a quien cierra | `turnos_caja`, `movimientos_caja` |
 | Cobrar y vender | Pestaña de Caja para cobrar cuotas y productos | `/panel/caja` |
 | Cantina | Productos con stock que se venden en el mostrador | `productos`, `/panel/cantina` |
