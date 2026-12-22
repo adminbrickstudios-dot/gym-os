@@ -6,7 +6,7 @@ import { GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado } from 
 const G = GIMNASIO();
 const b = await navegador();
 try {
-  const d = await pagina(b, { width: 1366, height: 700 });
+  const d = await pagina(b, { width: 1366, height: 700 }, { conAyuda: true });
   await entrar(d, "duena@ejemplo.invalid");
   for (const ruta of ["/panel", "/panel/socios", "/panel/caja", "/panel/clases"]) {
     await d.goto(`${G}${ruta}`, { waitUntil: "load", timeout: 90000 });
