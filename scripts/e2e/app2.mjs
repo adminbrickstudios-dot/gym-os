@@ -41,7 +41,13 @@ try {
   chequear(await s.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "a 390 px el perfil no desborda", "desborda a 390 px");
 
   await ponerLlave("app_2", false);
-  await s.goto(`${G}/app/cuenta`, { waitUntil: "load", timeout: 90000 });
+  // La dirección se resuelve con una memoria de 60 s (proxy.ts): hasta que vence, la pantalla todavía cree que la llave está prendida. Se espera esa condición, no un sleep fijo.
+  for (let i = 0; i < 9; i++) {
+    await s.goto(`${G}/app/cuenta`, { waitUntil: "load", timeout: 90000 });
+    await s.waitForTimeout(2000);
+    if (!(await s.getByText("No se pudo cargar esta pantalla").count()) && (await s.locator("h1").count())) break;
+    await s.waitForTimeout(10000);
+  }
   await s.locator("h1").first().waitFor({ timeout: 30000 });
   chequear((await s.locator("[data-mis-preferencias]").count()) === 0, "con la llave apagada no aparece", "aparece con la llave apagada");
   if (s.errores.length) falla(`errores en la página: ${s.errores.join(" | ")}`);

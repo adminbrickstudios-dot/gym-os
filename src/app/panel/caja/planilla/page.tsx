@@ -72,6 +72,7 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
             {ve && (
               <div className="d2-der">
                 {([["Hoy", hoy], ["7 días", antes(6)], ["30 días", antes(29)]] as const).map(([t, d]) => <Link key={t} href={vaA(d)} className="d2-pill d2-toque" aria-current={desde === d && hasta === hoy ? "true" : undefined}>{t}</Link>)}
+                {[0, 1, 2, 3].map((k) => { const y = Number(hoy.slice(0, 4)) - k; const d = `${y}-01-01`; const h = k === 0 ? hoy : `${y}-12-31`; return <Link key={y} href={`/panel/caja/planilla?desde=${d}&hasta=${h}${sp.sede ? `&sede=${sp.sede}` : ""}`} className="d2-pill d2-toque" data-anio={y} aria-current={desde === d && hasta === h ? "true" : undefined}>{y}</Link>; })}
                 <a className="d2-pill d2-toque" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>Exportar</a>
                 <details className="d2-fechas"><summary className="d2-pill d2-toque">{desde === hasta ? (desde === hoy ? "Hoy, " : "") + dm(desde) : `${dm(desde)} a ${dm(hasta)}`}</summary>
                   <form action="/panel/caja/planilla">

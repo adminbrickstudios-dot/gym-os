@@ -40,9 +40,17 @@ try {
     await d.locator("[data-puerta-hoy-d2] [data-hoy-fila], [data-puerta-hoy-d2] li").first().waitFor({ timeout: 20000 }).catch(() => {});
     await d.keyboard.press("Escape");
     // Rojo: el testigo vencido.
+    // El seed repite nombres (hay más de una «Agustina Inventado»): se prueba cada coincidencia hasta dar con la vencida (el testigo).
     await d.locator(".d2-campo").fill("Agustina Inventado");
     await d.locator("button.fila").filter({ hasText: "Agustina Inventado" }).first().waitFor({ timeout: 20000 });
-    await d.keyboard.press("Enter");
+    const coinciden = await d.locator("button.fila").filter({ hasText: "Agustina Inventado" }).count();
+    for (let k = 0; k < coinciden; k++) {
+      await d.locator("button.fila").filter({ hasText: "Agustina Inventado" }).nth(k).click();
+      if (await d.locator("[data-veredicto=rojo]").waitFor({ timeout: 6000 }).then(() => true, () => false)) break;
+      await d.keyboard.press("Escape");
+      await d.locator(".d2-campo").fill("Agustina Inventado");
+      await d.locator("button.fila").filter({ hasText: "Agustina Inventado" }).first().waitFor({ timeout: 20000 });
+    }
     await d.locator("[data-veredicto=rojo]").waitFor({ timeout: 20000 });
     const nom = await d.locator(".d2-nom").evaluate((e) => getComputedStyle(e).fontSize);
     chequear(nom === "64px", "el nombre del resultado es de 64 px", `el nombre es de ${nom}`);

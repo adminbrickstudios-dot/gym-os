@@ -64,8 +64,10 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
   // conMasDeEntrada: false deja "Más de Entrada" (ítem 5) como lo ve la gente: una hoja que se abre con su botón. Sin eso (las pruebas de antes
   // del ítem 5, que miran Hoy, Invitados, la caja del turno o la emergencia en la Entrada), un script de inicio la muestra abierta y en el
   // lugar (no flotando), como era la columna de la derecha. No cambia nada de la app: es solo de las pruebas. e2e/inicio-entrada.mjs la prueba de verdad.
-  const { conAyuda = false, conMayusculas = false, conLateral = false, conMasDeEntrada = true, ...deContexto } = opciones;
+  const { conAyuda = false, conMayusculas = false, conLateral = false, conMasDeEntrada = true, conNovedad = false, ...deContexto } = opciones;
   const ctx = await b.newContext({ viewport, deviceScaleFactor: 1, ...deContexto });
+  // Etapa 18: el cartel «Estrenás el diseño nuevo» (una vez por navegador) ocupa lugar en la pantalla; las pruebas lo dan por visto, salvo novedad-d2.mjs (conNovedad: true).
+  if (!conNovedad) await ctx.addInitScript(() => { try { localStorage.setItem("pase.novedad.diseno2.visto", "1"); } catch {} });
   // Pase 2.0 (Pista): los títulos salen en mayúsculas por CSS (text-transform) y el innerText de Playwright las devuelve ya transformadas. Los recorridos comprueban
   // el contenido, no el estilo: siempre leen el texto como se escribió (desde el 26/11 Pista es el único estilo). Las capturas y el inventario piden
   // conMayusculas: true para ver el diseño de verdad.
