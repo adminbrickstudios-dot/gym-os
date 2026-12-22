@@ -2,6 +2,7 @@
 // N5 · Configuración → Funciones nuevas: el interruptor por gimnasio de cada función nueva (apagadas de fábrica) y lo que cada una
 // necesita para andar (N2: qué hace la entrada con el apto; N1: las adhesiones al débito automático). Solo el dueño las cambia;
 // la base valida, deja el cambio escrito y devuelve cómo quedó. Todo por funciones de la base (permiso denegado = error).
+import { esLlaveNormal } from "@/lib/panel/llaves-normales";
 import { revalidatePath } from "next/cache";
 import { contextoPanel, rpc } from "@/lib/panel/servidor";
 
@@ -21,7 +22,7 @@ export async function leerFuncionesNuevas(): Promise<{ funciones?: FuncionNueva[
       rpc<FuncionNueva[]>("funciones_nuevas_panel", { p_gimnasio_id: g }),
       rpc<Novedad[]>("que_hay_de_nuevo", { p_gimnasio_id: g }),
     ]);
-    return { funciones, novedades };
+    return { funciones: funciones.filter((f) => !esLlaveNormal(f.clave)), novedades };   // las llaves normales ya no son un interruptor
   } catch (e) { return { error: (e as Error).message }; }
 }
 

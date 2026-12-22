@@ -42,3 +42,25 @@ Todo lo del diseño 2 (Inicio, Entrada, Caja, Socios, Cantina, Planes, Clases, I
 - **Después de apagar**: anotar en `docs/LOG.md` qué falló y arreglarlo antes de volver a prender.
 
 **Cuánto tarda en notarse.** La dirección del gimnasio (y con ella sus llaves) se recuerda 60 segundos en `src/proxy.ts`. Al apagar una llave, durante ese minuto una pantalla puede mostrar «Esta función no está prendida» en vez de la versión vieja; pasado el minuto vuelve sola. Al prenderla pasa lo contrario: el cambio se ve dentro del minuto.
+
+## Glosario: cómo se llama cada cosa (en pantalla y en el código)
+
+Una palabra, un significado, en todos lados. Si una pantalla dice otra cosa, se corrige la pantalla.
+
+| En pantalla | Qué es | En la base / el código |
+|---|---|---|
+| Socio | Persona con (o que tuvo) membresía | `socios` |
+| Plan | Lo que se vende con precio y reglas | `planes` |
+| Cobertura / «al día hasta» | Tramo de días pagado `[desde, hasta)` | `coberturas`, `socios.cubierto_hasta` |
+| Entrada | Una vez que alguien pasa por la puerta | `ingresos` (la pantalla y el menú se llaman «Entrada») |
+| Pase diario / Invitado | Entrada suelta que no es membresía | `pases_diarios` |
+| Caja / Turno | La plata del día; un turno es de quien abre a quien cierra | `turnos_caja`, `movimientos_caja` |
+| Cobrar y vender | Pestaña de Caja para cobrar cuotas y productos | `/panel/caja` |
+| Cantina | Productos con stock que se venden en el mostrador | `productos`, `/panel/cantina` |
+| Interesado | Alguien que preguntó y todavía no es socio | `prospectos`, `/panel/socios?vista=interesados` |
+| Para hacer hoy | La lista de cosas pendientes del día (la campana avisa lo nuevo; no repite) | `/panel/hoy`, `tareas` |
+| Resultado | Ingresos, gastos y ganancia del mes | `/panel/resultado` |
+| Llave (Configuración → Funciones nuevas) | Lo nuevo que se prende o apaga por gimnasio | `funciones_nuevas_gimnasio`, `llavePrendida()` |
+| Diseño nuevo | La interfaz «d2» (menú Hoy / Socios / Plata) | llave `diseno_2`, `src/components/d2/` |
+| Pestaña / grupo | Pantallas que se juntan en una entrada del menú | `src/lib/panel/organizacion.ts`, `/panel/bloque/<grupo>` |
+| «?» | La ayuda de la pantalla; sus textos están todos en un archivo | `src/lib/ayuda.ts` |

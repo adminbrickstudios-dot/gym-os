@@ -5,8 +5,7 @@
 Sistema de gestión multi-tenant para gimnasios. Línea BRIK.
 Stack: Next.js (App Router) + Supabase + Vercel.
 
-**Antes de tocar permisos, migraciones o webhooks: leer `docs/LECCIONES.md`**
-(pendiente de copiar desde el proyecto de claude.ai; si no está, avisar).
+**Antes de tocar permisos, migraciones o webhooks: leer `docs/LECCIONES.md`.**
 **Ante cualquier "¿cómo se hace esto acá?": `docs/CONVENCIONES.md`.**
 **El schema vigente y sus decisiones: `docs/SCHEMA.md`.**
 **Lo que se está construyendo ahora: Pase, `docs/base/` — empezar por `docs/base/00-LEEME.md`; lo que manda es `docs/base/PASE-1.0.md` y la lista `docs/base/RECTA-FINAL.md` (el detalle de cada BASE-* está en `docs/base/PROGRESO.md`). Donde choque con `docs/v2/` (lo construido de Gym OS v2), gana `docs/base/`.**
