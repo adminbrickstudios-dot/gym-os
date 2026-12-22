@@ -11,6 +11,7 @@ import type { AjustesPlanes, Convenio, Servicio, Stock } from "./acciones";
 import { Convenios } from "./Convenios";
 import { PlanesPrivados, type DatosPlanesPrivados } from "./PlanesPrivados";
 import { Icono } from "@/components/ui/Icono";
+import { MenuLista } from "@/components/d2/MenuLista";
 
 export const metadata: Metadata = { title: "Planes y precios" };
 
@@ -55,6 +56,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
           <div className="d2-der">
             <Link href="/panel/cupones" className="d2-pildora d2-g d2-toque" data-ir-cupones><Icono nombre="etiqueta" /> Promos y cupones</Link>
             {conPrecio.length > 0 && <Link href="/panel/planes/aumento" className="d2-pildora d2-g d2-toque"><Icono nombre="tendencia" /> Subir precios</Link>}
+            {["dueno", "encargado"].includes(panel.yo.rol) && <MenuLista tipo="planes" />}
           </div>
         </header>
         <nav className="d2-chips d2-pl-partes" aria-label="Partes de planes y precios" data-pestanas-planes>

@@ -17,7 +17,8 @@ const hace = (m: string, ahora: number) => {
 };
 const ETAPAS = [["nuevo", "Nuevos", "Contestar"], ["contactado", "Hablamos", "Invitar"], ["vino", "Vino a probar", "Ofrecer plan"], ["socio", "Socio", "Ficha"]] as const;
 
-export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora }: { lista: Prospecto[]; embudo: DatosEmbudo | null; periodo: Periodo; base: string; pagina: string | null; ahora: number }) {
+import { MenuLista } from "@/components/d2/MenuLista";
+export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora, conMenu = false }: { lista: Prospecto[]; embudo: DatosEmbudo | null; periodo: Periodo; base: string; pagina: string | null; ahora: number; conMenu?: boolean }) {
   const ir = (p: string) => `${base}${base.includes("?") ? "&" : "?"}periodo=${p}`;
   const sinContestar = lista.filter((p) => p.estado === "nuevo" && !p.ultimo_contacto).length;
   const noVolvieron = embudo ? embudo.no_vinieron.reduce((s, x) => s + Number(x.cantidad), 0) : lista.filter((p) => p.estado === "no").length;
@@ -37,6 +38,7 @@ export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora }: {
         <div className="d2-der">
           {pagina && <a href={pagina} target="_blank" rel="noopener noreferrer" className="d2-pildora d2-g d2-toque" data-link-anuncios><Icono nombre="enlace" /> Link para tus anuncios</a>}
           <a href="#lista-interesados" className="d2-pildora d2-p d2-toque" data-nuevo-interesado><Icono nombre="mas" /> Interesado</a>
+          {conMenu && <MenuLista tipo="interesados" />}
         </div>
       </header>
       {embudo && (

@@ -39,14 +39,14 @@ isOneToOne: false
                   ]
                 },"actividades": {
                   Row: {
-                    "activa": boolean,"color": string | null,"creado_en": string,"descripcion": string | null,"emoji": string | null,"gimnasio_id": string,"id": string,"nombre": string
+                    "activa": boolean,"archivado_en": string | null,"color": string | null,"creado_en": string,"descripcion": string | null,"emoji": string | null,"gimnasio_id": string,"id": string,"nombre": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activa"?: boolean,"color"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"emoji"?: string | null,"gimnasio_id": string,"id"?: string,"nombre": string
+                    "activa"?: boolean,"archivado_en"?: string | null,"color"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"emoji"?: string | null,"gimnasio_id": string,"id"?: string,"nombre": string
                   }
                   Update: {
-                    "activa"?: boolean,"color"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"emoji"?: string | null,"gimnasio_id"?: string,"id"?: string,"nombre"?: string
+                    "activa"?: boolean,"archivado_en"?: string | null,"color"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"emoji"?: string | null,"gimnasio_id"?: string,"id"?: string,"nombre"?: string
                   }
                   Relationships: [
                     {
@@ -4421,14 +4421,14 @@ isOneToOne: false
                   ]
                 },"planes": {
                   Row: {
-                    "activo": boolean,"actualizado_en": string,"actualizado_por": string | null,"cantidad_clases": number | null,"consume_en": string | null,"creado_en": string,"descripcion": string | null,"dia_fijo": number | null,"duracion_meses": number | null,"gimnasio_id": string,"hora_desde": string | null,"hora_hasta": string | null,"id": string,"matricula": number | null,"matricula_anual": boolean,"max_ingresos_semana": number | null,"nombre": string,"orden": number,"privado": boolean,"reinicio_tras_dias": number | null,"renovacion": string | null,"tipo": string,"todas_las_sedes": boolean,"tolerancia_dias": number | null,"usa_regla_gimnasio": boolean,"validez_dias": number | null,"visible_en_landing": boolean
+                    "activo": boolean,"actualizado_en": string,"actualizado_por": string | null,"archivado_en": string | null,"cantidad_clases": number | null,"consume_en": string | null,"creado_en": string,"descripcion": string | null,"dia_fijo": number | null,"duracion_meses": number | null,"gimnasio_id": string,"hora_desde": string | null,"hora_hasta": string | null,"id": string,"matricula": number | null,"matricula_anual": boolean,"max_ingresos_semana": number | null,"nombre": string,"orden": number,"privado": boolean,"reinicio_tras_dias": number | null,"renovacion": string | null,"tipo": string,"todas_las_sedes": boolean,"tolerancia_dias": number | null,"usa_regla_gimnasio": boolean,"validez_dias": number | null,"visible_en_landing": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"actualizado_en"?: string,"actualizado_por"?: string | null,"cantidad_clases"?: number | null,"consume_en"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"dia_fijo"?: number | null,"duracion_meses"?: number | null,"gimnasio_id": string,"hora_desde"?: string | null,"hora_hasta"?: string | null,"id"?: string,"matricula"?: number | null,"matricula_anual"?: boolean,"max_ingresos_semana"?: number | null,"nombre": string,"orden"?: number,"privado"?: boolean,"reinicio_tras_dias"?: number | null,"renovacion"?: string | null,"tipo": string,"todas_las_sedes"?: boolean,"tolerancia_dias"?: number | null,"usa_regla_gimnasio"?: boolean,"validez_dias"?: number | null,"visible_en_landing"?: boolean
+                    "activo"?: boolean,"actualizado_en"?: string,"actualizado_por"?: string | null,"archivado_en"?: string | null,"cantidad_clases"?: number | null,"consume_en"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"dia_fijo"?: number | null,"duracion_meses"?: number | null,"gimnasio_id": string,"hora_desde"?: string | null,"hora_hasta"?: string | null,"id"?: string,"matricula"?: number | null,"matricula_anual"?: boolean,"max_ingresos_semana"?: number | null,"nombre": string,"orden"?: number,"privado"?: boolean,"reinicio_tras_dias"?: number | null,"renovacion"?: string | null,"tipo": string,"todas_las_sedes"?: boolean,"tolerancia_dias"?: number | null,"usa_regla_gimnasio"?: boolean,"validez_dias"?: number | null,"visible_en_landing"?: boolean
                   }
                   Update: {
-                    "activo"?: boolean,"actualizado_en"?: string,"actualizado_por"?: string | null,"cantidad_clases"?: number | null,"consume_en"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"dia_fijo"?: number | null,"duracion_meses"?: number | null,"gimnasio_id"?: string,"hora_desde"?: string | null,"hora_hasta"?: string | null,"id"?: string,"matricula"?: number | null,"matricula_anual"?: boolean,"max_ingresos_semana"?: number | null,"nombre"?: string,"orden"?: number,"privado"?: boolean,"reinicio_tras_dias"?: number | null,"renovacion"?: string | null,"tipo"?: string,"todas_las_sedes"?: boolean,"tolerancia_dias"?: number | null,"usa_regla_gimnasio"?: boolean,"validez_dias"?: number | null,"visible_en_landing"?: boolean
+                    "activo"?: boolean,"actualizado_en"?: string,"actualizado_por"?: string | null,"archivado_en"?: string | null,"cantidad_clases"?: number | null,"consume_en"?: string | null,"creado_en"?: string,"descripcion"?: string | null,"dia_fijo"?: number | null,"duracion_meses"?: number | null,"gimnasio_id"?: string,"hora_desde"?: string | null,"hora_hasta"?: string | null,"id"?: string,"matricula"?: number | null,"matricula_anual"?: boolean,"max_ingresos_semana"?: number | null,"nombre"?: string,"orden"?: number,"privado"?: boolean,"reinicio_tras_dias"?: number | null,"renovacion"?: string | null,"tipo"?: string,"todas_las_sedes"?: boolean,"tolerancia_dias"?: number | null,"usa_regla_gimnasio"?: boolean,"validez_dias"?: number | null,"visible_en_landing"?: boolean
                   }
                   Relationships: [
                     {
@@ -4749,14 +4749,14 @@ isOneToOne: false
                   ]
                 },"productos": {
                   Row: {
-                    "activo": boolean,"categoria": string | null,"codigo_barras": string | null,"controla_stock": boolean,"costo": number | null,"creado_en": string,"es_combo": boolean,"foto_path": string | null,"gimnasio_id": string,"id": string,"locker_meses": number | null,"nombre": string,"orden": number,"permite_stock_negativo": boolean,"precio": number,"precio_x_cantidad": number | null,"precio_x_cantidad_desde": number | null,"pt_entrenador_id": string | null,"pt_sesiones": number | null,"pt_validez_dias": number | null,"recurrente": boolean,"stock_minimo": number | null,"vence_en": string | null
+                    "activo": boolean,"archivado_en": string | null,"categoria": string | null,"codigo_barras": string | null,"controla_stock": boolean,"costo": number | null,"creado_en": string,"es_combo": boolean,"foto_path": string | null,"gimnasio_id": string,"id": string,"locker_meses": number | null,"nombre": string,"orden": number,"permite_stock_negativo": boolean,"precio": number,"precio_x_cantidad": number | null,"precio_x_cantidad_desde": number | null,"pt_entrenador_id": string | null,"pt_sesiones": number | null,"pt_validez_dias": number | null,"recurrente": boolean,"stock_minimo": number | null,"vence_en": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"categoria"?: string | null,"codigo_barras"?: string | null,"controla_stock"?: boolean,"costo"?: number | null,"creado_en"?: string,"es_combo"?: boolean,"foto_path"?: string | null,"gimnasio_id": string,"id"?: string,"locker_meses"?: number | null,"nombre": string,"orden"?: number,"permite_stock_negativo"?: boolean,"precio": number,"precio_x_cantidad"?: number | null,"precio_x_cantidad_desde"?: number | null,"pt_entrenador_id"?: string | null,"pt_sesiones"?: number | null,"pt_validez_dias"?: number | null,"recurrente"?: boolean,"stock_minimo"?: number | null,"vence_en"?: string | null
+                    "activo"?: boolean,"archivado_en"?: string | null,"categoria"?: string | null,"codigo_barras"?: string | null,"controla_stock"?: boolean,"costo"?: number | null,"creado_en"?: string,"es_combo"?: boolean,"foto_path"?: string | null,"gimnasio_id": string,"id"?: string,"locker_meses"?: number | null,"nombre": string,"orden"?: number,"permite_stock_negativo"?: boolean,"precio": number,"precio_x_cantidad"?: number | null,"precio_x_cantidad_desde"?: number | null,"pt_entrenador_id"?: string | null,"pt_sesiones"?: number | null,"pt_validez_dias"?: number | null,"recurrente"?: boolean,"stock_minimo"?: number | null,"vence_en"?: string | null
                   }
                   Update: {
-                    "activo"?: boolean,"categoria"?: string | null,"codigo_barras"?: string | null,"controla_stock"?: boolean,"costo"?: number | null,"creado_en"?: string,"es_combo"?: boolean,"foto_path"?: string | null,"gimnasio_id"?: string,"id"?: string,"locker_meses"?: number | null,"nombre"?: string,"orden"?: number,"permite_stock_negativo"?: boolean,"precio"?: number,"precio_x_cantidad"?: number | null,"precio_x_cantidad_desde"?: number | null,"pt_entrenador_id"?: string | null,"pt_sesiones"?: number | null,"pt_validez_dias"?: number | null,"recurrente"?: boolean,"stock_minimo"?: number | null,"vence_en"?: string | null
+                    "activo"?: boolean,"archivado_en"?: string | null,"categoria"?: string | null,"codigo_barras"?: string | null,"controla_stock"?: boolean,"costo"?: number | null,"creado_en"?: string,"es_combo"?: boolean,"foto_path"?: string | null,"gimnasio_id"?: string,"id"?: string,"locker_meses"?: number | null,"nombre"?: string,"orden"?: number,"permite_stock_negativo"?: boolean,"precio"?: number,"precio_x_cantidad"?: number | null,"precio_x_cantidad_desde"?: number | null,"pt_entrenador_id"?: string | null,"pt_sesiones"?: number | null,"pt_validez_dias"?: number | null,"recurrente"?: boolean,"stock_minimo"?: number | null,"vence_en"?: string | null
                   }
                   Relationships: [
                     {
@@ -4819,14 +4819,14 @@ isOneToOne: false
                   ]
                 },"prospectos": {
                   Row: {
-                    "actualizado_en": string,"campana": string | null,"como_conociste": string | null,"creado_en": string,"dni": string | null,"estado": string,"gimnasio_id": string,"id": string,"interes": string | null,"invitado_id": string | null,"nombre": string,"nota": string | null,"origen": string,"referido_por": string | null,"socio_id": string | null,"telefono": string,"utm_campaign": string | null,"utm_source": string | null
+                    "actualizado_en": string,"archivado_en": string | null,"campana": string | null,"como_conociste": string | null,"creado_en": string,"dni": string | null,"estado": string,"gimnasio_id": string,"id": string,"interes": string | null,"invitado_id": string | null,"nombre": string,"nota": string | null,"origen": string,"referido_por": string | null,"socio_id": string | null,"telefono": string,"utm_campaign": string | null,"utm_source": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"campana"?: string | null,"como_conociste"?: string | null,"creado_en"?: string,"dni"?: string | null,"estado"?: string,"gimnasio_id": string,"id"?: string,"interes"?: string | null,"invitado_id"?: string | null,"nombre": string,"nota"?: string | null,"origen"?: string,"referido_por"?: string | null,"socio_id"?: string | null,"telefono": string,"utm_campaign"?: string | null,"utm_source"?: string | null
+                    "actualizado_en"?: string,"archivado_en"?: string | null,"campana"?: string | null,"como_conociste"?: string | null,"creado_en"?: string,"dni"?: string | null,"estado"?: string,"gimnasio_id": string,"id"?: string,"interes"?: string | null,"invitado_id"?: string | null,"nombre": string,"nota"?: string | null,"origen"?: string,"referido_por"?: string | null,"socio_id"?: string | null,"telefono": string,"utm_campaign"?: string | null,"utm_source"?: string | null
                   }
                   Update: {
-                    "actualizado_en"?: string,"campana"?: string | null,"como_conociste"?: string | null,"creado_en"?: string,"dni"?: string | null,"estado"?: string,"gimnasio_id"?: string,"id"?: string,"interes"?: string | null,"invitado_id"?: string | null,"nombre"?: string,"nota"?: string | null,"origen"?: string,"referido_por"?: string | null,"socio_id"?: string | null,"telefono"?: string,"utm_campaign"?: string | null,"utm_source"?: string | null
+                    "actualizado_en"?: string,"archivado_en"?: string | null,"campana"?: string | null,"como_conociste"?: string | null,"creado_en"?: string,"dni"?: string | null,"estado"?: string,"gimnasio_id"?: string,"id"?: string,"interes"?: string | null,"invitado_id"?: string | null,"nombre"?: string,"nota"?: string | null,"origen"?: string,"referido_por"?: string | null,"socio_id"?: string | null,"telefono"?: string,"utm_campaign"?: string | null,"utm_source"?: string | null
                   }
                   Relationships: [
                     {
@@ -5491,14 +5491,14 @@ isOneToOne: false
                   ]
                 },"rutinas": {
                   Row: {
-                    "activa": boolean,"actualizado_en": string,"creado_en": string,"creado_por": string | null,"descripcion": string | null,"gimnasio_id": string,"id": string,"nombre": string,"plantilla": boolean,"semanas": number | null
+                    "activa": boolean,"actualizado_en": string,"archivado_en": string | null,"creado_en": string,"creado_por": string | null,"descripcion": string | null,"gimnasio_id": string,"id": string,"nombre": string,"plantilla": boolean,"semanas": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activa"?: boolean,"actualizado_en"?: string,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"gimnasio_id": string,"id"?: string,"nombre": string,"plantilla"?: boolean,"semanas"?: number | null
+                    "activa"?: boolean,"actualizado_en"?: string,"archivado_en"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"gimnasio_id": string,"id"?: string,"nombre": string,"plantilla"?: boolean,"semanas"?: number | null
                   }
                   Update: {
-                    "activa"?: boolean,"actualizado_en"?: string,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"gimnasio_id"?: string,"id"?: string,"nombre"?: string,"plantilla"?: boolean,"semanas"?: number | null
+                    "activa"?: boolean,"actualizado_en"?: string,"archivado_en"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"descripcion"?: string | null,"gimnasio_id"?: string,"id"?: string,"nombre"?: string,"plantilla"?: boolean,"semanas"?: number | null
                   }
                   Relationships: [
                     {
@@ -7042,6 +7042,9 @@ isOneToOne: false
 "archivar_grado":
 { Args: { "p_grado_id": string }; Returns: undefined
                            },
+"archivar_lote":
+{ Args: { "p_gimnasio_id": string,"p_ids": (string)[],"p_tipo": string }; Returns: number
+                           },
 "archivar_rutina":
 { Args: { "p_rutina_id": string }; Returns: undefined
                            },
@@ -7068,6 +7071,9 @@ isOneToOne: false
                            },
 "asignar_servicio":
 { Args: { "p_asignar": boolean,"p_producto_id": string,"p_socio_id": string }; Returns: undefined
+                           },
+"asistencia_semanal_socio":
+{ Args: { "p_gimnasio_id": string,"p_momento"?: string,"p_semanas"?: number,"p_socio_id": string }; Returns: Json
                            },
 "asistencia_socio":
 { Args: { "p_mes"?: string,"p_socio_id": string }; Returns: Json
@@ -7489,6 +7495,9 @@ isOneToOne: false
                            },
 "crear_cierre":
 { Args: { "p_compensa"?: boolean,"p_desde": string,"p_gimnasio_id": string,"p_hasta": string,"p_motivo": string,"p_sede_id"?: string }; Returns: string
+                           },
+"crear_clase_extra":
+{ Args: { "p_actividad_id": string,"p_cupo"?: number,"p_duracion_min": number,"p_inicio": string,"p_profe_id"?: string,"p_sede_id": string }; Returns: string
                            },
 "crear_cuenta_panel":
 { Args: { "p_gimnasio_id": string }; Returns: boolean
@@ -8258,8 +8267,14 @@ isOneToOne: false
 "importaciones_panel":
 { Args: { "p_gimnasio_id": string }; Returns: Json
                            },
+"importar_confirmar":
+{ Args: { "p_filas": Json,"p_gimnasio_id": string,"p_tipo": string }; Returns: Json
+                           },
 "importar_socios":
 { Args: { "p_archivo"?: string,"p_filas": Json,"p_gimnasio_id": string }; Returns: Json
+                           },
+"importar_vista_previa":
+{ Args: { "p_filas": Json,"p_gimnasio_id": string,"p_tipo": string }; Returns: Json
                            },
 "incidentes_panel":
 { Args: { "p_gimnasio_id": string,"p_limite"?: number,"p_socio_id"?: string }; Returns: Json
@@ -8390,6 +8405,9 @@ isOneToOne: false
 { Args: { "p_clase_id": string }; Returns: {
               "estado": string,"nombre": string,"posicion": number,"presente": boolean,"socio_id": string,"telefono": string
             }[]
+                           },
+"lista_gimnasio":
+{ Args: { "p_gimnasio_id": string,"p_papelera"?: boolean,"p_tipo": string }; Returns: Json
                            },
 "lista_precios_plan":
 { Args: { "p_plan_id": string }; Returns: Json
@@ -9187,6 +9205,9 @@ isOneToOne: false
                            },
 "restaurar_cambio_configuracion":
 { Args: { "p_cambio_id": string,"p_gimnasio_id": string }; Returns: Json
+                           },
+"restaurar_lote":
+{ Args: { "p_gimnasio_id": string,"p_ids": (string)[],"p_tipo": string }; Returns: number
                            },
 "restaurar_mensaje":
 { Args: { "p_clave": string,"p_gimnasio_id": string }; Returns: string

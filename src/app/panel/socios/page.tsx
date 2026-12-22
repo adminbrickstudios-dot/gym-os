@@ -53,7 +53,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       const sedeQ = "/panel/socios?vista=interesados";
       return (
         <>
-          <InteresadosD2 lista={lista} embudo={embudo?.datos ?? null} periodo={embudo?.periodo ?? { clave: "mes", desde: "", hasta: "" }} base={sedeQ} pagina={pagina} ahora={Date.now()} />
+          <InteresadosD2 lista={lista} embudo={embudo?.datos ?? null} periodo={embudo?.periodo ?? { clave: "mes", desde: "", hasta: "" }} base={sedeQ} pagina={pagina} ahora={Date.now()} conMenu={["dueno", "encargado"].includes(panel.yo.rol)} />
           <div className="d2 d2-in-resto" id="lista-interesados" data-lista-interesados>
             <h2 className="d2-h2">Todos los interesados · cambiar estado y cargar a mano</h2>
             <InvitadosPorSeguir invitados={invitados} />

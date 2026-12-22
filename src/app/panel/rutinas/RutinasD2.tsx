@@ -4,16 +4,18 @@ import Link from "next/link";
 import { Icono } from "@/components/ui/Icono";
 import type { ItemRutina } from "./acciones";
 import type { Ejercicio } from "./tipos";
+import { MenuLista } from "@/components/d2/MenuLista";
 import { MandarA, type OpcionesMandar } from "./editar/MandarA";
 
 export type RutinaD2 = { id: string; nombre: string; descripcion: string | null; dias: number; ejercicios: number; plantilla?: boolean; asignados?: number };
 export type ProgresoD2 = { socio_id: string; nombre: string; rutina: string; toca_cambiar: boolean; veces_30: number; ultima: string | null; hoy: boolean };
 export type DetalleD2 = { nombre: string; descripcion: string | null; semanas?: number | null; items: ItemRutina[] };
 
-export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia, puedeCrear, esProfe, opcionesMandar }: {
+export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia, puedeCrear, esProfe, opcionesMandar, conMenu = false }: {
   rutinas: RutinaD2[]; elegida: RutinaD2 | null; detalle: DetalleD2 | null; ejercicios: Ejercicio[]; progreso: ProgresoD2[]; dia: number; puedeCrear: boolean; esProfe: boolean;
   /** Solo la recepción: ve y manda, no edita. Trae las opciones de «Mandar a…» y esconde Editar, Alumnos y Ejercicios. */
   opcionesMandar?: OpcionesMandar | null;
+  conMenu?: boolean;
 }) {
   const soloMandar = !!opcionesMandar;
   const nombreEj = new Map(ejercicios.map((e) => [e.id, e.nombre]));
@@ -34,7 +36,7 @@ export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia
             {!soloMandar && <a href="#ejercicios-rutinas">Ejercicios</a>}
           </nav>
         </div>
-        <div className="d2-der">{puedeCrear && <Link href="/panel/rutinas/editar" className="d2-pildora d2-p d2-toque" data-rutina-nueva><Icono nombre="mas" /> Rutina nueva</Link>}</div>
+        <div className="d2-der">{conMenu && <MenuLista tipo="rutinas" />}{puedeCrear && <Link href="/panel/rutinas/editar" className="d2-pildora d2-p d2-toque" data-rutina-nueva><Icono nombre="mas" /> Rutina nueva</Link>}</div>
       </header>
       <div className="d2-ru-pos">
         <section className="d2-ru-col" data-lista-rutinas>
