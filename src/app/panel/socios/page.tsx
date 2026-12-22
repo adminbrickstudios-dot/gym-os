@@ -21,7 +21,6 @@ export const metadata: Metadata = { title: "Socios" };
 
 type Fila = { socio_id: string; numero: number; nombre: string; telefono: string | null; dni: string | null; plan: string | null; color: string; texto: string; dado_de_baja: boolean; puede?: boolean; autoalta?: boolean; vence?: string | null; ultima_vez?: string | null; dejo_de_venir?: boolean; fuera_de_horario?: boolean };
 
-type Etiqueta = { id: string; nombre: string; socios: number };
 type Filtros = Record<"todos" | "al_dia" | "vence_hoy" | "por_vencer" | "deben" | "vencidos" | "en_pausa" | "sin_plan" | "nuevos" | "bajas", number> & { planes: { plan_id: string; nombre: string; socios: number }[] };
 
 // Las píldoras de estado (la base agrupa). P2: "Deben", "Vence hoy" y "Por vencer" son los mismos de Inicio y Retención; "No entran", los que
