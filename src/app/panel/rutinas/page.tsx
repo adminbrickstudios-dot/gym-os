@@ -41,7 +41,7 @@ export default async function Rutinas({ searchParams }: { searchParams: Promise<
     const detalle = elegida ? await rpc<DetalleD2>(activas.includes("rutinas_2") ? "rutina_detalle_2" : "rutina_detalle", { p_rutina_id: elegida.id }) : null;
     return (
       <>
-        <RutinasD2 rutinas={todas} elegida={elegida} detalle={detalle} ejercicios={ejercicios} progreso={progreso} dia={Number(sp.dia) || 1} puedeCrear={hayEjercicios} esProfe={panel.yo.rol === "profe"} opcionesMandar={opcionesMandar} />
+        <RutinasD2 rutinas={todas} elegida={elegida} detalle={detalle} ejercicios={ejercicios} progreso={progreso} dia={Number(sp.dia) || 1} puedeCrear={hayEjercicios} esProfe={panel.yo.rol === "profe"} opcionesMandar={opcionesMandar} conMenu={["dueno", "encargado"].includes(panel.yo.rol)} />
         {!soloMandar && (
           <div className="space-y-12 mt-10" id="ejercicios-rutinas">
             {biblioteca && panel.yo.rol !== "profe" && <Biblioteca plantillas={biblioteca} />}

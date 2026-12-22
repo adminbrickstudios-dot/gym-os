@@ -1,6 +1,6 @@
 # Permisos por rol (sacado de la base real)
 
-Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 427 funciones piden un rol del equipo con `privado.exigir_equipo`; 530 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
+Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 432 funciones piden un rol del equipo con `privado.exigir_equipo`; 532 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
 **Un permiso denegado es un error, nunca una lista vacía.** Lo prueba `supabase/pruebas/permisos-equipo.test.mjs` y el chequeo de RLS de `npm run chequeos`.
 
 | Función | dueno | encargado | recepcion | profe |
@@ -35,6 +35,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `aptos_por_vencer` | ✓ | ✓ | ✓ | — |
 | `archivar_documento` | ✓ | — | — | — |
 | `archivar_grado` | ✓ | ✓ | — | — |
+| `archivar_lote` | ✓ | ✓ | — | — |
 | `archivar_rutina` | ✓ | ✓ | — | ✓ |
 | `asignar_rutina` | ✓ | ✓ | ✓ | ✓ |
 | `asignar_rutina_varios` | ✓ | ✓ | ✓ | ✓ |
@@ -254,7 +255,9 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `horarios_para_turno` | ✓ | ✓ | ✓ | — |
 | `horas_equipo` | ✓ | ✓ | — | — |
 | `importaciones_panel` | ✓ | ✓ | — | — |
+| `importar_confirmar` | ✓ | ✓ | — | — |
 | `importar_socios` | ✓ | ✓ | — | — |
+| `importar_vista_previa` | ✓ | ✓ | — | — |
 | `ingresos_del_dia` | ✓ | ✓ | ✓ | — |
 | `ingresos_por_hora_y_dia` | ✓ | ✓ | — | — |
 | `inicio_semaforo` | ✓ | ✓ | ✓ | — |
@@ -265,6 +268,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `lateral_panel` | ✓ | ✓ | ✓ | ✓ |
 | `leer_llavero` | ✓ | ✓ | ✓ | — |
 | `leer_qr` | ✓ | ✓ | ✓ | — |
+| `lista_gimnasio` | ✓ | ✓ | — | — |
 | `lista_precios_plan` | ✓ | ✓ | — | — |
 | `lista_proveedores_cantina` | ✓ | ✓ | — | — |
 | `lockers_vencen_semana` | ✓ | ✓ | ✓ | — |
@@ -381,6 +385,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `resolver_pedido_datos` | ✓ | ✓ | — | — |
 | `resolver_pedido_pausa` | ✓ | ✓ | — | — |
 | `restaurar_cambio_configuracion` | ✓ | — | — | — |
+| `restaurar_lote` | ✓ | ✓ | — | — |
 | `restaurar_mensaje` | ✓ | ✓ | — | — |
 | `resultado_historia` | ✓ | — | — | — |
 | `resultado_todo` | ✓ | — | — | — |
@@ -592,6 +597,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `asignar_plan`
 - `asignar_responsable_falla`
 - `asignar_servicio`
+- `asistencia_semanal_socio`
 - `asistencia_socio`
 - `avisar_anotados_clase`
 - `avisar_clase`
@@ -653,6 +659,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `corregir_fondo`
 - `corregir_incidente`
 - `crear_cierre`
+- `crear_clase_extra`
 - `crear_incidente`
 - `crear_locker`
 - `crear_lockers_serie`

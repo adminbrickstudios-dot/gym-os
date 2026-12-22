@@ -11,6 +11,7 @@ import "@/components/d2/d2.css";
 type Clase = { clase_id: string; actividad: string; emoji: string | null; color: string | null; inicio: string; fin: string; profe: string | null; profe_id?: string | null;
   cupo: number | null; confirmadas: number; en_espera: number; cancelada: boolean; cancelada_motivo: string | null };
 type Fila = { socio_id: string; nombre: string; estado: string; posicion: number | null; presente: boolean };
+import { MenuLista } from "@/components/d2/MenuLista";
 export type BuscaClases = { dia?: string; sede?: string; semana?: string; vista?: string; clase?: string; profe?: string };
 
 const MES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -83,6 +84,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
           </nav>
         </div>
         <div className="d2-der">
+          {gestiona && <MenuLista tipo="clases" />}
           {profes.length > 0 && (
             <details className="d2-cl-profe" data-filtro-profe>
               <summary className="d2-pill d2-toque"><em>Profe</em> <b>{sp.profe ?? "Todos"}</b> <span className="d2-chev" aria-hidden /></summary>

@@ -12,6 +12,7 @@ import Link from "next/link";
 import { disenoDos } from "@/lib/panel/diseno2";
 import { Icono } from "@/components/ui/Icono";
 import { NumerosD2, PedidoD2, TarjetasD2 } from "./CantinaD2";
+import { MenuLista } from "@/components/d2/MenuLista";
 import "@/components/d2/d2.css";
 import type { Combo, ProductoC2 } from "./acciones-2";
 import { urlFotoProducto } from "@/lib/url-producto";
@@ -149,6 +150,7 @@ export default async function Cantina({ searchParams }: { searchParams: Promise<
               <Link href="/panel/cantina?pestana=precios" className="d2-pildora d2-g d2-toque"><Icono nombre="subir" /> Importar lista</Link>
               <Link href="/panel/cantina?pestana=reponer" className="d2-pildora d2-g d2-toque"><Icono nombre="caja" /> Llegó mercadería</Link>
               <Link href="/panel/planes" className="d2-pildora d2-p d2-toque" data-nuevo-producto><Icono nombre="mas" /> Producto</Link>
+              <MenuLista tipo="productos" />
             </div>
           </header>
           {pest === "productos" ? (
