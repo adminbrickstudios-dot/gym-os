@@ -156,6 +156,7 @@ jobs:
           mkdir -p .local
           : > .local/fallas.txt
           : > .local/caidas.txt
+          export DB_PRUEBAS_URL="$(scripts/db/local.sh url)"   # los recorridos que miran la base directo (rutinas2, puerta2, app2, lista-maestra…)
           if [ -n "$SOLO" ]; then
             LISTA=$(echo "$SOLO" | tr ',' '\n' | sed 's/ //g' | grep -v '^$' | grep -vx barrido | grep -vx viajes | sed 's#^#scripts/e2e/#; s#$#.mjs#' | tr '\n' ' ')
           else
