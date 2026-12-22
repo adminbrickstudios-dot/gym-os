@@ -80,12 +80,12 @@ else
 fi
 # Pase 2.0 · organización (26/11): ORGANIZACION_DEMO=si prende la llave pase_2_organizacion en los [demo] (menú en bloques y ver sin entrar).
 # Por defecto "no": la llave apagada, como la tiene hoy Temple Gym (las pantallas de siempre).
-if [[ "${ORGANIZACION_DEMO:-no}" == "si" ]]; then
+if [[ "${ORGANIZACION_DEMO:-si}" == "si" ]]; then
   psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'pase_2_organizacion', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
 else
   psql -qc "update public.funciones_nuevas_gimnasio set activa = false where clave = 'pase_2_organizacion'" "$URL"
 fi
-echo "Llave pase_2_organizacion en los demo: ${ORGANIZACION_DEMO:-no}."
+echo "Llave pase_2_organizacion en los demo: ${ORGANIZACION_DEMO:-si}."
 # Vuelta grande · ítem 11: "Algo especial" (precio acordado y planes privados) prendido en los [demo], como en producción (el seed corre
 # después de la migración que la prende).
 # Ítems 20 y 24 (opinión después de la clase, pantalla del gimnasio): igual, prendidos en los [demo] como en producción.
@@ -96,19 +96,19 @@ done
 psql -q -f scripts/datos/historial-demo.sql "$URL" || echo "(historial demo: no se pudo)"
 psql -q -f scripts/datos/demo-d2.sql "$URL" || echo "(demo d2: no se pudo)"
 # Diseño 2 (16/12): la llave diseno_2 prendida en los [demo] como en producción. DISENO2_DEMO=no la apaga, para probar que sin ella todo queda idéntico a hoy.
-if [[ "${DISENO2_DEMO:-no}" == "si" ]]; then
+if [[ "${DISENO2_DEMO:-si}" == "si" ]]; then
   psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'diseno_2', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
 else
   psql -qc "update public.funciones_nuevas_gimnasio set activa = false, cambiada_en = now() where clave = 'diseno_2'" "$URL"
 fi
-echo "Llave diseno_2 en los demo: ${DISENO2_DEMO:-no}."
+echo "Llave diseno_2 en los demo: ${DISENO2_DEMO:-si}."
 # Caja nueva (17/12): igual que diseno_2, apagada por defecto (los recorridos de Caja y Vender fijan las pantallas de siempre); los caja2-* la prenden solos.
-if [[ "${CAJA2_DEMO:-no}" == "si" ]]; then
+if [[ "${CAJA2_DEMO:-si}" == "si" ]]; then
   psql -qc "insert into public.funciones_nuevas_gimnasio (gimnasio_id, clave, activa, prendida_en, cambiada_en) select id, 'caja_2', true, now(), now() from public.gimnasios where es_demo on conflict (gimnasio_id, clave) do update set activa = true" "$URL"
 else
   psql -qc "update public.funciones_nuevas_gimnasio set activa = false where clave = 'caja_2'" "$URL"
 fi
-echo "Llave caja_2 en los demo: ${CAJA2_DEMO:-no}."
+echo "Llave caja_2 en los demo: ${CAJA2_DEMO:-si}."
 # R5 (7/12): la recepción de los demo tiene Mensajes (como los gimnasios nuevos).
 psql -qc "insert into public.config_mensajes (gimnasio_id, recepcion_ve) select id, true from public.gimnasios where es_demo on conflict (gimnasio_id) do update set recepcion_ve = true" "$URL"
 # F8.1: con una base recién sembrada (5.000 socios) el planificador no tiene estadísticas hasta que autovacuum pasa (a los minutos): sin esto,
