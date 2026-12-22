@@ -524,28 +524,28 @@ Termina SOLO con todo tildado Y dos rondas seguidas de G sin hallazgos. Lo que n
 | # | Punto | Dónde | Estado |
 |---|---|---|---|
 | 1 | Rutinas: las mandan dueño, profe, recepción | /panel/rutinas (rol profe y dueño/encargado sí; recepción no entra) | recepción NO: toca permisos (secciones, asignar_rutina, mandar_rutina); decisión en PARA MATEO |
-| 2 | Rutinas fijas del gimnasio | rutinas_gimnasio, plantillas | por probar |
-| 3 | Biblioteca de 60 | biblioteca_pase (llave rutinas_2) | por probar (cuántas trae) |
-| 4 | Editor con superseries, calentamiento, % máx, semanas | rutinas/editar (guardar_rutina_2) | por probar |
-| 5 | «Mandar a…» | rutinas/editar/MandarA | por probar |
-| 6 | Entrenar paso a paso (saltar, cambiar, borrar, volver, descanso, la última vez), sin señal | app del socio /socio | por probar |
-| 7 | Seguimiento, objetivos, «A este ritmo llegás en…» | app del socio / panel | por probar |
-| 8 | Caja simple tipo Excel: carga rápida, masiva, deshacer, exportar | /panel/caja | carga masiva por probar; resto por probar |
+| 2 | Rutinas fijas del gimnasio | rutinas_gimnasio, plantillas | probado en parte (rutinas2 9/9: biblioteca, objetivos y permisos); las «fijas del gimnasio» sin prueba propia |
+| 3 | Biblioteca de 60 | biblioteca_pase (llave rutinas_2) | probado (rutinas7 4/4: se ven las 60, el buscador filtra, se trae una) |
+| 4 | Editor con superseries, calentamiento, % máx, semanas | rutinas/editar (guardar_rutina_2) | probado (rutinas4 4/4) |
+| 5 | «Mandar a…» | rutinas/editar/MandarA | probado (rutinas5 5/5) |
+| 6 | Entrenar paso a paso (saltar, cambiar, borrar, volver, descanso, la última vez), sin señal | app del socio /socio | probado (entrenar 7/7) |
+| 7 | Seguimiento, objetivos, «A este ritmo llegás en…» | app del socio / panel | por probar con sesión real (sin e2e propio todavía) |
+| 8 | Caja simple tipo Excel: carga rápida, masiva, deshacer, exportar | /panel/caja | probado: caja2-cobrar 52/52 en base limpia; falta probar la carga masiva con archivo grande |
 | 9 | Cantina con stock debajo de Resultado | /panel/cantina | hecho (d2); menú lateral pendiente |
-| 10 | Pantalla de la puerta aparte; Entrada con emergencia y animaciones | /pantalla, /panel/entrada | por probar |
+| 10 | Pantalla de la puerta aparte; Entrada con emergencia y animaciones | /pantalla, /panel/entrada | probado (puerta2 8/8, diseno2-entrada 11/11) |
 | 11 | Ningún panel tarda al cambiar de sección | marco/menú | por medir |
 | 12 | Volver, papelera, ⋯ y opciones en todo | varias | parcial |
 | 13 | Importar y exportar en todo, con vista previa | varias | parcial |
-| 14 | Selector con todos los años | Resultado (resultado_todo, debajo del d2) | hecho en Resultado; falta en Caja |
-| 15 | App del socio completa | /socio | por probar |
+| 14 | Selector con todos los años | Resultado (resultado_todo, debajo del d2) | hecho en Resultado y en la planilla de Caja (atajos por año, 21/12) |
+| 15 | App del socio completa | /socio | probado en parte (app2 pasos 1–5: contacto y WhatsApp; app3 6/6: avisos y sin conexión); el resto del /socio sin prueba propia |
 | 16 | Clases extra (clase suelta fuera de la grilla) | Clases → «Clase extra» | hecho: crear_clase_extra (dueño y encargado), prueba de permisos en verde; falta e2e con la pantalla |
-| 17 | Plan a medida para una sola persona | planes | por probar |
-| 18 | Interesados con números, wa.me, links para Instagram/anuncios/WhatsApp | /panel/socios?vista=interesados | hecho; por probar links |
+| 17 | Plan a medida para una sola persona | planes | probado (diseno2-planes-resultado 13/13) |
+| 18 | Interesados con números, wa.me, links para Instagram/anuncios/WhatsApp | /panel/socios?vista=interesados | probado (diseno2-interesados-rutinas 14/14) |
 | 19 | Color principal por gimnasio y claro/oscuro (oscuro por defecto) | configuración | por probar |
 | 20 | Varias sedes en todo | sede activa | por probar |
 | 21 | Ticket 58/80 | caja | por probar |
 | 22 | PIN de recepción y bloqueo por inactividad | /panel/pin | por probar |
-| 23 | Ayuda «?» en cada pantalla | — | falta en pantallas d2 |
+| 23 | Ayuda «?» en cada pantalla | — | hecho: la ayuda sale en todas las pantallas del panel (las subpantallas heredan la de su madre; prueba ayuda-rutas) |
 
 ## ETAPA 18 · TERMINAR, PRENDER Y LIMPIAR (21/12 · reemplaza el orden de la 17; conserva lo hecho y su lista maestra)
 Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` tiene el input `autoriza_mateo` = SI (saltea solo el horario; la copia previa sigue obligatoria). No frenar hasta «LISTO, TERMINÉ TODO DE VERDAD».

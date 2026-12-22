@@ -129,8 +129,8 @@ jobs:
           APP_MODO: ${{ inputs.app_modo || 'produccion' }}
           SOCIOS_DEMO: ${{ inputs.socios || '300' }}
           SEMAFORO_DEMO: ${{ inputs.semaforo || 'si' }}
-          ORGANIZACION_DEMO: ${{ inputs.organizacion || 'no' }}
-          DISENO2_DEMO: ${{ inputs.diseno2 || 'no' }}
+          ORGANIZACION_DEMO: ${{ inputs.organizacion || 'si' }}
+          DISENO2_DEMO: ${{ inputs.diseno2 || 'si' }}
           MODO_DEMO: ${{ inputs.modo || 'oscuro' }}
           NODE_OPTIONS: --max-old-space-size=4096
         run: scripts/local/levantar.sh
@@ -149,8 +149,8 @@ jobs:
           APP_MODO: ${{ inputs.app_modo || 'produccion' }}
           MODO_DEMO: ${{ inputs.modo || 'oscuro' }}
           SEMAFORO_DEMO: ${{ inputs.semaforo || 'si' }}
-          ORGANIZACION_DEMO: ${{ inputs.organizacion || 'no' }}
-          DISENO2_DEMO: ${{ inputs.diseno2 || 'no' }}
+          ORGANIZACION_DEMO: ${{ inputs.organizacion || 'si' }}
+          DISENO2_DEMO: ${{ inputs.diseno2 || 'si' }}
           NODE_OPTIONS: --max-old-space-size=4096
         run: |
           mkdir -p .local

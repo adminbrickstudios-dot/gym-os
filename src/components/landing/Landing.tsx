@@ -46,16 +46,6 @@ export function Logo({ marca, grande = false }: { marca: Marca; grande?: boolean
   );
 }
 
-function BotonPrincipal({ href, children, className = "" }: { href: string; children: ReactNode; className?: string }) {
-  const externo = href.startsWith("http");
-  return (
-    <a href={href} className={`boton boton-principal text-lg ${className}`}
-      {...(externo ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-      {children}
-    </a>
-  );
-}
-
 function Bloque({ id, tipo, titulo, children }: { id: string; tipo: Seccion["tipo"]; titulo: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="px-4 py-12 sm:py-20">
@@ -392,63 +382,6 @@ function Eventos({ eventos, whatsapp }: { eventos: EventoPublico[]; whatsapp: st
   );
 }
 
-/** VD-25: lo primero que se ve después del título: abierto ahora, reseñas y socios. Solo lo que el dueño prendió. */
-function Senales({ landing, ahora }: { landing: LandingPublicada; ahora: Agenda["sedes"][number] | null }) {
-  const ps = landing.prueba_social;
-  const resena = ps?.resena ?? null;
-  const socios = ps?.socios ?? null;
-  const estado = ahora?.texto ? ahora : null;
-  if (!estado && !resena && !socios) return null;
-  const puntaje = resena ? Number(resena.puntaje).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : "";
-  const contenidoResena = resena && (
-    <>
-      <span aria-hidden className="text-[var(--amarillo)]"><Icono nombre="estrella" /></span>
-      <span className="numero">{puntaje}</span>
-      <span>· {resena.cantidad.toLocaleString("es-AR")} {resena.cantidad === 1 ? "reseña" : "reseñas"} en Google</span>
-    </>
-  );
-  return (
-    <ul className="mt-5 flex flex-wrap items-center gap-2" data-prueba-social>
-      {estado && <li><EstadoAhora texto={estado.texto} abierto={estado.abierto} /></li>}
-      {resena && (
-        <li>
-          {resena.link
-            ? <a href={resena.link} target="_blank" rel="noopener noreferrer" className="pildora" data-resenas>{contenidoResena}</a>
-            : <span className="pildora" data-resenas>{contenidoResena}</span>}
-        </li>
-      )}
-      {socios && <li><span className="pildora" data-socios><Icono nombre="usuarios" /> +{socios.toLocaleString("es-AR")} socios</span></li>}
-    </ul>
-  );
-}
-
-/** VD-25: tres pasos para el que nunca vino. Salen de lo que la página tiene prendido (probar, planes, altas). */
-function ComoEmpezar({ probar, planes, altas }: { probar: boolean; planes: boolean; altas: boolean }) {
-  const pasos = [
-    probar && { href: "#probar", titulo: "Probá una clase", texto: "Dejás tu WhatsApp y te escribimos para arreglar día y hora." },
-    planes && { href: "#planes", titulo: "Elegí tu plan", texto: "Mirá los precios y quedate con el que te cierra." },
-    altas && { href: "/hacete-socio", titulo: "Crear mi cuenta", texto: "Es gratis: dejás tus datos y ya tenés tu perfil y tu QR." },
-  ].filter(Boolean) as { href: string; titulo: string; texto: string }[];
-  if (pasos.length < 2) return null;
-  return (
-    <section aria-labelledby="empezar" className="px-4 pt-4 pb-2" data-como-empezar>
-      <div className="mx-auto max-w-5xl">
-        <h2 id="empezar" className="titulo text-2xl sm:text-3xl mb-4"><Icono nombre="estrella" /> ¿Primera vez? Empezá acá</h2>
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {pasos.map((p, i) => (
-            <li key={p.titulo}>
-              <a href={p.href} className="tarjeta p-5 flex gap-4 items-start h-full">
-                <span aria-hidden className="numero text-3xl" style={{ color: "var(--acento)" }}>{i + 1}</span>
-                <span><span className="titulo text-xl block">{p.titulo}</span><span className="texto-suave text-[15px] leading-snug">{p.texto}</span></span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
 /** Quién tiene la sesión abierta en este gimnasio (lo resuelve la página: lib/app/sesion-gimnasio.ts). null = nadie. */
 export type SesionLanding = { nombre: string | null; esSocio: boolean; esEquipo: boolean } | null;
 
@@ -487,7 +420,6 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
   const whatsapp = linkWhatsapp(contacto.whatsapp, contacto.mensaje_whatsapp);
   const hayPlanes = landing.planes.length > 0 && landing.secciones.some((s) => s.tipo === "planes");
   const hayProbar = landing.secciones.some((s) => s.tipo === "probar");
-  const accion = whatsapp ?? (hayPlanes ? "#planes" : contacto.email ? `mailto:${contacto.email}` : null);
   const foto = urlMarca(portada.foto_path);
   // "Abierto ahora" en la portada solo con una sede (con varias, va en Horarios, por sede).
   const ahora = agenda?.sedes.length === 1 ? agenda.sedes[0] : null;
