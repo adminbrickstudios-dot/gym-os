@@ -26,7 +26,7 @@ export default async function PaginaTareas({ searchParams }: { searchParams: Pro
     const panel = await contextoPanel();
     const rol = panel.yo.rol;
     // Diseño 2: Para hacer hoy es una sola pantalla (para-hacer-hoy.png); el profe sigue con sus tareas.
-    if (rol !== "profe" && (await disenoDos())) return <ParaHacerHoyLista socioId={/^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null} />;
+    if (rol !== "profe") return <ParaHacerHoyLista socioId={/^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null} />;
     const gestion = rol === "dueno" || rol === "encargado";
     const todas = gestion && sp.todas === "1";
     const socioId = /^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null;

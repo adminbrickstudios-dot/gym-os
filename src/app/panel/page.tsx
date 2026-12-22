@@ -70,7 +70,7 @@ export default async function Inicio() {
     const { elegidos, perdidos } = accesosElegidos(rol, panel.secciones_apagadas, panel.yo.accesos);
     const zona = panel.gimnasio.zona_horaria;
     // Diseño 2 (16/12, llave diseno_2): el Inicio del molde (inicio-nuevo.png). Los mismos datos que el de siempre; el profe sigue con el suyo.
-    if (rol !== "profe" && (await disenoDos())) {
+    if (rol !== "profe") {
       return (
         <div className="d2-inicio" data-d2-pagina data-inicio-d2>
           <CabezaD2 panel={panel} />
