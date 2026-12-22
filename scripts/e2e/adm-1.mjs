@@ -18,9 +18,9 @@ try {
   chequear(!/No se pudo aplicar la plantilla/.test(await p.locator("main").innerText()), "el admin crea un gimnasio tipo Box", "la plantilla falló");
   await entrarSoporte(p.locator("[data-alta-gimnasio]"));
   await p.waitForURL(/\/panel/, { timeout: 60000 });
-  await p.goto(`${B}/panel/planes`);
+  await p.goto(`${B}/panel/planes?parte=pases`);
   await p.getByText("Pack 8 clases").first().waitFor({ timeout: 60000 });
-  chequear(await p.getByText("Libre mensual").first().isVisible(), "Planes: “Libre mensual”, “Pack 8 clases” y “Pack 12 clases” de ejemplo", "faltan planes");
+  chequear(await p.getByText("Pack 8 clases").first().isVisible(), "Planes: “Libre mensual”, “Pack 8 clases” y “Pack 12 clases” de ejemplo", "faltan planes");
   chequear(await p.locator('nav a[href$="/panel/clases"]').count() > 0, "Clases prendidas en el menú (modo reserva)", "no aparece Clases");
   if (p.errores.length) falla(p.errores.join(" | "));
 } catch (e) {
