@@ -21,7 +21,8 @@ try {
   await entrar(p, "duena@ejemplo.invalid");
   // Una ficha y la entrada con un socio elegido: pantallas con botones a otras secciones.
   await p.goto(`${G}/panel/socios`);
-  const ficha = await p.locator('a[href^="/panel/socios/"]').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")).find((h) => /\/panel\/socios\/[0-9a-f-]{36}$/.test(h)));
+  await p.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
+  const ficha = `/panel/socios/${new URL(await p.locator("[data-fila-socio] a.d2-tr-link").first().getAttribute("href"), G).searchParams.get("socio")}`;
   const rutas = [...RUTAS, ficha];
 
   const secciones = async () => {
@@ -94,4 +95,11 @@ try {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 }
 await b.close();
+// Pase se queda con todas las secciones prendidas aunque el recorrido se corte a mitad: lo que sigue (la Entrada, Caja…) las necesita.
+if (process.env.DB_PRUEBAS_URL) {
+  const pg = (await import("pg")).default;
+  const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL }); await db.connect();
+  await db.query("update public.configuracion_gimnasio set secciones_apagadas = '{}' where gimnasio_id = (select id from public.gimnasios where slug = 'demo')");
+  await db.end();
+}
 resultado();

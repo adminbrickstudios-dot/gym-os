@@ -175,6 +175,8 @@ jobs:
             # ("Hay muchos pedidos desde esta conexión") cortaba a los que venían después. Cada recorrido empieza en cero;
             # el límite en sí lo prueban la base (limite-codigos) y los recorridos que lo cruzan adentro.
             psql -qAtc "delete from public.pedidos_codigo" "$(scripts/db/local.sh url)" > /dev/null || true
+            # Etapa 21: un recorrido que se corta con una sección apagada no deja sin Entrada ni Caja a todos los que siguen (así cayeron 100 recorridos en cascada el 23/12).
+            psql -qAtc "update public.configuracion_gimnasio set secciones_apagadas = '{}' where gimnasio_id in (select id from public.gimnasios where es_demo)" "$(scripts/db/local.sh url)" > /dev/null || true
             # Tope por recorrido: el 3/12 ven-5 quedó colgado 5 h sin salida y el tope del job cortó la tanda entera (t13, 47039478838).
             # Un recorrido que pasa los 15 minutos cuenta como falla y la tanda sigue.
             if ! timeout -k 30 900 node "$s"; then
