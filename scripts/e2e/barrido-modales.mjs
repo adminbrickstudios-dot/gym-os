@@ -10,10 +10,10 @@ const MODALES = [
   nombre: "buscador", ruta: "/panel/entrada", abrir: async (p) => { await p.getByRole("button", { name: /Buscar/i }).first().click({ timeout: 8000 }); } },
   // F1.4 (Pase 1.0): la hoja de Cobrar, que el barrido nunca había abierto. Se abre con el mismo evento que usan Vencen, la ficha y la Entrada.
   { nombre: "cobrar", ruta: "/panel/socios", abrir: async (p) => {
-      await p.locator("main ul a[href^=\"/panel/socios/\"]").first().waitFor({ timeout: 30000 });
+      await p.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
       await p.waitForFunction(() => document.documentElement.dataset.cobrarHoja === "si", null, { timeout: 30000 });
-      const href = await p.locator("main ul a[href^=\"/panel/socios/\"]").first().getAttribute("href");
-      await p.evaluate((socioId) => window.dispatchEvent(new CustomEvent("gymos:cobrar", { detail: { socioId, origen: "otro" } })), href.split("/").pop());
+      const href = await p.locator("[data-fila-socio] a.d2-tr-link").first().getAttribute("href");
+      await p.evaluate((socioId) => window.dispatchEvent(new CustomEvent("gymos:cobrar", { detail: { socioId, origen: "otro" } })), new URL(href, "http://x").searchParams.get("socio"));
       await p.locator("[data-cobrar]").waitFor({ timeout: 30000 });
     } },
 ];

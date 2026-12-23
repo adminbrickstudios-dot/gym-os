@@ -34,6 +34,8 @@ try {
   ok("regla “fijo por mes” guardada");
   await tarjeta.locator("[data-abrir-adelanto]").click();
   await tarjeta.locator('[data-panel-adelanto] input[name="monto"]').fill("30000");
+  await tarjeta.locator('[data-panel-adelanto] select[name="medio"]').selectOption("transferencia");
+  await tarjeta.locator('[data-panel-adelanto] input[name="nota"]').fill("Adelanto de prueba e2e");
   await tarjeta.locator("[data-panel-adelanto] button[type=submit]").click();
   await tarjeta.locator("[data-adelantos]").waitFor({ timeout: 30000 });
   const falta = await tarjeta.locator('[data-dato="pendiente"]').innerText();

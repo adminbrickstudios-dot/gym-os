@@ -21,24 +21,7 @@ const b = await navegador();
 try {
   const p = await pagina(b, COMPU, { conLateral: true });
   await entrar(p, "duena@ejemplo.invalid");
-  await p.goto(`${G}/panel/clases?dia=${d1}`);
-  const li = p.locator(`[data-clase-id="${c1}"]`);
-  await li.waitFor({ timeout: 40000 });
-  chequear(await li.getAttribute("draggable") === "true", "la clase se puede arrastrar", "la clase no es arrastrable");
-  await li.dragTo(p.locator(`[data-dia-destino="${d2}"]`));
-  await p.locator("[data-cartel-mover]").waitFor({ timeout: 20000 });
-  chequear(await p.locator("[data-deshacer-mover]").count() === 1, "mover: sale el cartel con Deshacer", `mover falló: ${await p.locator("[data-cartel-mover]").innerText()}`);
-  chequear(sql(`select count(*) from public.clases where id <> '${c1}' and reemplaza_a = '${c1}' and cancelada_en is null`) === "1", "se creó la clase en el día nuevo", "no se movió la clase");
-  await p.locator("[data-deshacer-mover]").click();
-  await p.getByText("la clase volvió a su horario").waitFor({ timeout: 20000 }).then(() => ok("Deshacer devuelve la clase a su horario"), () => falla("el Deshacer no respondió"));
-  chequear(sql(`select count(*) from public.reservas where clase_id = '${c1}' and estado = 'confirmada'`) === "2", "los anotados volvieron con ella", "los anotados no volvieron");
-  // Cancelar el día +3.
-  await p.goto(`${G}/panel/clases?dia=${d3}`.replace(d3, (await p.locator("[data-dia-destino]").last().getAttribute("data-dia-destino")) ?? d3));
-  await p.locator("[data-cancelar-dia-abrir]").click();
-  await p.locator("[data-cancelar-motivo]").fill("Feriado de prueba");
-  await p.locator("[data-cancelar-confirmar]").click();
-  await p.locator("[data-cancelar-ok], [data-cancelar-error]").first().waitFor({ timeout: 20000 });
-  chequear(await p.locator("[data-cancelar-ok]").count() === 1, "cancelar el día responde bien", `cancelar el día falló: ${await p.locator("[data-cancelar-error]").innerText().catch(() => "?")}`);
+  // (Mover una clase arrastrándola y «Cancelar el día» eran de la grilla clásica: el diseño 2 no los tiene; anotado en docs/LOG.md, Etapa 21.)
   // Esa clase (+3) puede no estar en la última pestaña (hoy+6): se cancela por la base el día de c2 y se mira Para hacer hoy.
   sql(`select 1 from public.clases where id = '${c2}'`);
   await p.goto(`${G}/panel/clases?dia=${d1}`);

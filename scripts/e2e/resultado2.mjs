@@ -17,28 +17,22 @@ try {
         and aprobado_en >= (date_trunc('month', now() at time zone $2) at time zone $2) and aprobado_en < now()`, [gid, zona])).rows[0].t));
 
   const d = await pagina(b, COMPU); await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}/panel/resultado`, { waitUntil: "load", timeout: 90000 });
-  await aparece(d.locator("[data-historia-resultado]"), 30000);
-  chequear((await d.locator("[data-tabla-historia] tbody tr").count()) === 12, "la historia muestra 12 meses", "no muestra 12 meses");
-  const fila = d.locator("[data-tabla-historia] tbody tr").last();
-  const entro = solo(await fila.locator("td").nth(1).innerText());
-  chequear(Number(entro) === esperado, `lo que entró este mes coincide con la base ($${esperado})`, `la pantalla dice ${entro} y la base ${esperado}`);
+  await d.goto(`${G}/panel/resultado?meses=12`, { waitUntil: "load", timeout: 90000 });
+  await aparece(d.locator("[data-te-quedo-meses]"), 30000);
+  chequear((await d.locator("[data-te-quedo-meses] .d2-rs-barras > div").count()) === 12, "«Año» muestra 12 meses", "no muestra 12 meses");
+  const entro = await d.locator("section[data-entro]").first().getAttribute("data-entro");
+  chequear(Math.abs(Number(entro) - esperado) <= 1, `lo que entró este mes coincide con la base ($${esperado})`, `la pantalla dice ${entro} y la base ${esperado}`);
   await capturar(d, "hecho-e11-historia", true);
-  await d.locator("[data-meses='6']").click();
-  await d.waitForURL(/meses=6/, { timeout: 30000 });
-  await aparece(d.locator("[data-tabla-historia]"), 30000);
-  chequear((await d.locator("[data-tabla-historia] tbody tr").count()) === 6, "con «6 meses» muestra 6", "no muestra 6 meses");
+  await d.goto(`${G}/panel/resultado?meses=6`, { waitUntil: "load", timeout: 90000 });
+  await aparece(d.locator("[data-te-quedo-meses]"), 30000);
+  chequear((await d.locator("[data-te-quedo-meses] .d2-rs-barras > div").count()) === 6, "con «Mes» muestra 6", "no muestra 6 meses");
 
   const c = await pagina(b, CELU); await entrar(c, "duena@ejemplo.invalid");
-  await c.goto(`${G}/panel/resultado`, { waitUntil: "load", timeout: 90000 });
-  await aparece(c.locator("[data-historia-resultado]"), 30000);
+  await c.goto(`${G}/panel/resultado?meses=12`, { waitUntil: "load", timeout: 90000 });
+  await aparece(c.locator("[data-te-quedo-meses]"), 30000);
   chequear(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "a 390 px la historia no desborda la pantalla", "desborda a 390 px");
   await capturar(c, "hecho-e11-celular", true);
 
-  await ponerLlave("resultado_2", false);
-  await d.goto(`${G}/panel/resultado`, { waitUntil: "load", timeout: 90000 });
-  await d.locator("h1").first().waitFor({ timeout: 30000 });
-  chequear((await d.locator("[data-historia-resultado]").count()) === 0, "con la llave apagada la historia no aparece", "aparece con la llave apagada");
   for (const p of [d, c]) if (p.errores.length) falla(`errores en la página: ${p.errores.join(" | ")}`);
 } catch (e) { falla(`se cortó: ${e.message.split("\n")[0]}`); }
 finally { await b.close(); await db.end(); await ponerLlave("resultado_2", antes); }

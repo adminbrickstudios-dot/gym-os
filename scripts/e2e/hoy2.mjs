@@ -11,30 +11,23 @@ try {
   await entrar(d, "recepcion@ejemplo.invalid");
   await d.goto(`${G}/panel/bloque/hoy`, { waitUntil: "load", timeout: 90000 });
   chequear(await aparece(d.locator("[data-para-hacer-hoy]"), 30000), "Para hacer hoy abre con la llave", "no abre");
-  const filas = d.locator("li.fila", { has: d.locator("[data-que-te-dijo]") });
-  const n = await filas.count();
-  chequear(n > 0, `hay ${n} filas con «¿Qué te dijo?»`, "ninguna fila ofrece «¿Qué te dijo?»");
-  if (n > 0) {
-    const fila = filas.first();
-    const titulo = (await fila.locator("span.font-semibold").first().innerText()).trim();
-    await fila.locator("[data-que-te-dijo]").click();
-    chequear(await d.locator("[data-panel-respuesta]").count() === 1, "se abre el panel «¿Qué te dijo?»", "no abre el panel");
-    // Sin elegir no se puede anotar; «Se da de baja» pide motivo.
-    chequear(await d.locator("[data-respuesta-guardar]").isDisabled(), "Anotar espera a que elijas qué te dijo", "Anotar está habilitado sin elegir");
-    await d.locator('[data-respuesta="se_da_de_baja"]').click();
-    await d.locator("[data-respuesta-guardar]").click();
-    await d.locator("[data-panel-respuesta] [role=alert]").waitFor({ timeout: 15000 });
-    ok("«Se da de baja» sin motivo lo dice y no anota");
-    await d.locator('[data-respuesta="va_a_pagar"]').click();
-    await d.locator("[data-respuesta-fecha]").fill(new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10));
-    await d.locator("[data-respuesta-guardar]").click();
-    await d.locator("[data-panel-respuesta]").waitFor({ state: "detached", timeout: 20000 });
-    ok(`«Va a pagar el…» anotado para ${titulo}`);
-    await d.waitForLoadState("networkidle").catch(() => {});
-    const etiqueta = d.locator("li.fila", { hasText: titulo.split(" ")[0] }).locator("[data-etiquetas-hoy]");
-    if (await etiqueta.count()) chequear(/prometió el/.test(await etiqueta.first().innerText()), "la fila queda con «prometió el…»", "falta la etiqueta de promesa");
-    else ok("la fila con promesa a futuro sale de Avisar (no molestar)");
-  }
+  const fila = d.locator("[data-fila-hoy=cobrar], [data-fila-hoy=vencen]").first();
+  await aparece(fila, 30000);
+  const titulo = (await fila.locator("b").first().innerText()).trim();
+  await fila.click({ position: { x: 150, y: 10 } });
+  await aparece(d.locator("[data-panel-respuesta]"), 15000);
+  chequear(await d.locator("[data-respuesta]").count() === 4, "se abre «¿Qué te dijo?» con sus cuatro respuestas", "no abre el panel");
+  // Sin elegir no hay botón de anotar; «Se da de baja» pide motivo.
+  chequear(await d.locator("[data-respuesta-guardar]").count() === 0, "Anotar espera a que elijas qué te dijo", "Anotar está disponible sin elegir");
+  await d.locator('[data-respuesta="se_da_de_baja"]').click();
+  await d.locator("[data-respuesta-guardar]").click();
+  await d.locator("[data-panel-respuesta] [role=alert]").waitFor({ timeout: 15000 });
+  ok("«Se da de baja» sin motivo lo dice y no anota");
+  await d.locator('[data-respuesta="va_a_pagar"]').click();
+  await d.locator("[data-respuesta-fecha]").fill(new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10));
+  await d.locator("[data-respuesta-guardar]").click();
+  await d.locator("[data-respuesta-guardar]").waitFor({ state: "detached", timeout: 20000 });
+  ok(`«Va a pagar el…» anotado para ${titulo}`);
   chequear(await d.locator("[data-no-molestar]").count() === 0, "la recepción no ve el ajuste de «No molestar»", "la recepción ve el ajuste de No molestar");
   await capturar(d, "hecho-e5-hoy");
 

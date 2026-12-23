@@ -6,6 +6,7 @@ import { Encabezado } from "@/components/panel/Marco";
 import { formatearPesos } from "@/lib/formato";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
+import { CambiosGastosFijos, type CambioGastoFijo } from "../../tareas/CambiosGastosFijos";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import type { PlataEnJuegoDatos } from "@/components/panel/organizacion/PlataEnJuego";
 import { llavePrendida } from "@/lib/panel/llaves";
@@ -39,7 +40,7 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
     const conExtra = await llavePrendida("hoy_2");
     const d2 = Boolean(rol !== "profe");   // el profe sigue con la lista clásica
     const ve = (ruta: string) => rutaDisponible(ruta, rol, panel.secciones_apagadas);
-    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra] = await rpcLote(
+    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra, cambiosGf] = await rpcLote(
       lectura<PlataEnJuegoDatos & { socios: Socio[] }>("plata_en_juego", g),
       ve("/panel/transferencias") ? lectura<Transferencia[]>("transferencias_a_revisar", g) : fijo<Transferencia[]>([]),
       ve("/panel/avisos") ? lectura<Aviso[]>("bandeja_avisos", g, true) : fijo<Aviso[] | null>([]),
@@ -48,6 +49,8 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
       lectura<{ hechos: HechoHoy[] }>("hecho_hoy", g),
       lectura<PasoPrimerMes[] | null>("primer_mes_pendientes", g, true),
       conExtra ? lectura<ExtraHoy>("hoy_extra", g) : fijo<ExtraHoy | null>(null),
+      // Etapa 15 · C13 (vuelve en la Etapa 21): solo la dueña; con la llave apagada la base lo niega y queda null.
+      rol === "dueno" ? lectura<CambioGastoFijo[] | null>("cambios_gastos_fijos", g, true) : fijo<CambioGastoFijo[] | null>(null),
     );
     const hoyISO = tareas.hoy;
     const sinMolestar = new Set<string>();   // no molestar: al avisado hace menos de N días, al que no contestó (hasta su vuelta) y al que prometió pagar más adelante
@@ -104,7 +107,7 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
     filas.sort((a, b) => b.monto - a.monto);
     if (d2) {
       return <ListaHoyD2 filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} extra={extra ?? undefined} puedeAjustar={rol === "dueno" || rol === "encargado"}
-        equipo={tareas.equipo ?? []} hoy={tareas.hoy} socioId={socioId} gimnasio={panel.gimnasio.nombre} primerMes={primerMes ? <PrimerMes pasos={primerMes} puedeCobrar={ve("/panel/vender")} /> : null} />;
+        equipo={tareas.equipo ?? []} hoy={tareas.hoy} socioId={socioId} gimnasio={panel.gimnasio.nombre} primerMes={<>{cambiosGf && cambiosGf.length > 0 && <CambiosGastosFijos items={cambiosGf} />}{primerMes ? <PrimerMes pasos={primerMes} puedeCobrar={ve("/panel/vender")} /> : null}</>} />;
     }
     return (
       <>

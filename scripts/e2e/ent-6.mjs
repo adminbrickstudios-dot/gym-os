@@ -61,7 +61,7 @@ try {
   await capturar(s, "ent6-celu-app");
   await t.waitForFunction(() => window.__vioPasa, null, { timeout: 60000 });   // la tablet pregunta cada 1,5 s
   const dijo = await t.evaluate(() => window.__vioPasa);
-  chequear(/¡Pasá, Testigo!/.test(dijo), "la tablet muestra “¡Pasá, Testigo!”", `la tablet dice: ${dijo}`);
+  chequear(/Pasá/.test(dijo) && /Testigo/.test(dijo), "la tablet muestra “Pasá” con el nombre del socio", `la tablet dice: ${dijo}`);
   if (s.errores.length) falla(`socio: ${s.errores.join(" | ")}`);
 
   // Dejar todo como estaba.

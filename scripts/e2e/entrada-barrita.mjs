@@ -8,7 +8,7 @@
 //   node scripts/e2e/entrada-barrita.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { saltarSiDiseno2, CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { saltarSiDiseno2, CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirVentana } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -192,7 +192,7 @@ try {
     } else { falla(`${etiqueta}: no hay un campo en /panel/socios para probar que la barrita no lo roba`); }
     // Una hoja abierta (la ventana grande por F2): la barrita no se abre.
     await afuera(r);
-    await r.keyboard.press("F2");
+    await abrirVentana(r);
     await r.locator("[data-ventana-campo]").waitFor({ timeout: 15000 });
     chequear(await B(r).count() === 0, `${etiqueta}: con la ventana abierta no hay barrita`, `${etiqueta}: la barrita aparece con la ventana abierta`);
     await cerrarTodo(r);

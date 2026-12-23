@@ -3,7 +3,7 @@
 // la ficha y Ctrl+K; la recepción no ve "cobré otro día" y la dueña sí; el total de la hoja es el
 // que guarda la base; frena el doble cobro (VD-50: lo prueba vd-50); el celular no desborda.
 //   node scripts/e2e/vd-5.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirVentana } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 
 const G = GIMNASIO();
@@ -33,7 +33,7 @@ try {
   await moroso(r, nombre1);
   await r.goto(`${G}/panel/socios`);
   await r.locator('[data-fila-socio]').first().waitFor({ timeout: 30000 });
-  await r.keyboard.press("F2");
+  await abrirVentana(r);
   await r.locator("[data-ventana-campo]").fill(nombre1);
   await r.locator("button.fila", { hasText: nombre1 }).first().click();
   const ver = r.locator("[data-ventana-veredicto]");

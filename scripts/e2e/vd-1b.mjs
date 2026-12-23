@@ -2,7 +2,7 @@
 // VD-1b · La ventana de Entrada: (1) con F se abre la ficha y su "Volver" regresa a la ventana con el
 // mismo socio; (2) el dueño con varias sedes elige en cuál anota (queda en esta compu).
 //   node scripts/e2e/vd-1b.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirVentana } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -12,7 +12,7 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/socios`);
   await d.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
-  await d.keyboard.press("F2");
+  await abrirVentana(d);
   await d.locator("[data-ventana-campo]").fill("Testigo Al");
   await d.locator("button.fila", { hasText: "Al Día" }).first().click();
   const ver = d.locator("[data-ventana-veredicto]");

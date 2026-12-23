@@ -41,7 +41,7 @@ try {
   // Carga de la pantalla, por la dirección del menú (el bloque Hoy, pestaña Para hacer hoy).
   const t0 = Date.now();
   await d.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
-  await d.locator("[data-hoy-automaticas]").waitFor({ timeout: 30000 });
+  await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
   const carga = Date.now() - t0;
   medidas.push({ nombre: "abrir Para hacer hoy", primero: null, respuesta: carga });
   chequear(carga < 1500, `abrir Para hacer hoy: ${carga} ms`, `abrir Para hacer hoy tardó ${carga} ms`);
@@ -72,7 +72,7 @@ try {
       .then(() => ok("Deshacer la trae de vuelta"), () => falla("Deshacer no la trajo"));
   }
   await d.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
-  await d.locator("[data-hoy-automaticas]").waitFor({ timeout: 30000 });
+  await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
   await fila.waitFor({ timeout: 15000 });
 
 
