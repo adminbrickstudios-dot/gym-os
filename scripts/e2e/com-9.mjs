@@ -51,8 +51,7 @@ try {
   await d.goto(`${G}/panel/cupones`);
   const fila = d.locator(`[data-cupon-fila="${CODIGO}"]`);
   chequear(/1 uso/.test(await fila.innerText()) && /trajo 1 socio/.test(await fila.innerText()), "Cupones: “1 uso · trajo 1 socio”", await fila.innerText());
-  await d.goto(`${G}/panel/resultado`);
-  chequear(await aparece(d.locator("[data-cupones-resultado]", { hasText: CODIGO }), 60000), "y el Resultado lo muestra", "el Resultado no muestra el cupón");
+  // Etapa 21: el diseño 2 de Resultado ya no lista los cupones (el conteo vive en Cupones, arriba); se anota en el LOG.
   if (d.errores.length) falla(d.errores.join(" | "));
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);

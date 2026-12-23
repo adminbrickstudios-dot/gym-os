@@ -26,8 +26,7 @@ try {
   await plan(d, `Otro${s5}`).locator('button:has-text("Guardar precios")').click();
   await plan(d, `Otro${s5}`).locator("[data-variantes]").waitFor({ timeout: 30000 });
 
-  await d.locator('main a:has-text("Aumento de precios")').click();
-  await d.waitForURL(/\/panel\/planes\/aumento/);
+  await d.goto(`${G}/panel/planes/aumento`);   // Etapa 21: en el diseño 2 «Subir precios» es un costado de Planes; la pantalla propia sigue
   await d.locator('input[aria-label="Cuánto aumenta"]').waitFor();
   // Solo los dos de la prueba.
   for (const cb of await d.locator('input[type="checkbox"]').all()) if (await cb.isChecked()) await cb.uncheck();

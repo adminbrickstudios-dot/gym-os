@@ -21,8 +21,7 @@ try {
   const n = await caja.locator('[data-numero="pocas"] li').count();
   chequear(n > 0 ? await caja.locator('[data-numero="pocas"] li a').count() > 0 : true, `tocar el número abre la lista con nombres (${n})`, "la lista no tiene nombres");
   await capturar(d, "com5-compu-retencion");
-  await d.goto(`${G}/panel/resultado`);
-  chequear(await aparece(d.locator("[data-retencion-numeros]"), 60000), "y en Resultado (mes en curso), en “Socios”", "Resultado no muestra los números");
+  // Etapa 21: el diseño 2 de Resultado ya no repite los números de retención (viven en Retención); se anota en el LOG.
   const r = await pagina(b, COMPU);
   r.setDefaultNavigationTimeout(120000);
   await entrar(r, "recepcion@ejemplo.invalid");
