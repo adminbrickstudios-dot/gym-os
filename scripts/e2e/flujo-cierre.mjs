@@ -21,7 +21,7 @@ const b = await navegador();
 const pesos = (n) => `$${Number(n).toLocaleString("es-AR")}`;
 const numero = (t) => { const m = String(t).match(/\$\s*([\d.]+)(?:,(\d{2}))?/); return m ? Number(m[1].replace(/\./g, "") + (m[2] ? `.${m[2]}` : "")) : NaN; };
 const totalCaja = (p) => p.locator("[data-medio]").evaluateAll((es) => es.reduce((s, e) => s + Number(e.getAttribute("data-total") ?? 0), 0));
-const cobrado = async (p) => { await p.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 }); return numero(await p.locator("[data-resultado-cobrado]").innerText()); };
+const cobrado = async (p) => { const s = p.locator("section[data-entro]").first(); await s.waitFor({ timeout: 60000 }); return Number(await s.getAttribute("data-entro")); };
 const demo = await guardarDemo();   // 29/11: L4 mira "con el cobro online apagado": se apaga acá y al final vuelve como estaba
 await demo.apagarMercadoPago();
 await demo.prenderAccesos(["qr_socio"]);   // 29/11: L3 mira el QR del socio; en la tanda otra prueba lo apagaba antes

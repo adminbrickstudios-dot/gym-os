@@ -131,7 +131,7 @@ try {
   if (e.errores.length) falla(`encargado: ${e.errores.join(" | ")}`);
   await e.context().close();
   await c.reload();
-  await c.locator("text=/Podés entrar|No podés entrar/").first().waitFor({ timeout: 30000 });
+  await c.locator("text=/Al día|Por vencer|No podés entrar/").first().waitFor({ timeout: 30000 });
   chequear(await c.locator("[data-cierre]", { hasText: MOTIVO }).count() === 0, "la app deja de avisar el feriado anulado", "la app sigue avisando el feriado");
   if (c.errores.length) falla(`app: ${c.errores.join(" | ")}`);
   await c.context().close();

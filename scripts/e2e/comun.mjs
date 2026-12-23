@@ -375,3 +375,11 @@ export async function abrirVentana(p) {
     if (await campo.first().waitFor({ timeout: 5000 }).then(() => true, () => false)) return;
   }
 }
+
+/** Etapa 21: en el diseño 2 la fila de Socios lleva `?socio=<id>` (la ficha se abre al costado). Devuelve el id de cualquiera de las dos formas (`?socio=` o `/panel/socios/<id>`). */
+export function idDeHref(href) {
+  const u = new URL(href, "http://x");
+  return u.searchParams.get("socio") ?? u.pathname.split("/").pop();
+}
+/** La ficha completa del socio (`/panel/socios/<id>`) a partir del link de la fila. */
+export function fichaDe(href) { return `/panel/socios/${idDeHref(href)}`; }

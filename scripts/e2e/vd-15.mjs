@@ -9,7 +9,7 @@
 //  5) Ficha: Entrada (abre la ventana con el socio) y Cobrar (abre la hoja) desde el encabezado.
 //  6) Celular sin desbordes.
 //   node scripts/e2e/vd-15.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, idDeHref } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 // F1.9: un error que nadie atrapó deja de colgar el recorrido sin ✗: se escribe qué esperaba y cuándo, y se corta con código 1.
 process.on("unhandledRejection", (e) => { console.log(`✗ se cortó (sin atrapar): ${String(e?.message ?? e).split("\n").slice(0, 3).join(" | ")}`); process.exit(1); });
@@ -31,10 +31,11 @@ try {
   await d.locator("[data-lista]").waitFor({ timeout: 30000 });
   await d.locator('[data-filtro-estados] [data-estado="al_dia"]').first().click();
   await d.waitForURL(/estado=al_dia/, { timeout: 30000 });
-  await d.locator("[data-lista] a[href^='/panel/socios/']").first().waitFor({ timeout: 30000 });
-  const hrefFicha = await d.locator("[data-lista] a[href^='/panel/socios/']").first().getAttribute("href");
-  await d.locator("[data-lista] a[href^='/panel/socios/']").first().click();
-  await d.waitForURL(`**${hrefFicha}`, { timeout: 30000 });
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
+  const hrefFicha = await d.locator("[data-fila-socio] a.d2-tr-link").first().getAttribute("href");
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().click();
+  await d.locator("[data-ficha-completa]").first().click();   // el diseño 2 abre la ficha al costado; la completa está en «⋯ Más»
+  await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
   await d.getByRole("link", { name: /← (Volver a )?Socios/ }).click();
   await d.waitForURL(/\/panel\/socios\?.*estado=al_dia/, { timeout: 30000 });
   ok("volver de una ficha a Socios: el filtro “Al día” sigue puesto");
@@ -98,7 +99,7 @@ try {
   if (await cerrar.count()) await cerrar.first().click();
   await d.locator("[data-alta-ficha]").click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
-  const idSocio = new URL(d.url()).pathname.split("/").pop();
+  const idSocio = idDeHref(d.url());
   ok("Interesado → alta con sus datos → cobrada → ficha");
   await d.goto(`${G}/panel/socios?vista=interesados`);
   await d.locator('[data-filtro="socio"]').click();

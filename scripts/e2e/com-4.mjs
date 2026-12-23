@@ -3,7 +3,7 @@
 // Ana (recepción) "llamarlo" para hoy → Ana la ve en su Inicio y la marca
 // hecha → la dueña la ve en "De todo el equipo", hecha por Ana. En el celular.
 //   npm run e2e:com-4            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const s = Date.now().toString().slice(-5);
@@ -14,8 +14,8 @@ try {
   d.setDefaultNavigationTimeout(120000);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/socios?q=Testigo`);
-  const ficha = await d.locator('main a[href^="/panel/socios/"]').filter({ hasText: /Testigo/ }).first().getAttribute("href", { timeout: 60000 });
-  await d.goto(`${G}${ficha}`);
+  const ficha = await d.locator('[data-fila-socio] a.d2-tr-link').filter({ hasText: /Testigo/ }).first().getAttribute("href", { timeout: 60000 });
+  await d.goto(`${G}${fichaDe(ficha)}`);
   await d.getByRole("link", { name: /Anotar una tarea sobre este socio/ }).click();
   await d.waitForURL(/\/panel\/tareas\?socio=/, { timeout: 60000 });
   const form = d.locator("[data-nueva-tarea]");
@@ -31,10 +31,13 @@ try {
   r.setDefaultNavigationTimeout(120000);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.locator("h1").first().waitFor({ timeout: 60000 });
-  const enInicio = r.locator("[data-tareas-inicio] li", { hasText: QUE });
-  chequear(await aparece(enInicio, 30000), "Ana la ve en su Inicio: “📌 Tus tareas de hoy”", "la tarea no aparece en el Inicio de Ana");
-  await enInicio.getByRole("button", { name: /Marcar hecha/ }).click();
-  await r.locator(`[data-tarea="hecha"]`, { hasText: QUE }).waitFor({ timeout: 30000 });
+  // Etapa 21: las tareas propias del día viven en «Para hacer hoy» (la fila de tipo tareas, con su botón «Hecho»).
+  await r.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
+  const enInicio = r.locator('[data-fila-hoy="tareas"]', { hasText: QUE });
+  chequear(await aparece(enInicio, 30000), "Ana la ve en Para hacer hoy", "la tarea no aparece en Para hacer hoy de Ana");
+  await enInicio.locator("[data-tarea-hecha]").click();
+  await r.locator('[data-fila-hoy="tareas"]', { hasText: QUE }).waitFor({ state: "detached", timeout: 30000 });
+  ok("Ana la marca hecha");
   const w = await r.evaluate(() => document.documentElement.scrollWidth);
   chequear(w <= CELU.width + 1, "la marca hecha desde el celular (sin desbordes)", `se desborda: ${w}px`);
   await capturar(r, "com4-celu-inicio");

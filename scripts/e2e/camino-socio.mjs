@@ -154,7 +154,7 @@ try {
   await r.locator("[data-ventana-cobrado]").waitFor({ timeout: 30000 });
   ok("la recepción cobra el plan");
   chequear(await aparece(v.locator("[data-mi-qr]"), 90000), "la app del socio, sin recargar, activa su QR sola", "el QR no se activó solo después de pagar");
-  chequear(await aparece(v.getByText("Podés entrar", { exact: true }), 30000), "y dice “Podés entrar”", "la app no dice “Podés entrar”");
+  chequear(await aparece(v.getByText("Al día", { exact: true }).first(), 30000), "y dice “Podés entrar”", "la app no dice “Podés entrar”");
   await capturar(v, "camino-socio-app-pagando", true);
   const pagando = v.locator("[data-botones-inicio]");
   chequear(await pagando.getAttribute("data-modo-botones") === "pagando", "el Inicio pasa al de quien está pagando (Mi QR, Reservar, Mis pagos…)", "el Inicio no cambió al de pagando");

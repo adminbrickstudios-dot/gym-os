@@ -77,7 +77,7 @@ try {
   chequear(ficha.length === 1 && !!ficha[0].usuario_id, "en la base: una sola ficha con ese DNI, vinculada a su cuenta", `fichas con ese DNI: ${ficha.length}`);
 
   // ── 3. Sin pagar: rojo con el motivo; la recepción aprueba el pago y entra ──
-  const estado = v.locator("section", { hasText: /No podés entrar|Podés entrar/ }).first();
+  const estado = v.locator("section", { hasText: /No podés entrar|Al día|Por vencer/ }).first();
   await estado.waitFor({ timeout: 30000 });
   chequear(/No podés entrar/.test(await estado.innerText()), "sin pagar: la app dice “No podés entrar” (D26, nunca entra gratis)", `sin pagar la app dice: ${(await estado.innerText()).slice(0, 80)}`);
   chequear(await aparece(v.locator("[data-tu-dni-inicio], [data-mi-qr], [data-qr], [data-qr-bloqueado]"), 10000), "el Inicio muestra cómo entra: su DNI, o su QR bloqueado hasta pagar (L3)", "el Inicio no muestra el DNI ni el QR");
@@ -98,7 +98,7 @@ try {
   await r.locator('[data-veredicto="verde"]').waitFor({ timeout: 60000 });
   ok("la recepción aprueba el pago: la misma entrada da verde");
   await v.goto(`${G}/app`);
-  chequear(await aparece(v.getByText("Podés entrar", { exact: true }), 60000), "y la app del socio dice “Podés entrar”", "la app no dice “Podés entrar” después de pagar");
+  chequear(await aparece(v.getByText("Al día", { exact: true }).first(), 60000), "y la app del socio dice “Podés entrar”", "la app no dice “Podés entrar” después de pagar");
 
   // ── 2. Un DNI ya usado: avisa y ofrece entrar, sin duplicar ──
   const w = await pagina(b, CELU);

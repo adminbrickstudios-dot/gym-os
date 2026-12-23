@@ -27,7 +27,7 @@ try {
   await caja.locator("[data-novedad]", { hasText: TEXTO }).getByRole("button", { name: "Quitar" }).click();
   await caja.locator("[data-novedad]", { hasText: TEXTO }).waitFor({ state: "detached", timeout: 30000 });
   await s.reload();
-  await s.getByText(/Podés entrar|No podés entrar/).first().waitFor({ timeout: 60000 });
+  await s.getByText(/Al día|Por vencer|No podés entrar/).first().waitFor({ timeout: 60000 });
   chequear(await s.locator("[data-novedad-app]", { hasText: TEXTO }).count() === 0, "quitada: ya no aparece en la app", "sigue en la app");
   if (d.errores.length) falla(`dueña: ${d.errores.join(" | ")}`);
   if (s.errores.length) falla(`socio: ${s.errores.join(" | ")}`);

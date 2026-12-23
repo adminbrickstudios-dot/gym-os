@@ -66,7 +66,7 @@ try {
     if (clave === "transferencias") {
       const c = await pagina(b, CELU);
       await entrarSocio(c, "+5490000100002");
-      await c.locator("text=/Podés entrar|No podés entrar/").first().waitFor({ timeout: 30000 });
+      await c.locator("text=/Al día|Por vencer|No podés entrar/").first().waitFor({ timeout: 30000 });
       chequear(await c.locator("text=Pagar por transferencia").count() === 0, "con Transferencias apagada, la app no pide comprobantes", "la app sigue pidiendo comprobantes");
       await c.context().close();
     }

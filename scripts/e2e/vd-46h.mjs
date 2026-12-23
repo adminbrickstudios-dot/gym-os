@@ -2,7 +2,7 @@
 // VD-46H · Detector de datos de salud: en una nota de la ficha, "operado de rodilla" avisa y no deja
 // guardar; "operación de caja" guarda. Lo mismo en la nota del alta y en una tarea.
 //   node scripts/e2e/vd-46h.mjs     (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado, fichaDe, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -10,9 +10,9 @@ try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
   await p.goto(`${G}/panel/socios`);
-  const fila = p.locator('main a[href^="/panel/socios/"]', { hasText: "Al día" }).first();
+  const fila = p.locator('[data-fila-socio] a.d2-tr-link', { hasText: "Al día" }).first();
   await fila.waitFor({ timeout: 30000 });
-  const ficha = new URL(await fila.getAttribute("href"), G).toString();
+  const ficha = `${G}${fichaDe(await fila.getAttribute("href"))}`;
   await p.goto(`${ficha}?pestana=notas`);
   await p.locator("[data-notas]").waitFor({ timeout: 30000 });
   const area = p.locator("[data-notas] textarea");

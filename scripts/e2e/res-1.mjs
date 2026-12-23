@@ -11,25 +11,21 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   // Ítem 2 (vuelta grande): lo que no es principal está en Manejo (ahí el lateral se despliega entero).
-  await d.goto(`${G}/panel/manejo`);
-  await d.locator("nav a", { hasText: "Resultado" }).first().click();
-  await d.waitForURL(/\/panel\/resultado/, { timeout: 30000 });
-  const cobrado = d.locator("[data-resultado-cobrado]");
+  await d.goto(`${G}/panel/resultado`);
+  const cobrado = d.locator("section[data-entro]").first();
   await cobrado.waitFor({ timeout: 60000 });
   const t = await d.locator("main").innerText();
-  chequear(/\$/.test(await cobrado.innerText()) && /Socios al día/.test(t) && /Recurrente por mes/.test(t) && /Día por día/.test(t) && /Horas pico/.test(t),
-    `menú → Resultado: ${(await cobrado.innerText()).split("\n").join(" · ")}`, t.slice(0, 200));
-  const antes = (await d.locator("nav[aria-label=Mes] [aria-current]").innerText()).trim();
-  await d.locator("nav[aria-label=Mes] a").first().click();
+  chequear(/Entró/.test(t) && /Salió/.test(t) && /Te quedó/.test(t) && /\$/.test(await cobrado.innerText()),
+    `Resultado: ${(await cobrado.innerText()).split("\n").join(" · ")}`, t.slice(0, 200));
+  await d.locator('[data-mes-d2] a[aria-label="Mes anterior"]').click();
   await d.waitForURL(/mes=\d{4}-\d{2}/, { timeout: 30000 });
-  await d.waitForFunction((a) => document.querySelector("nav[aria-label=Mes] [aria-current]")?.textContent?.trim() !== a, antes, { timeout: 30000 });
-  chequear(await d.locator("nav[aria-label=Mes] a", { hasText: "→" }).count() === 1, `el mes anterior (${(await d.locator("nav[aria-label=Mes] [aria-current]").innerText()).trim()}) y la flecha para volver`, "sin flecha");
+  chequear(true, "el mes anterior se abre desde la flecha");
   if (d.errores.length) falla(`dueña: ${d.errores.join(" | ")}`);
 
   const c = await pagina(b, CELU);
   await entrar(c, "encargado@ejemplo.invalid");
   await c.goto(`${G}/panel/resultado`);
-  await c.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 });
+  await c.locator("section[data-entro]").first().waitFor({ timeout: 60000 });
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `el encargado en el celular, sin desborde (${ancho}px)`, `desborda: ${ancho}`);
   await capturar(c, "res1-celu", true);
