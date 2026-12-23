@@ -12,7 +12,7 @@ const s5 = Date.now().toString().slice(-5);
 const plan = (p, n) => p.locator(`li[data-plan="${n}"]`);
 async function nuevo(p, tipo, nombre, precio) {
   await p.locator('button:has-text("Nuevo plan")').click();
-  if (tipo) await p.locator(`label:has-text("${tipo}")`).click();
+  if (tipo) await p.locator("label", { hasText: new RegExp(`^${tipo}$`) }).first().click();
   await p.locator('input[name="nombre"]').fill(nombre);
   await p.locator('input[name="precio"]').fill(precio);
   await p.locator('button:has-text("Crear")').click();

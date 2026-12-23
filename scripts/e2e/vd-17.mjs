@@ -61,7 +61,7 @@ try {
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   const id = d.url().split("/").pop();
 
-  await d.goto(`${G}/panel/planes`);
+  await d.goto(`${G}/panel/planes?parte=productos`);
   await d.locator('input[aria-label="Servicio nuevo"]').fill(`Locker${s5}`);
   await d.locator('input[aria-label="Precio del servicio por mes"]').fill("3.000");
   await d.locator('button:has-text("Agregar servicio")').click();
