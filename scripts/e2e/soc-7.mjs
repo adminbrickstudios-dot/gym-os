@@ -40,7 +40,7 @@ try {
 
   // Entrada
   await p.goto(`${G}/panel/entrada`);
-  await p.locator('input[aria-label="Buscar socio"]').fill(nombre.split(" ")[0]);
+  await p.locator('input[aria-label^="Buscar socio"]').fill(nombre.split(" ")[0]);
   await p.locator("button.fila", { hasText: nombre }).first().click();
   const img = p.locator("[data-foto-entrada]");
   await img.waitFor({ timeout: 30000 });

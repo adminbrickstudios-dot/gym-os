@@ -91,7 +91,7 @@ try {
   const fila = r.locator("[data-prospecto]", { hasText: `Qr${s}` });
   chequear(await aparece(fila, 30000), "la recepción lo ve en Prospectos → “Se hicieron socios”", "no aparece en Prospectos");
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').fill(DNI);
+  await r.locator('input[aria-label^="Buscar socio"]').fill(DNI);
   const resultadoFila = r.locator("button.fila", { hasText: "Camila" }).first();
   await resultadoFila.waitFor({ timeout: 30000 });
   await resultadoFila.click();

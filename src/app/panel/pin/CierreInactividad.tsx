@@ -3,7 +3,7 @@
 // primero suelta a quien atiende (vuelve a pedir el PIN) y, si ya no había nadie, cierra la sesión del gimnasio.
 // La actividad se comparte entre pestañas (localStorage): una pestaña quieta no cierra la sesión de quien trabaja en otra.
 import { useEffect, useRef, useState } from "react";
-import { cerrarPorInactividad } from "./acciones";
+import { cerrarPorInactividad, latidoPin } from "./acciones";
 import { CLAVE_ACTIVIDAD, guardarCompuCompartida, limiteInactividadMs } from "@/app/panel/entrada/compartida";
 import { Icono } from "@/components/ui/Icono";
 
@@ -17,11 +17,14 @@ export function CierreInactividad({ minutos }: { minutos: number }) {
     const limite = limiteInactividadMs(minutos);
     if (!limite) return;
     let ultimo = Date.now();
+    let ultimoLatido = 0;
     const anotar = () => {
       const ahora = Date.now();
       if (ahora - ultimo < 500) return;   // no escribir en el almacenamiento en cada movimiento del mouse
       ultimo = ahora;
       try { localStorage.setItem(CLAVE_ACTIVIDAD, String(ahora)); } catch { /* sin almacenamiento: vale esta pestaña sola */ }
+      // La base también lleva la actividad del PIN: como mucho un aviso por minuto, y solo cuando alguien toca algo.
+      if (ahora - ultimoLatido > 60_000) { ultimoLatido = ahora; void latidoPin().catch(() => {}); }
     };
     const ultimaDeTodas = () => {
       try { return Math.max(ultimo, Number(localStorage.getItem(CLAVE_ACTIVIDAD)) || 0); } catch { return ultimo; }

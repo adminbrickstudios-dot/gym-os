@@ -42,7 +42,7 @@ try {
   };
   const verde = V.nombre, rojo = R.nombre;
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 30000 });
   if ((await r.locator("[data-sonido]").getAttribute("data-sonido")) === "no") await r.locator("[data-sonido]").click();
 
@@ -99,7 +99,7 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/entrada`);
-  await elegir(c, c.locator('input[aria-label="Buscar socio"]'), R);
+  await elegir(c, c.locator('input[aria-label^="Buscar socio"]'), R);
   await c.locator("[data-veredicto]").waitFor({ timeout: 30000 });
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);
   const botones = await c.locator('[data-veredicto] a:has-text("Cobrar")').isVisible();

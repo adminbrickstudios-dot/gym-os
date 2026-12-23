@@ -7,7 +7,7 @@ import { join } from "node:path";
 const RAICES = ["src/components/panel", "src/components/ui", "src/app/panel"];
 /** archivo → motivo por el que puede ir más seguido. */
 const EXCEPCIONES: Record<string, string> = {
-  "src/app/panel/pin/CierreInactividad.tsx": "reloj local de inactividad: no pide nada a la red",
+  "src/app/panel/pin/CierreInactividad.tsx": "reloj local de inactividad: sin pedidos por reloj; solo un latido del PIN (máx. 1 por minuto) cuando alguien toca algo",
   "src/components/panel/AvisosEntrada.tsx": "tiempos de animación del aviso (1,5 s y 8 s): no piden nada",
   "src/components/panel/entradas-vivo.ts": "el oído de la puerta: con Realtime no hay pedidos periódicos; el 4 s es SOLO contra una base local (sin Realtime) y lo dice su estado",
   "src/components/panel/entrada/conexion.tsx": "mientras no hay internet, cada 4 s mira si volvió: corre solo en ese estado",

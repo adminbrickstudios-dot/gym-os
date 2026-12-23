@@ -37,7 +37,7 @@ try {
   let nombre = candidatos[0];
 
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 30000 });
   const anotar = async (espera = 30000) => {
     await buscar.fill(nombre);

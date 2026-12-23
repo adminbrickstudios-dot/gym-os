@@ -26,7 +26,7 @@ async function primero(p, filtro) {
 }
 async function abrirPanel(p, socioId) {
   await p.goto(`${G}/panel/entrada`);
-  await p.locator('input[aria-label="Buscar socio"]').waitFor({ timeout: 30000 });
+  await p.locator('input[aria-label^="Buscar socio"]').waitFor({ timeout: 30000 });
   await p.evaluate((id) => window.dispatchEvent(new CustomEvent("gymos:abrir-panel-socio", { detail: { socioId: id } })), socioId);
   await p.locator("[data-panel-socio-estado]").waitFor({ timeout: 30000 });
 }

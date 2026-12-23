@@ -16,7 +16,7 @@ try {
   chequear(await barra.locator('[data-estado="deben"]').count() === 1, "P2: Socios filtra por “Deben”", "falta la píldora Deben");
 
   await r.goto(`${G}/panel/entrada`);
-  const campo = r.locator('main input[aria-label="Buscar socio"]');
+  const campo = r.locator('main input[aria-label^="Buscar socio"]');
   await campo.fill("Testigo En Tolerancia");
   await r.getByText("Testigo En Tolerancia").first().click({ timeout: 15000 });
   const veredicto = r.locator("[data-veredicto]");

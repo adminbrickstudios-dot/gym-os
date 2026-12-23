@@ -34,7 +34,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   const verde = await primero(r, "al_dia"), rojo = await primero(r, "vencidos");
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 30000 });
   const conFoco = await r.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Buscar socio", null, { timeout: 10000 }).then(() => true, () => false);
   chequear(conFoco, "el buscador arranca con foco", "el buscador no tiene foco");
@@ -147,7 +147,7 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/entrada`);
-  await c.locator('input[aria-label="Buscar socio"]').fill(rojo.nombre);
+  await c.locator('input[aria-label^="Buscar socio"]').fill(rojo.nombre);
   await c.locator("button.fila", { hasText: rojo.nombre }).first().click();
   await c.locator("section[aria-live]").waitFor({ timeout: 30000 });
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);

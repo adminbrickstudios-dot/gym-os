@@ -109,7 +109,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').fill(DNI1);
+  await r.locator('input[aria-label^="Buscar socio"]').fill(DNI1);
   const fila = r.locator("button.fila", { hasText: "Martina" }).first();
   await fila.waitFor({ timeout: 30000 });
   await fila.click();

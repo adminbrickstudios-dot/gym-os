@@ -140,7 +140,7 @@ try {
   await avisos.locator('button[aria-label="Cerrar el aviso"]').click();
 
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.fill("Testigo Al");
   const fila = r.locator("ul button.fila").first();
   await fila.waitFor({ timeout: 30000 });

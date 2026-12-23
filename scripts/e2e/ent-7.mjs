@@ -44,7 +44,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.fill(CODIGO); await buscar.press("Enter");                 // el lector escribe el código y Enter
   const hecho = r.locator("[data-hecho]");
   await hecho.waitFor({ timeout: 30000 });

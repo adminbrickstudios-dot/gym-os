@@ -66,7 +66,7 @@ try {
 
   // La pantalla de Entrada de siempre muestra lo mismo.
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.fill(rojo);
   await r.locator("button.fila", { hasText: rojo }).first().click();
   await r.locator("[data-decile]").waitFor({ timeout: 30000 });

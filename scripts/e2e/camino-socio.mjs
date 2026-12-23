@@ -167,7 +167,7 @@ try {
   await r.keyboard.press("Escape");
   const codigo = await v.locator("[data-mi-qr]").getAttribute("data-codigo");
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.fill(codigo); await buscar.press("Enter");
   const hecho = r.locator("[data-hecho]");
   const respuesta = await Promise.race([hecho.waitFor({ timeout: 30000 }).then(() => "hecho"), r.getByText(/ya se usó|ya entró|repetid/i).first().waitFor({ timeout: 30000 }).then(() => "repetido")]);

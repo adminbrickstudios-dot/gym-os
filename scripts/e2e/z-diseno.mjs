@@ -46,7 +46,7 @@ try {
   await d.keyboard.press("Escape");
   await d.locator("[data-atajos]").waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
   chequear(!(await d.locator("[data-atajos]").count()), "Esc cierra los atajos", "Esc no cierra los atajos");
-  const buscar = d.locator('input[aria-label="Buscar socio"]');
+  const buscar = d.locator('input[aria-label^="Buscar socio"]');
   await buscar.fill("");
   await buscar.press("Shift+?");
   chequear(!(await d.locator("[data-atajos]").count()), "escribiendo un ? en un campo no abre los atajos", "los atajos se abrieron mientras se escribía");
@@ -67,7 +67,7 @@ try {
 
   // ── 9. Darlo de alta lleva lo escrito ──
   await d.goto(`${G}/panel/entrada`);
-  const campo = d.locator('main input[aria-label="Buscar socio"]').first();
+  const campo = d.locator('main input[aria-label^="Buscar socio"]').first();
   await campo.waitFor({ timeout: 60000 });
   await campo.fill("99999991");
   const alta = d.locator('a:has-text("Darlo de alta")').first();

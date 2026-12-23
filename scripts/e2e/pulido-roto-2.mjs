@@ -68,7 +68,7 @@ try {
 
   // ── 1a. Entrada: la búsqueda vieja (lenta) no pisa a la nueva ──
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 60000 });
   // (se busca por el celular entero: la búsqueda por nombre es tolerante y trae a todos los “Testigo”)
   await demorar(r, (c) => c.includes(telPack), 4000);
@@ -154,7 +154,7 @@ try {
 
   await k.goto(`${G}/panel/vender`);
   const carrito = k.locator("[data-carrito]");
-  const campo = k.locator('input[aria-label="Buscar socio"]');
+  const campo = k.locator('input[aria-label^="Buscar socio"]');
   await campo.waitFor({ timeout: 60000 });
 
   // 1b. Vender: la búsqueda vieja no pisa a la nueva; un error de la búsqueda no se dice “No está”.

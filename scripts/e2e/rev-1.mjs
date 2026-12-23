@@ -42,7 +42,7 @@ try {
 
   // 7:00 · Entrada con el buscador listo.
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 60000 });
   chequear(await buscar.evaluate((e) => e === document.activeElement), "7:00 · Entrada abre con el foco en el buscador (lector listo)", "el buscador no tiene el foco");
 
@@ -106,7 +106,7 @@ try {
 
   // 21:00 · Un socio pide la baja: le ofrece pausa (no se confirma).
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').fill("Testigo Al Dia");
+  await r.locator('input[aria-label^="Buscar socio"]').fill("Testigo Al Dia");
   await r.locator("button.fila", { hasText: /Testigo Al D[ií]a/ }).first().click();
   const ficha = await r.locator('a:has-text("Ver ficha")').first().getAttribute("href", { timeout: 30000 }).catch(() => null);
   if (ficha) {

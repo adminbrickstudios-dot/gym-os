@@ -14,7 +14,7 @@ try {
       const p = await pagina(b, vista, { conMasDeEntrada: false });
       await entrar(p, mail);
       await p.goto(`${G}/panel/entrada`);
-      const campo = p.locator('main input[aria-label="Buscar socio"]');
+      const campo = p.locator('main input[aria-label^="Buscar socio"]');
       await campo.waitFor({ timeout: 30000 });
       chequear(!(await p.locator("main [data-hoy]").isVisible()) && !(await p.locator("main [data-invitados]").isVisible()),
         `${quien} (${nombre}): a la vista solo el campo y el resultado`, `${quien} (${nombre}): Hoy o Invitados siguen a la vista`);

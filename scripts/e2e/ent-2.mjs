@@ -49,7 +49,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
   chequear(await r.locator('button:has-text("Leer QR")').count() === 1, "en Entrada aparece “Leer QR”", "no está Leer QR");
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   const hecho = r.locator("[data-hecho]");
   for (let intento = 0; ; intento++) {
     await buscar.fill(c1); await buscar.press("Enter");                       // un lector USB escribe el código y Enter
