@@ -19,7 +19,7 @@ async function guardar(d) {
 }
 async function ficha(d, nombre) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
-  await d.locator('main ul a[href^="/panel/socios/"]').first().click();
+  await d.locator('[data-fila-socio] a.d2-tr-link').first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
 }
 try {
@@ -44,7 +44,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.fill(CODIGO); await buscar.press("Enter");                 // el lector escribe el código y Enter
   const hecho = r.locator("[data-hecho]");
   await hecho.waitFor({ timeout: 30000 });

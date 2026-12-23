@@ -18,27 +18,27 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
   const cobradoDelMes = async () => {
     await d.goto(`${G}/panel/resultado`);
-    const c = d.locator("[data-resultado-cobrado] .numero");
+    const c = d.locator("section[data-entro]").first();
     await c.waitFor({ timeout: 60000 });
-    return pesos(await c.innerText());
+    return Number(await c.getAttribute("data-entro"));
   };
   const antes = await cobradoDelMes();
 
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios?q=${encodeURIComponent("Testigo Al Día")}`);
-  const id = (await r.locator('main ul a[href^="/panel/socios/"]').first().getAttribute("href")).split("/").pop();
-  await r.goto(`${G}/panel/vender?socio=${id}`);
-  await r.locator("main button", { hasText: "Agua 500 ml" }).click();
+  const id = new URL(await r.locator('[data-fila-socio] a.d2-tr-link').first().getAttribute("href"), G).searchParams.get("socio");
+  await r.goto(`${G}/panel/caja?socio=${id}`);
+  await r.locator("main button", { hasText: "Gatorade 500 ml" }).click();
   await r.locator('button:has-text("Cobrar")').click();
   await esperarCobro(r);
   const despues = await cobradoDelMes();
-  chequear(despues - antes >= 1500, `Resultado del mes sube con lo cobrado (${antes} → ${despues})`, `Resultado no cambió: ${antes} → ${despues}`);
+  chequear(despues - antes >= 3000, `Resultado del mes sube con lo cobrado (${antes} → ${despues})`, `Resultado no cambió: ${antes} → ${despues}`);
 
   // ── 2 · Subir un plan se ve en la página pública al instante ──
   await d.goto(`${G}/panel/planes`);
   await d.locator("li[data-plan]").first().waitFor({ timeout: 60000 });
-  const enPanel = await d.locator("li[data-plan]").evaluateAll((els) => els.filter((e) => !e.className.includes("opacity-55")).map((e) => e.getAttribute("data-plan")));
+  const enPanel = await d.locator("li[data-plan]").evaluateAll((els) => els.filter((e) => !e.className.includes("apagada")).map((e) => e.getAttribute("data-plan")));
   const v = await pagina(b, COMPU);
   const planesPublicos = async () => {
     await v.goto(`${G}/`, { waitUntil: "domcontentloaded" });
@@ -54,12 +54,14 @@ try {
     const idx = (l, n) => l.findIndex((t) => t.includes(n));
     const ordenados = [...visibles].sort((a, c) => idx(lista, a) - idx(lista, c));
     const [primero, segundo] = ordenados;
+    await d.locator(`li[data-plan="${segundo}"] summary[aria-label="Más de ${segundo}"]`).click();
     await d.locator(`li[data-plan="${segundo}"] button[aria-label="Subir ${segundo}"]`).click();
     moverAtras = segundo;
     await d.waitForFunction(([a, s]) => { const n = [...document.querySelectorAll("li[data-plan]")].map((e) => e.getAttribute("data-plan")); return n.indexOf(s) < n.indexOf(a); }, [primero, segundo], { timeout: 30000 });
     const nueva = await planesPublicos();
     chequear(idx(nueva, segundo) < idx(nueva, primero), `la página pública ya muestra “${segundo}” antes que “${primero}”`, `la página sigue igual: ${nueva.map((t) => t.split("\n")[0]).join(" | ")}`);
     // ── 3 · Se deja como estaba ──
+    if (!(await d.locator(`li[data-plan="${segundo}"] button[aria-label="Bajar ${segundo}"]`).isVisible())) await d.locator(`li[data-plan="${segundo}"] summary[aria-label="Más de ${segundo}"]`).click();
     await d.locator(`li[data-plan="${segundo}"] button[aria-label="Bajar ${segundo}"]`).click();
     await d.waitForFunction(([a, s]) => { const n = [...document.querySelectorAll("li[data-plan]")].map((e) => e.getAttribute("data-plan")); return n.indexOf(s) > n.indexOf(a); }, [primero, segundo], { timeout: 30000 });
     moverAtras = null;

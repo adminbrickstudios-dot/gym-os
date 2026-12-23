@@ -54,3 +54,11 @@ export async function guardarMiPin(pin: string): Promise<{ error?: string }> {
   try { await rpc("guardar_mi_pin", { p_gimnasio_id: panel.gimnasio.id, p_pin: pin.trim() }); return {}; }
   catch (e) { return { error: (e as Error).message }; }
 }
+
+/** Etapa 21: latido del PIN. Solo cuando alguien toca algo (nunca por reloj): la base anota la última actividad y el PIN no vence por falta de uso. */
+export async function latidoPin(): Promise<void> {
+  const almacen = await cookies();
+  if (!almacen.get(COOKIE_OPERADOR)) return;
+  const panel = await contextoPanel();
+  try { await rpc("pin_actividad", { p_gimnasio_id: panel.gimnasio.id }); } catch { /* vencido: la próxima pantalla lo dice y pide el PIN */ }
+}

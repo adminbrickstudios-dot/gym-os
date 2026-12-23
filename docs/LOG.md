@@ -47,6 +47,29 @@
 
 ---
 
+## 2026-12-22 · Etapa 20: cerrar lo que quedó abierto (rama `dia/2026-12-20`, PR #105, producción `96304dc`; vuelta atrás: `769a5d0`)
+
+**QUÉ HICE**
+- Viajes a la base (punto 2): una lectura de lote por pantalla; migraciones 20261222140000 (lote_lecturas +34 lecturas y `clase_proxima`) y 20261222160000 («todos» con «fijos»). Medido en build de producción con sesión real, antes → después: Caja 20→3, Vender 22→3, /app 37→3, /app/clases 20→3, Inicio 9→3, Tareas 11→3, Hoy/lista 11→3, Resultado 8→3, Planes 7→3, resto 4→3. `viajes.mjs` en verde (48 pantallas). Detalle en VELOCIDAD.md.
+- Excel (punto 3): .xlsx en Interesados y Cantina (papelera-listas, 21 pasos verdes). Socios ya lo tenía.
+- Contraer (punto 4): migración 20261222150000 (`funcion_activa` da que sí a las llaves normales; las filas no se tocan); chequeo de Temple mira solo las que siguen siendo llave; pruebas de base sin el caso «sin la llave» de las normales; ramas `disenoDos()` fuera de socio, kiosco, entrada, hoy y puerta.
+- Recorridos (punto 1): 154 salieron de `por-portar/`; 16 de plata portados y verdes. Caja vuelve a avisar la caja olvidada y Números a reabrir un turno cerrado.
+- Verificado: pruebas de base + chequeos verdes en Actions; cadena e2e: 9 rojos, 6 eran míos (/app/clases sin p_socio_id en el lote), arreglados; confirmación run 51188701074 en verde (13 recorridos). Migraciones aplicadas con copia y `autoriza_mateo=SI`; `/api/salud` ok en `96304dc`; Temple 200 en /, /ingresar, /kiosco, /tv.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- `caj-3`: Caja con operador PIN (`/panel/caja?socio=…`, Martín encargado en sesión de recepción) cae con «Sin permiso para esta acción en este gimnasio» (42501) dentro de lote_lecturas. Ya fallaba antes de la etapa. Toca permisos: no lo arreglé.
+- La precarga offline del service worker inflaba los viajes de /app: ahora una vez cada 6 h.
+
+**QUÉ CORRÉS VOS**: nada obligatorio. **QUÉ CONFIGURÁS VOS**: los secretos de `humo-produccion.yml` (sigue fallando por eso).
+
+**SIN ARREGLAR**
+- 119 recorridos rojos contra el diseño 2, fuera de `npm run e2e` (en `scripts/e2e/`; adm-1 ya portado). Causas de diseño, una por una (p. ej. Planes separa «Pases y packs» en otra parte; el Inicio ya no tiene `[data-primeros-pasos]`). Cada uno necesita portarse o borrarse: decisión tuya, porque borrar es perder cobertura.
+- `caj-3` (arriba). `disenoDos()` queda en caja/planilla, cantina y layout.
+
+**LO QUE NO PUDE VERIFICAR**: prueba final completa (e2e sin nada apartado, barrido, barrido-rotos, botones-temple, chequeos contra producción): no corrida con los 119 adentro. El punto 1 NO está cumplido, por eso no escribo «LISTO, ETAPA 20».
+
+---
+
 ## 2026-12-19 · Etapa 14: Vuelta final (rama `dia/2026-12-19-e14-final`, apilada sobre la 13, sin llave ni migración)
 
 **QUÉ HICE**

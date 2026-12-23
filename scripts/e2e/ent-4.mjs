@@ -19,7 +19,7 @@ async function tope(d, n) {
 }
 async function abrirDejarPasar(r, nombre) {
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').fill(nombre);
+  await r.locator('input[aria-label^="Buscar socio"]').fill(nombre);
   await r.locator("button.fila", { hasText: nombre }).first().click();
   await r.locator("[data-veredicto]").waitFor({ timeout: 30000 });
 }

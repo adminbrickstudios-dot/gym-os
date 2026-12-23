@@ -22,7 +22,7 @@ async function guardar(d) {
 }
 async function ponerDni(d, nombre, dni) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
-  await d.locator('main ul a[href^="/panel/socios/"]').first().click();
+  await d.locator('[data-fila-socio] a.d2-tr-link').first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
   await d.locator('a:has-text("Editar")').click();
   await d.locator('input[name="dni"]').fill(dni);

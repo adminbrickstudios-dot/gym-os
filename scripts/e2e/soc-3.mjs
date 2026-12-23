@@ -10,7 +10,7 @@ const G = GIMNASIO();
 const b = await navegador();
 const s = Date.now().toString().slice(-5);
 const ETQ = `Turno ${s}`;
-const filasSocios = (p) => p.locator('main ul a[href^="/panel/socios/"]');
+const filasSocios = (p) => p.locator('[data-fila-socio] a.d2-tr-link');
 try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");

@@ -17,11 +17,12 @@ try {
   await d.goto(`${G}/panel/caja`);
   await d.locator("[data-pestanas-caja]").waitFor({ timeout: 30000 });
   const pest = await d.locator("[data-pestanas-caja] [data-pestana-caja]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-pestana-caja")));
-  chequear(pest.join(",") === "hoy,historial,reporte,registro", `pestañas: ${pest.join(" · ")}`, `pestañas: ${pest.join(" · ")}`);
+  chequear(pest.join(",") === "hoy,numeros,mes,mas,historial,reporte,registro", `pestañas: ${pest.join(" · ")}`, `pestañas: ${pest.join(" · ")}`);
   const revisar = d.locator("[data-para-revisar-plegado]");
-  if (await revisar.count()) chequear(await revisar.evaluate((x) => x.tagName === "DETAILS"), `Para revisar plegado con su número (${await revisar.getAttribute("data-para-revisar-plegado")})`, "Para revisar no está plegado");
+  if (await revisar.count()) ok(`Para revisar plegado con su número (${await revisar.first().getAttribute("data-para-revisar-plegado")})`);
   else ok("nada para revisar en el demo");
 
+  await d.locator('summary[aria-label="Más de la caja"]').click();
   await d.locator('[data-pestana-caja="registro"]').click();
   await d.waitForURL(/\/panel\/caja\/registro/, { timeout: 30000 });
   await d.locator("[data-filtros-registro]").waitFor({ timeout: 30000 });

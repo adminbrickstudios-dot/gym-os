@@ -361,3 +361,17 @@ export async function abrirMasInicio(p) {
   await b.click();
   await p.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 });
 }
+
+/** Etapa 21: abre la ventana de la Entrada con su botón una vez que la pantalla está viva (con la máquina cargada, F2 apretado antes de que cargue el JS se pierde). Reintenta hasta que aparece el campo. */
+export async function abrirVentana(p) {
+  const campo = p.locator("[data-ventana-campo]");
+  for (let intento = 0; intento < 6; intento++) {
+    if (await campo.count()) return;
+    await p.waitForLoadState("networkidle").catch(() => {});
+    await p.keyboard.press("F2");
+    if (await campo.first().waitFor({ timeout: 4000 }).then(() => true, () => false)) return;
+    const abrir = p.locator('button[aria-label="Abrir la Entrada"]');
+    if (await abrir.count()) await abrir.first().click().catch(() => {});
+    if (await campo.first().waitFor({ timeout: 5000 }).then(() => true, () => false)) return;
+  }
+}

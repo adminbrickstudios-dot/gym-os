@@ -44,7 +44,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios?q=${encodeURIComponent("Testigo Al D")}`);
-  const fila = r.locator('main ul a[href^="/panel/socios/"]', { hasText: /Testigo Al D[ií]a/ }).first();
+  const fila = r.locator('[data-fila-socio] a.d2-tr-link', { hasText: /Testigo Al D[ií]a/ }).first();
   await fila.waitFor({ timeout: 30000 });
   await r.goto(`${G}${await fila.getAttribute("href")}`);
   await r.locator("[data-foto-sin-confirmar]").waitFor({ timeout: 30000 });

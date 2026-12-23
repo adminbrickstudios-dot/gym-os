@@ -44,7 +44,7 @@ async function modo(d, indice, dias) {
 }
 async function abrirDejarPasar(r, nombre) {
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').fill(nombre);
+  await r.locator('input[aria-label^="Buscar socio"]').fill(nombre);
   await r.locator("button.fila", { hasText: nombre }).first().click();
   await r.locator("[data-veredicto]").waitFor({ timeout: 30000 });
   await r.locator('[data-veredicto] button:has-text("Dejar pasar igual")').click();

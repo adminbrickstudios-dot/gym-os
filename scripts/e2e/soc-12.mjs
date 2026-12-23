@@ -7,7 +7,7 @@ import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, pa
 
 const G = GIMNASIO();
 const b = await navegador();
-const filas = (p) => p.locator('main ul a[href^="/panel/socios/"]');
+const filas = (p) => p.locator('[data-fila-socio] a.d2-tr-link');
 const cuenta = async (l) => Number((await l.locator(".texto-tenue").innerText()).trim());
 try {
   const p = await pagina(b, COMPU);

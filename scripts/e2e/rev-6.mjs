@@ -59,7 +59,7 @@ try {
 
   // ── Sin internet ──
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').waitFor({ timeout: 60000 });
+  await r.locator('input[aria-label^="Buscar socio"]').waitFor({ timeout: 60000 });
   await r.context().setOffline(true);
   const sin = await aparece(r.locator("[data-sin-conexion]"), 10000);
   await r.context().setOffline(false);

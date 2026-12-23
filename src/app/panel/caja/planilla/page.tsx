@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { intentar } from "@/lib/panel/intentar";
-import { disenoDos } from "@/lib/panel/diseno2";
 import { formatearPesos, fechaHoraHumana } from "@/lib/formato";
 import { Pendiente } from "../../transferencias/Pendiente";
 import type { Resumen } from "../acciones";
@@ -42,8 +41,6 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
     );
     const [planilla] = ve ? await rpcLote(lectura<Planilla>("planilla_caja", { p_sede_id: sede.id, p_desde: desde, p_hasta: hasta })) : [null];
     const vaA = (d: string) => `/panel/caja/planilla?desde=${d}&hasta=${hoy}${sp.sede ? `&sede=${sp.sede}` : ""}`;
-    const d2 = await disenoDos();
-    if (d2) {
       const filas = planilla?.filas ?? [];
       const cuentan = filas.filter((f) => f.cuenta && !f.anulada);
       const entra = (f: { monto: number }) => (f.monto > 0 ? Number(f.monto) : 0);
@@ -126,36 +123,6 @@ export default async function PaginaPlanilla({ searchParams }: { searchParams: P
           </div>
         </div>
       );
-    }
 
-    return (
-      <div className="d2 cja" data-d2-pagina>
-        <header className="d2-cab">
-          <div className="flex flex-wrap items-center gap-3 min-w-0">
-            <h1 className="d2-titulo">Caja</h1>
-            <PestanasCaja activa="planilla" sede={sp.sede} ve={ve} nueva />
-          </div>
-        </header>
-        {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/caja/planilla" />}
-        <CargaRapida sedeId={sede.id} turnoId={mi.turno?.turno_id ?? null} productos={precios.productos} puedeAnular={ve} />
-        {ve && <CargaMasiva sedeId={sede.id} turnoId={mi.turno?.turno_id ?? null} productos={precios.productos} />}
-        {planilla && (
-          <>
-            <form className="flex flex-wrap items-end gap-2" action="/panel/caja/planilla">
-              {([["Hoy", hoy], ["7 días", antes(6)], ["30 días", antes(29)]] as const).map(([t, d]) => (
-                <Link key={t} href={vaA(d)} className="pestana" aria-current={desde === d && hasta === hoy ? "page" : undefined}>{t}</Link>
-              ))}
-              {sp.sede && <input type="hidden" name="sede" value={sp.sede} />}
-              <label className="text-sm">Desde <input type="date" name="desde" defaultValue={desde} max={hoy} className="campo !min-h-11 !w-auto" /></label>
-              <label className="text-sm">Hasta <input type="date" name="hasta" defaultValue={hasta} max={hoy} className="campo !min-h-11 !w-auto" /></label>
-              <button type="submit" className="boton !min-h-11">Ver</button>
-              <a className="boton !min-h-11" data-exportar href={`/panel/caja/planilla/exportar?desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>Excel</a>
-              <a className="boton !min-h-11" data-exportar-csv href={`/panel/caja/planilla/exportar?formato=csv&desde=${desde}&hasta=${hasta}${sp.sede ? `&sede=${sp.sede}` : ""}`} download>CSV</a>
-            </form>
-            <Tabla filas={planilla.filas} zona={panel.gimnasio.zona_horaria} variosDias={desde !== hasta} />
-          </>
-        )}
-      </div>
-    );
   });
 }

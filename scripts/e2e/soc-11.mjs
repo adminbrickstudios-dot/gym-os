@@ -27,7 +27,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  const href = await r.locator('main ul a[href^="/panel/socios/"]').first().getAttribute("href");
+  const href = await r.locator('[data-fila-socio] a.d2-tr-link').first().getAttribute("href");
   await r.goto(`${G}${href}`); await r.locator("h1").waitFor();
   chequear(await r.locator("[data-apto]").count() === 0, "apagado: la ficha no habla de apto", "apagado igual aparece");
 

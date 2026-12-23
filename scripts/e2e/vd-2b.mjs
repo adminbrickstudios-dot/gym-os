@@ -4,7 +4,7 @@
 //   node scripts/e2e/vd-2b.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, pagina, resultado, abrirVentana } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -20,10 +20,10 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+  await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
 
   // Sin reserva de hoy: no hay chip.
-  await r.keyboard.press("F2");
+  await abrirVentana(r);
   await r.locator("[data-ventana-campo]").waitFor({ timeout: 30000 });
   await enLaPrincipal(r);
   await r.locator("[data-ventana-campo]").fill("Testigo Al");
@@ -37,7 +37,7 @@ try {
   const sede = (await db.query(`select id from public.sedes where gimnasio_id = $1 and es_principal`, [gim])).rows[0].id;
   clase = (await db.query(`insert into public.clases (gimnasio_id, sede_id, actividad_id, inicio, fin) values ($1,$2,$3, now() - interval '5 minutes', now() + interval '55 minutes') returning id`, [gim, sede, act])).rows[0].id;
   await db.query(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada')`, [gim, clase, socio]);
-  await r.keyboard.press("F2");
+  await abrirVentana(r);
   await r.locator("[data-ventana-campo]").waitFor({ timeout: 30000 });
   await enLaPrincipal(r);
   await r.locator("[data-ventana-campo]").fill("Testigo Al");

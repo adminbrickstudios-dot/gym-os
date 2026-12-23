@@ -46,7 +46,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 30000 });
   await buscar.fill("Testigo Al Día");
   await r.locator("button.fila", { hasText: "Testigo Al Día" }).first().waitFor({ timeout: 15000 });

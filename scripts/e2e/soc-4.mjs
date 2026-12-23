@@ -11,7 +11,7 @@ try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
   await p.goto(`${G}/panel/socios?q=Agustina`);
-  const filas = p.locator('main ul a[href^="/panel/socios/"]');
+  const filas = p.locator('[data-fila-socio] a.d2-tr-link');
   await filas.first().waitFor({ timeout: 30000 });
   const enLista = await filas.count();
   await p.locator("[data-mas] summary").click();   // Ítem 8: Exportar está en el menú "⋯"

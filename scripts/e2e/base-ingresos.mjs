@@ -5,7 +5,7 @@
 //   node scripts/e2e/base-ingresos.mjs     (con scripts/local/levantar.sh corriendo; TOPE_MS afloja el tope en una compu lenta)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirVentana } from "./comun.mjs";
 
 const G = GIMNASIO();
 const TOPE = Number(process.env.TOPE_MS ?? 1000);
@@ -90,7 +90,7 @@ try {
   chequear(m === "ventana", "Configuración → Entrada: “Ventana grande” se guarda", `quedó ${m}`);
   await r.reload();
   await r.waitForFunction(() => document.documentElement.dataset.entradaLista === "si", null, { timeout: 60000 });
-  await r.keyboard.press("F2");
+  await abrirVentana(r);
   await r.locator("[data-ventana-campo]").fill(rows[0].dni);
   await r.keyboard.press("Enter");
   await r.locator("[data-ventana-veredicto]").waitFor({ timeout: 30000 });

@@ -20,7 +20,7 @@ try {
   await r.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
 
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').fill(`Moroso${s5}`);
+  await r.locator('input[aria-label^="Buscar socio"]').fill(`Moroso${s5}`);
   await r.locator("button.fila", { hasText: `Moroso${s5}` }).first().click();
   const ver = r.locator("[data-veredicto]");
   await ver.waitFor({ timeout: 30000 });

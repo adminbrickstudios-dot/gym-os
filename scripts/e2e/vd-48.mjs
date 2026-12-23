@@ -42,7 +42,7 @@ async function guardarReglas(d) {
 /** Con la ventana de Entrada: tipear el DNI desde Socios, Enter (veredicto) y Enter (anota). */
 async function anotar(r) {
   await r.goto(`${G}/panel/socios`);
-  const enlace = r.locator('main ul a[href^="/panel/socios/"]').first();
+  const enlace = r.locator('[data-fila-socio] a.d2-tr-link').first();
   await enlace.waitFor({ timeout: 30000 });
   await enlace.focus();
   await r.keyboard.type(dni);
@@ -55,7 +55,7 @@ async function anotar(r) {
 /** DNI + S: la salida. Espera un momento a que la ventana sepa si el gimnasio registra la salida. */
 async function irse(r) {
   await r.goto(`${G}/panel/socios`);
-  const enlace = r.locator('main ul a[href^="/panel/socios/"]').first();
+  const enlace = r.locator('[data-fila-socio] a.d2-tr-link').first();
   await enlace.waitFor({ timeout: 30000 });
   await enlace.focus();
   await r.keyboard.type(dni);

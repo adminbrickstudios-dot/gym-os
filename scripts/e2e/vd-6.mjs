@@ -7,7 +7,7 @@
 //     hoja, listo con bienvenida); un Interesado con ese celular se ofrece.
 //  4) Celular sin desbordes.
 //   node scripts/e2e/vd-6.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre, abrirVentana } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 process.env.HORA_NAVEGADOR = "mediodia";   // F8.2: no depende de la hora del día
 // F1.9: un error que nadie atrapó deja de colgar el recorrido sin ✗: se escribe qué esperaba y cuándo, y se corta con código 1.
@@ -24,8 +24,8 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
-  await r.keyboard.press("F2");
+  await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
+  await abrirVentana(r);
   await r.locator("[data-ventana-campo]").fill(dniNuevo);
   await r.keyboard.press("Enter");
   await r.locator("[data-ventana-nadie]").waitFor({ timeout: 30000 });

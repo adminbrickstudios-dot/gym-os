@@ -12,7 +12,7 @@ await saltarSiDiseno2(b, "con diseno_2 prendida la Entrada es la del molde (la p
 const hoyMenos = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" });
 async function primero(p, estado) {
   await p.goto(`${G}/panel/socios?estado=${estado}`);
-  const a = p.locator('main ul a[href^="/panel/socios/"]').first();
+  const a = p.locator('[data-fila-socio] a.d2-tr-link').first();
   await a.waitFor({ timeout: 30000 });
   return { href: await a.getAttribute("href"), nombre: (await a.locator(".font-semibold").first().innerText()).replace(/#\d+/, "").trim() };
 }
@@ -34,7 +34,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   const verde = await primero(r, "al_dia"), rojo = await primero(r, "vencidos");
   await r.goto(`${G}/panel/entrada`);
-  const buscar = r.locator('input[aria-label="Buscar socio"]');
+  const buscar = r.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 30000 });
   const conFoco = await r.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Buscar socio", null, { timeout: 10000 }).then(() => true, () => false);
   chequear(conFoco, "el buscador arranca con foco", "el buscador no tiene foco");
@@ -92,8 +92,8 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
   // Un socio al día al que se le pueda poner una pausa que empezó hace 2 días (si uno ya usó sus días o choca, el siguiente).
   await d.goto(`${G}/panel/socios?estado=al_dia`);
-  await d.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
-  const candidatos = await d.locator('main ul a[href^="/panel/socios/"]').evaluateAll((xs) => xs.slice(0, 15).map((x) => ({ href: x.getAttribute("href"), nombre: x.querySelector(".font-semibold").innerText.replace(/#\d+/, "").trim(), numero: (x.querySelector(".font-semibold").innerText.match(/#(\d+)/) ?? [])[1] })));
+  await d.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
+  const candidatos = await d.locator('[data-fila-socio] a.d2-tr-link').evaluateAll((xs) => xs.slice(0, 15).map((x) => ({ href: x.getAttribute("href"), nombre: x.querySelector(".font-semibold").innerText.replace(/#\d+/, "").trim(), numero: (x.querySelector(".font-semibold").innerText.match(/#(\d+)/) ?? [])[1] })));
   let pausa = null;
   for (const c of candidatos.sort(() => Math.random() - 0.5)) {
     await d.goto(`${G}${c.href}`);
@@ -147,7 +147,7 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/entrada`);
-  await c.locator('input[aria-label="Buscar socio"]').fill(rojo.nombre);
+  await c.locator('input[aria-label^="Buscar socio"]').fill(rojo.nombre);
   await c.locator("button.fila", { hasText: rojo.nombre }).first().click();
   await c.locator("section[aria-live]").waitFor({ timeout: 30000 });
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);

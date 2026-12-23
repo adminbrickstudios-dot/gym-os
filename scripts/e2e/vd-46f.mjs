@@ -29,7 +29,7 @@ async function limpiar() {
 }
 async function abrir(p) {
   await p.goto(`${G}/panel/entrada`);
-  await p.locator('input[aria-label="Buscar socio"]').fill(NOMBRE);
+  await p.locator('input[aria-label^="Buscar socio"]').fill(NOMBRE);
   await p.locator("button.fila", { hasText: NOMBRE }).first().click();
   await p.locator("[data-veredicto]").waitFor({ timeout: 30000 });
 }

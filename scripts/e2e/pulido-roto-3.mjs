@@ -18,7 +18,7 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/entrada`);
-  const buscar = d.locator('input[aria-label="Buscar socio"]');
+  const buscar = d.locator('input[aria-label^="Buscar socio"]');
   await buscar.waitFor({ timeout: 60000 });
   await buscar.fill(tel);
   await d.locator("ul button.fila", { hasText: "Sin Pago" }).first().click();

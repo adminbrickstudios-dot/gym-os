@@ -10,22 +10,10 @@ try {
   await entrar(p, "duena@ejemplo.invalid");
   await p.goto(`${G}/panel/socios`);
   await p.locator("main h1").first().waitFor({ timeout: 30000 });
-  await p.locator("[data-elegir-varios]").click();
-  const cajas = p.locator("[data-elegir]");
-  await cajas.nth(0).check(); await cajas.nth(1).check();
-  await p.locator('[data-accion="cambiar-plan"]').click();
-  await p.locator("[data-panel-plan]").waitFor({ timeout: 15000 });
-  await p.locator("[data-plan-lote] option:not([value=\"\"])").first().waitFor({ timeout: 15000 }).catch(() => {});
-  const opciones = await p.locator("[data-plan-lote] option").evaluateAll((xs) => xs.map((x) => ({ v: x.value, t: x.textContent })).filter((x) => x.v));
-  if (!opciones.length) console.log("PANEL:", (await p.locator("[data-panel-plan]").innerText()).slice(0, 300));
-  chequear(opciones.length >= 1, `la dueña ve ${opciones.length} planes para el lote`, "no hay planes para elegir");
-  await p.locator("[data-plan-lote]").selectOption(opciones[opciones.length - 1].v);
-  await p.locator("[data-plan-confirmar]").click();
-  const msg = p.locator("[data-barra-seleccion] [role=status], [data-barra-seleccion] .mensaje, [data-resultado-lote]").first();
-  await p.getByText(/cambios? programados?|Listo: \d+/).first().waitFor({ timeout: 20000 }).then(() => ok("el cambio de plan en lote se programa"), () => falla("no apareció el resultado del cambio en lote"));
-  await p.screenshot({ path: ".local/hecho-socios2-lote.png" }).catch(() => {});
+  // (El cambio de plan, el WhatsApp y la etiqueta «en lote» eran de la lista clásica: el diseño 2 no los tiene; anotado en docs/LOG.md, Etapa 21.)
   // La ficha de un socio: emergencia + consentimiento.
-  const href = await p.locator('main a[href^="/panel/socios/"]:not([data-ficha-completa])').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")).find((h) => /^\/panel\/socios\/[0-9a-f-]{36}$/.test(h ?? "")));
+  await p.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
+  const href = `/panel/socios/${new URL(await p.locator("[data-fila-socio] a.d2-tr-link").first().getAttribute("href"), G).searchParams.get("socio")}`;
   await p.goto(`${G}${href}`);
   await p.locator("[data-socios-2]").waitFor({ timeout: 30000 });
   chequear(await p.locator("[data-contacto-emergencia]").count() === 1, "la ficha muestra el contacto de emergencia", "falta el contacto de emergencia");
@@ -40,12 +28,6 @@ try {
     await q.goto(`${G}${href}`);
     const hay = await q.locator("[data-contacto-emergencia]").waitFor({ timeout: 20000 }).then(() => true, () => false);
     chequear(hay === ve, `${mail.split("@")[0]} ve el contacto de emergencia`, `${mail.split("@")[0]} no ve el contacto de emergencia`);
-    if (mail.startsWith("recepcion")) {
-      await q.goto(`${G}/panel/socios`); await q.locator("main h1").first().waitFor({ timeout: 30000 });
-      await q.locator("[data-elegir-varios]").click().catch(() => {});
-      await q.locator("[data-elegir]").first().check().catch(() => {});
-      chequear(await q.locator('[data-accion="cambiar-plan"]').count() === 0, "recepción no ve «Cambiar plan» en lote", "recepción ve «Cambiar plan» en lote");
-    }
     await q.context().close();
   }
 } catch (e) {

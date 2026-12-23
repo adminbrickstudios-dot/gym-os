@@ -36,6 +36,7 @@ export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora, con
           </nav>
         </div>
         <div className="d2-der">
+          <Link href="/panel/prospectos/campanas" className="d2-pildora d2-g d2-toque" data-ir-campanas><Icono nombre="hoja" /> Campañas</Link>
           {pagina && <a href={pagina} target="_blank" rel="noopener noreferrer" className="d2-pildora d2-g d2-toque" data-link-anuncios><Icono nombre="enlace" /> Link para tus anuncios</a>}
           <a href="#lista-interesados" className="d2-pildora d2-p d2-toque" data-nuevo-interesado><Icono nombre="mas" /> Interesado</a>
           {conMenu && <MenuLista tipo="interesados" />}

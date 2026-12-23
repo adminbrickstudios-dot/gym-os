@@ -58,7 +58,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  const enlace = r.locator('main ul a[href^="/panel/socios/"]').first();
+  const enlace = r.locator('[data-fila-socio] a.d2-tr-link').first();
   await enlace.waitFor({ timeout: 30000 });
   const href = await enlace.getAttribute("href");
   await enlace.focus();
@@ -164,7 +164,7 @@ try {
   }
   if (codigo) {
     await r.goto(`${G}/panel/socios`);
-    await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+    await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
     await r.locator("body").click({ position: { x: 5, y: 5 } });
     await r.keyboard.type(codigo, { delay: 5 });
     await r.keyboard.press("Enter");

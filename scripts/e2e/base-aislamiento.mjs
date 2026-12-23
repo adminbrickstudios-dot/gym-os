@@ -25,14 +25,14 @@ try {
   d.setDefaultNavigationTimeout(120000);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/socios?q=Testigo`);
-  await d.locator("main ul a[href^='/panel/socios/']").first().waitFor({ timeout: 60000 });
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 60000 });
   chequear((await d.locator("main").innerText()).includes("Testigo"), "la dueña del demo ve a sus socios (los testigos)", "no ve sus socios");
   const x = await pagina(b, COMPU);
   x.setDefaultNavigationTimeout(120000);
   await entrar(x, "box@ejemplo.invalid", undefined, GB);
   await x.goto(`${GB}/panel/socios?q=Testigo`);
   await x.locator("h1").first().waitFor({ timeout: 60000 });
-  chequear(await x.locator("main ul a[href^='/panel/socios/']").count() === 0, "la dueña del otro gimnasio no ve a los socios del demo", "ve socios del otro gimnasio");
+  chequear(await x.locator("[data-fila-socio] a.d2-tr-link").count() === 0, "la dueña del otro gimnasio no ve a los socios del demo", "ve socios del otro gimnasio");
   // La dueña del demo, parada en la dirección del otro gimnasio, no tiene panel ahí.
   const c = await pagina(b, COMPU);
   c.setDefaultNavigationTimeout(120000);

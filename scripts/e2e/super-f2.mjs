@@ -422,7 +422,7 @@ try {
   // ── 11. Demos para reuniones ──
   const INTERESADO = `Reunión ${s}`;
   const demos = p.locator("[data-demos]");
-  await demos.locator("input").fill(INTERESADO);
+  await demos.locator('input[name="nombre"]').fill(INTERESADO);
   await demos.locator("button", { hasText: "Crear demo" }).click();
   chequear(await existe(demos.locator("[role=status]"), 60000) && /Demo lista/.test(await demos.locator("[role=status]").innerText()), "demo para una reunión creada (vence en 7 días)", `no se creó la demo: ${await demos.locator("[role=alert]").innerText().catch(() => "sin mensaje")}`);
   const d = (await q(`select id, es_demo, demo_hasta, nombre from public.gimnasios where demo_para = $1`, [INTERESADO]))[0];

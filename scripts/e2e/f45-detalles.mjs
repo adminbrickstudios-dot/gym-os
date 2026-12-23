@@ -20,13 +20,13 @@ async function funcion(d, clave, si) {
 }
 async function primero(p, filtro) {
   await p.goto(`${G}/panel/socios?estado=${filtro}`);
-  const a = p.locator('main ul a[href^="/panel/socios/"]').first();
+  const a = p.locator('[data-fila-socio] a.d2-tr-link').first();
   await a.waitFor({ timeout: 30000 });
   return (await a.getAttribute("href")).split("/").pop();
 }
 async function abrirPanel(p, socioId) {
   await p.goto(`${G}/panel/entrada`);
-  await p.locator('input[aria-label="Buscar socio"]').waitFor({ timeout: 30000 });
+  await p.locator('input[aria-label^="Buscar socio"]').waitFor({ timeout: 30000 });
   await p.evaluate((id) => window.dispatchEvent(new CustomEvent("gymos:abrir-panel-socio", { detail: { socioId: id } })), socioId);
   await p.locator("[data-panel-socio-estado]").waitFor({ timeout: 30000 });
 }

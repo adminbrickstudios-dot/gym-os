@@ -7,7 +7,7 @@ const b = await navegador();
 const p = await pagina(b, COMPU);
 await entrar(p, "recepcion@ejemplo.invalid");
 await p.goto(`${G}/panel/socios`);
-const links = await p.locator('main ul a[href^="/panel/socios/"]').evaluateAll((xs) => xs.slice(0, 2).map((x) => x.getAttribute("href")));
+const links = await p.locator('[data-fila-socio] a.d2-tr-link').evaluateAll((xs) => xs.slice(0, 2).map((x) => x.getAttribute("href")));
 const t0 = Date.now();
 p.on("request", (r) => { if (r.method() === "POST") console.log(`  [POST +${Date.now() - t0}ms] ${r.url().slice(-40)} action=${(r.headers()["next-action"] ?? "").slice(0, 8)}`); });
 p.on("requestfinished", (r) => { if (r.method() === "POST") console.log(`  [POST ok +${Date.now() - t0}ms] ${r.url().slice(-40)}`); });

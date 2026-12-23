@@ -17,7 +17,7 @@ try {
   await d.locator('button:has-text("Dar de alta")').first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   await d.goto(`${G}/panel/entrada`);
-  await d.locator('input[aria-label="Buscar socio"]').fill(`Control${s5}`);
+  await d.locator('input[aria-label^="Buscar socio"]').fill(`Control${s5}`);
   await d.locator("button.fila", { hasText: `Control${s5}` }).first().click();
   await d.locator('[data-veredicto] button:has-text("Dejar pasar igual")').click();
   await d.locator('input[aria-label="Motivo para dejar pasar"]').fill(`Prueba ${s5}`);
@@ -44,7 +44,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').waitFor();
+  await r.locator('input[aria-label^="Buscar socio"]').waitFor();
   chequear(await r.locator('main a:has-text("Control de la puerta")').count() === 0, "la recepción no ve el botón", "la recepción ve Control");
   await r.goto(`${G}/panel/entrada/control`);
   chequear(await r.getByText("No tenés acceso").count() > 0, "y por la dirección directa: “No tenés acceso”", "la recepción abre el control");

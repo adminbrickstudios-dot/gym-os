@@ -19,7 +19,7 @@ await db.query(`insert into public.socios (gimnasio_id, nombre, apellido) values
 
 async function abrir(p) {
   await p.goto(`${G}/panel/entrada`);
-  await p.locator('input[aria-label="Buscar socio"]').fill(NOMBRE);
+  await p.locator('input[aria-label^="Buscar socio"]').fill(NOMBRE);
   await p.locator("button.fila", { hasText: NOMBRE }).first().click();
   await p.locator("[data-veredicto]").waitFor({ timeout: 30000 });
 }
@@ -45,7 +45,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').waitFor({ timeout: 60000 });
+  await r.locator('input[aria-label^="Buscar socio"]').waitFor({ timeout: 60000 });
   chequear(await r.locator("[data-panel-emergencia]").count() === 0, "la recepción no ve los controles de la emergencia", "la recepción ve el panel");
 
   // Con el modo apagado, el socio sin plan no pasa.
@@ -102,7 +102,7 @@ try {
 
   // Cerrada: la recepción ya no ve el cartel ni el botón.
   await r.goto(`${G}/panel/entrada`);
-  await r.locator('input[aria-label="Buscar socio"]').waitFor({ timeout: 60000 });
+  await r.locator('input[aria-label^="Buscar socio"]').waitFor({ timeout: 60000 });
   chequear(await r.locator("[data-emergencia-activa]").count() === 0, "cerrada la emergencia, el cartel se va", "el cartel quedó");
 
   // Queda en el historial de la dueña.

@@ -24,7 +24,7 @@ try {
   await hoja.waitFor({ timeout: 15000 });
   await d.goBack();
   await hoja.waitFor({ state: "hidden", timeout: 10000 });
-  chequear(new URL(d.url()).pathname === "/panel/socios", "el atrás del navegador cierra Ctrl+K y se queda en Socios", `el atrás salió a ${d.url()}`);
+  chequear(/^\/panel\/(bloque\/)?socios$/.test(new URL(d.url()).pathname), "el atrás del navegador cierra Ctrl+K y se queda en Socios", `el atrás salió a ${d.url()}`);
 
   await d.keyboard.press("Control+k");
   await hoja.waitFor({ timeout: 15000 });
@@ -47,7 +47,7 @@ try {
   d.once("dialog", async (x) => { mensaje = x.message(); await x.dismiss(); });
   await d.locator('aside a[href="/panel/socios"], nav a[href="/panel/socios"]').first().click();
   await d.waitForTimeout(600);
-  chequear(/cambios sin guardar/i.test(mensaje) && new URL(d.url()).pathname === "/panel/configuracion", "un link del menú con cambios sin guardar pregunta y, al cancelar, se queda", `mensaje “${mensaje}” en ${d.url()}`);
+  chequear(/cambios sin guardar/i.test(mensaje) && /^\/panel\/(configuracion|bloque\/ajustes)$/.test(new URL(d.url()).pathname), "un link del menú con cambios sin guardar pregunta y, al cancelar, se queda", `mensaje “${mensaje}” en ${d.url()}`);
   d.once("dialog", (x) => x.accept());
   await d.locator('aside a[href="/panel/socios"], nav a[href="/panel/socios"]').first().click();
   await d.waitForURL(/\/panel\/socios/, { timeout: 30000 });
@@ -57,7 +57,8 @@ try {
   for (const ruta of ["/panel", "/panel/caja", "/panel/entrada", "/panel/vender", "/panel/socios", "/panel/tareas"]) {
     await d.goto(`${G}${ruta}`);
     await d.waitForLoadState("networkidle").catch(() => {});
-    const texto = await d.locator("body").innerText();
+    // El mensaje armado de WhatsApp lleva los emojis que la dueña escribió en su plantilla: no es texto de la pantalla.
+    const texto = await d.evaluate(() => { document.querySelectorAll("[data-mensaje-texto]").forEach((e) => e.remove()); return document.body.innerText; });
     const m = texto.split("\n").find((l) => EMOJI.test(l) || /[✓✕＋]/.test(l));
     chequear(!m, `${ruta}: sin emojis ni ✓ ✕ ＋ de texto`, `${ruta}: “${m}”`);
   }
