@@ -383,3 +383,9 @@ export function idDeHref(href) {
 }
 /** La ficha completa del socio (`/panel/socios/<id>`) a partir del link de la fila. */
 export function fichaDe(href) { return `/panel/socios/${idDeHref(href)}`; }
+
+/** Etapa 21: en Planes (diseño 2) Precios, Ajustes y Subir/Bajar están dentro de «···» de cada plan: se abre si hace falta. */
+export async function abrirMasPlan(plan) {
+  const d = plan.locator("details[data-mas-plan]");
+  if (await d.count() && !(await d.evaluate((e) => e.open))) await d.locator("summary").click();
+}

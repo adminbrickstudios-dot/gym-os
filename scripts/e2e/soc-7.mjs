@@ -5,7 +5,7 @@
 //   npm run e2e:soc-7            (con scripts/local/levantar.sh corriendo)
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador({ camara: true });
@@ -18,7 +18,7 @@ try {
   const fila = p.locator('[data-fila-socio] a.d2-tr-link').first();
   await fila.waitFor({ timeout: 30000 });
   const href = await fila.getAttribute("href");
-  const id = href.split("/").pop();
+  const id = idDeHref(href);
   const nombre = (await fila.innerText()).split("#")[0].trim();
   await p.goto(`${G}${href}`);
   await p.locator("[data-foto]").waitFor();

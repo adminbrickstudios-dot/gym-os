@@ -37,13 +37,15 @@ try {
   chequear(await aparece(enInicio, 30000), "Ana la ve en Para hacer hoy", "la tarea no aparece en Para hacer hoy de Ana");
   await enInicio.locator("[data-tarea-hecha]").click();
   await r.locator('[data-fila-hoy="tareas"]', { hasText: QUE }).waitFor({ state: "detached", timeout: 30000 });
+  // Se espera a que la base la tenga hecha (la fila se va en pantalla antes de que termine la acción): se recarga hasta que no vuelva.
+  for (let i = 0; i < 15; i++) { await r.reload(); if (!(await r.locator('[data-fila-hoy="tareas"]', { hasText: QUE }).count())) break; }
   ok("Ana la marca hecha");
   const w = await r.evaluate(() => document.documentElement.scrollWidth);
   chequear(w <= CELU.width + 1, "la marca hecha desde el celular (sin desbordes)", `se desborda: ${w}px`);
   await capturar(r, "com4-celu-inicio");
 
   await d.goto(`${G}/panel/tareas?todas=1`);
-  const fila = d.locator("li", { hasText: QUE });
+  const fila = d.locator("li[data-tarea]", { hasText: QUE }).first();
   chequear(await aparece(fila, 60000) && /hecha por Ana/.test(await fila.innerText()), "la dueña la ve en “De todo el equipo”, hecha por Ana", `dice: ${await fila.innerText().catch(() => "nada")}`);
   for (const p of [d, r]) if (p.errores.length) falla(p.errores.join(" | "));
 } catch (e) {

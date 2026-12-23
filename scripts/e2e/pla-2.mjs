@@ -26,7 +26,7 @@ try {
   await d.locator('button:has-text("Crear")').click();
   const fila = d.locator(`li[data-plan="Franja${s5}"]`);
   await fila.waitFor({ timeout: 30000 });
-  chequear(new RegExp(`3 veces por semana · de ${hh(desde)} a ${hh(hasta)}`).test(await fila.innerText()), `la lista: 3 veces por semana · de ${hh(desde)} a ${hh(hasta)}`, await fila.innerText());
+  chequear(new RegExp(`3 veces por semana[\\s·]*de ${hh(desde)} a ${hh(hasta)}`).test(await fila.innerText()), `la lista: 3 veces por semana · de ${hh(desde)} a ${hh(hasta)}`, await fila.innerText());
 
   // Un socio con ese plan, al día.
   await d.goto(`${G}/panel/socios/nuevo`);

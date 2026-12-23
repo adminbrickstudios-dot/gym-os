@@ -39,7 +39,7 @@ try {
   await d.getByRole("link", { name: /← (Volver a )?Socios/ }).click();
   await d.waitForURL(/\/panel\/socios\?.*estado=al_dia/, { timeout: 30000 });
   ok("volver de una ficha a Socios: el filtro “Al día” sigue puesto");
-  await aparece(d.locator('[data-filtro-estados] [data-estado="al_dia"][aria-current="page"]'), 15000); chequear(await d.locator('[data-filtro-estados] [data-estado="al_dia"][aria-current="page"]').count() === 1, "la píldora Al día sigue marcada", "no quedó marcada");
+  await aparece(d.locator('[data-filtro-estados] [data-estado="al_dia"][aria-pressed="true"]'), 15000); chequear(await d.locator('[data-filtro-estados] [data-estado="al_dia"][aria-pressed="true"]').count() === 1, "la píldora Al día sigue marcada", "no quedó marcada");
   // Una búsqueda también se recuerda.
   await d.locator('input[name="q"]').fill("a");
   await d.keyboard.press("Enter");
@@ -63,23 +63,22 @@ try {
   await d.waitForURL(/\/panel\/socios\?vista=interesados/, { timeout: 30000 });
   ok("/panel/prospectos lleva a Socios → Interesados");
   // Ítem 1 (29/11): Interesados es una pestaña del bloque Socios (la fila propia de Socios ya no se dibuja).
-  await d.locator("[data-pestanas-bloque]").waitFor({ timeout: 30000 });
-  await d.locator('[data-pestanas-bloque] a[aria-current="page"]', { hasText: "Interesados" }).waitFor({ timeout: 30000 });
+  await d.locator("[data-interesados-d2]").waitFor({ timeout: 30000 });   // Etapa 21: la pantalla de Interesados del diseño 2
   await d.locator('button:has-text("Anotar uno que preguntó")').click();
   await d.locator('[data-form-prospecto] input[name="nombre"]').fill(`Interesada${s5}`);
   await d.locator('[data-form-prospecto] input[name="telefono"]').fill(cel(1));
   await d.locator('[data-form-prospecto] input[name="dni"]').fill(dni1);
   await d.locator('[data-form-prospecto] button[type="submit"]').click();
-  const fila = d.locator("[data-prospecto]", { hasText: `Interesada${s5}` });
+  const fila = d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Interesada${s5}` });
   await fila.waitFor({ timeout: 30000 });
   chequear((await fila.innerText()).includes(`DNI ${dni1}`), "el Interesado muestra su DNI", await fila.innerText());
   // Una función que ya existía sigue: pasarlo de estado.
   await fila.locator('button[data-paso="contactado"]').click();
   await d.locator('[data-filtro="contactado"]').click();
-  await d.locator("[data-prospecto]", { hasText: `Interesada${s5}` }).waitFor({ timeout: 30000 });
+  await d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Interesada${s5}` }).waitFor({ timeout: 30000 });
   ok("seguimiento: “Ya le escribí” lo pasa a Contactados");
   await capturar(d, "vd15-compu-interesados");
-  await d.locator("[data-prospecto]", { hasText: `Interesada${s5}` }).locator('a[data-paso="socio"]').click();
+  await d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Interesada${s5}` }).locator('a[data-paso="socio"]').click();
   await d.waitForURL(/\/panel\/socios\/nuevo\?prospecto=/, { timeout: 30000 });
   chequear(await d.locator('input[name="nombre"]').inputValue() === `Interesada${s5}`, "el alta arranca con su nombre", "no trajo el nombre");
   chequear((await d.locator('input[name="dni"]').inputValue()) === dni1, "el alta arranca con su DNI", "no trajo el DNI");

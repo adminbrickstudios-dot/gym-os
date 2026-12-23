@@ -73,19 +73,19 @@ try {
   await r.goto(`${G}/panel/prospectos`);
   await r.locator("[data-prospectos]").waitFor({ timeout: 60000 });
   chequear(await enElMenu(r, "/panel/socios") && await r.locator("[data-pestanas-bloque] a", { hasText: "Interesados" }).count() > 0, "recepción tiene Prospectos en el menú", "Prospectos no está en el menú de recepción");
-  const fila = r.locator("[data-prospecto]", { hasText: NOMBRE });
+  const fila = r.locator("[data-lista-interesados] [data-prospecto]", { hasText: NOMBRE });
   chequear(await fila.count() === 1, "el pedido aparece una sola vez en Nuevos", `aparece ${await fila.count()} veces`);
   chequear((await fila.innerText()).includes("Funcional a la tarde") && (await fila.innerText()).includes("Página"), "con lo que le interesa y que vino de la página", "le falta el interés o el origen");
   const wa = new URL(await fila.locator('a:has-text("Escribirle")').getAttribute("href"));
   chequear(/^\/549000\d+$/.test(wa.pathname) && /^Hola Lucía!/.test(wa.searchParams.get("text") ?? ""), `WhatsApp armado: “${wa.searchParams.get("text")}”`, `WhatsApp: ${wa}`);
   await fila.locator('button[data-paso="vino"]').click();
   await r.locator('[data-filtro="vino"]').click();
-  await r.locator("[data-prospecto]", { hasText: NOMBRE }).waitFor({ timeout: 30000 });
+  await r.locator("[data-lista-interesados] [data-prospecto]", { hasText: NOMBRE }).waitFor({ timeout: 30000 });
   ok("“Vino a probar” lo pasa a Vinieron");
   await capturar(r, "pag3-compu-prospectos");
 
   // ── Hacerlo socio ──
-  await r.locator("[data-prospecto]", { hasText: NOMBRE }).locator('a[data-paso="socio"]').click();
+  await r.locator("[data-lista-interesados] [data-prospecto]", { hasText: NOMBRE }).locator('a[data-paso="socio"]').click();
   await r.waitForURL(/\/panel\/socios\/nuevo\?prospecto=/, { timeout: 30000 });
   await r.locator('input[name="nombre"]').waitFor();
   chequear(await r.locator('input[name="nombre"]').inputValue() === "Lucía" && /Prueba/.test(await r.locator('input[name="apellido"]').inputValue())
@@ -95,7 +95,7 @@ try {
   ok("se da de alta y abre su ficha");
   await r.goto(`${G}/panel/prospectos`);
   await r.locator('[data-filtro="socio"]').click();
-  const comoSocio = r.locator("[data-prospecto]", { hasText: NOMBRE });
+  const comoSocio = r.locator("[data-lista-interesados] [data-prospecto]", { hasText: NOMBRE });
   await comoSocio.waitFor({ timeout: 30000 });
   chequear(await comoSocio.locator('a:has-text("Ver ficha")').count() === 1, "queda en “Se hicieron socios” con link a su ficha", "no quedó como socio");
   // Anotar uno a mano.
@@ -105,7 +105,7 @@ try {
   await f.locator('input[name="telefono"]').fill(`000 ${s.slice(0, 3)} ${s.slice(3)}8`);
   await f.locator('button:has-text("Anotar")').click();
   await r.locator('[data-filtro="nuevo"][aria-selected="true"]').waitFor({ timeout: 30000 });
-  chequear(await aparece(r.locator("[data-prospecto]", { hasText: `Mostrador ${s}` }), 15000), "recepción anota uno que preguntó en el mostrador", "no aparece el anotado a mano");
+  chequear(await aparece(r.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Mostrador ${s}` }), 15000), "recepción anota uno que preguntó en el mostrador", "no aparece el anotado a mano");
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
   await r.context().close();
 

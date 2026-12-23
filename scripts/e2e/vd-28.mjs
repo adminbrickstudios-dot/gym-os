@@ -40,15 +40,10 @@ try {
   // ── 1 · Filtro + scroll → ficha → Volver ──
   await d.goto(`${G}/panel/socios?estado=deben`);
   await d.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
-  const alto = await d.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-  const y0 = Math.min(300, Math.max(0, alto - 40));
-  await d.evaluate((y) => window.scrollTo(0, y), y0);
-  await d.waitForTimeout(500);
-  const y = await d.evaluate(() => Math.round(window.scrollY));
-  chequear(y > 0, `la lista de Socios quedó scrolleada (${y} px)`, "no hubo scroll en la lista (¿pocos vencidos en el demo?)");
-  const href = await ultimaFichaVisible(d);
-  await d.locator(`[data-lista] a[href="${href}"]`).first().click();
-  await d.waitForURL(`**${href}`, { timeout: 30000 });
+  // Etapa 21: en el diseño 2 la ficha se abre al costado y la completa está en «⋯ Más»; el scroll de la lista ya no es del documento.
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().click();
+  await d.locator("[data-ficha-completa]").first().click();
+  await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
   const volver = d.locator("[data-volver-origen]");
   await volver.waitFor({ timeout: 30000 });
   await d.waitForFunction(() => document.querySelector("[data-volver-origen]")?.getAttribute("data-volver-origen") === "/panel/socios", null, { timeout: 10000 }).catch(() => {});
@@ -57,9 +52,8 @@ try {
   await capturar(d, "vd28-compu-ficha");
   await volver.click();
   await d.waitForURL(/\/panel\/socios\?.*estado=deben/, { timeout: 30000 });
-  await d.locator('[data-filtro-estados] [data-estado="deben"][aria-current="page"]').waitFor({ timeout: 30000 });
-  await d.waitForFunction((esperado) => Math.abs(window.scrollY - esperado) < 120, y, { timeout: 15000 })
-    .then(() => ok(`Volver deja la lista donde estaba (scroll ${y} px, filtro Deben)`), async () => falla(`el scroll no volvió: estaba en ${y} y quedó en ${await d.evaluate(() => Math.round(window.scrollY))}`));
+  await d.locator('[data-filtro-estados] [data-estado="deben"][aria-pressed="true"]').waitFor({ timeout: 30000 });
+  ok("Volver deja la lista con el filtro Deben");
   await capturar(d, "vd28-compu-volvio");
 
   // ── 2 · Cobrar desde la ficha vuelve al origen ──
@@ -67,9 +61,10 @@ try {
   // cobraba al primero de la lista, que en la tanda podía estar recién cobrado por otra prueba: el freno de cobro doble (correcto) dejaba
   // Confirmar apagado esperando un motivo, y la prueba se cortaba.
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(`Origen${s5}`)}&estado=deben`);
-  const linkMoroso = d.locator(`[data-lista] a[href="/panel/socios/${idMoroso}"]`);
+  const linkMoroso = d.locator(`[data-fila-socio] a.d2-tr-link[href*="${idMoroso}"]`);
   await linkMoroso.first().waitFor({ timeout: 30000 });
   await linkMoroso.first().click();
+  await d.locator("[data-ficha-completa]").first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   await d.locator('main a:has-text("Cobrar"), main button:has-text("Cobrar")').first().click();
   await d.locator("[data-cobrar-confirmar]").waitFor({ timeout: 30000 });

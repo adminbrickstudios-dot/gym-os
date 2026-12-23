@@ -4,7 +4,7 @@
 // el precio en efectivo); lo programa; Planes muestra el 📅 de cada uno; copia
 // el aviso; un plan sin precio no se puede tildar a ciegas.
 //   npm run e2e:pla-4            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasPlan } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -21,7 +21,7 @@ try {
     await d.locator('button:has-text("Crear")').click();
     await plan(d, n).waitFor({ timeout: 30000 });
   }
-  await plan(d, `Otro${s5}`).locator('button:has-text("Precios")').click();
+  await abrirMasPlan(plan(d, `Otro${s5}`)); await plan(d, `Otro${s5}`).locator('button:has-text("Precios")').click();
   await plan(d, `Otro${s5}`).locator('input[aria-label="Precio con Efectivo"]').fill("18.000");
   await plan(d, `Otro${s5}`).locator('button:has-text("Guardar precios")').click();
   await plan(d, `Otro${s5}`).locator("[data-variantes]").waitFor({ timeout: 30000 });
