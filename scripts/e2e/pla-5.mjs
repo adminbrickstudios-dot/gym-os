@@ -65,7 +65,7 @@ try {
 
   // Vender: el pase cuesta $4.500 en efectivo y $5.000 por transferencia.
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent("Testigo Al Día")}`);
-  const sid = (await d.locator('main ul a[href^="/panel/socios/"]').first().getAttribute("href")).split("/").pop();
+  const sid = (await d.locator('[data-fila-socio] a.d2-tr-link').first().getAttribute("href")).split("/").pop();
   await d.goto(`${G}/panel/vender?socio=${sid}`);
   const boton = d.locator("main button", { hasText: `Pase${s5}` }).first();
   await boton.waitFor({ timeout: 30000 });

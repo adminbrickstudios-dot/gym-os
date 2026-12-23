@@ -16,7 +16,7 @@ try {
   const r = await pagina(b, CELU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  const filas = r.locator('main ul a[href^="/panel/socios/"]');
+  const filas = r.locator('[data-fila-socio] a.d2-tr-link');
   await filas.first().waitFor({ timeout: 30000 });
   const hrefs = await filas.evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
   let ficha = null;

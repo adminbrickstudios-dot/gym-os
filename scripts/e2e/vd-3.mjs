@@ -16,7 +16,7 @@ try {
   await r.goto(`${G}/panel/socios?estado=al_dia`);
   // Otros recorridos de la misma tanda también anotan a "el último": si ya entró hoy, la primera pasada diría "ya entró" y no habría tarjeta de hecho.
   // En vez de apostar a uno, se prueba desde el último hacia atrás hasta encontrar un socio que todavía no entró hoy (se espera una condición, no un tiempo).
-  const links = r.locator('main ul a[href^="/panel/socios/"]');
+  const links = r.locator('[data-fila-socio] a.d2-tr-link');
   await links.first().waitFor({ timeout: 30000 });
   const total = Math.max(1, Math.min(6, await links.count()));
   // La lista puede repintarse mientras se lee: se vuelve a pedir la fila (por su lugar desde el final) hasta que tenga nombre.

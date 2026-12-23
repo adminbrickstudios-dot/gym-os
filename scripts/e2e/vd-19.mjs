@@ -62,7 +62,7 @@ try {
   r.setDefaultNavigationTimeout(120000);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+  await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
   await r.keyboard.press("F2");
   const campo = r.locator("[data-ventana-campo]");
   await campo.waitFor({ timeout: 10000 });

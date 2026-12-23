@@ -13,9 +13,9 @@ const b = await navegador();
 async function primero(p, estado) {
   await p.goto(`${G}/panel/socios?estado=${estado}`);
   // El vencido de "Plan Full" (24 h): uno de "Plan Mañana" a la noche sale rojo por fuera de horario y la guía propone "Dejar pasar", no Cobrar.
-  const a = p.locator('main ul a[href^="/panel/socios/"]', estado === "deben" ? { hasText: "Plan Full" } : {}).first();
+  const a = p.locator('[data-fila-socio] a.d2-tr-link', estado === "deben" ? { hasText: "Plan Full" } : {}).first();
   await a.waitFor({ timeout: 30000 });
-  return (await a.locator(".font-semibold").first().innerText()).replace(/#\d+/, "").trim();
+  return (await a.locator("b").first().innerText()).replace(/#\d+/, "").trim();
 }
 
 try {
@@ -25,7 +25,7 @@ try {
 
   const abrirCon = async (nombre) => {
     await r.goto(`${G}/panel/socios`);
-    await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+    await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
     await r.keyboard.press("F2");
     const campo = r.locator("[data-ventana-campo]");
     await campo.waitFor({ timeout: 10000 });

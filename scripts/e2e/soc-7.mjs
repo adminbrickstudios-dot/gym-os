@@ -15,7 +15,7 @@ try {
   await p.context().grantPermissions(["camera"]);
   await entrar(p, "recepcion@ejemplo.invalid");
   await p.goto(`${G}/panel/socios`);
-  const fila = p.locator('main ul a[href^="/panel/socios/"]').first();
+  const fila = p.locator('[data-fila-socio] a.d2-tr-link').first();
   await fila.waitFor({ timeout: 30000 });
   const href = await fila.getAttribute("href");
   const id = href.split("/").pop();

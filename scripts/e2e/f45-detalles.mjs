@@ -20,7 +20,7 @@ async function funcion(d, clave, si) {
 }
 async function primero(p, filtro) {
   await p.goto(`${G}/panel/socios?estado=${filtro}`);
-  const a = p.locator('main ul a[href^="/panel/socios/"]').first();
+  const a = p.locator('[data-fila-socio] a.d2-tr-link').first();
   await a.waitFor({ timeout: 30000 });
   return (await a.getAttribute("href")).split("/").pop();
 }

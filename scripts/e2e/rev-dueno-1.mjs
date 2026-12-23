@@ -27,7 +27,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios?q=${encodeURIComponent("Testigo Al Día")}`);
-  const id = (await r.locator('main ul a[href^="/panel/socios/"]').first().getAttribute("href")).split("/").pop();
+  const id = (await r.locator('[data-fila-socio] a.d2-tr-link').first().getAttribute("href")).split("/").pop();
   await r.goto(`${G}/panel/vender?socio=${id}`);
   await r.locator("main button", { hasText: "Agua 500 ml" }).click();
   await r.locator('button:has-text("Cobrar")').click();

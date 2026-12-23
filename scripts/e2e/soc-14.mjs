@@ -21,7 +21,7 @@ try {
   chequear(/Lo dio de alta Ana en el mostrador el \d+\/\d+/.test(await o.innerText()), `mostrador: “${(await o.innerText()).trim()}”`, `dice: ${await o.innerText()}`);
 
   await p.goto(`${G}/panel/socios?q=Online`);
-  const fila = p.locator('main ul a[href^="/panel/socios/"]').first();
+  const fila = p.locator('[data-fila-socio] a.d2-tr-link').first();
   if (!(await fila.count())) {
     // Depende de los socios que anota reg-1 desde la página: si este recorrido arranca una tanda con la base nueva, lo corre acá (antes fallaba por el orden).
     execFileSync("node", ["scripts/e2e/reg-1.mjs"], { stdio: "ignore" });

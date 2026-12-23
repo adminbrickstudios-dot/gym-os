@@ -118,7 +118,7 @@ try {
   const nombre = `H7Cobro${s5}`;
   await moroso(r, nombre);
   await r.goto(`${G}/panel/socios`);
-  await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+  await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
   await r.keyboard.press("Control+k");
   await r.locator('input[placeholder*="cobrar"]').fill(`cobrar ${nombre}`);
   await r.locator("[data-buscador-cobrar]").first().waitFor({ timeout: 30000 });

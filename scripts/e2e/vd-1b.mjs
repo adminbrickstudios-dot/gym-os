@@ -11,7 +11,7 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/socios`);
-  await d.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+  await d.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
   await d.keyboard.press("F2");
   await d.locator("[data-ventana-campo]").fill("Testigo Al");
   await d.locator("button.fila", { hasText: "Al Día" }).first().click();

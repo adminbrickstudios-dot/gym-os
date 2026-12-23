@@ -53,8 +53,8 @@ try {
 
   // ── 5. Ficha: Cobrar arriba ──
   await buscar.fill("Testigo Vencida");
-  await d.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
-  await d.locator('main ul a[href^="/panel/socios/"]', { hasText: /^Testigo Vencida/ }).first().click().catch(async () => { await d.locator('main ul a[href^="/panel/socios/"]').first().click(); });
+  await d.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
+  await d.locator('[data-fila-socio] a.d2-tr-link', { hasText: /^Testigo Vencida/ }).first().click().catch(async () => { await d.locator('[data-fila-socio] a.d2-tr-link').first().click(); });
   const acciones = d.locator("[data-ficha-acciones]");
   await acciones.waitFor({ timeout: 60000 });
   const arriba = await acciones.evaluate((e) => e.getBoundingClientRect().top);

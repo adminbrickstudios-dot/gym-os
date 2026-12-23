@@ -19,7 +19,7 @@ async function guardar(d) {
 }
 async function ficha(d, nombre) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
-  await d.locator('main ul a[href^="/panel/socios/"]').first().click();
+  await d.locator('[data-fila-socio] a.d2-tr-link').first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
 }
 try {

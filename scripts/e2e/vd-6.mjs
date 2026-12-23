@@ -24,7 +24,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
-  await r.locator('main ul a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
+  await r.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
   await r.keyboard.press("F2");
   await r.locator("[data-ventana-campo]").fill(dniNuevo);
   await r.keyboard.press("Enter");

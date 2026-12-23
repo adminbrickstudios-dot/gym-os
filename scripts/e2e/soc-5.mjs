@@ -10,7 +10,7 @@ try {
   const p = await pagina(b, CELU);
   await entrar(p, "recepcion@ejemplo.invalid");
   await p.goto(`${G}/panel/socios`);
-  const filas = p.locator('main ul a[href^="/panel/socios/"]');
+  const filas = p.locator('[data-fila-socio] a.d2-tr-link');
   await filas.first().waitFor({ timeout: 30000 });
   const [h1, h2] = await filas.evaluateAll((xs) => xs.slice(0, 2).map((x) => x.getAttribute("href")));
   await p.goto(`${G}${h2}`); await p.locator("h1").waitFor();
