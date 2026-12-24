@@ -3,7 +3,7 @@
 // puede dar); el encargado la ve en Inicio, la aprueba y queda programada;
 // la dueña la anula con un motivo; el máximo por año está en Configuración.
 //   npm run e2e:soc-9            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -48,6 +48,7 @@ try {
   const e = await pagina(b, COMPU);
   await entrar(e, "encargado@ejemplo.invalid");
   await e.goto(`${G}/panel`);
+  await abrirMasInicio(e);
   const pedido = e.locator("[data-pedidos-pausa] a", { hasText: nombre });
   await pedido.first().waitFor({ timeout: 30000 });
   chequear(new RegExp(`Del ${corto(DESDE)}, vuelve el ${corto(VUELVE)}`).test(await pedido.first().innerText()), "Inicio: “Pausas para aprobar” con el socio y las fechas", "Inicio no muestra las fechas");

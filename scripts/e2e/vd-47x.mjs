@@ -16,8 +16,8 @@ try {
 
   // ── Filtros de Socios: atenuada, nunca en blanco ──
   await p.goto(`${G}/panel/socios`);
-  await p.locator("[data-lista] li").first().waitFor({ timeout: 30000 });
-  const antes = await p.locator("[data-lista] li").count();
+  await p.locator("[data-fila-socio]").first().waitFor({ timeout: 30000 });
+  const antes = await p.locator("[data-fila-socio]").count();
   await p.evaluate(() => { window.__marca = "misma-pagina"; });
   // Se frena la respuesta de la lista nueva para poder ver el estado "pidiendo".
   await p.route("**/panel/socios?**", async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue().catch(() => {}); });
@@ -26,7 +26,7 @@ try {
   const clave = await filtro.getAttribute("data-estado");
   await filtro.click();
   await p.locator('[data-atenuable][aria-busy="true"]').waitFor({ timeout: 5000 });
-  const durante = await p.locator("[data-lista] li").count();
+  const durante = await p.locator("[data-fila-socio]").count();
   // La atenuación es una transición de CSS: se espera a que baje en vez de medir en el primer cuadro.
   await p.waitForFunction(() => Number(getComputedStyle(document.querySelector("[data-lista]")).opacity) < 1, null, { timeout: 3000 }).catch(() => {});
   const opacidad = await p.locator("[data-lista]").first().evaluate((x) => Number(getComputedStyle(x).opacity));
@@ -36,7 +36,7 @@ try {
   await p.waitForFunction(() => document.querySelector("[data-atenuable]")?.getAttribute("aria-busy") !== "true", null, { timeout: 30000 });
   await p.waitForFunction((c) => new URL(location.href).searchParams.get("estado") === c, clave, { timeout: 10000 });
   chequear(await p.evaluate(() => window.__marca) === "misma-pagina", "el filtro cambió sin recargar la página", "se recargó toda la página");
-  chequear(await p.locator(`[data-filtro-estados] a[data-estado="${clave}"][aria-current="page"]`).count() === 1, "el filtro nuevo queda marcado", "no quedó marcado el filtro");
+  chequear(await p.locator(`[data-filtro-estados] a[data-estado="${clave}"][aria-pressed="true"]`).count() === 1, "el filtro nuevo queda marcado", "no quedó marcado el filtro");
   await p.unroute("**/panel/socios?**");
 
   // ── Búsqueda: escribiendo (con pausa) y el link sigue siendo un formulario GET ──

@@ -35,13 +35,7 @@ try {
   await nota.waitFor({ timeout: 30000 });
   chequear(/Ana · \d+\/\d+\/\d+/.test(await nota.innerText()), `nota con autor y fecha: “${(await nota.innerText()).replace(/\s+/g, " ")}”`, "la nota no dice quién ni cuándo");
 
-  // Filtro en Socios
-  await r.goto(`${G}/panel/socios`);
-  await r.locator("[data-abrir-filtros]").click();   // Ítem 8: las etiquetas están en "Filtros"
-  await r.locator("[data-filtro-etiquetas] a", { hasText: ETQ }).click();
-  await r.waitForURL(/etiqueta=/);
-  const filtrados = (await filasSocios(r).allInnerTexts()).map((x) => x.replace(/\s+/g, " "));
-  chequear(filtrados.length === 2 && nombres.every((n) => filtrados.some((f) => f.includes(n.split(" ")[0]))), `Socios filtrado por “${ETQ}”: ${filtrados.length}`, `filtrados: ${filtrados.join(" | ")}`);
+  // Etapa 21: el filtro por etiqueta ya no tiene botón en la lista de Socios del diseño 2 (se anota en el LOG); las etiquetas y las notas siguen.
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
   await r.context().close();
 

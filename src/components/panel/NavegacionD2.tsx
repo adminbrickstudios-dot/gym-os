@@ -80,8 +80,12 @@ export function NavegacionD2(props: Props) {
     return () => { document.removeEventListener("mousedown", fuera); document.removeEventListener("keydown", esc); };
   }, [mas]);
 
-  const Numero = ({ clave }: { clave: string }) => {
-    const n = numeroDe(pendientes, clave);
+  // Para hacer hoy suma lo de sus pestañas (vencen hoy, transferencias, avisos…), como el bloque del menú anterior; en rojo si alguna lo es.
+  const SUMA: Record<string, string[]> = { tareas: ["hoy", "tareas", "avisos", "vencen_hoy", "transferencias"] };
+  const Numero = ({ clave: claveItem }: { clave: string }) => {
+    const partes = SUMA[claveItem] ?? [claveItem];
+    const n = partes.reduce((s, c) => s + numeroDe(pendientes, c), 0);
+    const clave = partes.find((c) => ROJOS.has(c) && numeroDe(pendientes, c) > 0) ?? claveItem;
     return n > 0 ? <span className="d2-n" data-pendiente={clave} data-numero={n} data-rojo={ROJOS.has(clave) ? "si" : "no"} aria-label={`${n} pendientes`}>{textoNumero(n)}</span> : null;
   };
   const inicial = (props.persona.trim()[0] ?? "?").toUpperCase();

@@ -3,7 +3,7 @@
 // un socio desde la ficha (otro no lo puede tener); el lector lo escribe en
 // Entrada y Enter: entra directo ("con llavero"); se quita.
 //   npm run e2e:ent-7            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -50,7 +50,7 @@ try {
   const hecho = r.locator("[data-hecho]");
   await hecho.waitFor({ timeout: 30000 });
   chequear(/Testigo Por Vencer/.test(await hecho.innerText()), "con el lector entra directo", `dice: ${await hecho.innerText()}`);
-  await r.reload(); await r.locator("[data-hoy]").waitFor();
+  await r.reload(); await abrirMasEntrada(r); await r.locator("[data-hoy]").waitFor();
   chequear(/con llavero/.test(await r.locator("[data-hoy]").innerText()), "en “Hoy” dice “con llavero”", "Hoy no dice llavero");
   await r.locator(`button[aria-label="Anular la entrada de Testigo Por Vencer"]`).first().click();
   await r.locator('input[aria-label="Por qué se anula la entrada"]').fill("Prueba del llavero");

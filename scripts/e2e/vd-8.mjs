@@ -7,7 +7,7 @@
 //   node scripts/e2e/vd-8.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -105,6 +105,7 @@ try {
 
   // ── Lo prometido aparece en Inicio y en Vencen hoy ──
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   const lista = d.locator("[data-dejados-pasar]");
   await lista.waitFor({ timeout: 30000 });
   const t = await lista.innerText();

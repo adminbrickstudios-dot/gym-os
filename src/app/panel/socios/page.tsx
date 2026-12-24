@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Atenuable } from "@/components/panel/Atenuable";
 import type { ReactNode } from "react";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { intentar } from "@/lib/panel/intentar";
@@ -103,8 +104,8 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     return (
       <>
         <MemoriaSocios actual={con({}).replace("/panel/socios", "")} />
-        <SociosD2 filas={filas} filtros={filtros} total={filtros.todos} q={q} estado={estado} plan={plan} elegido={elegido} zona={panel.gimnasio.zona_horaria} con={conD2} exportar={exportar}
-          puedeImportar={panel.yo.rol !== "recepcion"} ficha={ficha} hayMas={filas.length >= limite && limite < TOPE_LISTA} masHref={`${conD2({})}${conD2({}).includes("?") ? "&" : "?"}n=${limite + POR_PAGINA}`} />
+        <Atenuable className="contents"><SociosD2 filas={filas} filtros={filtros} total={filtros.todos} q={q} estado={estado} plan={plan} elegido={elegido} zona={panel.gimnasio.zona_horaria} con={conD2} exportar={exportar}
+          puedeImportar={panel.yo.rol !== "recepcion"} ficha={ficha} hayMas={filas.length >= limite && limite < TOPE_LISTA} masHref={`${conD2({})}${conD2({}).includes("?") ? "&" : "?"}n=${limite + POR_PAGINA}`} /></Atenuable>
       </>
     );
   });
