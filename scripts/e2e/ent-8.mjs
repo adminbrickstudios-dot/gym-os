@@ -3,7 +3,7 @@
 // entrada; en "Control de la puerta" ve a quién, quién y por qué, y la cuenta
 // por persona; navega de semana; la recepción no lo ve.
 //   npm run e2e:ent-8            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -27,7 +27,8 @@ try {
   await d.locator("[data-hecho]").waitFor({ state: "detached", timeout: 30000 });
   ok("la dueña deja pasar a alguien y después lo deshace");
 
-  await d.locator('main a:has-text("Control de la puerta")').click();
+  await abrirMasEntrada(d);
+  await d.locator('a:has-text("Control de la puerta")').first().click();
   await d.waitForURL(/\/panel\/entrada\/control/);
   const forz = d.locator("[data-forzados] li", { hasText: `Control${s5}` });
   await forz.waitFor({ timeout: 30000 });

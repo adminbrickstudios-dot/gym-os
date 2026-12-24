@@ -3,7 +3,7 @@
 // Reglas; la recepción carga "vale hasta" en la ficha y lo quita; apagado
 // otra vez, desaparece.
 //   npm run e2e:soc-11           (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -28,7 +28,7 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios`);
   const href = await r.locator('[data-fila-socio] a.d2-tr-link').first().getAttribute("href");
-  await r.goto(`${G}${href}`); await r.locator("h1").waitFor();
+  await r.goto(`${G}${fichaDe(href)}`); await r.locator("h1").waitFor();
   chequear(await r.locator("[data-apto]").count() === 0, "apagado: la ficha no habla de apto", "apagado igual aparece");
 
   await prenderApto(d, true);

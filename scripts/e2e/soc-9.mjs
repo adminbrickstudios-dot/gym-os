@@ -3,7 +3,7 @@
 // puede dar); el encargado la ve en Inicio, la aprueba y queda programada;
 // la dueña la anula con un motivo; el máximo por año está en Configuración.
 //   npm run e2e:soc-9            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -21,7 +21,7 @@ try {
   const hrefs = await filas.evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
   let ficha = null;
   for (const h of hrefs.slice(0, 12)) {
-    await r.goto(`${G}${h}`); await r.locator("h1").waitFor();
+    await r.goto(`${G}${fichaDe(h)}`); await r.locator("h1").waitFor();
     if (await r.locator('[data-pausas] button:has-text("Pedir una pausa")').count()) { ficha = h; break; }
   }
   if (!ficha) throw new Error("ningún socio de los primeros 12 tiene membresía para pausar");
@@ -62,7 +62,7 @@ try {
   // ── Dueña: la anula; el máximo está en Configuración ──
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}${ficha}`);
+  await d.goto(`${G}${fichaDe(ficha)}`);
   const prog = d.locator('[data-pausa="programada"]', { hasText: corto(DESDE) }).first();
   await prog.locator('button:has-text("Anular")').click();
   await d.locator('input[aria-label="Por qué se anula la pausa"]').fill("Prueba automática");

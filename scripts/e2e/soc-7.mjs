@@ -5,7 +5,7 @@
 //   npm run e2e:soc-7            (con scripts/local/levantar.sh corriendo)
 import { readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado, idDeHref } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado, idDeHref, fichaDe } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador({ camara: true });
@@ -20,7 +20,7 @@ try {
   const href = await fila.getAttribute("href");
   const id = idDeHref(href);
   const nombre = (await fila.innerText()).split("#")[0].trim();
-  await p.goto(`${G}${href}`);
+  await p.goto(`${G}${fichaDe(href)}`);
   await p.locator("[data-foto]").waitFor();
   if (await p.locator('[data-foto="si"]').count()) {   // una corrida anterior la dejó: se quita primero
     await p.locator('button[aria-label="Cambiar la foto"]').click();
@@ -54,7 +54,7 @@ try {
   await anon.context().close();
 
   // Cambiarla borra la anterior; quitarla vuelve a las iniciales.
-  await p.goto(`${G}${href}`);
+  await p.goto(`${G}${fichaDe(href)}`);
   const antes = fotosEn("").filter((f) => String(f).includes(id)).length;
   await p.locator('button[aria-label="Cambiar la foto"]').click();
   // Una imagen de verdad, dibujada en el navegador.

@@ -389,3 +389,10 @@ export async function abrirMasPlan(plan) {
   const d = plan.locator("details[data-mas-plan]");
   if (await d.count() && !(await d.evaluate((e) => e.open))) await d.locator("summary").click();
 }
+
+/** Etapa 21: en Entrada, Control de la puerta y lo demás viven en la hoja «Más de Entrada». La abre. */
+export async function abrirMasEntrada(p) {
+  if (await p.locator("dialog[data-hoja-d2][open]").count()) return;
+  await p.locator("button[data-mas-entrada]").first().click();
+  await p.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 });
+}

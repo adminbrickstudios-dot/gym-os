@@ -3,7 +3,7 @@
 // la ve arriba en su Inicio, la cierra ("Entendido") y no vuelve; el admin la
 // retira.
 //   npm run e2e:adm-6            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, PLATAFORMA as B, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, PLATAFORMA as B, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const TITULO = `Novedad e2e ${Date.now() % 100000}`;
@@ -22,6 +22,7 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   const nov = d.locator("[data-novedades-gymos] > div", { hasText: TITULO });
   await nov.waitFor({ timeout: 60000 });
   ok("la dueña la ve arriba en Inicio");

@@ -20,6 +20,7 @@ async function guardar(d) {
 async function ficha(d, nombre) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
   await d.locator('[data-fila-socio] a.d2-tr-link').first().click();
+  await d.locator("[data-ficha-completa]").first().click();   // Etapa 21: la ficha completa está en «⋯ Más» del panel lateral
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
 }
 try {

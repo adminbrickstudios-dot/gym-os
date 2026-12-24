@@ -3,7 +3,7 @@
 // (Box Norte Demo). El progreso lo calcula la base: completar un paso en su
 // pantalla lo marca solo. Publicar la página es uno de los pasos.
 //   npm run e2e:onb-1            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO("demo-box");
 const b = await navegador();
@@ -13,6 +13,7 @@ try {
   const tarjeta = p.locator("[data-primeros-pasos]");
   const abrirInicio = async () => {
     await p.goto(`${G}/panel`);
+    await abrirMasInicio(p);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
     await p.locator("h1").first().waitFor({ timeout: 30000 });
   };
   await abrirInicio();
@@ -122,6 +123,7 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "box@ejemplo.invalid", undefined, G);
   await c.goto(`${G}/panel`);
+  await abrirMasInicio(c);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
   await c.locator("[data-primeros-pasos]").waitFor({ timeout: 30000 });
   await c.locator('button:has-text("Ver todos los pasos")').click();
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);
