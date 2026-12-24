@@ -17,7 +17,7 @@ export function EtiquetaEstado({ clave, texto }: { clave: ClaveEtiqueta; texto?:
   return <span className="d2-etq" data-tono={e.tono} data-etiqueta={clave}>{texto ?? e.texto}</span>;
 }
 
-export function TarjetaNumero({ etiqueta, valor, sub, tono, atencion = false, href, color }: { etiqueta: ReactNode; valor: ReactNode; sub?: ReactNode; tono?: "verde" | "amarillo" | "rojo"; atencion?: boolean; href?: string; color?: string }) {
+export function TarjetaNumero({ etiqueta, valor, sub, tono, atencion = false, href, color, clave }: { etiqueta: ReactNode; valor: ReactNode; sub?: ReactNode; tono?: "verde" | "amarillo" | "rojo"; atencion?: boolean; href?: string; color?: string; clave?: string }) {
   const cuerpo = (
     <>
       <div className="d2-l">{etiqueta}</div>
@@ -26,7 +26,7 @@ export function TarjetaNumero({ etiqueta, valor, sub, tono, atencion = false, hr
     </>
   );
   const clase = `d2-numero d2-toque ${atencion ? "d2-am" : ""}`;
-  return href ? <Link href={href} className={clase} data-tarjeta-numero>{cuerpo}</Link> : <div className={clase} data-tarjeta-numero>{cuerpo}</div>;
+  return href ? <Link href={href} className={clase} data-tarjeta-numero data-numero={clave}>{cuerpo}</Link> : <div className={clase} data-tarjeta-numero data-numero={clave}>{cuerpo}</div>;
 }
 
 export function ChipConNumero({ children, n, activo, onClick }: { children: ReactNode; n?: number; activo?: boolean; onClick?: () => void }) {

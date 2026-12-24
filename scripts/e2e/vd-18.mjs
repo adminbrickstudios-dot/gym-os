@@ -56,14 +56,13 @@ try {
   // Vender: foto, "Quedan 3"; con 1 en el carrito "Queda poco"; con 3 queda sin stock y no deja agregar.
   await d.goto(`${G}/panel/vender`);
   const tile = d.locator("main button", { hasText: NOMBRE });
-  await tile.locator("[data-quedan]").waitFor({ timeout: 30000 });
-  chequear(await tile.locator("img[data-foto]").count() === 1, "el botón de Vender tiene la foto del producto", "sin foto");
-  chequear(/Quedan 3/.test(await tile.innerText()) && await tile.locator("[data-queda-poco]").count() === 0, "Vender: “Quedan 3”, todavía sin aviso", await tile.innerText());
+  await tile.waitFor({ timeout: 30000 });   // Etapa 21: el botón de Caja dice «quedan N» en texto (sin foto ni aviso «Queda poco»: el diseño 2 no los trae)
+  chequear(/quedan 3/i.test(await tile.innerText()), "Caja: «quedan 3»", await tile.innerText());
   await tile.click();
-  await tile.locator("[data-queda-poco]").waitFor({ timeout: 10000 });
-  chequear(/Quedan 2/.test(await tile.innerText()), "con 1 en el carrito: “Quedan 2” y “Queda poco”", await tile.innerText());
+  await tile.filter({ hasText: /quedan 2/i }).waitFor({ timeout: 10000 });
+  chequear(/quedan 2/i.test(await tile.innerText()), "con 1 en el carrito: «quedan 2»", await tile.innerText());
   await tile.click(); await tile.click();
-  chequear(await tile.isDisabled() && /Sin stock/.test(await tile.innerText()), "con 3 en el carrito el botón queda en “Sin stock” y no deja agregar más", await tile.innerText());
+  chequear(await tile.isDisabled() && /sin stock/i.test(await tile.innerText()), "con 3 en el carrito el botón queda en “Sin stock” y no deja agregar más", await tile.innerText());
   await capturar(d, "vd18-compu-vender");
   await d.locator('button[aria-pressed]:has-text("Transferencia")').click();
   await d.locator('button:has-text("Cobrar")').click();
@@ -82,12 +81,10 @@ try {
   await d.locator('button:has-text("Solo dar de alta")').click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   const id = d.url().split("/").pop();
-  await d.goto(`${G}/panel/vender?socio=${id}`);
-  await d.locator("[data-ir-cobrar]").waitFor({ timeout: 30000 });
-  await d.locator("[data-ir-cobrar] [data-cobrar-abrir]").click();
-  await d.locator("[data-cobrar]").waitFor({ timeout: 30000 });
-  await d.locator("[data-cobrar-lineas]").getByText(/^Cuota /).first().waitFor({ timeout: 30000 });
-  ok("desde Vender, “Cobrar a …” abre la hoja Cobrar con la cuota del socio");
+  // Etapa 21: en la Caja nueva el cobro de la cuota del socio ya viene con la cuota en el carrito (?socio=…&cuota=1).
+  await d.goto(`${G}/panel/caja?socio=${id}&cuota=1`);
+  await d.locator("[data-cobrar-y-vender] .cja-it", { hasText: /^Cuota /}).first().waitFor({ timeout: 30000 });
+  ok("desde Caja, cobrar a un socio trae la cuota de su plan en el carrito");
 
   // Limpieza: el producto se oculta para no estorbar a otras pruebas.
   await d.goto(`${G}/panel/planes?parte=productos`);
@@ -97,10 +94,10 @@ try {
   // Celular: Planes con el stock abierto y Vender, sin desbordes.
   const m = await pagina(b, CELU);
   await entrar(m, "duena@ejemplo.invalid");
-  for (const ruta of ["/panel/planes", "/panel/vender"]) {
+  for (const ruta of ["/panel/planes?parte=productos", "/panel/caja"]) {
     await m.goto(`${G}${ruta}`);
     await m.locator("main").waitFor({ timeout: 30000 });
-    if (ruta === "/panel/planes") {
+    if (ruta.startsWith("/panel/planes")) {
       const f = m.locator(`li[data-producto="${NOMBRE}"]`);
       await f.waitFor({ timeout: 30000 });
       await f.locator('button:has-text("Stock")').click();

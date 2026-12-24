@@ -2,10 +2,13 @@
 // CFG-3 · Medios de pago: lo que el dueño prende es lo único que ofrecen
 // Vender y la app del socio; los datos de transferencia (con banco) en la app.
 //   npm run e2e:cfg-3            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { guardarDemo } from "./estado-demo.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado, socioPorNombre } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
+const demo = await guardarDemo();   // Mercado Pago apagado mientras corre (otras pruebas lo dejan conectado) y vuelve como estaba
+await demo.apagarMercadoPago();
 try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
@@ -17,12 +20,13 @@ try {
     await p.waitForFunction(([sel, n]) => Number(document.querySelector(sel)?.getAttribute("data-respuestas")) > n, [`[data-pie="${k}"]`, antes], { timeout: 30000 });
     return (await pie(k).locator(".mensaje").first().innerText()).replace(/\s+/g, " ").trim();
   };
-  const medio = (t) => cont.locator("label", { hasText: t }).locator('input[role="switch"]');
+  const medio = (t) => cont.locator("label", { hasText: t }).locator('input[role="switch"]').first();
   const abrirCobros = async () => { await p.goto(`${G}/panel/configuracion?pestana=cobros`); await p.locator('fieldset[data-pestana-activa="cobros"]').waitFor({ timeout: 30000 }); };
   const mediosEnVender = async () => {
-    await p.goto(`${G}/panel/vender`);
-    await p.locator("text=¿Cómo paga?").waitFor({ timeout: 30000 });
-    return p.locator('aside button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()));
+    const id = await socioPorNombre(p, "Testigo Al Día", G);   // Etapa 21: los medios aparecen en el cobro de una cuota (la caja abierta o cerrada no importa)
+    await p.goto(`${G}/panel/vender?socio=${id}&cuota=1`);
+    await p.locator("button[aria-pressed]").first().waitFor({ timeout: 30000 });
+    return p.locator('button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()).filter((t) => /^(Efectivo|Transferencia|Débito|Crédito)$/.test(t)));   // Etapa 21: la Caja nueva suma otros botones con aria-pressed (Ordenar los botones…)
   };
 
   // ── Los cuatro, y Mercado Pago apagado hasta conectar ──
@@ -30,7 +34,8 @@ try {
   let todos = true;
   for (const t of ["Efectivo", "Transferencia", "Débito", "Crédito"]) if (!(await medio(t).isChecked())) todos = false;
   chequear(todos, "por defecto se aceptan efectivo, transferencia, débito y crédito", "falta algún medio prendido por defecto");
-  chequear(await medio("Mercado Pago").isDisabled() && !(await medio("Mercado Pago").isChecked()), "Mercado Pago aparece apagado y no se puede prender todavía", "Mercado Pago se puede tocar");
+  // Etapa 21: con la Caja nueva Mercado Pago es un medio más del mostrador (QR o Point); viene apagado hasta que el dueño lo prenda.
+  chequear(await medio("Mercado Pago").count() === 1 && !(await medio("Mercado Pago").isChecked()), "Mercado Pago aparece como un medio del mostrador, apagado por defecto", "Mercado Pago no aparece o viene prendido");
   await capturar(p, "cfg3-compu-cobros", true);
 
   // ── Sin tarjetas: Vender ofrece efectivo y transferencia ──
@@ -91,5 +96,6 @@ try {
 } catch (e) {
   falla(`se cortó: ${e.message.split("\n")[0]}`);
 }
+await demo.devolverDemo();
 await b.close();
 resultado();

@@ -45,8 +45,8 @@ try {
   await a.waitForURL(/\/panel/, { timeout: 60000 });
   chequear(await a.locator("html").getAttribute("data-semaforo") === "si", "el panel de la demo sale en Pista Semáforo", "el panel de la demo no tiene Semáforo");
   await a.goto(`${new URL(a.url()).origin}/panel/socios`);
-  await a.locator("[data-lista-socios]").waitFor({ timeout: 60000 });
-  const lista = await a.locator("[data-lista-socios]").innerText();
+  await a.locator("[data-fila-socio]").first().waitFor({ timeout: 60000 });
+  const lista = await a.locator("main").innerText();
   chequear(/Ejemplo 1/.test(lista), "tiene los socios de ejemplo", "no tiene socios de ejemplo");
   await capturar(a, "demo-prospecto-socios", true);
   if (a.errores.length) falla(`super: ${a.errores.join(" | ")}`);

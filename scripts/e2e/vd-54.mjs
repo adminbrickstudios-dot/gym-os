@@ -3,7 +3,7 @@
 // la dueña ve el aviso en Inicio, asigna quién la arregla, la cierra y queda el historial. Celular sin desborde.
 // Y con la sección apagada, la pantalla no abre y el Inicio no muestra nada.
 //   npm run e2e:vd-54            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 process.env.HORA_NAVEGADOR = "mediodia";   // F8.2: no depende de la hora del día
 
 const G = GIMNASIO();
@@ -58,11 +58,13 @@ try {
   chequear(await tarjeta(r).locator("[data-ver-foto-falla]").count() === 1, "queda la foto para ver", "no quedó la foto");
   chequear(await tarjeta(r).locator("[data-arreglada]").count() === 0, "la recepción no puede cerrarla", "la recepción ve “Quedó arreglada”");
   await r.goto(`${G}/panel`);
+  await abrirMasInicio(r);
   await r.locator(`[data-maquina-fuera]:has-text("${NOMBRE}")`).waitFor({ timeout: 30000 });
   ok("el Inicio de la recepción avisa la máquina fuera de servicio, con la frase para el socio");
 
   // La dueña: lo ve en Inicio, asigna, cierra, historial.
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   chequear(await d.locator(`[data-maquina-fuera]:has-text("${NOMBRE}")`).count() === 1, "el Inicio de la dueña también", "el Inicio de la dueña no lo muestra");
   await d.goto(`${G}/panel/maquinas`);
   await tarjeta(d).locator("[data-responsable]").selectOption({ index: 1 });
@@ -78,6 +80,7 @@ try {
   await d.locator(`[data-historial-maquina]:has-text("Se cambió el cable")`).waitFor({ timeout: 30000 });
   chequear((await d.locator("[data-historial-maquina]").innerText()).includes(`Se corta el cable ${s5}`), "el historial guarda la falla y el arreglo", "el historial no muestra la falla");
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   chequear(await d.locator(`[data-maquina-fuera]:has-text("${NOMBRE}")`).count() === 0, "ya no figura en el Inicio", "sigue en el Inicio");
 
   // Celular.

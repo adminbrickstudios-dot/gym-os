@@ -35,7 +35,7 @@ try {
   ok("el encargado cobra la cuota con $5.000 de descuento");
 
   await m.goto(`${G}/panel/vender?socio=${id}`);
-  await m.locator('button:has-text("Otra cosa")').click();
+  await m.locator('button:has-text("Otro monto")').click();
   await m.locator('input[placeholder^="Qué es"]').fill(`Toalla${s5}`);
   await m.locator('input[placeholder="Precio"]').fill("1.500");
   await m.locator('form:has(input[placeholder^="Qué es"]) button:has-text("Agregar")').click();

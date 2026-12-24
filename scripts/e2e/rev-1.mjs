@@ -9,7 +9,7 @@
 //   npm run e2e:rev-1            (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { COMPU, CELU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, CELU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirHojaCaja, cerrarHoja } from "./comun.mjs";
 
 const G = GIMNASIO();
 const s = Date.now().toString().slice(-5);
@@ -27,18 +27,20 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.locator("h1").first().waitFor({ timeout: 60000 });
   await r.goto(`${G}/panel/caja`);
+  await abrirHojaCaja(r);
   await r.locator("main h1").waitFor({ timeout: 60000 });
-  if (await r.locator('button:has-text("Cerrar caja")').count()) {
-    await r.locator('button:has-text("Cerrar caja")').first().click();
+  if (await r.locator('dialog[open] button:has-text("Cerrar caja")').count()) {
+    await r.locator('dialog[open] button:has-text("Cerrar caja")').first().click();
     await r.locator('input[placeholder="$ contado"]').fill("0");
-    await r.locator('button:has-text("Cerrar con este monto")').click();
-    await r.locator('button:has-text("Listo")').click();
+    await r.locator('dialog[open] button:has-text("Cerrar con este monto")').click();
+    await r.locator('dialog[open] button:has-text("Listo")').click();
     ok("6:55 · había una caja abierta de antes: la cierra primero");
   }
   await r.locator('input[placeholder="$ 0"]').first().fill("10.000");
-  await r.locator('button:has-text("Abrir caja")').first().click();
-  if (!(await aparece(r.locator('button:has-text("Sale plata")'), 30000))) throw new Error(`al abrir la caja: ${(await r.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 300)}`);
+  await r.locator('dialog[open] button:has-text("Abrir caja")').first().click();
+  if (!(await aparece(r.locator('dialog[open] button:has-text("Sale plata")'), 30000))) throw new Error(`al abrir la caja: ${(await r.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 300)}`);
   chequear(await r.getByText("Tiene que haber").count() === 0, "6:55 · abre la caja con $10.000 de fondo (no ve cuánto tiene que haber)", "la recepción ve lo esperado");
+  await cerrarHoja(r);
 
   // 7:00 · Entrada con el buscador listo.
   await r.goto(`${G}/panel/entrada`);
@@ -90,12 +92,14 @@ try {
 
   // 15:00 · Proveedor de agua.
   await r.goto(`${G}/panel/caja`);
-  await r.locator('button:has-text("Sale plata")').click();
+  await abrirHojaCaja(r);
+  await r.locator('dialog[open] button:has-text("Sale plata")').click();
   chequear(await r.locator('input[aria-label="Foto del ticket"]').count() === 1, "15:00 · el retiro ofrece sacarle foto al ticket", "el retiro no tiene foto del ticket");
   await r.locator('input[placeholder="$"]').fill("3.000");
   await r.locator('input[placeholder^="Motivo"]').fill(`Proveedor agua ${s}`);
-  await r.locator('button:has-text("Anotar")').click();
-  await r.locator('button:has-text("Sale plata")').waitFor({ timeout: 30000 });
+  await r.locator('dialog[open] button:has-text("Anotar")').click();
+  await r.locator('dialog[open] button:has-text("Sale plata")').waitFor({ timeout: 30000 });
+  await cerrarHoja(r);
   ok("15:00 · retiro de $3.000 con motivo “Proveedor agua” (con lugar para la foto del ticket, CAJ-4)");
   falta("15:00 · que el stock suba en el mismo paso: la entrada de mercadería la cargan el dueño o el encargado (REV-1d, decide Mateo)");
 
@@ -123,15 +127,16 @@ try {
 
   // 22:00 · Cierre a ciegas.
   await r.goto(`${G}/panel/caja`);
-  await r.locator('button:has-text("Cerrar caja")').click();
+  await abrirHojaCaja(r);
+  await r.locator('dialog[open] button:has-text("Cerrar caja")').click();
   await r.locator('input[placeholder="$ contado"]').fill("7.000");
-  await r.locator('button:has-text("Cerrar con este monto")').click();
-  await r.locator('button:has-text("Listo")').waitFor({ timeout: 30000 });
-  const cierre = (await r.locator("main").innerText()).replace(/\s+/g, " ");
+  await r.locator('dialog[open] button:has-text("Cerrar con este monto")').click();
+  await r.locator('dialog[open] button:has-text("Listo")').waitFor({ timeout: 30000 });
+  const cierre = (await r.locator("dialog[open]").innerText()).replace(/\s+/g, " ");
   chequear(/Cerró justo|cierra justo|\$0|sin diferencia/i.test(cierre) || !/Faltan|Sobran/.test(cierre), "22:00 · cierra con $7.000 contados ($10.000 − $3.000): cierra justo", `cierre: ${cierre.slice(0, 200)}`);
   const compartir = await r.locator("a[data-compartir-cierre]").getAttribute("href").catch(() => null);
   chequear(!!compartir, "22:00 · el cierre se puede mandar por WhatsApp", "el cierre no se puede compartir");
-  await r.locator('button:has-text("Listo")').click();
+  await r.locator('dialog[open] button:has-text("Listo")').click();
   await capturar(r, "rev1-compu-cierre");
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
 

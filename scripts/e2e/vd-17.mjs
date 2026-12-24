@@ -86,7 +86,7 @@ try {
   ok("cobrada la cuota con el servicio");
 
   // Quitar el servicio: la próxima cuota ya no lo trae.
-  await d.goto(`${G}/panel/planes`);
+  await d.goto(`${G}/panel/planes?parte=productos`);
   await d.locator(`li[data-servicio="Locker${s5}"] button[aria-label^="Quitarle"]`).click();
   await d.locator(`li[data-servicio="Locker${s5}"] [data-servicio-socio]`).waitFor({ state: "detached", timeout: 30000 });
   ok("se le quitó el servicio");

@@ -75,9 +75,8 @@ try {
   // ── Feriado: cancela las clases de ese día ──
   await p.goto(`${G}/panel/clases?dia=${FECHA}`);
   await p.locator("main").waitFor();
-  const deClase = (pag) => pag.locator('a[href^="/panel/clases/"]').evaluateAll((xs) => xs.filter((x) => /\/panel\/clases\/[0-9a-f-]{36}$/.test(x.getAttribute("href"))).length)
-    // C2 (llave mejoras_listas): en un día futuro "Tomar presente" es un botón apagado ("Presente desde las HH:MM"), una por clase, en vez del link.
-    .then(async (links) => links + await pag.locator("[data-presente-todavia]").count());
+  // Etapa 21: Clases d2 muestra la semana entera; cada clase es una tarjeta [data-clase-d2] y la cancelada dice «Cancelada».
+  const deClase = (pag) => pag.locator("[data-clase-d2]").count();
   const antes = await deClase(p);
   chequear(antes > 0, `el ${FECHA} tiene ${antes} clases`, `el ${FECHA} no tiene clases para probar`);
   await p.goto(`${G}/panel/configuracion?pestana=horarios`);
@@ -91,12 +90,13 @@ try {
   await cierres.locator("[data-confirmar-cierre]").click();   // VD-57: primero el aviso, después se confirma
   await p.waitForFunction((n) => Number(document.querySelector("[data-cierres]")?.getAttribute("data-respuestas")) > n, r0, { timeout: 30000 });
   m = (await cierres.locator(".mensaje").first().innerText()).replace(/\s+/g, " ");
-  chequear(/Listo: cerrado/.test(m) && new RegExp(`Se cancelaron ${antes} clase`).test(m), `cargar el feriado → “${m}”`, `cargar el feriado dio “${m}”`);
+  const nCanc = Number(/Se cancelaron (\d+) clase/.exec(m)?.[1] ?? 0);
+  chequear(/Listo: cerrado/.test(m) && nCanc > 0 && nCanc <= antes, `cargar el feriado → “${m}”`, `cargar el feriado dio “${m}”`);
   chequear(await cierres.locator(`[data-cierre-panel="${FECHA}"]`).count() === 1, "el feriado queda en la lista de cierres", "el feriado no aparece en la lista");
   await capturar(p, "cfg4-compu-cierre");
   await p.goto(`${G}/panel/clases?dia=${FECHA}`);
-  const canceladas = await p.locator(`text=Cancelada · Gimnasio cerrado: ${MOTIVO}`).count();
-  chequear(canceladas === antes, `las ${antes} clases del ${FECHA} quedan canceladas por el cierre`, `quedaron ${canceladas} de ${antes} canceladas`);
+  const canceladas = await p.locator("[data-clase-d2] .d2-cl-sub", { hasText: "Cancelada" }).count();
+  chequear(canceladas === nCanc, `las ${nCanc} clases del ${FECHA} quedan canceladas por el cierre`, `quedaron ${canceladas} de ${nCanc} canceladas`);
 
   // ── La app del socio y la página lo avisan ──
   const c = await pagina(b, CELU);

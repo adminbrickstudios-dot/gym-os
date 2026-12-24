@@ -15,7 +15,7 @@ const limpiar = async () => {
   await db.query(`delete from public.campanas_interesados where gimnasio_id = $1 and codigo like 'E2E%'`, [gid]);   // la inversión se va en cascada
 };
 try {
-  gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
+  gid = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows[0].id;
   await limpiar();
   const ir = async (p) => { await p.goto(`${G}/panel/prospectos/campanas`, { waitUntil: "load", timeout: 90000 }); await aparece(p.locator("[data-nueva-campana]"), 30000); };
 

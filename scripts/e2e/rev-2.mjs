@@ -20,8 +20,10 @@ const ancho = async (que) => {
 try {
   // Lunes: Inicio y el resumen ("¿me roban?").
   await entrar(d, "duena@ejemplo.invalid");
-  await d.locator("main dl").first().waitFor({ timeout: 60000 });
-  const numeros = await d.locator("main dl").first().locator("dt").count();
+  await d.locator("main h1").first().waitFor({ timeout: 60000 });
+  await d.getByText("Entraron hoy").first().waitFor({ timeout: 60000 });
+  const txt = await d.locator("body").innerText();
+  const numeros = ["Entraron hoy", "Adentro", "Cobrado hoy", "A cobrar hoy", "Plata en juego hoy"].filter((x) => txt.includes(x)).length;   // Etapa 21: el Inicio del diseño 2 pone los números en el tope, no en una lista de definiciones
   chequear(numeros >= 4, "Inicio: los números grandes con su etiqueta (BASE-4: más de 4 por defecto)", `Inicio tiene ${numeros} números`);
   await ancho("Inicio");
   await d.goto(`${G}/panel/resumen`);
@@ -93,10 +95,10 @@ try {
 
   // Domingo: "¿cómo vengo este mes?" y el contador.
   await d.goto(`${G}/panel/resultado`);
-  const cobrado = d.locator("[data-resultado-cobrado]");
+  const cobrado = d.locator("section", { hasText: /^\s*Contra / }).first();   // Etapa 21: «Entró» con su comparación («Contra noviembre −13%») en el Resultado del diseño 2
   await cobrado.waitFor({ timeout: 60000 });
-  chequear(/anterior|vs\.?|más que|menos que|%/.test(await cobrado.innerText()), `“¿cómo vengo?”: ${(await cobrado.innerText()).split("\n").join(" · ").slice(0, 120)}`, `Resultado no compara: ${await cobrado.innerText()}`);
-  const links = await d.locator("[data-exportar] a").count();
+  chequear(/anterior|contra|vs\.?|más que|menos que|%/.test(await cobrado.innerText()), `“¿cómo vengo?”: ${(await cobrado.innerText()).split("\n").join(" · ").slice(0, 120)}`, `Resultado no compara: ${await cobrado.innerText()}`);
+  const links = await d.locator("[data-para-contador] a").count();
   chequear(links >= 3, `el contador: exportar el mes (${links} archivos)`, "no se puede exportar el mes");
   await ancho("Resultado");
   for (const [ruta, nombre] of [["/panel/retencion", "Retención"], ["/panel/vencen-hoy", "Vencen hoy"]]) {

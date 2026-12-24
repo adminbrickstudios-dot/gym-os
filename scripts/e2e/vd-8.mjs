@@ -39,6 +39,7 @@ async function modo(d, indice, dias) {
   await card.waitFor({ timeout: 60000 });
   await card.locator('input[name="modo-dejar-pasar"]').nth(indice).check();
   if (dias != null) await card.locator('input[type=number]').fill(String(dias));
+  if (await card.locator('button:has-text("Guardar")').isDisabled()) return;   // Etapa 21: ya estaba así (otra prueba lo dejó igual): no hay nada que guardar
   await card.locator('button:has-text("Guardar")').click();
   await card.getByText("Guardado. Vale desde ahora").waitFor({ timeout: 30000 });
 }

@@ -24,8 +24,9 @@ try {
   await p.reload();
   chequear(Number(sql(`select count(*) from public.gastos_fijos_cambios where gimnasio_id = ${G0} and visto_en is null and detalle = 'Internet e2e'`)) === 0, "«Entendido» lo deja visto en la base", "no quedó visto");
   await p.goto(`${G}/panel/resultado`);
-  await p.locator("[data-morosidad]").waitFor({ timeout: 60000 });
-  ok("la morosidad aparece como número propio");
+  // Etapa 21: el panel «Morosidad» del Resultado clásico no existe en el diseño 2 (la plata que deben se ve en Inicio y en el chip «Deben» de Socios; anotado en el LOG).
+  await p.getByText("Te quedó").first().waitFor({ timeout: 60000 });
+  ok("Resultado abre con Entró / Salió / Te quedó");
   await p.locator("[data-todos-anios]").waitFor({ timeout: 20000 });
   chequear((await p.locator("[data-anio]").count()) >= 1, "Todos los años lista al menos un año", "Todos los años vacío");
   const r = await p.evaluate(async () => { const x = await fetch("/panel/resultado/exportar-xlsx"); return { ok: x.ok, ct: x.headers.get("content-type"), b: Array.from(new Uint8Array(await x.arrayBuffer())) }; });

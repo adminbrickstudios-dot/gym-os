@@ -40,7 +40,8 @@ export function NavegacionD2(props: Props) {
   const cantina = { clave: "cantina", ruta: "/panel/cantina", emoji: "carrito", titulo: "Cantina" } as unknown as Seccion;
   const porClave = new Map([...props.secciones, ...(props.conCantina ? [cantina] : [])].map((s) => [s.clave, s]));
   // La recepción contesta Mensajes desde el mostrador (R5): en su menú va a la vista, no detrás de "Más".
-  const conMensajes = props.rolClave === "recepcion" ? GRUPOS.map((g) => (g.titulo === "Socios" ? { ...g, items: [...g.items, { clave: "mensajes", titulo: "Mensajes" }] } : g)) : GRUPOS;
+  // Etapa 21: Mensajes (consultas y quejas de los socios) quedó sin entrada en el menú del dueño y del encargado al pasar al diseño 2: va para todos los roles que tienen la sección.
+  const conMensajes = GRUPOS.map((g) => (g.titulo === "Socios" ? { ...g, items: [...g.items, { clave: "mensajes", titulo: "Mensajes" }] } : g));
   const grupos = conMensajes.map((g) => ({ ...g, items: g.items.filter((i) => porClave.has(i.clave)).map((i) => ({ ...i, s: porClave.get(i.clave)! })) })).filter((g) => g.items.length);
   const planos = grupos.flatMap((g) => g.items);
   const rutas = planos.map((i) => i.s.ruta).join("|");

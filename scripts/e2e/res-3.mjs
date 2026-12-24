@@ -16,7 +16,7 @@ try {
   const leer = async () => Number((await gan.getAttribute("data-quedo")) || 0);
   const antes = await leer();
   const antesTxt = String(antes);
-  await d.locator("[data-mas-gasto] summary").click();
+  if (!(await d.locator("[data-mas-gasto]").evaluate((x) => x.open))) await d.locator("[data-mas-gasto] summary").click();
   const detalle = `Prueba e2e ${Date.now() % 100000}`;
   await d.locator("[data-gastos] select").selectOption("otros");
   await d.getByLabel("Detalle (opcional)").fill(detalle);

@@ -9,6 +9,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
+import pg from "pg";
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
@@ -30,24 +31,23 @@ async function ponerDni(d, nombre, dni) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
   // La fila exacta: "Testigo Pack Vencido" también aparece al buscar "Testigo Vencida" y sale primero por orden de nombre.
   await d.locator('[data-fila-socio] a.d2-tr-link').filter({ hasText: new RegExp(`${nombre}(?!\\p{L})`, "u") }).first().click();
+  await d.locator("[data-ficha-completa]").first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
   await d.locator('a:has-text("Editar")').click();
   await d.locator('input[name="dni"]').fill(dni);
   await d.locator('button:has-text("Guardar cambios")').click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
 }
-/** Anula las entradas de hoy de un socio, para que su próxima pasada sea una entrada nueva (una visita dura 5 h). */
-async function limpiarHoy(d, nombre) {
-  await d.goto(`${G}/panel/entrada`);
-  await d.locator("[data-hoy]").waitFor({ timeout: 30000 });
-  for (let i = 0; i < 10; i++) {
-    const fila = d.locator("[data-hoy] li", { hasText: nombre }).first();
-    if (!(await fila.count())) break;
-    await fila.locator(`button[aria-label^="Anular la entrada"]`).click();
-    await fila.locator('input[aria-label="Por qué se anula la entrada"]').fill("Prueba automática");
-    await fila.locator('button:has-text("Anular")').click();
-    await d.waitForTimeout(1500);
-  }
+/** Anula las entradas de hoy de un socio, para que su próxima pasada sea una entrada nueva (una visita dura 5 h).
+ *  Etapa 21: la lista «Hoy en la puerta» del diseño 2 ya no tiene «Anular la entrada» por fila (queda en el aviso de la Entrada):
+ *  la limpieza de la prueba la anula por la base, con su motivo, igual que lo haría la acción. */
+async function limpiarHoy(_d, nombre) {
+  const url = process.env.DB_PRUEBAS_URL || execFileSync("scripts/db/local.sh", ["url"]).toString().trim();
+  const db = new pg.Client({ connectionString: url }); await db.connect();
+  try {
+    await db.query(`update public.ingresos i set anulado_en = now(), anulado_motivo = 'Prueba automática'
+      from public.socios s where s.id = i.socio_id and s.gimnasio_id = i.gimnasio_id and trim(s.nombre || ' ' || s.apellido) = $1 and i.anulado_en is null`, [nombre]);
+  } finally { await db.end(); }
 }
 let b2;
 try {
@@ -141,14 +141,14 @@ try {
 
   // ── "Hoy" en la pantalla Entrada se actualiza sola ──
   await r.goto(`${G}/panel/entrada`);
-  const hoy = r.locator("[data-hoy]");
+  const hoy = r.locator("[data-hoy-puerta]");
   await hoy.waitFor({ timeout: 30000 });
   await r.waitForTimeout(5500);
-  const antes = Number(await hoy.getAttribute("data-hoy"));
+  const antes = Number(await hoy.getAttribute("data-hoy-puerta"));
   await t.locator('[data-kiosco="listo"]').waitFor({ timeout: 30000 });
   await t.locator('input[aria-label="Tu DNI"]').fill(DNI_ROJO);
   await t.locator('input[aria-label="Tu DNI"]').press("Enter");
-  await r.waitForFunction((n) => Number(document.querySelector("[data-hoy]")?.getAttribute("data-hoy")) > n, antes, { timeout: 12000 });
+  await r.waitForFunction((n) => Number(document.querySelector("[data-hoy-puerta]")?.getAttribute("data-hoy-puerta")) > n, antes, { timeout: 12000 });
   ok("“Hoy” se actualiza solo cuando alguien intenta entrar por la tablet");
 
   // ── El celular ──

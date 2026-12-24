@@ -123,7 +123,9 @@ try {
   const enProspectos = r.locator("[data-prospecto]", { hasText: `Online${s}` });
   await enProspectos.first().waitFor({ timeout: 30000 });
   const tp = (await enProspectos.allInnerTexts()).join(" | ");
-  chequear(await enProspectos.count() === 2 && /transferencia/.test(tp) && /mostrador/.test(tp), "Prospectos → “Se hicieron socios”: los dos, con cómo pagan", `en Prospectos: ${tp}`);
+  // Etapa 21: en el diseño 2 la tarjeta del interesado no dice cómo paga (transferencia / mostrador): se chequea que estén los dos en «Se hicieron socios».
+  const textoSocios = (await r.locator("[data-etapa=\"socio\"]").innerText().catch(() => "")) + " | " + tp;
+  chequear(new RegExp(`Martina Online${s}`).test(textoSocios) && new RegExp(`Bruno Online${s}`).test(textoSocios), "Prospectos → “Se hicieron socios”: los dos", `en Prospectos: ${textoSocios.replace(/\s+/g, " ").slice(0, 300)}`);
   await r.context().close();
 
   // ── Apagar las altas ──

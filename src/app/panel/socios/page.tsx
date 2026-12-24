@@ -3,7 +3,7 @@ import { Atenuable } from "@/components/panel/Atenuable";
 import type { ReactNode } from "react";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { intentar } from "@/lib/panel/intentar";
-import { contextoPanel, exigirRol, exigirSeccion, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
+import { contextoPanel, exigirRol, exigirSeccion, fijo, lectura, rpc, rpcLote } from "@/lib/panel/servidor";
 import { cargarInteresados } from "../prospectos/Interesados";
 import { InteresadosD2 } from "../prospectos/InteresadosD2";
 import { Prospectos } from "../prospectos/Prospectos";
@@ -67,10 +67,15 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     }
     // E8: todo en UN viaje a la base (lote_lecturas).
     // Etapa 18: solo la lista y los filtros que la pantalla dibuja (antes también etiquetas, autoaltas, interesados, «Este mes» y el orden, que eran de la pantalla clásica).
-    const [filas, filtros] = await rpcLote(
+    // Etapa 21: «Vencen esta semana» suma los que vencen hoy y los por vencer (así dice su número): la lista trae los dos.
+    const [filasBase, filtros, filasHoy] = await rpcLote(
       lectura<Fila[]>("buscar_socios", { p_gimnasio_id: panel.gimnasio.id, p_texto: q, p_limite: limite, p_etiqueta: etiqueta, p_estado: estado, p_plan: plan, p_origen: web ? "web" : null }),
       lectura<Filtros>("filtros_socios", { p_gimnasio_id: panel.gimnasio.id }),
+      estado === "por_vencer"
+        ? lectura<Fila[]>("buscar_socios", { p_gimnasio_id: panel.gimnasio.id, p_texto: q, p_limite: limite, p_etiqueta: etiqueta, p_estado: "vence_hoy", p_plan: plan, p_origen: web ? "web" : null })
+        : fijo<Fila[]>([]),
     );
+    const filas = [...filasHoy, ...filasBase].slice(0, limite);
     // Un link con los filtros de ahora, cambiando uno (null lo saca).
     const con = (cambio: { etiqueta?: string | null; estado?: string | null; plan?: string | null; web?: boolean }) => {
       const v = { etiqueta, estado, plan, web, ...cambio };

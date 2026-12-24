@@ -33,13 +33,9 @@ try {
   await r.locator('[data-cobrar-medio]', { hasText: "Transferencia" }).click();
   await capturar(r, "ent9-compu-cobrar");
   await r.locator('[data-cobrar-confirmar]').click();
-  const ver2 = r.locator('[data-veredicto="verde"]');
-  await ver2.waitFor({ timeout: 30000 });
-  ok("al cobrar vuelve a la Entrada con su veredicto: ya en verde");
-  // Tras cobrar, el foco vuelve a la Entrada un instante después del veredicto: un Enter apenas se ve el verde se pierde. El Enter se prueba en ent-1; acá se toca el botón.
-  await r.getByRole("button", { name: /Anotar entrada/ }).click();
+  // Etapa 21: en el diseño 2 cobrar anota la entrada en el mismo toque («Cobrás y queda anotada la entrada»).
   await r.locator("[data-hecho]").waitFor({ timeout: 30000 });
-  chequear(new RegExp(`Entró Moroso${s5}`).test(await r.locator("[data-hecho]").innerText()), "y entra con “Anotar entrada”", "no entró");
+  chequear(new RegExp(`Entró Moroso${s5}`).test(await r.locator("[data-hecho]").innerText()), "al cobrar entra en el mismo toque", "no entró");
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);

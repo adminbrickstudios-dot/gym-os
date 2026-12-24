@@ -19,7 +19,7 @@ const limpiar = async () => {
 const entrada = (color, res, hace = "0 seconds") => db.query(
   `insert into public.ingresos (gimnasio_id, sede_id, socio_id, momento, via_acceso, resultado, color, motivo, texto) values ($1,$2,$3, now() - $6::interval, 'recepcion', $4, $5, 'deuda de $ 55.000', 'Debe $ 55.000')`, [gid, sede, socio, res, color, hace]);
 try {
-  gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
+  gid = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows[0].id;
   socio = (await db.query(`select s.id from public.socios s join auth.users u on u.id = s.usuario_id where s.gimnasio_id = $1 and u.email = 'socio@ejemplo.invalid'`, [gid])).rows[0].id;
   await limpiar();
   const m = await pagina(b, TABLET);

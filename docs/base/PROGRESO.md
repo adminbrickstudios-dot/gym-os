@@ -606,8 +606,137 @@ Mismo ritmo que la 19: en local solo las pruebas de lo tocado; la suite completa
 
 ## ETAPA 21 · COBERTURA COMPLETA Y CIERRE (22/12)
 Mismo ritmo: en local solo lo que se toca; la suite completa en Actions; un PR por grupo; migraciones en el momento con `autoriza_mateo=SI` y copia; merge y `/api/salud`.
-- [ ] 1. caj-3 (autorizado por Mateo): arreglar el «Sin permiso» de Caja con operador PIN (`/panel/caja?socio=…`); caracterización antes; pruebas de base (PIN de recepción cobra; otro gimnasio y rol sin permiso dan ERROR); revisar Vender, Entrada, Socios; LOG: qué era, desde cuándo, si pudo afectar a Temple.
-- [ ] 2. MAPA DE COBERTURA: tabla función × rol × e2e; los 119 rojos: portar si la función existe, borrar con motivo en LOG si ya no existe; toda fila sin e2e recibe uno. Primero plata, caja, permisos y acceso. Termina con la tabla sin filas sin cobertura y `npm run e2e` sin nada afuera.
-- [ ] 3. Sacar las ramas `disenoDos()` que quedan (caja/planilla, cantina, layout).
+- [x] 1. caj-3 (autorizado por Mateo): arreglar el «Sin permiso» de Caja con operador PIN (`/panel/caja?socio=…`); caracterización antes; pruebas de base (PIN de recepción cobra; otro gimnasio y rol sin permiso dan ERROR); revisar Vender, Entrada, Socios; LOG: qué era, desde cuándo, si pudo afectar a Temple.
+- [x] 2. MAPA DE COBERTURA: tabla función × rol × e2e; los 119 rojos: portar si la función existe, borrar con motivo en LOG si ya no existe; toda fila sin e2e recibe uno. Primero plata, caja, permisos y acceso. Termina con la tabla sin filas sin cobertura y `npm run e2e` sin nada afuera.
+- [x] 3. Sacar las ramas `disenoDos()` que quedan (caja/planilla, cantina, layout).
 - [ ] 4. PRUEBA FINAL en Actions, completa y sin nada apartado: verificar, e2e, barrido, barrido-rotos, viajes, botones-temple, chequeos contra producción.
 - [ ] 5. CIERRE: reporte en LOG.md con el mapa final y lo borrado; «LISTO, ETAPA 21»; frenar el loop.
+
+### Mapa de cobertura final (Etapa 21, 24/12)
+Generado con `node scripts/medir/mapa-cobertura.mjs`: 120 pantallas, 120 con e2e propio en la cadena `npm run e2e`, 0 sin e2e. Apartados con motivo: ver LOG 24/12.
+
+| Pantalla | Roles (D dueña, E encargado, R recepción, P profe) | e2e en la cadena | e2e fuera de la cadena | Estado |
+|---|---|---|---|---|
+| `/` | — | acciones-rapidas, acento-legible, adm-1, adm-3, adm-6, algo-especial (+325) | barrido-modales, barrido-rotos, barrido-tamanos, barrido-tema (+12) | con e2e |
+| `/admin` | — | alta-de-cero, cfg-8, demo-prospecto, dis-15, fase-u0-login, fase-u1-u2 (+16) | botones, inventario-pantallas | con e2e |
+| `/admin/[id]` | — | cfg-8, fase-u1-u2, super-f10, super-f2, super-f9, super-fiscales (+4) | inventario-pantallas | con e2e |
+| `/admin/buscar` | — | super-f2 | inventario-pantallas | con e2e |
+| `/admin/gimnasios` | — | fase-u1-u2, super-f2, vd-40 | inventario-pantallas | con e2e |
+| `/admin/plantillas` | — | super-f9 | inventario-pantallas | con e2e |
+| `/admin/registro` | — | super-f2, super-f9 | inventario-pantallas | con e2e |
+| `/admin/seguridad` | — | super-f10, super-f2 | inventario-pantallas | con e2e |
+| `/admin/ver-socio` | — | super-f9 | — | con e2e |
+| `/admin/vista-landing` | — | vista-landing | — | con e2e |
+| `/app` | — | acento-legible, app-1, app-3, app-6, app-7, app-8 (+71) | barrido-tamanos, botones, diseno-comparar, inventario-pantallas (+1) | con e2e |
+| `/app/ayuda` | — | guias-carteles, pantallas-cobertura | — | con e2e |
+| `/app/ayuda/guia` | — | pantallas-cobertura | — | con e2e |
+| `/app/clases` | — | cla-1, cla-2, cla-4, cla-9, cliente, com-12 (+4) | barrido-tamanos, inventario-pantallas | con e2e |
+| `/app/cuenta` | — | app-9, app2, aviso-clave, olvide-socio, rev-socio, seg-6 (+3) | barrido-tamanos | con e2e |
+| `/app/historial` | — | rev-3, rev-socio, vd-56 | — | con e2e |
+| `/app/info` | — | pantallas-cobertura | — | con e2e |
+| `/app/locker` | — | vd-55 | — | con e2e |
+| `/app/mensajes` | — | vd-38, vd-38b | — | con e2e |
+| `/app/mensajes/[id]` | — | vd-38, vd-38b | — | con e2e |
+| `/app/mensajes/nuevo` | — | vd-38b | — | con e2e |
+| `/app/novedades` | — | cla-3, push-1, vd-38 | — | con e2e |
+| `/app/pago` | — | vd-46a | — | con e2e |
+| `/app/pedir-datos` | — | pantallas-cobertura | — | con e2e |
+| `/app/plan` | — | rev-socio, vd-39 | barrido-tamanos | con e2e |
+| `/app/pt` | — | vd-58 | — | con e2e |
+| `/app/recibo/[venta]` | — | vd-56 | — | con e2e |
+| `/app/resumen` | — | constancia, f45-faltantes | diseno-comparar | con e2e |
+| `/app/rutina` | — | app3, entrenar, rev-socio, ritmo, rutinas2, vd-31 | barrido-tamanos, diseno-comparar | con e2e |
+| `/app/rutina/entrenar` | — | entrenar | barrido-tamanos, diseno-comparar | con e2e |
+| `/app/yo` | — | app-3, app-8, f45-foto-socio, pantallas-cobertura, rev-socio, vd-31 (+5) | barrido-tamanos | con e2e |
+| `/app/yo/avisos` | — | pantallas-cobertura | — | con e2e |
+| `/auth/vincular` | — | vd-22 | — | con e2e |
+| `/elegir` | — | dis-14, fase-u02, panel-acceso | — | con e2e |
+| `/estado` | — | super-f11 | — | con e2e |
+| `/gimnasio-no-encontrado` | — | fase-u0-login | — | con e2e |
+| `/hacete-socio` | — | camino-socio, fase-u4, hacete-socio-directo, hacete-socio-sesion, k5-publico, onb-1 (+7) | inventario-pantallas | con e2e |
+| `/i/[codigo]` | — | interesados2 | — | con e2e |
+| `/ingresar` | — | app-9, base-2, base-8, clave-nueva, dis-14, fase-u0-login (+27) | botones, guias-capturas, inventario-pantallas | con e2e |
+| `/ingresar/recuperar` | — | clave-nueva, olvide-socio, seg-1, vd-33, vd-61 | — | con e2e |
+| `/kiosco` | — | ent-3, kiosco-alta, kiosco2, push-1 | vd-4 | con e2e |
+| `/panel` | DERP | acciones-rapidas, acento-legible, adm-1, adm-3, adm-6, algo-especial (+293) | alta, barrido-modales, barrido-rotos, barrido-tema (+12) | con e2e |
+| `/panel/asistente` | — | base-7 | barrido-tema | con e2e |
+| `/panel/avisos` | DER | app-6, avi-1, cla-3, com-2, dis-7, organizacion-menu (+2) | barrido-tema | con e2e |
+| `/panel/ayuda` | — | alta-de-cero, guias-carteles, impresion-clara, organizacion-menu, qr-alta, socio-flujo (+1) | barrido-tema, guias-capturas | con e2e |
+| `/panel/ayuda/carteles` | — | alta-de-cero, guias-carteles, impresion-clara, qr-alta, socio-flujo | — | con e2e |
+| `/panel/ayuda/carteles/anotate` | — | impresion-clara, qr-alta, socio-flujo | — | con e2e |
+| `/panel/ayuda/carteles/app` | — | guias-carteles, impresion-clara | — | con e2e |
+| `/panel/ayuda/carteles/puerta` | — | guias-carteles, impresion-clara | — | con e2e |
+| `/panel/ayuda/guias` | — | guias-carteles, impresion-clara | guias-capturas | con e2e |
+| `/panel/ayuda/guias/[rol]` | — | guias-carteles, impresion-clara | — | con e2e |
+| `/panel/caja` | DER | ayuda-acciones, base-aislamiento, caj-1, caj-3, caj-4, caj-5 (+35) | barrido-rotos, barrido-tema, cls-celu, diseno-comparar (+1) | con e2e |
+| `/panel/caja/historial` | — | caj-1, f45-faltantes, organizacion-menu, rev-1 | barrido-rotos, barrido-tema | con e2e |
+| `/panel/caja/numeros` | — | caja2-cobrar, diseno2-caja | barrido-rotos, diseno-comparar | con e2e |
+| `/panel/caja/planilla` | — | caja2-cobrar, diseno2-caja, lista-maestra | barrido-rotos, diseno-comparar | con e2e |
+| `/panel/caja/registro` | — | pantallas-cobertura, sueldos | — | con e2e |
+| `/panel/caja/reporte` | — | caja-medios, impresion-clara, plata-vuelta1, vd-9 | — | con e2e |
+| `/panel/campana` | DERP | app-8, avi-5, avi-6, dis-7, n-nuevas, rev-2 (+6) | barrido-tema | con e2e |
+| `/panel/cantina` | — | cantina, cantina2, diseno2-cantina, papelera-listas | diseno-comparar | con e2e |
+| `/panel/clases` | DERP | adm-1, auditoria-profe-tablet, ayuda-acciones, cfg-4, cfg-7, cla-3 (+26) | barrido-tema, diseno-comparar, inventario-pantallas, vuelta3 | con e2e |
+| `/panel/clases/[id]` | — | auditoria-profe-tablet, cla-3, cla-4, clases2, cliente, com-12 (+11) | barrido-tema, diseno-comparar, vuelta3 | con e2e |
+| `/panel/clases/estadisticas` | — | pantallas-cobertura | — | con e2e |
+| `/panel/clases/grilla` | DERP | auditoria-profe-tablet, cliente, dis-9, rev-5, vd-60 | barrido-tema | con e2e |
+| `/panel/clases/mis-clases` | — | profe-clases | diseno-comparar | con e2e |
+| `/panel/clases/por-avisar` | — | clases2 | — | con e2e |
+| `/panel/clases/tv` | DERP | super-f11, tv2, tv3, vd-60 | diseno-comparar | con e2e |
+| `/panel/configuracion` | DE | alta-de-cero, base-7b, base-ingresos, caja-sola, caja2-cobrar, camino-socio (+73) | barrido-tema, diseno-comparar, inventario-pantallas, vd-4 | con e2e |
+| `/panel/control` | DE | ayuda-brik, fase-u3, fechas-cobertura, q3-patrones, vd-10, vd-31 (+5) | barrido-tema, inventario-pantallas | con e2e |
+| `/panel/cuenta` | DERP | caj-3, cfg-7, dis-11, fase-u0-login, lista-maestra, panel-equipo (+7) | barrido-tema, inventario-pantallas, vd-52 | con e2e |
+| `/panel/cupones` | DE | com-9, trae-amigo | — | con e2e |
+| `/panel/datos-personales` | — | f9-1 | barrido-tema | con e2e |
+| `/panel/documentos` | DE | com-6, vd-46r | — | con e2e |
+| `/panel/entrada` | DER | alta-de-cero, caja2-cobrar, camino-socio, cfg-7, cliente, com-6 (+46) | barrido-modales, barrido-tema, cls-celu, diseno-comparar (+3) | con e2e |
+| `/panel/entrada/control` | — | ent-8, inicio-entrada, vd-3 | — | con e2e |
+| `/panel/entrada/pantalla` | — | puerta2, puerta3 | diseno-comparar | con e2e |
+| `/panel/equipo` | DE | base-2, cfg-7, clave-nueva, cliente, dis-11, equ-1 (+8) | barrido-tema, inventario-pantallas | con e2e |
+| `/panel/equipo/actividad` | DE | dis-11, equ-3 | — | con e2e |
+| `/panel/eventos` | DER | com-8, fluidez-reglas, vd-19 | — | con e2e |
+| `/panel/fichar` | — | plata-vuelta1, vd-53 | — | con e2e |
+| `/panel/gastos` | D | organizacion-menu, vd-29, vd-41 | inventario-pantallas | con e2e |
+| `/panel/grados` | DERP | com-13 | — | con e2e |
+| `/panel/horas` | — | vd-53 | — | con e2e |
+| `/panel/hoy` | — | pantallas-cobertura | cls-celu | con e2e |
+| `/panel/hoy/lista` | — | pantallas-cobertura | — | con e2e |
+| `/panel/incidentes` | — | vd-46i | — | con e2e |
+| `/panel/lockers` | — | vd-55 | — | con e2e |
+| `/panel/manejo` | — | organizacion-menu, vd-38 | — | con e2e |
+| `/panel/maquinas` | — | vd-54 | — | con e2e |
+| `/panel/mensajes` | — | mensajes-por-socio, plata-vuelta1, q2-mensajes, vd-38, vd-38b | inventario-pantallas | con e2e |
+| `/panel/pagina` | DE | cliente, com-11, flujo-cierre, pag-1, pag-2, pag-3 (+6) | barrido-tema, inventario-pantallas, vd-25, vuelta3 | con e2e |
+| `/panel/pin` | — | caj-3, entrada-barrita, lista-maestra, recepcion-lector, vd-61 | — | con e2e |
+| `/panel/planes` | DE | adm-1, base-aislamiento, cfg-7, cliente, com-9, diseno2-planes-resultado (+18) | barrido-tema, diag-accion, diseno-comparar, inventario-pantallas | con e2e |
+| `/panel/planes/aumento` | — | pla-4, rev-2, vd-46d | — | con e2e |
+| `/panel/profes` | — | sueldos, sueldos2 | vd-52 | con e2e |
+| `/panel/prospectos` | DER | cliente, hacete-socio-directo, interesados2, organizacion-menu, pag-3, qr-alta (+6) | barrido-tema, diseno-comparar, vd-25, vuelta3 | con e2e |
+| `/panel/prospectos/campanas` | — | interesados2 | — | con e2e |
+| `/panel/pt` | — | vd-58 | — | con e2e |
+| `/panel/recibo/[venta]` | — | lista-maestra, vd-56 | — | con e2e |
+| `/panel/resultado` | DE | cliente, diseno2-planes-resultado, equ-1, f45-faltantes, f45-funciones, fase-u3 (+11) | barrido-tema, diseno-comparar | con e2e |
+| `/panel/resumen` | DE | avi-6, base-aislamiento, dis-7, rev-2 | inventario-pantallas | con e2e |
+| `/panel/retencion` | DER | base-aislamiento, cfg-5, cfg-6, cfg-7, com-1, com-5 (+11) | barrido-tema, inventario-pantallas, vuelta3 | con e2e |
+| `/panel/rutinas` | DERP | auditoria-profe-tablet, diseno2-interesados-rutinas, fluidez-reglas, papelera-listas, rev-4, rev-socio (+8) | barrido-tema, diseno-comparar | con e2e |
+| `/panel/rutinas/editar` | — | diseno2-interesados-rutinas, rev-socio, rut-2, rutinas-recepcion, rutinas4, rutinas5 (+1) | — | con e2e |
+| `/panel/rutinas/socio` | — | fluidez-reglas, rut-2, rutinas2 | — | con e2e |
+| `/panel/socios` | DER | acciones-rapidas, acento-legible, algo-especial, alta-de-cero, ayuda-acciones, base-aislamiento (+114) | barrido-modales, barrido-tema, cls-celu, diag-accion (+4) | con e2e |
+| `/panel/socios/[id]` | — | acciones-rapidas, algo-especial, caj-3, cargar-pasado, cla-1, cla-2 (+64) | barrido-tema, vuelta3 | con e2e |
+| `/panel/socios/[id]/editar` | — | acciones-rapidas, algo-especial, caj-3, cargar-pasado, cla-1, cla-2 (+64) | barrido-tema, vuelta3 | con e2e |
+| `/panel/socios/[id]/reglamento` | — | acciones-rapidas, algo-especial, caj-3, cargar-pasado, cla-1, cla-2 (+64) | barrido-tema, vuelta3 | con e2e |
+| `/panel/socios/duplicados` | — | soc-8 | — | con e2e |
+| `/panel/socios/importar` | — | cargar-pasado, cliente, importar-300, soc-1 | — | con e2e |
+| `/panel/socios/nuevo` | DER | cargar-pasado, ent-8, ent-9, f45-funciones, fase-u1-u2, fechas-cobertura (+37) | barrido-tema | con e2e |
+| `/panel/tareas` | DERP | com-4, diseno2-hoy, organizacion-menu, prospectos-embudo, resultado3, vd-29 (+2) | diseno-comparar, inventario-pantallas, vuelta3 | con e2e |
+| `/panel/transferencias` | DER | caja-medios, cfg-7, cliente, rev-1, rev-3, socio-flujo (+3) | inventario-pantallas | con e2e |
+| `/panel/vencen-hoy` | DER | ayuda-brik, cfg-5, cfg-7, dis-7, entrada-barrita, organizacion-menu (+11) | barrido-tema, inventario-pantallas | con e2e |
+| `/panel/vender` | DER | base-aislamiento, caja2-cobrar, cfg-3, cfg-7, cliente, com-8 (+18) | alta, barrido-tema, cls-celu, inventario-pantallas | con e2e |
+| `/pantalla` | — | pantallas-cobertura | — | con e2e |
+| `/privacidad` | — | hacete-socio-directo | — | con e2e |
+| `/puerta/pantalla` | — | puerta2, puerta3 | diseno-comparar | con e2e |
+| `/terminos` | — | f9-1 | — | con e2e |
+| `/tv` | — | com-14, pantallas-cobertura, push-1, tv2, tv3, vd-60 | — | con e2e |
+
+120 pantallas · 120 con e2e propio en la cadena · 0 sin e2e propio
+

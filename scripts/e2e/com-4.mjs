@@ -44,9 +44,10 @@ try {
   chequear(w <= CELU.width + 1, "la marca hecha desde el celular (sin desbordes)", `se desborda: ${w}px`);
   await capturar(r, "com4-celu-inicio");
 
-  await d.goto(`${G}/panel/tareas?todas=1`);
-  const fila = d.locator("li[data-tarea]", { hasText: QUE }).first();
-  chequear(await aparece(fila, 60000) && /hecha por Ana/.test(await fila.innerText()), "la dueña la ve en “De todo el equipo”, hecha por Ana", `dice: ${await fila.innerText().catch(() => "nada")}`);
+  await d.goto(`${G}/panel/tareas`);
+  await d.locator('[data-filtro-hoy="hechos"]').click();   // Etapa 21: lo hecho por cualquiera del equipo está en «Hechos hoy»
+  const fila = d.locator(".d2-hecho", { hasText: QUE }).first();
+  chequear(await aparece(fila, 60000) && /Ana/.test(await fila.innerText()), "la dueña la ve en «Hechos hoy», hecha por Ana", `dice: ${await fila.innerText({ timeout: 2000 }).catch(async () => "nada · pantalla: " + (await d.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 300))}`);
   for (const p of [d, r]) if (p.errores.length) falla(p.errores.join(" | "));
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);

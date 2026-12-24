@@ -34,19 +34,21 @@ try {
   await ed.getByLabel("Sumar ejercicio al día 2").selectOption({ label: `${B} · Espalda` });
   await ed.getByRole("button", { name: "Guardar rutina" }).click();
   await p.waitForURL(/\/panel\/rutinas$/, { timeout: 30000 });
-  const fila = p.locator("[data-rutinas] li", { hasText: R });
+  const fila = p.locator("[data-lista-rutinas] [data-rutina]", { hasText: R });   // Etapa 21: lista de Rutinas del diseño 2
   await fila.waitFor({ timeout: 30000 });
   chequear(/2 días · 3 ejercicios/.test(await fila.innerText()), "la rutina queda en la lista: “2 días · 3 ejercicios”", await fila.innerText());
 
   await fila.click();
+  await p.locator("[data-rutina-elegida] h2", { hasText: R }).waitFor({ timeout: 30000 });   // se espera a que la elegida sea la nuestra
+  await p.locator("[data-editar-rutina]").click();
   await p.locator("[data-editor-rutina]").waitFor({ timeout: 60000 });
   chequear(await p.locator('[data-dia="1"]').getByLabel("Repeticiones").first().inputValue() === "8-10", "al volver a abrirla, están sus series y repeticiones", "no guardó las repeticiones");
   await p.getByRole("button", { name: /Archivar/ }).click();
   // C2 (llave mejoras_listas, prendida en el demo): archivar pide confirmación.
   await p.locator("[data-confirmar-ok]").waitFor({ timeout: 10000 });
   await p.locator("[data-confirmar-ok]").click();
-  await p.waitForURL(/\/panel\/rutinas$/, { timeout: 30000 });
-  await p.locator("[data-rutinas] li", { hasText: R }).waitFor({ state: "detached", timeout: 30000 });
+  await p.waitForURL(/\/panel\/rutinas(\?.*)?$/, { timeout: 30000 });
+  await p.locator("[data-lista-rutinas] [data-rutina]", { hasText: R }).waitFor({ state: "detached", timeout: 30000 });
   ok("🗄️ Archivar la saca de la lista");
   for (const n of [A, B]) {
     await p.locator("[data-ejercicios] li", { hasText: n }).getByRole("button", { name: `Sacar ${n}` }).click();

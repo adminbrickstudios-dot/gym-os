@@ -40,7 +40,7 @@ try {
   ok("cobrada");
   await d.goto(`${G}/panel/vender?socio=${id}`);
   await d.getByText(`Cuota Mat${s5}`).first().waitFor({ timeout: 30000 });
-  chequear(await d.getByText(`Matrícula Mat${s5}`).count() === 0, "la próxima vez Vender ya no ofrece la matrícula", "la sigue ofreciendo");
+  chequear(await d.locator("button, [data-linea]", { hasText: `Matrícula Mat${s5}` }).filter({ hasNotText: "Anular" }).count() === 0, "la próxima vez Vender ya no ofrece la matrícula", "la sigue ofreciendo");
 
   // Editar: sacarla.
   await d.goto(`${G}/panel/planes`);

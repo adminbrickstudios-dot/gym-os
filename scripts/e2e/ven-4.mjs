@@ -14,7 +14,13 @@ const quedan = async (n) => d.locator(`li[data-producto="Bebida isotónica"] [da
 try {
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/planes?parte=productos`);
+  // Etapa 21: si una corrida anterior dejó el stock prendido, se apaga primero (el recorrido arranca sin llevar stock).
   await fila.locator('button:has-text("Stock")').click();
+  if (await fila.locator('button:has-text("Dejar de llevar stock")').count()) {
+    await fila.locator('button:has-text("Dejar de llevar stock")').click();
+    await fila.locator("[data-stock]").waitFor({ state: "detached", timeout: 30000 });
+    await fila.locator('button:has-text("Stock")').click();
+  }
   await fila.locator('input[aria-label="Cuántos hay ahora"]').fill("3");
   await fila.locator('input[aria-label="Avisar cuando queden"]').fill("2");
   await fila.locator('button:has-text("Llevar stock")').click();

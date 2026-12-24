@@ -19,7 +19,7 @@ try {
   await fila.waitFor({ timeout: 30000 });
   const href = await fila.getAttribute("href");
   const id = idDeHref(href);
-  const nombre = (await fila.innerText()).split("#")[0].trim();
+  const nombre = (await fila.innerText()).split("\n").map((x) => x.trim()).find((x) => x.includes(" ")) ?? "";   // Etapa 21: la fila del diseño 2 trae iniciales, nombre y estado en líneas
   await p.goto(`${G}${fichaDe(href)}`);
   await p.locator("[data-foto]").waitFor();
   if (await p.locator('[data-foto="si"]').count()) {   // una corrida anterior la dejó: se quita primero
@@ -42,7 +42,7 @@ try {
   await p.goto(`${G}/panel/entrada`);
   await p.locator('input[aria-label^="Buscar socio"]').fill(nombre.split(" ")[0]);
   await p.locator("button.fila", { hasText: nombre }).first().click();
-  const img = p.locator("[data-foto-entrada]");
+  const img = p.locator("[data-foto-entrada]").first();
   await img.waitFor({ timeout: 30000 });
   await p.waitForFunction(() => { const x = document.querySelector("[data-foto-entrada]"); return x && x.complete; }, null, { timeout: 15000 });
   chequear(await img.evaluate((x) => x.naturalWidth === 480 && x.style.display !== "none"), "en la Entrada se ve la foto al elegirlo", "la Entrada no muestra la foto");

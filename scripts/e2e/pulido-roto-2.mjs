@@ -10,7 +10,7 @@
 //   node scripts/e2e/pulido-roto-2.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado , direccionDeSiempre, abrirHojaCaja } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 
 const G = GIMNASIO();
@@ -152,7 +152,7 @@ try {
   await entrar(k, "recepcion@ejemplo.invalid");
   await cerrarTurno(k);                            // sin turno abierto de otra prueba
 
-  await k.goto(`${G}/panel/vender`);
+  await k.goto(`${G}/panel/caja`);
   const carrito = k.locator("[data-carrito]");
   const campo = k.locator('input[aria-label^="Buscar socio"]');
   await campo.waitFor({ timeout: 60000 });
@@ -162,9 +162,9 @@ try {
   await campo.fill(telPack);
   await k.waitForTimeout(700);
   await campo.fill(telCumple);
-  await k.locator("button.fila", { hasText: "Cumpleañero" }).first().waitFor({ timeout: 30000 });
+  await k.locator("[data-socios-hallados] button", { hasText: "Cumpleañero" }).first().waitFor({ timeout: 30000 });
   await k.waitForTimeout(5000);
-  filas = (await k.locator("button.fila").allInnerTexts()).join(" | ");
+  filas = (await k.locator("[data-socios-hallados] button").allInnerTexts()).join(" | ");
   chequear(/Cumpleañero/.test(filas) && !/Con Pack/.test(filas), "Vender: la respuesta vieja llegó tarde y no pisó la lista", `la lista quedó: ${filas.slice(0, 160)}`);
   await k.unroute(/\/panel\//);
   await cortar(k, () => true);
@@ -173,7 +173,7 @@ try {
   chequear(await k.getByText("No está.").count() === 0, "Vender: si la búsqueda falla dice “No se pudo buscar…”, no “No está”", "dijo “No está” con la búsqueda caída");
   await k.unroute(/\/panel\//);
   await campo.fill("");
-  await k.locator("button.fila").first().waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+  await k.locator("[data-socios-hallados] button").first().waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
 
   // 5. Abrir mi turno en Vender, con el carrito armado.
   await k.locator("main button", { hasText: "Agua 500 ml" }).click();
@@ -184,35 +184,37 @@ try {
   await k.locator('input[aria-label="Fondo del turno"]').fill("1.000");
   await k.locator("[data-abrir-turno]").click();
   await oferta.waitFor({ state: "detached", timeout: 30000 });
-  chequear(new URL(direccionDeSiempre(k.url())).pathname === "/panel/vender" && /Agua 500 ml/.test(await carrito.innerText()), "al abrir el turno seguís en Vender con el Agua en el carrito", `la pantalla quedó en ${k.url()} y el carrito: ${(await carrito.innerText()).slice(0, 80)}`);
-  chequear(await k.locator("aside[data-carrito] > button.boton-principal, [data-carrito] button.boton-principal").last().isEnabled(), "…y Cobrar queda a mano", "Cobrar quedó apagado después de abrir el turno");
+  chequear(new URL(direccionDeSiempre(k.url())).pathname === "/panel/caja" && /Agua 500 ml/.test(await carrito.innerText()), "al abrir el turno seguís en Caja con el Agua en el carrito", `la pantalla quedó en ${k.url()} y el carrito: ${(await carrito.innerText()).slice(0, 80)}`);
+  chequear(await k.locator("[data-cobrar]").last().isEnabled(), "…y Cobrar queda a mano", "Cobrar quedó apagado después de abrir el turno");
 
   // 6. La caja abierta: botones con ícono y sin emojis crudos.
   await k.goto(`${G}/panel/caja`);
-  await k.locator('button:has-text("Entra plata")').waitFor({ timeout: 60000 });
+  await abrirHojaCaja(k);   // Etapa 21: entrar y sacar plata y cerrar la caja viven en la hoja de Caja
+  await k.locator('dialog[open] button:has-text("Entra plata")').waitFor({ timeout: 60000 });
   const botonesCaja = ["Entra plata", "Sale plata", "Cerrar caja"];
-  for (const t of botonesCaja) chequear(await k.locator(`button:has-text("${t}") svg`).count() === 1, `la caja: “${t}” lleva ícono`, `“${t}” está sin ícono`);
-  const textoCaja = await k.locator("main").innerText();
+  for (const t of botonesCaja) chequear(await k.locator(`dialog[open] button:has-text("${t}") svg`).count() === 1, `la caja: “${t}” lleva ícono`, `“${t}” está sin ícono`);
+  const textoCaja = await k.locator("dialog[open]").innerText();
   chequear(!EMOJI.test(textoCaja), "la caja no muestra emojis crudos", `emoji en la caja: ${(textoCaja.match(EMOJI) ?? []).join(" ")}`);
-  await k.locator('button:has-text("Entra plata")').click();
-  await k.locator('input[placeholder="$"]').fill("500");
-  await k.locator('input[placeholder^="Motivo"]').fill("Cambio (prueba)");
-  await k.locator('button:has-text("Anotar")').click();
-  await k.locator('button:has-text("Sale plata")').first().waitFor({ timeout: 30000 });
-  await k.locator('button:has-text("Sale plata")').first().click();
-  await k.locator('input[placeholder="$"]').fill("200");
-  await k.locator('input[placeholder^="Motivo"]').fill("Limpieza (prueba)");
-  await k.locator('button:has-text("Anotar")').click();
-  await k.locator('button:has-text("Entra plata")').waitFor({ timeout: 30000 });
-  const movs = await k.locator("main").innerText();
+  await k.locator('dialog[open] button:has-text("Entra plata")').click();
+  await k.locator('dialog[open] input[placeholder="$"]').fill("500");
+  await k.locator('dialog[open] input[placeholder^="Motivo"]').fill("Cambio (prueba)");
+  await k.locator('dialog[open] button:has-text("Anotar")').click();
+  await k.locator('dialog[open] button:has-text("Sale plata")').first().waitFor({ timeout: 30000 });
+  await k.locator('dialog[open] button:has-text("Sale plata")').first().click();
+  await k.locator('dialog[open] input[placeholder="$"]').fill("200");
+  await k.locator('dialog[open] input[placeholder^="Motivo"]').fill("Limpieza (prueba)");
+  await k.locator('dialog[open] button:has-text("Anotar")').click();
+  await k.locator('dialog[open] button:has-text("Entra plata")').waitFor({ timeout: 30000 });
+  const movs = await k.locator("dialog[open]").innerText();
   // (la recepción no ve la lista de movimientos: arqueo ciego; se mira que la pantalla siga sin emojis tras anotar entrada y salida)
-  chequear(!EMOJI.test(movs) && await k.locator('button:has-text("Sale plata") svg').count() === 1, "tras anotar entrada y salida de plata, la caja sigue con íconos y sin emojis crudos", `texto: ${movs.slice(0, 200)}`);
+  chequear(!EMOJI.test(movs) && await k.locator('dialog[open] button:has-text("Sale plata") svg').count() === 1, "tras anotar entrada y salida de plata, la caja sigue con íconos y sin emojis crudos", `texto: ${movs.slice(0, 200)}`);
 
   // 7. Cerrar y mandar el cierre por WhatsApp: la hora sale en la zona del gimnasio, no en la del navegador (Tokio).
-  await k.locator('button:has-text("Cerrar caja")').first().click();
-  await k.locator('input[placeholder="$ contado"]').fill("0");
-  await k.locator('button:has-text("Cerrar con este monto")').click();
-  const link = k.locator("[data-compartir-cierre]");
+  await abrirHojaCaja(k);
+  await k.locator('dialog[open] button:has-text("Cerrar caja")').first().click();
+  await k.locator('dialog[open] input[placeholder="$ contado"]').fill("0");
+  await k.locator('dialog[open] button:has-text("Cerrar con este monto")').click();
+  const link = k.locator("dialog[open] [data-compartir-cierre]");
   await link.waitFor({ timeout: 30000 });
   const texto = decodeURIComponent(((await link.getAttribute("href")) ?? "").replace(/^.*[?&]text=/, "")).replace(/\+/g, " ");
   const m = texto.match(/ de (\d\d):(\d\d) a (\d\d):(\d\d)/);
@@ -224,7 +226,7 @@ try {
   chequear(!!m && cerca(min(`${m[3]}:${m[4]}`), min(enGimnasio)), `el cierre por WhatsApp dice que cerró a las ${m?.[3]}:${m?.[4]} (hora de ${zona}: ${enGimnasio})`, `el texto no trae la hora o es otra: “${texto.slice(0, 90)}” (gimnasio ${enGimnasio}, navegador ${enTokio})`);
   chequear(!!m && !cerca(min(`${m[3]}:${m[4]}`), min(enTokio)) || zona === "Asia/Tokyo", "…y no la del navegador (Tokio)", `la hora es la de la compu (${enTokio})`);
   chequear(!!m && cerca(min(`${m[1]}:${m[2]}`), min(enGimnasio)), "la hora de apertura del turno también sale en la zona del gimnasio", `apertura ${m?.[1]}:${m?.[2]} (gimnasio ${enGimnasio})`);
-  await k.locator('button:has-text("Listo")').click();
+  await k.locator('dialog[open] button:has-text("Listo")').click();
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.stack : e.message.split("\n")[0]}`);
 }

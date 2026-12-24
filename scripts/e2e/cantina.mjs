@@ -10,7 +10,7 @@ const antes = await ponerLlave("cantina", true);
 const b = await navegador();
 const ir = async (p, pest) => { await p.goto(`${G}/panel/cantina?pestana=${pest}`, { waitUntil: "load", timeout: 90000 }); await aparece(p.locator("[data-cantina]"), 30000); };
 try {
-  const [{ id: gid }] = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows;
+  const [{ id: gid }] = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows;
   await db.query(`delete from public.productos where gimnasio_id = $1 and nombre like 'E2E %'`, [gid]).catch(() => {});
   const [{ id: yo }] = (await db.query(`select id from public.equipo where gimnasio_id = $1 and rol = 'dueno' limit 1`, [gid])).rows;
   const [{ id: agua }] = (await db.query(`insert into public.productos (gimnasio_id, nombre, precio, costo, controla_stock, stock_minimo) values ($1,'E2E Agua',1000,600,true,5) returning id`, [gid])).rows;

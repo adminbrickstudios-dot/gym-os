@@ -25,17 +25,14 @@ try {
   // Llega y no sabe quién viene: abre una clase.
   await p.goto(`${G}/panel/clases`);
   await p.locator("main h1").waitFor({ timeout: 60000 });
-  // Las clases de otros profes se ven pero no se abren (la base no le deja ver su lista).
-  const ajenas = await p.locator("[data-clase-ajena]").count();
-  const linksA = await p.locator('main ul a[href^="/panel/clases/"]').count();
-  ok(`ve la grilla del día: ${linksA} clases suyas para abrir, ${ajenas} de otros profes que no se abren`);
-  // Busca un día con una clase suya (hoy o los próximos).
-  const dias = await p.locator('nav[aria-label="Día"] a').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+  // Etapa 21 (diseño 2): la semana tiene una tarjeta por clase; la clase del profe ofrece «Tomar presente», la de otro profe no.
+  const tarjetas = await p.locator("[data-clase-d2]").evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+  ok(`ve la semana: ${tarjetas.length} clases`);
   let clase = null;
-  for (const d of dias) {
-    await p.goto(`${G}${d}`);
+  for (const href of tarjetas) {
+    await p.goto(`${G}${href}`);
     await p.locator("main h1").waitFor({ timeout: 60000 });
-    const l = p.locator('main ul a[href^="/panel/clases/"]').first();
+    const l = p.locator("[data-presente-d2]").first();
     if (await aparece(l, 3000)) { clase = l; break; }
   }
   if (!clase) throw new Error("el profe no tiene clases suyas esta semana en el demo");
@@ -72,7 +69,7 @@ try {
         await deshacer.click();
         await p.locator('input[aria-label^="Por qué se deshace el presente"]').fill("Prueba de la segunda pasada");
         await p.locator('button[type="submit"]:has-text("Deshacer")').click();
-        chequear(await aparece(p.getByRole("button", { name: /Deshacer el presente de Testigo Al D[ií]a/ }), 3000) === false, "y lo deshace con motivo (se equivocó de persona)", "no se deshizo el presente");
+        chequear(await p.getByRole("button", { name: /Deshacer el presente de Testigo Al D[ií]a/ }).first().waitFor({ state: "detached", timeout: 20000 }).then(() => true, () => false), "y lo deshace con motivo (se equivocó de persona)", "no se deshizo el presente");
       } else chequear(/cupo|no puede|fuera|El presente se da/i.test(r), `sumarlo: la base dice por qué no (“${r}”)`, `al sumarlo: ${r}`);
     } else ok("la búsqueda no trae a Testigo Al Día (ya está en la clase)");
   } else falta("sumar a alguien a la clase: la lista no ofrece buscar socios");
