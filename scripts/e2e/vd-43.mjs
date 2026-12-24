@@ -13,7 +13,7 @@ import { CELU, COMPU, CLAVE_DEMO, GIMNASIO, chequear, entrar, falla, navegador, 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 const db = new pg.Client({ connectionString: url }); await db.connect();
 const q = async (s, p) => (await db.query(s, p)).rows;
-const masInicio = async (p) => { if (await p.locator("[data-mas-inicio]").count()) await abrirMasInicio(p); };
+const masInicio = async (p) => { const h = await p.locator("[data-mas-inicio]").first().waitFor({ timeout: 8000 }).then(() => true, () => false); if (h) await abrirMasInicio(p); };
 const claves = Object.fromEntries(execSync("node scripts/local/supabase-local.mjs claves").toString().trim().split(/\r?\n/).map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? `http://127.0.0.1:${process.env.PUERTO_SUPABASE ?? "54321"}`, claves.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -45,7 +45,7 @@ try {
   const tarjeta = p.locator("[data-primeros-pasos]");
   const abrir = async () => {
     await p.goto(`${G}/panel`);
-    await abrirMasInicio(p);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
+    await masInicio(p);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
     await p.locator("h1").first().waitFor({ timeout: 60000 });
     await tarjeta.waitFor({ timeout: 60000 });
     if (await tarjeta.locator('button[aria-expanded="false"]').count()) await tarjeta.locator('button:has-text("Ver todos los pasos")').click();
@@ -89,7 +89,7 @@ try {
     if (n === PASOS.length) {
       // Con todos los pasos hechos la tarjeta desaparece sola.
       await p.goto(`${G}/panel`);
-      await abrirMasInicio(p);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
+      await masInicio(p);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
       await p.locator("h1").first().waitFor({ timeout: 60000 });
       chequear(await p.locator("[data-primeros-pasos]").count() === 0, "con el último paso cumplido, la tarjeta de primeros pasos desaparece sola", "la tarjeta sigue con todo hecho");
       break;
@@ -149,7 +149,7 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, MAIL, undefined, G);
   await c.goto(`${G}/panel`);
-  await abrirMasInicio(c);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
+  await masInicio(c);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
   await c.locator("h1").first().waitFor({ timeout: 60000 });
   const desborde = await c.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   chequear(!desborde, "en el celular, Inicio del gimnasio nuevo no se desborda", "en el celular hay scroll horizontal");

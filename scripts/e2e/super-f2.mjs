@@ -423,7 +423,7 @@ try {
   const INTERESADO = `Reunión ${s}`;
   const demos = p.locator("[data-demos]");
   await demos.locator('input[name="nombre"]').fill(INTERESADO);
-  await demos.locator("button", { hasText: "Crear demo" }).click();
+  await demos.locator("[data-crear-demo]").click();   // Etapa 21: el botón dice «Crear la demo»
   chequear(await existe(demos.locator("[role=status]"), 60000) && /Demo lista/.test(await demos.locator("[role=status]").innerText()), "demo para una reunión creada (vence en 7 días)", `no se creó la demo: ${await demos.locator("[role=alert]").innerText().catch(() => "sin mensaje")}`);
   const d = (await q(`select id, es_demo, demo_hasta, nombre from public.gimnasios where demo_para = $1`, [INTERESADO]))[0];
   chequear(d && d.es_demo && /^\[demo\]/.test(d.nombre) && d.demo_hasta > new Date(Date.now() + 6 * 864e5), "la demo es un gimnasio [demo] aparte con 7 días", "la demo no quedó como gimnasio [demo]");

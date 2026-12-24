@@ -59,8 +59,8 @@ try {
     await elegir(todas.slice(i, i + 4).map((x) => x.etiqueta));
     const enlaces = await d.locator('section[aria-label="Números de hoy"] a[data-numero]').evaluateAll((l) => l.map((a) => ({
       // (25/11) el link vive adentro del <dd> y la etiqueta en el <dt> de la misma tarjeta (el <dl> válido para la accesibilidad).
-      clave: a.getAttribute("data-numero"), href: a.getAttribute("href"), valor: a.firstChild?.textContent ?? "",
-      etiqueta: a.closest("[data-numero-item]")?.querySelector("[data-numero-etiqueta]")?.textContent?.trim() ?? "" })));
+      clave: a.getAttribute("data-numero"), href: a.getAttribute("href"), valor: a.querySelector(".d2-v")?.textContent ?? "",
+      etiqueta: a.querySelector(".d2-l")?.textContent?.trim() ?? "" })));   // Etapa 21: la tarjeta del diseño 2 lleva su clave en data-numero
     for (const n of enlaces) {
       if (vistos.has(n.clave)) continue;
       vistos.add(n.clave);

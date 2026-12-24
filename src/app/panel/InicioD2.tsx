@@ -67,7 +67,7 @@ export function TopeD2({ panel, numeros, detalles, plata, hacerHoy, ahora, cumpl
     const lista = LISTA_DEL_NUMERO[n.clave];
     const href = lista && !panel.secciones_apagadas.includes(lista.seccion) ? lista.ruta : undefined;
     const tono = TONO_DEL_NUMERO[n.clave];
-    return <TarjetaNumero key={n.clave} etiqueta={<><span aria-hidden><Icono nombre={n.emoji} sistema /></span> {n.etiqueta}</>}
+    return <TarjetaNumero key={n.clave} clave={n.clave} etiqueta={<><span aria-hidden><Icono nombre={n.emoji} sistema /></span> {n.etiqueta}</>}
       valor={n.formato === "pesos" ? formatearPesos(n.valor) : n.formato === "porcentaje" ? `${n.valor}%` : n.valor} sub={detalles[n.clave]} tono={tono} href={href} />;
   });
   if (plata && Number(plata.total) > 0) {
