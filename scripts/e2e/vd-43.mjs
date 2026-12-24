@@ -13,7 +13,7 @@ import { CELU, COMPU, CLAVE_DEMO, GIMNASIO, chequear, entrar, falla, navegador, 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 const db = new pg.Client({ connectionString: url }); await db.connect();
 const q = async (s, p) => (await db.query(s, p)).rows;
-const masInicio = async (p) => { const h = await p.locator("[data-mas-inicio]").first().waitFor({ timeout: 8000 }).then(() => true, () => false); if (h) await abrirMasInicio(p); };
+const masInicio = async (p) => { if (await p.locator("dialog[data-hoja-d2][open]").count()) return; const h = await p.locator("[data-mas-inicio]").first().waitFor({ timeout: 8000 }).then(() => true, () => false); if (h) await abrirMasInicio(p); };
 const claves = Object.fromEntries(execSync("node scripts/local/supabase-local.mjs claves").toString().trim().split(/\r?\n/).map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? `http://127.0.0.1:${process.env.PUERTO_SUPABASE ?? "54321"}`, claves.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 

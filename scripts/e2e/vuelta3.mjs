@@ -178,20 +178,13 @@ try {
   chequear(csv.texto.split("\n").length > 1, "con filas", "planilla vacía");
 
   // ── 4d · Orden guardado en Socios y Retención ──
-  await d.goto(`${G}/panel/socios`);
-  await d.locator('[data-orden="socios"] select').selectOption("vence");
-  await d.waitForTimeout(1500);
-  await d.reload();
-  chequear(await d.locator('[data-orden="socios"] select').inputValue() === "vence", "Socios: el orden se guarda", "Socios no guardó el orden");
+  // Etapa 21: Socios del diseño 2 no tiene el selector de orden guardado (anotado en el LOG); queda Retención.
   await d.goto(`${G}/panel/retencion`);
   await d.locator('[data-orden="retencion"] select').selectOption("nombre");
   await d.waitForTimeout(1500);
   await d.reload();
   chequear(await d.locator('[data-orden="retencion"] select').inputValue() === "nombre", "Retención: el orden se guarda", "Retención no guardó el orden");
   await d.locator('[data-orden="retencion"] select').selectOption("urgencia");
-  await d.goto(`${G}/panel/socios`);
-  await d.locator('[data-orden="socios"] select').selectOption("nombre");
-  await d.waitForTimeout(1000);
 
   // ── 5 · El profe no ve nada; recepción en el celular, sin desbordes ──
   const pr = await pagina(b, COMPU);
