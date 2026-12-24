@@ -94,10 +94,10 @@ try {
   // Celular: Planes con el stock abierto y Vender, sin desbordes.
   const m = await pagina(b, CELU);
   await entrar(m, "duena@ejemplo.invalid");
-  for (const ruta of ["/panel/planes", "/panel/vender"]) {
+  for (const ruta of ["/panel/planes?parte=productos", "/panel/caja"]) {
     await m.goto(`${G}${ruta}`);
     await m.locator("main").waitFor({ timeout: 30000 });
-    if (ruta === "/panel/planes") {
+    if (ruta.startsWith("/panel/planes")) {
       const f = m.locator(`li[data-producto="${NOMBRE}"]`);
       await f.waitFor({ timeout: 30000 });
       await f.locator('button:has-text("Stock")').click();

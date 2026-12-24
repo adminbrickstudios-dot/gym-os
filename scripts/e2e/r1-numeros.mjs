@@ -87,7 +87,7 @@ try {
   ok(`la elección de números quedó como estaba (${antes.length ? antes.join(", ") : "los de siempre"})`);
   if (d.errores.length) falla(`dueña: ${d.errores.join(" | ")}`);
 } catch (e) {
-  falla(`se cortó: ${e.message.split("\n")[0]}`);
+  falla(`se cortó: ${e.message.split("\n").slice(0, process.env.E2E_DEPURAR ? 6 : 1).join(" | ")}`);
 }
 await b.close();
 resultado();

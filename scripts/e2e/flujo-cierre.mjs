@@ -43,7 +43,7 @@ try {
   await socio.getByText("No podés entrar").first().waitFor({ timeout: 60000 });
   const bien = socio.locator("[data-bienvenida]");
   if (await bien.count()) { await bien.locator("[data-bienvenida-saltear], [data-bienvenida-listo]").first().click(); await bien.waitFor({ state: "detached", timeout: 30000 }); }
-  chequear(await socio.locator("[data-cubierto-hasta]").count() === 0, "antes: el socio ve “No podés entrar” y no tiene cobertura", "el socio ya tenía cobertura");
+  chequear(await socio.getByText(/cubierto hasta/).first().count() === 0, "antes: el socio ve “No podés entrar” y no tiene cobertura", "el socio ya tenía cobertura");
   // L3: sin pagar, "pagá tu plan" va arriba y el QR está bloqueado (nunca un QR que la puerta va a rechazar).
   chequear(await socio.locator("[data-paga-tu-plan]").count() === 1, "L3: arriba dice “Para empezar a entrar, pagá tu plan”", "L3: falta el bloque de pagar el plan");
   chequear(await socio.locator("[data-pagar-en-recepcion]").count() === 1, "L3: ofrece pagar en la recepción con el DNI", "L3: falta pagar en la recepción");
@@ -112,8 +112,8 @@ try {
   await socio.locator("[data-mi-qr]").waitFor({ timeout: 45000 }).catch(() => {});
   chequear(await socio.locator("[data-mi-qr]").count() === 1 && await socio.locator("[data-qr-bloqueado]").count() === 0, `L3: apenas la recepción cobró, el QR se activó solo, sin recargar (${Date.now() - tQr} ms)`, "L3: el QR no se activó solo en 45 s");
   chequear(await socio.locator("[data-paga-tu-plan]").count() === 0, "L3: ya no pide pagar el plan", "L3: sigue pidiendo pagar");
-  await socio.locator("[data-cubierto-hasta]").waitFor({ timeout: 60000 });
-  chequear(await socio.getByText("No podés entrar").count() === 0, `app del socio: “${(await socio.locator("[data-cubierto-hasta]").innerText()).trim()}” y ya no dice “No podés entrar”`, "el socio sigue sin poder entrar");
+  await socio.getByText(/cubierto hasta/).first().waitFor({ timeout: 60000 });
+  chequear(await socio.getByText("No podés entrar").count() === 0, `app del socio: “${(await socio.getByText(/cubierto hasta/).first().innerText()).trim()}” y ya no dice “No podés entrar”`, "el socio sigue sin poder entrar");
   await capturar(socio, "flujo-cierre-celu-socio");
 
   // ── Lo editado se ve al toque en la página pública ──

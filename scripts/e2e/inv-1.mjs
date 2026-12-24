@@ -3,7 +3,7 @@
 // que lo invita) y pasa; sin DNI no; un socio no puede ser "invitado"; el
 // socio invita desde su app y la recepción confirma; la dueña lo ve en Inicio.
 //   npm run e2e:inv-1            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -53,7 +53,7 @@ try {
   await capturar(s, "inv1-celu-app");
   if (s.errores.length) falla(`socio: ${s.errores.join(" | ")}`);
 
-  await r.reload();
+  await r.reload(); await abrirMasEntrada(r);   // Etapa 21: los invitados están en la hoja «Más de Entrada»
   const laura = r.locator('[data-invitado="espera"]', { hasText: `Laura Amiga${s5}` });
   await laura.waitFor({ timeout: 30000 });
   await laura.locator('button:has-text("Entró")').click();
@@ -61,7 +61,7 @@ try {
   ok("la recepción lo ve esperando y confirma que entró");
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
 
-  await d.goto(`${G}/panel`);
+  await d.goto(`${G}/panel`); await abrirMasInicio(d);
   const hoy = d.locator("[data-invitados-hoy]");
   await hoy.waitFor({ timeout: 30000 });
   chequear(new RegExp(`Pedro Amigo${s5}`).test(await hoy.innerText()) && new RegExp(`Laura Amiga${s5}`).test(await hoy.innerText()), "la dueña ve los invitados de hoy en Inicio", `Inicio: ${(await hoy.innerText()).slice(0, 100)}`);

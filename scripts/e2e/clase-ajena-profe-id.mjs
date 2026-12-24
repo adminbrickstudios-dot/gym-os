@@ -25,14 +25,12 @@ try {
   ajena = await mk(otro, "5 minutes");
   const p = await pagina(b, CELU);
   await entrar(p, "profe@ejemplo.invalid");
-  await p.goto(`${G}/panel/clases`);
-  await p.locator("main ul li").first().waitFor({ timeout: 60000 });
-  const hayAjenas = await p.locator("[data-clase-ajena]").count();
-  chequear(hayAjenas >= 1, `la clase del otro Diego se ve como ajena (${hayAjenas})`, "con el mismo nombre, la clase ajena se abre como si fuera del profe");
-  const enlaces = await p.locator(`main a[href*="/panel/clases/${propia}"]`).count();
-  const enlacesAjena = await p.locator(`main a[href*="/panel/clases/${ajena}"]`).count();
-  chequear(enlaces >= 1, "su propia clase se abre", "su propia clase no se abre");
-  chequear(enlacesAjena === 0, "la clase ajena no tiene enlace", "la clase ajena tiene enlace");
+  // Etapa 21: en Clases (diseño 2) la clase ajena se elige igual pero no ofrece tomar presente ni muestra los anotados; la propia sí.
+  await p.goto(`${G}/panel/clases?clase=${ajena}`);
+  await p.locator(`[data-clase-d2="${ajena}"]`).first().waitFor({ timeout: 60000 });
+  chequear(await p.locator("[data-presente-d2]").count() === 0 && await p.locator("[data-anotados-d2]").count() === 0, "la clase del otro Diego se ve como ajena (sin presente ni anotados)", "con el mismo nombre, la clase ajena se abre como si fuera del profe");
+  await p.goto(`${G}/panel/clases?clase=${propia}`);
+  await p.locator("[data-presente-d2]").first().waitFor({ timeout: 60000 }).then(() => chequear(true, "su propia clase se abre (Tomar presente)", ""), () => chequear(false, "", "su propia clase no se abre"));
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 } finally {

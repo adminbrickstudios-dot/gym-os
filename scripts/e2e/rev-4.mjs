@@ -25,17 +25,14 @@ try {
   // Llega y no sabe quién viene: abre una clase.
   await p.goto(`${G}/panel/clases`);
   await p.locator("main h1").waitFor({ timeout: 60000 });
-  // Las clases de otros profes se ven pero no se abren (la base no le deja ver su lista).
-  const ajenas = await p.locator("[data-clase-ajena]").count();
-  const linksA = await p.locator('main ul a[href^="/panel/clases/"]').count();
-  ok(`ve la grilla del día: ${linksA} clases suyas para abrir, ${ajenas} de otros profes que no se abren`);
-  // Busca un día con una clase suya (hoy o los próximos).
-  const dias = await p.locator('nav[aria-label="Día"] a').evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+  // Etapa 21 (diseño 2): la semana tiene una tarjeta por clase; la clase del profe ofrece «Tomar presente», la de otro profe no.
+  const tarjetas = await p.locator("[data-clase-d2]").evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
+  ok(`ve la semana: ${tarjetas.length} clases`);
   let clase = null;
-  for (const d of dias) {
-    await p.goto(`${G}${d}`);
+  for (const href of tarjetas) {
+    await p.goto(`${G}${href}`);
     await p.locator("main h1").waitFor({ timeout: 60000 });
-    const l = p.locator('main ul a[href^="/panel/clases/"]').first();
+    const l = p.locator("[data-presente-d2]").first();
     if (await aparece(l, 3000)) { clase = l; break; }
   }
   if (!clase) throw new Error("el profe no tiene clases suyas esta semana en el demo");

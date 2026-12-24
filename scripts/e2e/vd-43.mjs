@@ -117,14 +117,17 @@ try {
   d.setDefaultNavigationTimeout(120000);
   await entrar(d, mail2, undefined, G2);
   await d.goto(`${G2}/panel`);
+  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
   await d.locator("[data-ofrecer-ejemplos]").waitFor({ timeout: 60000 });
   ok("un gimnasio sin socios ofrece “Cargar 10 socios de ejemplo”");
+  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
   await d.locator("[data-cargar-ejemplos]").click();
   await d.locator("[data-datos-ejemplo]").waitFor({ timeout: 60000 });
   chequear(/Estás viendo datos de ejemplo/.test(await d.locator("[data-datos-ejemplo]").innerText()), "queda el aviso fijo “Estás viendo datos de ejemplo · Borrarlos”", "no hay aviso de ejemplos");
   const ej = await q(`select telefono, email, es_ejemplo from public.socios where gimnasio_id = $1`, [g2]);
   chequear(ej.length === 10 && ej.every((x) => x.es_ejemplo && x.telefono.startsWith("+549000") && x.email.endsWith("@ejemplo.invalid")),
     "son 10 socios ficticios (teléfonos +54 9 000…, mails @ejemplo.invalid) marcados como ejemplo", JSON.stringify(ej.slice(0, 2)));
+  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
   await d.locator("[data-primeros-pasos]").waitFor({ timeout: 30000 });
   if (await d.locator('[data-primeros-pasos] button[aria-expanded="false"]').count()) await d.locator('[data-primeros-pasos] button:has-text("Ver todos los pasos")').click();
   chequear((await d.locator('[data-paso="socios"]').getAttribute("data-hecho")) === "false", "los ejemplos no tachan el paso “Tus socios”", "los ejemplos tacharon “Tus socios”");
@@ -132,8 +135,10 @@ try {
   // Los reales no se tocan al borrar: se suma uno real, se borran los ejemplos.
   await q(`insert into public.socios (gimnasio_id, nombre, apellido) values ($1, 'Socio', 'Real Intacto')`, [g2]);
   await d.locator("[data-borrar-ejemplos]").click();
+  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
   await d.locator("[data-datos-ejemplo]").waitFor({ state: "detached", timeout: 60000 });
   const quedan = await q(`select nombre, es_ejemplo from public.socios where gimnasio_id = $1`, [g2]);
+  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
   chequear(quedan.length === 1 && quedan[0].nombre === "Socio" && !quedan[0].es_ejemplo, "“Borrarlos” saca los 10 y deja el socio real intacto", JSON.stringify(quedan));
   chequear((await q(`select 1 from public.suscripciones where gimnasio_id = $1`, [g2])).length === 0, "se fueron también sus planes de ejemplo", "quedaron suscripciones de ejemplo");
   chequear((await d.locator('[data-paso="socios"]').getAttribute("data-hecho", { timeout: 30000 })) === "true", "con un socio real, “Tus socios” se tacha", "no se tachó con un socio real");

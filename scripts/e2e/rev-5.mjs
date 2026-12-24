@@ -48,7 +48,13 @@ try {
       await d.goto(`${G}/panel/planes`);
       await d.locator("main h1").waitFor({ timeout: 60000 });
       const nombres = t.planes.map((x) => x.nombre);
-      const enPantalla = await d.locator("li[data-plan]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-plan")));
+      const enMembresias = await d.locator("li[data-plan]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-plan")));
+      await d.goto(`${G}/panel/planes?parte=pases`);   // Etapa 21: los packs y pases tienen su parte en Planes
+      await d.locator("main h1").waitFor({ timeout: 60000 });
+      const enPases = await d.locator("li[data-plan]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-plan")));
+      const enPantalla = [...enMembresias, ...enPases];
+      await d.goto(`${G}/panel/planes`);
+      await d.locator("main h1").waitFor({ timeout: 60000 });
       const faltan = nombres.filter((n) => !enPantalla.includes(n));
       // Le pone precio al primero.
       const primero = d.locator(`li[data-plan="${nombres[0]}"]`);

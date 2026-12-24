@@ -184,8 +184,8 @@ try {
   await k.locator('input[aria-label="Fondo del turno"]').fill("1.000");
   await k.locator("[data-abrir-turno]").click();
   await oferta.waitFor({ state: "detached", timeout: 30000 });
-  chequear(new URL(direccionDeSiempre(k.url())).pathname === "/panel/vender" && /Agua 500 ml/.test(await carrito.innerText()), "al abrir el turno seguís en Vender con el Agua en el carrito", `la pantalla quedó en ${k.url()} y el carrito: ${(await carrito.innerText()).slice(0, 80)}`);
-  chequear(await k.locator("aside[data-carrito] > button.boton-principal, [data-carrito] button.boton-principal").last().isEnabled(), "…y Cobrar queda a mano", "Cobrar quedó apagado después de abrir el turno");
+  chequear(new URL(direccionDeSiempre(k.url())).pathname === "/panel/caja" && /Agua 500 ml/.test(await carrito.innerText()), "al abrir el turno seguís en Caja con el Agua en el carrito", `la pantalla quedó en ${k.url()} y el carrito: ${(await carrito.innerText()).slice(0, 80)}`);
+  chequear(await k.locator("[data-cobrar]").last().isEnabled(), "…y Cobrar queda a mano", "Cobrar quedó apagado después de abrir el turno");
 
   // 6. La caja abierta: botones con ícono y sin emojis crudos.
   await k.goto(`${G}/panel/caja`);

@@ -9,7 +9,7 @@
 //   npm run e2e:cliente           (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, entrarSocio, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasInicio, abrirHojaCaja, cerrarHoja } from "./comun.mjs";
+import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, entrarSocio, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasInicio, abrirHojaCaja, cerrarHoja, abrirMasPlan } from "./comun.mjs";
 import { altaGimnasio } from "./alta-gimnasio.mjs";
 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -57,7 +57,7 @@ try {
   await d.goto(`${G}/panel/planes`);
   const plan = d.locator('li[data-plan="Libre mensual"]');
   await plan.waitFor({ timeout: 60000 });
-  await plan.locator('button:has-text("Precios")').click();
+  await abrirMasPlan(plan); await plan.locator('button:has-text("Precios")').click();
   await plan.locator('input[aria-label="Precio general"]').fill("30.000");
   await plan.locator('button:has-text("Guardar precios")').click();
   await plan.getByText("$30.000").first().waitFor({ timeout: 30000 });

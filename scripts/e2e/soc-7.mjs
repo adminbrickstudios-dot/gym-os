@@ -42,7 +42,7 @@ try {
   await p.goto(`${G}/panel/entrada`);
   await p.locator('input[aria-label^="Buscar socio"]').fill(nombre.split(" ")[0]);
   await p.locator("button.fila", { hasText: nombre }).first().click();
-  const img = p.locator("[data-foto-entrada]");
+  const img = p.locator("[data-foto-entrada]").first();
   await img.waitFor({ timeout: 30000 });
   await p.waitForFunction(() => { const x = document.querySelector("[data-foto-entrada]"); return x && x.complete; }, null, { timeout: 15000 });
   chequear(await img.evaluate((x) => x.naturalWidth === 480 && x.style.display !== "none"), "en la Entrada se ve la foto al elegirlo", "la Entrada no muestra la foto");

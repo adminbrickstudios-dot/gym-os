@@ -2,10 +2,13 @@
 // CFG-3 · Medios de pago: lo que el dueño prende es lo único que ofrecen
 // Vender y la app del socio; los datos de transferencia (con banco) en la app.
 //   npm run e2e:cfg-3            (con scripts/local/levantar.sh corriendo)
+import { guardarDemo } from "./estado-demo.mjs";
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado, socioPorNombre } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
+const demo = await guardarDemo();   // Mercado Pago apagado mientras corre (otras pruebas lo dejan conectado) y vuelve como estaba
+await demo.apagarMercadoPago();
 try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
@@ -23,7 +26,7 @@ try {
     const id = await socioPorNombre(p, "Testigo Al Día", G);   // Etapa 21: los medios aparecen en el cobro de una cuota (la caja abierta o cerrada no importa)
     await p.goto(`${G}/panel/vender?socio=${id}&cuota=1`);
     await p.locator("button[aria-pressed]").first().waitFor({ timeout: 30000 });
-    return p.locator('button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()));
+    return p.locator('button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()).filter((t) => /^(Efectivo|Transferencia|Débito|Crédito|Mercado Pago)$/.test(t)));   // Etapa 21: la Caja nueva suma otros botones con aria-pressed (Ordenar los botones…)
   };
 
   // ── Los cuatro, y Mercado Pago apagado hasta conectar ──
@@ -92,5 +95,6 @@ try {
 } catch (e) {
   falla(`se cortó: ${e.message.split("\n")[0]}`);
 }
+await demo.devolverDemo();
 await b.close();
 resultado();
