@@ -11,6 +11,8 @@ import { CELU, COMPU, GIMNASIO, abrirHojaCaja, capturar, cerrarHoja, chequear, e
 process.on("unhandledRejection", (e) => { console.log(`✗ se cortó (sin atrapar): ${String(e?.message ?? e).split("\n").slice(0, 3).join(" | ")}`); process.exit(1); });
 
 const G = GIMNASIO();
+// Etapa 21: «Para revisar» es una hoja; si ya está abierta no se vuelve a tocar el botón (la hoja tapa el resto de la pantalla).
+const abrirRevisar = async (pg) => { if (await pg.locator("dialog[data-hoja-d2][open]").count()) return; await pg.locator("[data-para-revisar-plegado]").first().click(); await pg.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 }); };
 const b = await navegador();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 try {
@@ -103,7 +105,7 @@ try {
   ok("Caja de la recepción: el turno de ayer figura sin contar");
 
   await d.goto(`${G}/panel/caja`);
-  await d.locator("[data-para-revisar-plegado]").first().click();
+  await abrirRevisar(d);
   const fila2 = d.locator("[data-caja-para-revisar]", { hasText: "la abrió Ana" }).first();
   await fila2.waitFor({ timeout: 30000 });
   chequear(/Sin contar/.test(await fila2.innerText()) && /\$700/.test(await fila2.innerText()), "la dueña la ve en “Para revisar” con lo que tenía que haber ($700)", await fila2.innerText());
@@ -114,14 +116,14 @@ try {
   await fila2.locator('input[aria-label="Plata contada"]').fill("650");
   await fila2.locator('button:has-text("Anotar lo que conté")').click();
   await d.waitForLoadState("networkidle").catch(() => {});
-  if (!(await d.getByText("Faltaban $50").count()) && (await d.locator("[data-para-revisar-plegado]").count())) await d.locator("[data-para-revisar-plegado]").first().click();
+  if (!(await d.getByText("Faltaban $50").count()) && (await d.locator("[data-para-revisar-plegado]").count())) await abrirRevisar(d);
   await d.getByText("Faltaban $50").first().waitFor({ timeout: 30000 });
   ok("la dueña la cuenta después: “Faltaban $50”");
   // La pantalla se actualiza sola al contar: la tarjeta puede salir antes de que se toque "Listo" (el resultado es el mismo: ya no está en Para revisar).
   await d.locator("[data-revisada] button:has-text('Listo')").click({ timeout: 5000 }).catch(() => {});
   await cerrarHoja(d);
   await d.reload();
-  if (await d.locator("[data-para-revisar-plegado]").count()) await d.locator("[data-para-revisar-plegado]").first().click();
+  if (await d.locator("[data-para-revisar-plegado]").count()) await abrirRevisar(d);
   chequear((await sinContar700()) === n0 - 1, "la que se contó ya no está sin contar en Para revisar", `antes ${n0}, ahora ${await sinContar700()}`);
   ok("contada, sale de Para revisar");
 } catch (e) {

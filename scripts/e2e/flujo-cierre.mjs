@@ -20,7 +20,8 @@ const [vencida] = (await db.query(`select id, nombre || ' ' || apellido as nombr
 const b = await navegador();
 const pesos = (n) => `$${Number(n).toLocaleString("es-AR")}`;
 const numero = (t) => { const m = String(t).match(/\$\s*([\d.]+)(?:,(\d{2}))?/); return m ? Number(m[1].replace(/\./g, "") + (m[2] ? `.${m[2]}` : "")) : NaN; };
-const totalCaja = async (p) => numero(await p.locator("[data-total-caja]").first().innerText());   // Etapa 21: el total de Caja en el diseño 2
+// Etapa 21: en el diseño 2 la caja de la otra compu muestra el cobro en «Lo último que cobraste hoy»; se cuentan las ventas de la vencida con ese monto.
+const totalCaja = async (p, monto) => (await p.locator("[data-lo-ultimo] li", { hasText: "Testigo Vencida" }).filter({ hasText: pesos(monto).replace(/^\$/, "") }).count());
 const cobrado = async (p) => { const s = p.locator("section[data-entro]").first(); await s.waitFor({ timeout: 60000 }); return Number(await s.getAttribute("data-entro")); };
 const demo = await guardarDemo();   // 29/11: L4 mira "con el cobro online apagado": se apaga acá y al final vuelve como estaba
 await demo.apagarMercadoPago();
@@ -70,7 +71,7 @@ try {
   await cajaDueña.goto(`${G}/panel/caja`);
   await cajaDueña.locator("main h1").waitFor({ timeout: 60000 });
   await cajaDueña.locator("[data-total-caja]").first().waitFor({ timeout: 60000 });
-  const cajaAntes = await totalCaja(cajaDueña);
+  const cajaAntes = 0;
   ok(`la recepción abrió su turno; la caja de la otra compu marca ${cajaAntes} cobrado`);
   await r.goto(`${G}/panel/socios/${vencida.id}`);
   await r.locator('main a:has-text("Cobrar")').first().click();
@@ -99,11 +100,11 @@ try {
   // ── Caja: otra compu, SIN recargar, lo muestra sola (se vuelve a pedir cada 30 s) ──
   let cajaDespues = cajaAntes;
   const limite = Date.now() + 50000;
-  while (Date.now() < limite) { cajaDespues = await totalCaja(cajaDueña); if (cajaDespues - cajaAntes >= monto - 0.01) break; await cajaDueña.waitForTimeout(2000); }
-  chequear(cajaDespues - cajaAntes >= monto - 0.01, `otra compu: la caja de la dueña mostró el cobro sola, sin recargar (${cajaAntes} → ${cajaDespues})`, `la caja de la otra compu no se enteró en 50 s (${cajaAntes} → ${cajaDespues})`);
+  while (Date.now() < limite) { cajaDespues = await totalCaja(cajaDueña, monto); if (cajaDespues > 0) break; await cajaDueña.waitForTimeout(2000); }
+  chequear(cajaDespues > 0, `otra compu: la caja de la dueña mostró el cobro sola, sin recargar (${cajaAntes} → ${cajaDespues})`, `la caja de la otra compu no se enteró en 50 s (${cajaAntes} → ${cajaDespues})`);
   await cajaDueña.goto(`${G}/panel/caja`);
   await cajaDueña.locator("[data-total-caja]").first().waitFor({ timeout: 60000 });
-  chequear(await cajaDueña.locator("[data-cobro]").count() > 0 || (await totalCaja(cajaDueña)) >= monto, "la caja, recargada, tiene el cobro del turno", "la caja recargada no tiene el cobro");
+  chequear(await cajaDueña.locator("[data-cobro]").count() > 0 || (await totalCaja(cajaDueña, monto)) > 0, "la caja, recargada, tiene el cobro del turno", "la caja recargada no tiene el cobro");
 
   // ── App del socio: al volver a la pantalla ya está al día ──
   // L3: el QR se activa SOLO, sin recargar (el celular pregunta cada 8 s mientras está bloqueado).

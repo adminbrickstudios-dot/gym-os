@@ -45,7 +45,7 @@ try {
   chequear(/Guardado|guardad/i.test(m), "la dueña lo prende: 10% con más de 10 días de atraso", m);
 
   await vencida();
-  const linea = d.locator("li", { hasText: "Recargo por pagar tarde" });
+  const linea = d.locator(".cja-it", { hasText: "Recargo por pagar tarde" });
   await linea.waitFor({ timeout: 30000 });
   chequear(/\(\d+ días\)/.test(await linea.innerText()), "Vender suma “Recargo por pagar tarde (N días)” con la cuota, antes de cobrar", await linea.innerText());
   chequear(await linea.locator('button[aria-label="Uno menos"]').isDisabled(), "no se puede sacar (solo descontar, con motivo)", "se puede sacar");

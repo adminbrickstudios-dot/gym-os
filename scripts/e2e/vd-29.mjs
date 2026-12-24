@@ -83,7 +83,7 @@ try {
   chequear(true, "“ficha <nombre>” abre la ficha", "");
 
   // ── "nuevo socio", "abrir turno", "vender" ──
-  for (const [texto, verbo, ruta] of [["nuevo socio", "nuevo_socio", "/panel/socios/nuevo"], ["abrir turno", "abrir_turno", "/panel/caja"], ["cerrar turno", "cerrar_turno", "/panel/caja"], ["vender", "vender", "/panel/vender"]]) {
+  for (const [texto, verbo, ruta] of [["nuevo socio", "nuevo_socio", "/panel/socios/nuevo"], ["abrir turno", "abrir_turno", "/panel/caja"], ["cerrar turno", "cerrar_turno", "/panel/caja"], ["vender", "vender", "/panel/(bloque/)?caja"]]) {
     await d.goto(`${G}/panel`);
     await d.locator("main h1").first().waitFor({ timeout: 60000 });
     await abrirBuscador(d);
@@ -97,12 +97,12 @@ try {
   await d.goto(`${G}/panel`);
   await d.locator("main h1").first().waitFor({ timeout: 60000 });
   await abrirBuscador(d);
-  await escribir(d, "vender");
-  await accion(d, "vender").first().waitFor({ timeout: 15000 });
+  await escribir(d, "abrir caja");
+  await accion(d, "abrir_turno").first().waitFor({ timeout: 15000 });
   await d.keyboard.press("ArrowDown");
   chequear(await dialogo(d).locator("[data-fila-marcada]").evaluate((e) => !e.hasAttribute("data-buscador-accion")), "flecha abajo marca la fila de abajo (la pantalla)", "la flecha no movió la marca");
   await d.keyboard.press("ArrowUp");
-  chequear(await accion(d, "vender").first().evaluate((e) => e.hasAttribute("data-fila-marcada")), "flecha arriba vuelve a la acción", "la flecha arriba no volvió");
+  chequear(await accion(d, "abrir_turno").first().evaluate((e) => e.hasAttribute("data-fila-marcada")), "flecha arriba vuelve a la acción", "la flecha arriba no volvió");
   chequear(await dialogo(d).getByText("Pantallas", { exact: true }).count() === 1, "las pantallas van en su grupo “Pantallas”", "falta el título Pantallas");
   await cerrar(d);
   chequear(await dialogo(d).count() === 0, "Esc cierra", "Esc no cerró");

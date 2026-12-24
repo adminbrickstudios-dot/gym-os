@@ -81,12 +81,10 @@ try {
   await d.locator('button:has-text("Solo dar de alta")').click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   const id = d.url().split("/").pop();
-  await d.goto(`${G}/panel/vender?socio=${id}`);
-  await d.locator("[data-ir-cobrar]").waitFor({ timeout: 30000 });
-  await d.locator("[data-ir-cobrar] [data-cobrar-abrir]").click();
-  await d.locator("[data-cobrar]").waitFor({ timeout: 30000 });
-  await d.locator("[data-cobrar-lineas]").getByText(/^Cuota /).first().waitFor({ timeout: 30000 });
-  ok("desde Vender, “Cobrar a …” abre la hoja Cobrar con la cuota del socio");
+  // Etapa 21: en la Caja nueva el cobro de la cuota del socio ya viene con la cuota en el carrito (?socio=…&cuota=1).
+  await d.goto(`${G}/panel/caja?socio=${id}&cuota=1`);
+  await d.locator("[data-cobrar-y-vender] .cja-it", { hasText: /^Cuota /}).first().waitFor({ timeout: 30000 });
+  ok("desde Caja, cobrar a un socio trae la cuota de su plan en el carrito");
 
   // Limpieza: el producto se oculta para no estorbar a otras pruebas.
   await d.goto(`${G}/panel/planes?parte=productos`);

@@ -152,7 +152,7 @@ try {
   await entrar(k, "recepcion@ejemplo.invalid");
   await cerrarTurno(k);                            // sin turno abierto de otra prueba
 
-  await k.goto(`${G}/panel/vender`);
+  await k.goto(`${G}/panel/caja`);
   const carrito = k.locator("[data-carrito]");
   const campo = k.locator('input[aria-label^="Buscar socio"]');
   await campo.waitFor({ timeout: 60000 });
@@ -162,9 +162,9 @@ try {
   await campo.fill(telPack);
   await k.waitForTimeout(700);
   await campo.fill(telCumple);
-  await k.locator("button.fila", { hasText: "Cumpleañero" }).first().waitFor({ timeout: 30000 });
+  await k.locator("[data-socios-hallados] button", { hasText: "Cumpleañero" }).first().waitFor({ timeout: 30000 });
   await k.waitForTimeout(5000);
-  filas = (await k.locator("button.fila").allInnerTexts()).join(" | ");
+  filas = (await k.locator("[data-socios-hallados] button").allInnerTexts()).join(" | ");
   chequear(/Cumpleañero/.test(filas) && !/Con Pack/.test(filas), "Vender: la respuesta vieja llegó tarde y no pisó la lista", `la lista quedó: ${filas.slice(0, 160)}`);
   await k.unroute(/\/panel\//);
   await cortar(k, () => true);
@@ -173,7 +173,7 @@ try {
   chequear(await k.getByText("No está.").count() === 0, "Vender: si la búsqueda falla dice “No se pudo buscar…”, no “No está”", "dijo “No está” con la búsqueda caída");
   await k.unroute(/\/panel\//);
   await campo.fill("");
-  await k.locator("button.fila").first().waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
+  await k.locator("[data-socios-hallados] button").first().waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
 
   // 5. Abrir mi turno en Vender, con el carrito armado.
   await k.locator("main button", { hasText: "Agua 500 ml" }).click();

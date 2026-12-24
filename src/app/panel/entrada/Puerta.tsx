@@ -405,7 +405,7 @@ export function Puerta({ sedeId, conQr = false, conLlavero = false, esRecepcion 
             <div className="d2-res-top">
               <span className="d2-av" aria-hidden>{INICIALES(elegido.nombre)}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img key={elegido.socio_id} src={`/panel/socios/${elegido.socio_id}/foto`} alt="" className="d2-av-foto" onError={(e) => { e.currentTarget.style.display = "none"; }} /></span>
+                <img key={elegido.socio_id} src={`/panel/socios/${elegido.socio_id}/foto`} alt="" data-foto-entrada className="d2-av-foto" onError={(e) => { e.currentTarget.style.display = "none"; }} /></span>
               <span className="d2-np" data-veredicto-palabra>{v.puede ? "PASA" : "NO PASA"}</span>
               <span className="d2-via">por {VIA_D2[via] ?? via} · <Hace desde={momentoVeredicto} /></span>
               {!v.puede && !forzando && !ocupado && <span className="d2-limpia" data-limpia-sola>Se limpia sola en {limpia} s</span>}
