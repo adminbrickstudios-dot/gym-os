@@ -10,7 +10,7 @@ const antes = await ponerLlave("resultado_2", true);
 const b = await navegador();
 const solo = (txt) => txt.replace(/\D/g, "");
 try {
-  const gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
+  const gid = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows[0].id;
   const zona = (await db.query(`select zona_horaria from public.gimnasios where id = $1`, [gid])).rows[0].zona_horaria;
   const esperado = Math.round(Number((await db.query(
     `select coalesce(sum(monto), 0) t from public.pagos where gimnasio_id = $1 and estado = 'aprobado' and medio <> 'cuenta_corriente'

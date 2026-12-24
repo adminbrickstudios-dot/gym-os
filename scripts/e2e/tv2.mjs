@@ -21,7 +21,7 @@ const limpiar = async () => {
   await db.query(`delete from public.pantallas_tv where gimnasio_id = $1 and nombre = 'E2E TV'`, [gid]);
 };
 try {
-  gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
+  gid = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows[0].id;
   sede = (await db.query(`select id from public.sedes where gimnasio_id = $1 order by es_principal desc limit 1`, [gid])).rows[0].id;
   equipo = (await db.query(`select id from public.equipo where gimnasio_id = $1 and rol = 'dueno' limit 1`, [gid])).rows[0].id;
   socio = (await db.query(`select s.id from public.socios s join auth.users u on u.id = s.usuario_id where s.gimnasio_id = $1 and u.email = 'socio@ejemplo.invalid'`, [gid])).rows[0].id;

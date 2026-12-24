@@ -21,7 +21,7 @@ const limpiar = async () => {
   if (previa) await db.query(`update public.rutinas_socio set quitada_en = null where id = $1`, [previa]);
 };
 try {
-  gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
+  gid = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows[0].id;
   socio = (await db.query(`select s.id from public.socios s join auth.users u on u.id = s.usuario_id where s.gimnasio_id = $1 and u.email = 'socio@ejemplo.invalid'`, [gid])).rows[0].id;
   ejerciciosAntes = (await db.query(`select id from public.ejercicios where gimnasio_id = $1`, [gid])).rows.map((r) => r.id);
   await limpiar();

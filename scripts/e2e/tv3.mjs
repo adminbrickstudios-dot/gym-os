@@ -18,7 +18,7 @@ const limpiar = async () => {
   await db.query(`delete from public.tv_codigos where gimnasio_id = $1`, [gid]);
 };
 try {
-  gid = (await db.query(`select id from public.gimnasios where es_demo limit 1`)).rows[0].id;
+  gid = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows[0].id;
   await limpiar();
   // La TV sin autorizar muestra su código.
   const tv = await pagina(b, TV);
