@@ -4,7 +4,7 @@
 // a Testigo Vencida (20 días) una línea "Recargo por pagar tarde" que no se
 // puede sacar, solo descontar. Al final lo vuelve a apagar.
 //   npm run e2e:pla-7            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -25,7 +25,7 @@ async function guardar() {
 async function vencida() {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent("Testigo Vencida")}`);
   // La búsqueda trae también a "Testigo Pack Vencido": se elige a la persona por su nombre entero.
-  const id = (await d.locator('[data-fila-socio] a.d2-tr-link', { hasText: /Testigo Vencida/ }).first().getAttribute("href")).split("/").pop();
+  const id = idDeHref(await d.locator('[data-fila-socio] a.d2-tr-link', { hasText: /Testigo Vencida/ }).first().getAttribute("href"));
   await d.goto(`${G}/panel/vender?socio=${id}&cuota=1`);
   await d.getByText(/^Cuota /).first().waitFor({ timeout: 30000 });
 }

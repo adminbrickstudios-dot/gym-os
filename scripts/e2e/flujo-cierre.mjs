@@ -9,7 +9,7 @@
 //   node scripts/e2e/flujo-cierre.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirHojaCaja, cerrarHoja } from "./comun.mjs";
 import { guardarDemo } from "./estado-demo.mjs";
 
 const G = GIMNASIO();
@@ -20,8 +20,8 @@ const [vencida] = (await db.query(`select id, nombre || ' ' || apellido as nombr
 const b = await navegador();
 const pesos = (n) => `$${Number(n).toLocaleString("es-AR")}`;
 const numero = (t) => { const m = String(t).match(/\$\s*([\d.]+)(?:,(\d{2}))?/); return m ? Number(m[1].replace(/\./g, "") + (m[2] ? `.${m[2]}` : "")) : NaN; };
-const totalCaja = (p) => p.locator("[data-medio]").evaluateAll((es) => es.reduce((s, e) => s + Number(e.getAttribute("data-total") ?? 0), 0));
-const cobrado = async (p) => { await p.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 }); return numero(await p.locator("[data-resultado-cobrado]").innerText()); };
+const totalCaja = async (p) => numero(await p.locator("[data-total-caja]").first().innerText());   // Etapa 21: el total de Caja en el diseño 2
+const cobrado = async (p) => { const s = p.locator("section[data-entro]").first(); await s.waitFor({ timeout: 60000 }); return Number(await s.getAttribute("data-entro")); };
 const demo = await guardarDemo();   // 29/11: L4 mira "con el cobro online apagado": se apaga acá y al final vuelve como estaba
 await demo.apagarMercadoPago();
 await demo.prenderAccesos(["qr_socio"]);   // 29/11: L3 mira el QR del socio; en la tanda otra prueba lo apagaba antes
@@ -59,15 +59,17 @@ try {
   await r.locator("main h1").waitFor({ timeout: 60000 });
   // 29/11: si el turno lo abre esta prueba, lo cierra al final (dejaba el turno de la recepción abierto y vd-13 / vd-28, que cobran
   // después en la misma tanda, veían otra caja).
-  if (!(await r.locator('button:has-text("Cerrar caja")').count())) {
+  await abrirHojaCaja(r);   // Etapa 21: en el diseño 2 el turno se abre y se cierra desde la hoja de Caja
+  if (!(await r.locator('dialog[open] button:has-text("Cerrar caja")').count())) {
     abrioTurno = r;
     await r.locator('input[placeholder="$ 0"]').first().fill("1.000");
-    await r.locator('button:has-text("Abrir caja")').first().click();
-    await r.locator('button:has-text("Cerrar caja")').waitFor({ timeout: 30000 });
+    await r.locator('dialog[open] button:has-text("Abrir caja")').first().click();
+    await r.locator('dialog[open] button:has-text("Cerrar caja")').waitFor({ timeout: 30000 });
   }
+  await cerrarHoja(r);
   await cajaDueña.goto(`${G}/panel/caja`);
   await cajaDueña.locator("main h1").waitFor({ timeout: 60000 });
-  await cajaDueña.locator("[data-medio], button:has-text('Cerrar caja')").first().waitFor({ timeout: 60000 });
+  await cajaDueña.locator("[data-total-caja]").first().waitFor({ timeout: 60000 });
   const cajaAntes = await totalCaja(cajaDueña);
   ok(`la recepción abrió su turno; la caja de la otra compu marca ${cajaAntes} cobrado`);
   await r.goto(`${G}/panel/socios/${vencida.id}`);
@@ -100,7 +102,7 @@ try {
   while (Date.now() < limite) { cajaDespues = await totalCaja(cajaDueña); if (cajaDespues - cajaAntes >= monto - 0.01) break; await cajaDueña.waitForTimeout(2000); }
   chequear(cajaDespues - cajaAntes >= monto - 0.01, `otra compu: la caja de la dueña mostró el cobro sola, sin recargar (${cajaAntes} → ${cajaDespues})`, `la caja de la otra compu no se enteró en 50 s (${cajaAntes} → ${cajaDespues})`);
   await cajaDueña.goto(`${G}/panel/caja`);
-  await cajaDueña.locator("[data-medio]").first().waitFor({ timeout: 60000 });
+  await cajaDueña.locator("[data-total-caja]").first().waitFor({ timeout: 60000 });
   chequear(await cajaDueña.locator("[data-cobro]").count() > 0 || (await totalCaja(cajaDueña)) >= monto, "la caja, recargada, tiene el cobro del turno", "la caja recargada no tiene el cobro");
 
   // ── App del socio: al volver a la pantalla ya está al día ──
@@ -144,11 +146,12 @@ try {
 if (abrioTurno) {
   try {
     await abrioTurno.goto(`${G}/panel/caja`);
-    await abrioTurno.locator('button:has-text("Cerrar caja")').first().click({ timeout: 30000 });
+    await abrirHojaCaja(abrioTurno);
+    await abrioTurno.locator('dialog[open] button:has-text("Cerrar caja")').first().click({ timeout: 30000 });
     await abrioTurno.locator('input[placeholder="$ contado"]').fill("0");
-    await abrioTurno.locator('button:has-text("Cerrar con este monto")').click();
-    await abrioTurno.locator('button:has-text("Listo")').click({ timeout: 30000 });
-    await abrioTurno.locator('button:has-text("Abrir caja")').first().waitFor({ timeout: 30000 });
+    await abrioTurno.locator('dialog[open] button:has-text("Cerrar con este monto")').click();
+    await abrioTurno.locator('dialog[open] button:has-text("Listo")').click({ timeout: 30000 });
+    await abrioTurno.locator('dialog[open] button:has-text("Abrir caja")').first().waitFor({ timeout: 30000 });
     ok("al final: la recepción cierra el turno que abrió esta prueba (el demo queda como estaba)");
   } catch (e) { falla(`no se pudo cerrar el turno que abrió esta prueba: ${e.message.split("\n")[0]}`); }
 }

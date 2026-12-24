@@ -9,7 +9,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -87,6 +87,7 @@ try {
   chequear(/Testigo Al Día/.test(await r2.locator("[data-hecho]").innerText()), "con la cámara lee el QR y entra solo", `dice: ${await r2.locator("[data-hecho]").innerText()}`);
   await r2.locator('[data-hecho] button:has-text("Deshacer")').click().catch(() => {});
   await r2.reload();
+  await abrirMasEntrada(r2);
   await r2.locator('[data-hoy]').waitFor();
   if (r2.errores.length) falla(`recepción (cámara): ${r2.errores.join(" | ")}`);
   await b2.close();

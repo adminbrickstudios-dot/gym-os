@@ -60,6 +60,7 @@ export function SociosD2({ filas, filtros, total, q, estado, plan, elegido, zona
           <Link href="/panel/socios/nuevo" className="d2-pildora d2-p d2-toque" data-nuevo-socio><Icono nombre="mas" /> Alta de socio</Link>
           {exportar && <a href={exportar} className="d2-pildora d2-toque" download data-exportar="d2"><Icono nombre="descargar" /> Excel</a>}
           {puedeImportar && <Link href="/panel/socios/importar" className="d2-pildora d2-toque"><Icono nombre="subir" /> Importar</Link>}
+          {puedeImportar && <Link href="/panel/socios/duplicados" className="d2-pildora d2-toque" data-ir-duplicados><Icono nombre="usuarios" /> Duplicados</Link>}
           <span className="d2-hueco-campana" aria-hidden />
           <Link href="/panel/ayuda" className="d2-red d2-o d2-toque" aria-label="Ayuda" data-ayuda-redonda>?</Link>
         </div>

@@ -94,7 +94,8 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/ayuda`);
   await r.locator("[data-centro-ayuda]").waitFor({ timeout: 30000 });
-  chequear(await r.locator('aside a[href="/panel/ayuda"]').count() === 1, "el menú tiene “Ayuda”", "el menú no tiene Ayuda");
+  await r.locator("[data-usuario-d2]").click();   // Etapa 21: en el diseño 2 la Ayuda está en el menú del usuario
+  chequear(await r.locator('[data-mas-d2] a[href="/panel/ayuda"]').count() === 1, "el menú tiene “Ayuda”", "el menú no tiene Ayuda");
   chequear(await r.locator('[data-pregunta="anular-cobro"]').count() === 1 && await r.locator('[data-pregunta="gasto"]').count() === 0, "recepción ve cómo anular (lo pide) y no ve las preguntas de Gastos (no abre esa pantalla)", "las preguntas de la recepción no coinciden con su rol");
   await r.context().close();
   const pr = await pagina(b, COMPU);

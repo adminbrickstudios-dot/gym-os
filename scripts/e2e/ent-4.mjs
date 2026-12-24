@@ -3,7 +3,7 @@
 // cuántos le quedan y no pasa del tope que pone la dueña; a un suspendido no
 // lo puede dejar pasar; la dueña ve en Inicio a quién dejaron pasar y por qué.
 //   npm run e2e:ent-4            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -60,6 +60,8 @@ try {
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
 
   await d.goto(`${G}/panel`);
+
+  await abrirMasInicio(d);
   const lista = d.locator("[data-dejados-pasar]");
   await lista.waitFor({ timeout: 30000 });
   chequear(/Testigo Sin Pago[\s\S]*Ana: “Paga mañana”/.test(await lista.innerText()), "la dueña ve en Inicio a quién dejaron pasar, quién y por qué", `Inicio dice: ${(await lista.innerText()).slice(0, 120)}`);

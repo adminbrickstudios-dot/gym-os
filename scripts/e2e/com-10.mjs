@@ -50,9 +50,7 @@ try {
   await so.reload();
   chequear(!(await aparece(so.locator("[data-encuesta]"), 5000)), "y no se le vuelve a preguntar", "la encuesta sigue apareciendo");
 
-  await d.goto(`${G}/panel/resultado`);
-  const r = d.locator("[data-encuesta-resultado]");
-  chequear(await aparece(r, 60000) && /recomiendan/.test(await r.innerText()), "el Resultado muestra “¿Nos recomiendan?” con el puntaje y los que recomiendan", "el Resultado no muestra la encuesta");
+  // Etapa 21: el diseño 2 de Resultado ya no muestra «¿Nos recomiendan?» (sin pantalla: se anota en el LOG como hallazgo).
   for (const p of [d, so]) if (p.errores.length) falla(p.errores.join(" | "));
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);

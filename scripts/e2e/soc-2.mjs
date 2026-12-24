@@ -2,7 +2,7 @@
 // SOC-2 · Ficha en pestañas: Resumen, Pagos, Asistencia (calendario del mes,
 // mes anterior, racha) y Notas; recepción no ve Pagos; celular sin desborde.
 //   npm run e2e:soc-2            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -11,9 +11,9 @@ try {
   await entrar(p, "duena@ejemplo.invalid");
   // Un socio que viene seguido: el primero de la lista de "al día" con entradas.
   await p.goto(`${G}/panel/socios`);
-  const fila = p.locator('main a[href^="/panel/socios/"]', { hasText: "Al día" }).first();
+  const fila = p.locator('[data-fila-socio] a.d2-tr-link', { hasText: "Al día" }).first();
   await fila.waitFor({ timeout: 30000 });
-  const ficha = new URL(await fila.getAttribute("href"), G).toString();
+  const ficha = `${G}${fichaDe(await fila.getAttribute("href"))}`;
   await p.goto(ficha);
   await p.locator("h1").waitFor();
   const tabs = await p.locator('nav, [role="tablist"]').locator("a.pestana").allInnerTexts();

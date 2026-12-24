@@ -9,7 +9,7 @@
 //   npm run e2e:cliente           (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, entrarSocio, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, entrarSocio, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 import { altaGimnasio } from "./alta-gimnasio.mjs";
 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -130,6 +130,8 @@ try {
   ok("suma a la recepción y le da acceso con su mail");
 
   await d.goto(`${G}/panel`);
+
+  await abrirMasInicio(d);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
   await pasos.waitFor({ timeout: 60000 }).catch(() => {});
   const hechos1 = await pasos.count() ? Number(await pasos.getAttribute("data-primeros-pasos")) : 8;
   chequear(hechos1 > hechos0, `primeros pasos: de ${hechos0} a ${hechos1} de 8 (se calculan solos)`, `los primeros pasos siguen en ${hechos1}`);

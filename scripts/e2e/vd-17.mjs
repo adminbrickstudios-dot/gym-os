@@ -3,7 +3,7 @@
 // tolerancia, visible en la página), ve cómo lo ve el socio, cambia el orden, crea un servicio adicional
 // (Locker), se lo asigna a un socio y la cuota de ese socio lo trae sumado en Cobrar. Celular sin desbordes.
 //   node scripts/e2e/vd-17.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, esperarCobro, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasPlan } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 
 const G = GIMNASIO();
@@ -25,7 +25,7 @@ try {
   const fila = d.locator(`li[data-plan="Ajus${s5}"]`);
 
   // Ajustes: día fijo, tolerancia y fuera de la página.
-  await fila.locator("[data-ajustes-abrir]").click();
+  await abrirMasPlan(fila); await fila.locator("[data-ajustes-abrir]").click();
   const form = fila.locator("[data-ajustes-plan]");
   await form.locator('select[aria-label="Cómo vence"]').selectOption("dia_fijo");
   await form.locator('input[aria-label="Día fijo"]').fill("5");
@@ -40,7 +40,7 @@ try {
     "la fila dice: vence el día 5, tolerancia 4 días, no se ve en la página", txt);
 
   // Cómo lo ve el socio.
-  await fila.locator("[data-vista-abrir]").click();
+  await abrirMasPlan(fila); await fila.locator("[data-vista-abrir]").click();
   const vista = fila.locator("[data-vista-previa]");
   await vista.waitFor({ timeout: 30000 });
   chequear((await vista.innerText()).includes(`Ajus${s5}`) && /12\.000/.test(await vista.innerText()), "“Así lo ve el socio” muestra el nombre y el precio", await vista.innerText());
@@ -49,7 +49,7 @@ try {
   // Orden: el segundo sube y queda antes.
   const nombres = async () => d.locator('li[data-plan]').evaluateAll((els) => els.map((e) => e.getAttribute("data-plan")));
   const antes = await nombres();
-  await d.locator(`li[data-plan="Orden${s5}"] button[aria-label="Subir Orden${s5}"]`).click();
+  await abrirMasPlan(d.locator(`li[data-plan="Orden${s5}"]`)); await d.locator(`li[data-plan="Orden${s5}"] button[aria-label="Subir Orden${s5}"]`).click();
   await d.waitForFunction(([a, o]) => { const n = [...document.querySelectorAll("li[data-plan]")].map((e) => e.getAttribute("data-plan")); return n.indexOf(o) < n.indexOf(a); }, [`Ajus${s5}`, `Orden${s5}`], { timeout: 30000 });
   ok(`el orden cambia: ${antes.indexOf(`Ajus${s5}`)} → después de subir Orden${s5} queda antes`);
 
@@ -61,7 +61,7 @@ try {
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   const id = d.url().split("/").pop();
 
-  await d.goto(`${G}/panel/planes`);
+  await d.goto(`${G}/panel/planes?parte=productos`);
   await d.locator('input[aria-label="Servicio nuevo"]').fill(`Locker${s5}`);
   await d.locator('input[aria-label="Precio del servicio por mes"]').fill("3.000");
   await d.locator('button:has-text("Agregar servicio")').click();
@@ -96,7 +96,7 @@ try {
   await entrar(m, "duena@ejemplo.invalid");
   await m.goto(`${G}/panel/planes`);
   await m.locator(`li[data-plan="Ajus${s5}"]`).waitFor({ timeout: 30000 });
-  await m.locator(`li[data-plan="Ajus${s5}"] [data-ajustes-abrir]`).click();
+  await abrirMasPlan(m.locator(`li[data-plan="Ajus${s5}"]`)); await m.locator(`li[data-plan="Ajus${s5}"] [data-ajustes-abrir]`).click();
   await capturar(m, "vd17-celu-ajustes");
   const ancho = await m.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   chequear(ancho <= 1, "celular 390 px: Planes con los ajustes abiertos no se desborda", `desborda ${ancho}px`);

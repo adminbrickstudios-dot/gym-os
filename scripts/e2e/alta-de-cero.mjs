@@ -11,7 +11,7 @@
 //   node scripts/e2e/alta-de-cero.mjs      (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, PLATAFORMA as B, aparece, capturar, chequear, entrar, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, PLATAFORMA as B, aparece, capturar, chequear, entrar, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasPlan } from "./comun.mjs";
 import { altaGimnasio } from "./alta-gimnasio.mjs";
 
 // ── Los pasos humanos: lo que tardaría una persona (sin contar lo que tarda la app en responder) ──
@@ -81,7 +81,7 @@ try {
   clic();
   const plan = d.locator('li[data-plan="Mensual libre"]');
   await plan.waitFor({ timeout: 60000 });
-  await plan.locator('button:has-text("Precios")').click(); clic();
+  await abrirMasPlan(plan); await plan.locator('button:has-text("Precios")').click(); clic();
   await plan.locator('input[aria-label="Precio general"]').fill(PRECIO); tipear(PRECIO);
   await plan.locator('button:has-text("Guardar precios")').click(); clic();
   await aparece(plan.locator(`text=$${PRECIO}`), 30000);

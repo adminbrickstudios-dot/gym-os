@@ -28,7 +28,7 @@ try {
     chequear(errores.length === 0, `/app/${r}: sin errores de página`, `/app/${r}: ${errores.slice(0, 2).join(" | ")}`);
   }
   await s.goto(`${G}/app`);
-  await s.getByText(/Podés entrar|No podés entrar/).first().waitFor({ timeout: 60000 });
+  await s.getByText(/Al día|Por vencer|No podés entrar/).first().waitFor({ timeout: 60000 });
   ok("y se vuelve a Inicio");
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);

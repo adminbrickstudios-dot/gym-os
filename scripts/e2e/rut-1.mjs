@@ -23,7 +23,7 @@ try {
   }
   ok("el profe suma dos ejercicios a la biblioteca");
 
-  await p.getByRole("link", { name: /Nueva rutina/ }).click();
+  await p.locator("[data-rutina-nueva]").click();
   const ed = p.locator("[data-editor-rutina]");
   await ed.waitFor({ timeout: 60000 });
   await ed.getByPlaceholder("Fuerza 3 días").fill(R);

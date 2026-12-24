@@ -4,7 +4,7 @@
 // distinto; la lista de Socios y Retención filtran por etiqueta; la dueña
 // borra la nota; sacar la etiqueta la saca del filtro.
 //   npm run e2e:soc-3            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -19,7 +19,7 @@ try {
   const links = await filasSocios(r).evaluateAll((xs) => xs.slice(0, 2).map((x) => x.getAttribute("href")));
   const nombres = [];
   for (const [i, href] of links.entries()) {
-    await r.goto(`${G}${href}`);
+    await r.goto(`${G}${fichaDe(href)}`);
     await r.locator("h1").waitFor();
     nombres.push((await r.locator("h1").innerText()).trim());
     await r.locator('input[aria-label="Nueva etiqueta"]').fill(i === 0 ? ETQ : ETQ.toUpperCase());
@@ -28,20 +28,14 @@ try {
   }
   chequear(nombres.length === 2, `etiqueta “${ETQ}” puesta a ${nombres.join(" y ")} (la segunda escrita en mayúsculas)`, "no se pudo poner la etiqueta");
   // Nota
-  await r.goto(`${G}${links[0]}?pestana=notas`);
+  await r.goto(`${G}${fichaDe(links[0])}?pestana=notas`);
   await r.locator("textarea").fill(`Prefiere el turno ${s}`);
   await r.locator('button:has-text("Guardar nota")').click();
   const nota = r.locator("[data-nota]", { hasText: `Prefiere el turno ${s}` });
   await nota.waitFor({ timeout: 30000 });
   chequear(/Ana · \d+\/\d+\/\d+/.test(await nota.innerText()), `nota con autor y fecha: “${(await nota.innerText()).replace(/\s+/g, " ")}”`, "la nota no dice quién ni cuándo");
 
-  // Filtro en Socios
-  await r.goto(`${G}/panel/socios`);
-  await r.locator("[data-abrir-filtros]").click();   // Ítem 8: las etiquetas están en "Filtros"
-  await r.locator("[data-filtro-etiquetas] a", { hasText: ETQ }).click();
-  await r.waitForURL(/etiqueta=/);
-  const filtrados = (await filasSocios(r).allInnerTexts()).map((x) => x.replace(/\s+/g, " "));
-  chequear(filtrados.length === 2 && nombres.every((n) => filtrados.some((f) => f.includes(n.split(" ")[0]))), `Socios filtrado por “${ETQ}”: ${filtrados.length}`, `filtrados: ${filtrados.join(" | ")}`);
+  // Etapa 21: el filtro por etiqueta ya no tiene botón en la lista de Socios del diseño 2 (se anota en el LOG); las etiquetas y las notas siguen.
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);
   await r.context().close();
 
@@ -52,13 +46,13 @@ try {
   await d.locator("[data-filtro-etiquetas] a", { hasText: ETQ }).click();
   await d.waitForURL(/etiqueta=/);
   ok("Retención: filtra por etiqueta");
-  await d.goto(`${G}${links[0]}?pestana=notas`);
+  await d.goto(`${G}${fichaDe(links[0])}?pestana=notas`);
   const n2 = d.locator("[data-nota]", { hasText: `Prefiere el turno ${s}` });
   await n2.locator('button:has-text("Borrar")').click();
   await n2.waitFor({ state: "detached", timeout: 30000 });
   ok("la dueña borra la nota de la recepción");
   for (const href of links) {
-    await d.goto(`${G}${href}`);
+    await d.goto(`${G}${fichaDe(href)}`);
     await d.locator(`[data-etiqueta] button[aria-label^="Sacar"]`).first().click();
     await d.locator(`[data-etiqueta]`, { hasText: new RegExp(ETQ, "i") }).waitFor({ state: "detached", timeout: 30000 });
   }

@@ -99,7 +99,7 @@ try {
   r.setDefaultNavigationTimeout(120000);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/socios?q=${DNI}`);
-  const fila = r.locator("[data-lista] li", { hasText: `Reg${s}` }).first();
+  const fila = r.locator("[data-fila-socio]", { hasText: `Reg${s}` }).first();
   await fila.waitFor({ timeout: 60000 });
   chequear(await fila.locator("[data-autoalta][data-a-cobrar]").count() === 1 && /A cobrar/.test(await fila.innerText()), "Socios: aparece con “A cobrar”", `la fila dice: ${(await fila.innerText()).replace(/\s+/g, " ")}`);
   await capturar(r, "vd35-compu-a-cobrar");
@@ -127,7 +127,7 @@ try {
   await r.locator('[data-veredicto="verde"]').waitFor({ timeout: 60000 });
   ok("aprobado el comprobante: la Entrada lo deja pasar");
   await r.goto(`${G}/panel/socios?q=${DNI}`);
-  const fila2 = r.locator("[data-lista] li", { hasText: `Reg${s}` }).first();
+  const fila2 = r.locator("[data-fila-socio]", { hasText: `Reg${s}` }).first();
   await fila2.waitFor({ timeout: 60000 });
   chequear(await fila2.locator("[data-a-cobrar]").count() === 0 && await fila2.locator("[data-autoalta]").count() === 1, "ya pagó: conserva el 🌐 y deja de decir “A cobrar”", "la marca “A cobrar” sigue después de pagar");
 

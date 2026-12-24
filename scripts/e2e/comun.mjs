@@ -375,3 +375,24 @@ export async function abrirVentana(p) {
     if (await campo.first().waitFor({ timeout: 5000 }).then(() => true, () => false)) return;
   }
 }
+
+/** Etapa 21: en el diseño 2 la fila de Socios lleva `?socio=<id>` (la ficha se abre al costado). Devuelve el id de cualquiera de las dos formas (`?socio=` o `/panel/socios/<id>`). */
+export function idDeHref(href) {
+  const u = new URL(href, "http://x");
+  return u.searchParams.get("socio") ?? u.pathname.split("/").pop();
+}
+/** La ficha completa del socio (`/panel/socios/<id>`) a partir del link de la fila. */
+export function fichaDe(href) { return `/panel/socios/${idDeHref(href)}`; }
+
+/** Etapa 21: en Planes (diseño 2) Precios, Ajustes y Subir/Bajar están dentro de «···» de cada plan: se abre si hace falta. */
+export async function abrirMasPlan(plan) {
+  const d = plan.locator("details[data-mas-plan]");
+  if (await d.count() && !(await d.evaluate((e) => e.open))) await d.locator("summary").click();
+}
+
+/** Etapa 21: en Entrada, Control de la puerta y lo demás viven en la hoja «Más de Entrada». La abre. */
+export async function abrirMasEntrada(p) {
+  if (await p.locator("dialog[data-hoja-d2][open]").count()) return;
+  await p.locator("button[data-mas-entrada]").first().click();
+  await p.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 });
+}

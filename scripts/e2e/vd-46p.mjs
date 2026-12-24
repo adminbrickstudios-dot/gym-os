@@ -11,7 +11,7 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/resultado`);
-  await d.locator("[data-resultado-cobrado]").waitFor({ timeout: 30000 });
+  await d.locator("section[data-entro]").first().waitFor({ timeout: 30000 });
   const seccion = d.locator("[data-por-sede]");
   if (await seccion.count()) {
     const sedes = await seccion.locator("[data-sede]").count();
@@ -27,7 +27,7 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "duena@ejemplo.invalid");
   await c.goto(`${G}/panel/resultado`);
-  await c.locator("[data-resultado-cobrado]").waitFor({ timeout: 30000 });
+  await c.locator("section[data-entro]").first().waitFor({ timeout: 30000 });
   const ancho = await c.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `celular sin desborde (${ancho}px)`, `desborda: ${ancho}`);
   await capturar(c, "vd46p-celu");

@@ -59,6 +59,7 @@ function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajust
         <>
           <div className="d2-pl-cab"><b>{p.nombre}</b><span className="d2-mu">{p.activo ? `${p.socios_activos} socios` : "No se vende"}</span></div>
           <div className="d2-pl-precio"><b>{p.precio != null ? formatearPesos(p.precio) : "Sin precio"}</b><span>{p.tipo === "membresia" ? "por mes" : p.tipo === "pase_diario" ? "por día" : ""}</span></div>
+          {lista?.hoy && lista.hoy.variantes.length > 0 && <p className="d2-mu" data-variantes>{resumenVariantes(lista.hoy)}</p>}
           <p className="d2-pl-chips" data-chips-plan>{detalle.split(" · ").filter((d) => d && !/socios activos/.test(d)).map((d) => <span key={d} className="d2-chip">{d}</span>)}</p>
           {p.proximo_precio != null && p.proximo_desde && <p className="d2-pl-prox"><Icono nombre="calendario" /> Desde el {fecha(p.proximo_desde)}: {formatearPesos(p.proximo_precio)}</p>}
         </>

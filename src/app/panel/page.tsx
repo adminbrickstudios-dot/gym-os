@@ -434,6 +434,8 @@ async function BloquesInicio({ panel, semaforo = false, d2 = false }: { panel: P
               {faltas.length > 0 && <PaginaIncompleta faltas={faltas} />}
               <NovedadesGymOS novedades={novedadesGymOS} />
               {pasos && <PrimerosPasos datos={pasos} />}
+              {/* Etapa 21: el link al resumen del día se había perdido en la forma nueva del Inicio. */}
+              {(rol === "dueno" || rol === "encargado") && <p><Link href="/panel/resumen" className="texto-suave underline inline-flex items-center min-h-11"><Icono nombre="grafico" /> Resumen de hoy: quién cobró, la caja, altas y bajas</Link></p>}
               {rol === "dueno" && (
                 <>
                   <DatosEjemploInicio datos={datosEjemplo} sinSociosReales={!!pasos && !pasos.pasos.find((p) => p.clave === "socios")?.hecho} />

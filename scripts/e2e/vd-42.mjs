@@ -11,7 +11,7 @@
 import { execSync } from "node:child_process";
 import { createClient } from "@supabase/supabase-js";
 import pg from "pg";
-import { api, CELU, COMPU, GIMNASIO, CLAVE_DEMO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { api, CELU, COMPU, GIMNASIO, CLAVE_DEMO, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -62,6 +62,7 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   const alerta = d.locator('[data-alerta="dispositivo_nuevo"]', { hasText: NOMBRE });
   await alerta.waitFor({ timeout: 60000 });
   chequear(/iPhone/.test(await alerta.innerText()), "Inicio de la dueña avisa quién entró y desde qué dispositivo (iPhone)", await alerta.innerText());

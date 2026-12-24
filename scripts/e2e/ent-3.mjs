@@ -4,7 +4,7 @@
 // escribe su DNI y puede, y al que no puede le dice por qué; la recepción lo
 // ve en "Hoy"; revocada, la tablet deja de andar.
 //   npm run e2e:ent-3            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
 
 const G = GIMNASIO();
 const TABLET = { width: 820, height: 1180 };
@@ -23,6 +23,7 @@ async function guardar(d) {
 async function ponerDni(d, nombre, dni) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
   await d.locator('[data-fila-socio] a.d2-tr-link').first().click();
+  await d.locator("[data-ficha-completa]").first().click();   // Etapa 21: la ficha completa está en «⋯ Más» del panel lateral
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
   await d.locator('a:has-text("Editar")').click();
   await d.locator('input[name="dni"]').fill(dni);
@@ -69,6 +70,7 @@ try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
+  await abrirMasEntrada(r);
   await r.locator("[data-hoy]").waitFor();
   chequear(/en la tablet/.test(await r.locator("[data-hoy]").innerText()), "en Entrada, “Hoy” dice “en la tablet”", "Hoy no dice tablet");
   await r.context().close();

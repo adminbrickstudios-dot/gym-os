@@ -13,10 +13,10 @@ try {
   s.on("pageerror", (e) => errores.push(e.message));
   await entrar(s, "socio@ejemplo.invalid");
   await s.goto(`${G}/app`);
-  await s.getByText(/Podés entrar|No podés entrar/).first().waitFor({ timeout: 60000 });
+  await s.getByText(/Al día|Por vencer|No podés entrar/).first().waitFor({ timeout: 60000 });
 
   // 1 · el estado, con su motivo
-  const veredicto = (await s.getByText(/Podés entrar|No podés entrar/).first().innerText()).trim();
+  const veredicto = (await s.getByText(/Al día|Por vencer|No podés entrar/).first().innerText()).trim();
   const texto = await s.locator("main section").first().innerText();
   chequear(/\S{6,}/.test(texto.replace(veredicto, "")), `el estado “${veredicto}” trae su motivo`, "el estado no explica por qué");
   ok(`el Inicio dice “${veredicto}”`);
@@ -48,8 +48,8 @@ try {
 
   // 7 · un socio recargando el Inicio no pierde nada (el lote es de solo lectura)
   await s.reload();
-  await s.getByText(/Podés entrar|No podés entrar/).first().waitFor({ timeout: 60000 });
-  chequear((await s.getByText(/Podés entrar|No podés entrar/).first().innerText()).trim() === veredicto, "al recargar dice lo mismo", "al recargar cambió el estado");
+  await s.getByText(/Al día|Por vencer|No podés entrar/).first().waitFor({ timeout: 60000 });
+  chequear((await s.getByText(/Al día|Por vencer|No podés entrar/).first().innerText()).trim() === veredicto, "al recargar dice lo mismo", "al recargar cambió el estado");
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 }

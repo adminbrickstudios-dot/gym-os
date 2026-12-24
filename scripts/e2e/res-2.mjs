@@ -12,11 +12,11 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/resultado`);
-  await d.locator("[data-exportar]").waitFor({ timeout: 60000 });
-  const [descarga] = await Promise.all([d.waitForEvent("download"), d.locator("[data-exportar] a", { hasText: "Ventas" }).click()]);
+  await d.locator("[data-para-contador] summary").click();
+  const [descarga] = await Promise.all([d.waitForEvent("download"), d.locator("[data-para-contador] a", { hasText: "Ventas" }).click()]);
   chequear(/^ventas-.+-\d{4}-\d{2}\.csv$/.test(descarga.suggestedFilename()), `“Ventas” baja ${descarga.suggestedFilename()}`, descarga.suggestedFilename());
   for (const [que, titulo] of [["ventas", "Fecha;Venta;Socio;Detalle;Bruto"], ["pagos", "Fecha;Venta;Socio;Medio;Monto"], ["caja", "Fecha;Caja;Movimiento;Monto"]]) {
-    const href = await d.locator("[data-exportar] a").nth(["ventas", "pagos", "caja"].indexOf(que)).getAttribute("href");
+    const href = await d.locator("[data-para-contador] a").nth(["ventas", "pagos", "caja"].indexOf(que)).getAttribute("href");
     const r = await bajar(d, `${G}${href}`);
     const txt = r.texto.replace(/^\uFEFF/, "");
     chequear(r.ok && /text\/csv/.test(r.tipo) && txt.startsWith(titulo),

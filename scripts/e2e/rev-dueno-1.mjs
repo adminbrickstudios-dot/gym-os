@@ -68,19 +68,14 @@ try {
   }
 
   // ── 4 · Clases: el día vacío tiene su botón ──
+  // Etapa 21: en el diseño 2 no hay barra de días; si la semana (o el día) no tiene clases, el vacío ofrece «Armá la grilla».
   const sinClases = async () => {
-    for (let i = 0; i < 7; i++) {
-      const dias = d.locator('nav[aria-label="Día"] a');
-      await d.goto(`${G}/panel/clases`);
-      await d.locator('nav[aria-label="Día"] a').first().waitFor({ timeout: 60000 });
-      await dias.nth(i).click();
-      await d.waitForTimeout(1500);
-      if (await d.locator("[data-vacio-grilla]").count()) return true;
-    }
-    return false;
+    await d.goto(`${G}/panel/clases`);
+    await d.locator("main h1").first().waitFor({ timeout: 60000 });
+    return (await d.locator(".d2-cl-vacio").count()) > 0;
   };
   if (await sinClases()) {
-    await d.locator("[data-vacio-grilla]").click();
+    await d.locator(".d2-cl-vacio a").first().click();
     await d.waitForURL(/\/panel\/clases\/grilla/, { timeout: 30000 });
     ok("Clases sin nada ese día: el botón lleva a la grilla");
   } else {

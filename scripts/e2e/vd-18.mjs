@@ -14,7 +14,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}/panel/planes`);
+  await d.goto(`${G}/panel/planes?parte=productos`);
 
   // El producto: nombre y precio, y después costo, categoría y foto.
   await d.locator('input[aria-label="Producto nuevo"]').fill(NOMBRE);
@@ -68,7 +68,7 @@ try {
   await d.locator('button[aria-pressed]:has-text("Transferencia")').click();
   await d.locator('button:has-text("Cobrar")').click();
   await esperarCobro(d);
-  await d.goto(`${G}/panel/planes`);
+  await d.goto(`${G}/panel/planes?parte=productos`);
   await fila.locator('[data-stock="0"]').waitFor({ timeout: 30000 });
   chequear(/Sin stock/.test(await fila.innerText()), "vendidas las 3: Planes dice “Sin stock”", await fila.innerText());
   chequear(await d.locator("[data-por-reponer]").filter({ hasText: NOMBRE }).count() === 1, "arriba: “Para reponer” nombra el producto", "no aparece en Para reponer");
@@ -90,7 +90,7 @@ try {
   ok("desde Vender, “Cobrar a …” abre la hoja Cobrar con la cuota del socio");
 
   // Limpieza: el producto se oculta para no estorbar a otras pruebas.
-  await d.goto(`${G}/panel/planes`);
+  await d.goto(`${G}/panel/planes?parte=productos`);
   await fila.locator('button:has-text("Ocultar")').click();
   await fila.locator('text=oculto en Vender').waitFor({ timeout: 30000 });
 

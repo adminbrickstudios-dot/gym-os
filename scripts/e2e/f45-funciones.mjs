@@ -3,7 +3,7 @@
 //   FA-17 borrador del alta, FA-1 "cuándo toca pagar" en el panel lateral del socio, detalle 68 horarios pico.
 // Orden: todo apagado por defecto y sin rastro en las pantallas -> el dueño prende -> se ve -> la recepción lo ve donde le toca -> se apaga.
 //   node scripts/e2e/f45-funciones.mjs     (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, chequear, entrar, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, navegador, ok, pagina, resultado, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -22,13 +22,13 @@ async function poner(d, clave, si) {
 async function candidatos(p, filtro, n = 10) {
   await p.goto(`${G}/panel/socios?estado=${filtro}`);
   await p.locator('[data-fila-socio] a.d2-tr-link').first().waitFor({ timeout: 30000 });
-  return (await p.locator('[data-fila-socio] a.d2-tr-link').evaluateAll((xs, k) => xs.slice(0, k).map((x) => x.getAttribute("href").split("/").pop()), n));
+  return (await p.locator('[data-fila-socio] a.d2-tr-link').evaluateAll((xs, k) => xs.slice(0, k).map((x) => { const u = new URL(x.getAttribute("href"), "http://x"); return u.searchParams.get("socio") ?? u.pathname.split("/").pop(); }), n));
 }
 async function primero(p, filtro) {
   await p.goto(`${G}/panel/socios?estado=${filtro}`);
   const a = p.locator('[data-fila-socio] a.d2-tr-link').first();
   await a.waitFor({ timeout: 30000 });
-  return (await a.getAttribute("href")).split("/").pop();
+  return idDeHref(await a.getAttribute("href"));
 }
 async function abrirPanel(p, socioId) {
   await p.goto(`${G}/panel/entrada`);

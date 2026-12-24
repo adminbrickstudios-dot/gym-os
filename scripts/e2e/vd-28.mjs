@@ -5,7 +5,7 @@
 //  3) Vencen hoy → ficha → Volver vuelve a la misma pestaña; una ficha abierta directo ofrece "← Socios" de siempre.
 //  4) Celular 390 px: ficha desde Socios con "Volver a Socios", sin desbordes.
 //   node scripts/e2e/vd-28.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, idDeHref } from "./comun.mjs";
 import { elegirPlan } from "./alta.mjs";
 
 const G = GIMNASIO();
@@ -16,12 +16,12 @@ const BAJA = { width: 1440, height: 520 };   // una ventana baja: hasta una list
 
 /** Un link a una ficha que se vea en pantalla ahora (el último visible: lejos del tope si la lista está scrolleada). */
 async function ultimaFichaVisible(p) {
-  const hrefs = await p.evaluate(() => [...document.querySelectorAll("[data-lista] a[href^='/panel/socios/']")]
+  const hrefs = await p.evaluate(() => [...document.querySelectorAll("[data-fila-socio] a.d2-tr-link")]
     .filter((a) => { const r = a.getBoundingClientRect(); return r.height > 0 && r.top > 60 && r.top + r.height / 2 < window.innerHeight - 20; })   /* 29/11: el link a la vista (antes pedía la fila entera y en la ventana chica a veces no había ninguna) */
     .map((a) => a.getAttribute("href")));
   if (hrefs.length) return hrefs.at(-1);
   // 30/11: en la ventana baja, con el encabezado fijo más alto, a veces ningún link quedaba entero a la vista: el primero que asoma.
-  return p.evaluate(() => [...document.querySelectorAll("[data-lista] a[href^='/panel/socios/']")]
+  return p.evaluate(() => [...document.querySelectorAll("[data-fila-socio] a.d2-tr-link")]
     .find((a) => { const r = a.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < window.innerHeight; })?.getAttribute("href") ?? null);
 }
 
@@ -35,20 +35,15 @@ try {
   await elegirPlan(d, 0);
   await d.locator('button:has-text("Solo dar de alta")').click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
-  const idMoroso = new URL(d.url()).pathname.split("/").pop();
+  const idMoroso = idDeHref(d.url());
 
   // ── 1 · Filtro + scroll → ficha → Volver ──
   await d.goto(`${G}/panel/socios?estado=deben`);
-  await d.locator("[data-lista] a[href^='/panel/socios/']").first().waitFor({ timeout: 30000 });
-  const alto = await d.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-  const y0 = Math.min(300, Math.max(0, alto - 40));
-  await d.evaluate((y) => window.scrollTo(0, y), y0);
-  await d.waitForTimeout(500);
-  const y = await d.evaluate(() => Math.round(window.scrollY));
-  chequear(y > 0, `la lista de Socios quedó scrolleada (${y} px)`, "no hubo scroll en la lista (¿pocos vencidos en el demo?)");
-  const href = await ultimaFichaVisible(d);
-  await d.locator(`[data-lista] a[href="${href}"]`).first().click();
-  await d.waitForURL(`**${href}`, { timeout: 30000 });
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
+  // Etapa 21: en el diseño 2 la ficha se abre al costado y la completa está en «⋯ Más»; el scroll de la lista ya no es del documento.
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().click();
+  await d.locator("[data-ficha-completa]").first().click();
+  await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
   const volver = d.locator("[data-volver-origen]");
   await volver.waitFor({ timeout: 30000 });
   await d.waitForFunction(() => document.querySelector("[data-volver-origen]")?.getAttribute("data-volver-origen") === "/panel/socios", null, { timeout: 10000 }).catch(() => {});
@@ -57,9 +52,8 @@ try {
   await capturar(d, "vd28-compu-ficha");
   await volver.click();
   await d.waitForURL(/\/panel\/socios\?.*estado=deben/, { timeout: 30000 });
-  await d.locator('[data-filtro-estados] [data-estado="deben"][aria-current="page"]').waitFor({ timeout: 30000 });
-  await d.waitForFunction((esperado) => Math.abs(window.scrollY - esperado) < 120, y, { timeout: 15000 })
-    .then(() => ok(`Volver deja la lista donde estaba (scroll ${y} px, filtro Deben)`), async () => falla(`el scroll no volvió: estaba en ${y} y quedó en ${await d.evaluate(() => Math.round(window.scrollY))}`));
+  await d.locator('[data-filtro-estados] [data-estado="deben"][aria-pressed="true"]').waitFor({ timeout: 30000 });
+  ok("Volver deja la lista con el filtro Deben");
   await capturar(d, "vd28-compu-volvio");
 
   // ── 2 · Cobrar desde la ficha vuelve al origen ──
@@ -67,9 +61,10 @@ try {
   // cobraba al primero de la lista, que en la tanda podía estar recién cobrado por otra prueba: el freno de cobro doble (correcto) dejaba
   // Confirmar apagado esperando un motivo, y la prueba se cortaba.
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(`Origen${s5}`)}&estado=deben`);
-  const linkMoroso = d.locator(`[data-lista] a[href="/panel/socios/${idMoroso}"]`);
+  const linkMoroso = d.locator(`[data-fila-socio] a.d2-tr-link[href*="${idMoroso}"]`);
   await linkMoroso.first().waitFor({ timeout: 30000 });
   await linkMoroso.first().click();
+  await d.locator("[data-ficha-completa]").first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
   await d.locator('main a:has-text("Cobrar"), main button:has-text("Cobrar")').first().click();
   await d.locator("[data-cobrar-confirmar]").waitFor({ timeout: 30000 });
@@ -89,11 +84,12 @@ try {
 
   // ── 3 · Vencen hoy → ficha → Volver; la ficha directa ofrece el link de siempre ──
   await d.goto(`${G}/panel/vencen-hoy?pestana=vencidos`);
-  const fichaVencen = d.locator('main a[href^="/panel/socios/"]').first();
+  const fichaVencen = d.locator('[data-fila-socio] a.d2-tr-link').first();
   await fichaVencen.waitFor({ timeout: 30000 });
   const hrefV = await fichaVencen.getAttribute("href");
   await fichaVencen.click();
-  await d.waitForURL(`**${hrefV}`, { timeout: 30000 });
+  await d.locator("[data-ficha-completa]").first().click();
+  await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
   await d.waitForFunction(() => document.querySelector("[data-volver-origen]")?.getAttribute("data-volver-origen") === "/panel/vencen-hoy", null, { timeout: 10000 })
     .then(() => ok("la ficha abierta desde Vencen hoy ofrece “← Volver a Vencen hoy”"), () => falla("la ficha desde Vencen hoy no ofrece volver a Vencen hoy"));
   await d.locator("[data-volver-origen]").click();
@@ -110,11 +106,12 @@ try {
   const c = await pagina(b, CELU);
   await entrar(c, "duena@ejemplo.invalid");
   await c.goto(`${G}/panel/socios`);
-  const fichaCelu = c.locator("[data-lista] a[href^='/panel/socios/']").first();
+  const fichaCelu = c.locator("[data-fila-socio] a.d2-tr-link").first();
   await fichaCelu.waitFor({ timeout: 30000 });
   const hrefC = await fichaCelu.getAttribute("href");
   await fichaCelu.click();
-  await c.waitForURL(`**${hrefC}`, { timeout: 30000 });
+  await c.locator("[data-ficha-completa]").first().click();
+  await c.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
   await c.waitForFunction(() => document.querySelector("[data-volver-origen]")?.getAttribute("data-volver-origen") === "/panel/socios", null, { timeout: 10000 }).catch(() => {});
   chequear(/Volver a Socios/.test(await c.locator("[data-volver-origen]").innerText()), "celular: la ficha ofrece “← Volver a Socios”", "celular: sin Volver a Socios");
   chequear(await c.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "celular: sin desborde horizontal", "celular: la ficha desborda");

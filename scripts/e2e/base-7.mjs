@@ -3,7 +3,7 @@
 // sirve, "Seguir donde quedé" lleva al primer paso pendiente, y al terminar sale "Tu gimnasio está listo" con el link de cada rol.
 // El importador de socios con filas marcadas antes de importar lo prueba soc-1.
 //   node scripts/e2e/base-7.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const b = await navegador();
 try {
@@ -15,6 +15,7 @@ try {
   await p.goto(`${GB}/panel`);
   await p.locator("h1").first().waitFor({ timeout: 60000 });
   if (await p.locator("[data-mostrar-pasos]").count()) await p.locator("[data-mostrar-pasos]").click();
+  await abrirMasInicio(p);
   await p.locator("[data-abrir-asistente]").waitFor({ timeout: 30000 });
   await p.locator("[data-abrir-asistente]").click();
   await p.waitForURL(/\/panel\/asistente/, { timeout: 30000 });

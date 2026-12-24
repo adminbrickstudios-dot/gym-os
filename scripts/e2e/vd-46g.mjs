@@ -2,7 +2,7 @@
 // VD-46G · Plan familiar: arranca apagado, el dueño lo prende en Configuración, arma un grupo con titular desde la
 // ficha, el miembro ve quién paga, y todo vuelve a como estaba. Celular sin desbordes.
 //   node scripts/e2e/vd-46g.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, navegador, ok, pagina, resultado, idDeHref } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -44,7 +44,7 @@ try {
   // El otro miembro (en el celular) ve quién paga y sin desbordes.
   const m = await pagina(b, CELU);
   await entrar(m, "duena@ejemplo.invalid");
-  const idTitular = a.href.split("/").pop();
+  const idTitular = idDeHref(a.href);
   await m.goto(`${G}/panel/socios/${idTitular}`);
   const hermano = m.locator("[data-familia] ul li a").first();
   await hermano.waitFor({ timeout: 30000 });

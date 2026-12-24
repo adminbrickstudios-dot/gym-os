@@ -11,11 +11,12 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/resultado`);
-  const gan = d.locator("[data-ganancia]");
+  const gan = d.locator("[data-quedo]");
   await gan.waitFor({ timeout: 60000 });
-  const leer = async () => { const t = await gan.innerText(); return (/pérdida/.test(t) ? -1 : 1) * Math.abs(pesos(t.split(" de ")[0])); };
+  const leer = async () => Number((await gan.getAttribute("data-quedo")) || 0);
   const antes = await leer();
-  const antesTxt = (await gan.innerText()).split(" ")[0];
+  const antesTxt = String(antes);
+  await d.locator("[data-mas-gasto] summary").click();
   const detalle = `Prueba e2e ${Date.now() % 100000}`;
   await d.locator("[data-gastos] select").selectOption("otros");
   await d.getByLabel("Detalle (opcional)").fill(detalle);
@@ -23,7 +24,7 @@ try {
   await d.locator("[data-gastos] button[type=submit]").click();
   const fila = d.locator("[data-gastos] li", { hasText: detalle });
   await fila.waitFor({ timeout: 30000 });
-  await d.waitForFunction((a) => { const t = document.querySelector("[data-ganancia]")?.textContent ?? ""; return !t.startsWith(a); }, antesTxt, { timeout: 30000 });
+  await d.waitForFunction((a) => { return (document.querySelector("[data-quedo]")?.getAttribute("data-quedo") ?? "") !== a; }, antesTxt, { timeout: 30000 });
   const despues = await leer();
   chequear(Math.abs((antes - despues) - 1234.5) < 0.01, `gasto “${detalle}” de $1.234,50: la ganancia baja lo mismo`, `${antes} → ${despues}`);
   await fila.getByRole("button", { name: /Quitar/ }).click();
@@ -36,7 +37,7 @@ try {
   const e = await pagina(b, CELU);
   await entrar(e, "encargado@ejemplo.invalid");
   await e.goto(`${G}/panel/resultado`);
-  await e.locator("[data-resultado-cobrado]").waitFor({ timeout: 60000 });
+  await e.locator("section[data-entro]").first().waitFor({ timeout: 60000 });
   chequear(await e.locator("[data-gastos]").count() === 0, "el encargado ve el Resultado pero no los gastos", "el encargado ve gastos");
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);

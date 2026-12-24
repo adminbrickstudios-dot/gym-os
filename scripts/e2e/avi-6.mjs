@@ -2,7 +2,7 @@
 // AVI-6 · El resumen del dueño: hoy, ayer y las semanas, comparado con el
 // período anterior; llega como aviso en la campana; la recepción no lo ve.
 //   npm run e2e:avi-6            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -10,6 +10,7 @@ try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   await d.getByRole("link", { name: /Resumen de hoy/ }).click();
   await d.waitForURL(/\/panel\/resumen$/, { timeout: 30000 });
   await d.locator("[data-resumen-numeros]").waitFor({ timeout: 60000 });

@@ -89,6 +89,11 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
         </div>
         <div className="d2-der">
           {gestiona && <MenuLista tipo="clases" />}
+          {/* Etapa 21: las pantallas de Grados, TV de la sala y Estadísticas se habían quedado sin link al sacar la pantalla clásica. */}
+          {gestiona && <Link href="/panel/clases/estadisticas" className="d2-pildora d2-g d2-toque" data-ir-estadisticas><Icono nombre="tendencia" /> Estadísticas</Link>}
+          {!gestiona && <Link href="/panel/clases/grilla" className="d2-pildora d2-g d2-toque" data-ir-grilla><Icono nombre="calendario" /> Ver la grilla</Link>}
+          <Link href="/panel/clases/tv" className="d2-pildora d2-g d2-toque" data-ir-tv><Icono nombre="pantalla" /> TV de la sala</Link>
+          {gestiona && <Link href="/panel/grados" className="d2-pildora d2-g d2-toque" data-ir-grados><Icono nombre="pesa" /> Grados</Link>}
           {profes.length > 0 && (
             <details className="d2-cl-profe" data-filtro-profe>
               <summary className="d2-pill d2-toque"><em>Profe</em> <b>{sp.profe ?? "Todos"}</b> <span className="d2-chev" aria-hidden /></summary>

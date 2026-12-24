@@ -15,7 +15,7 @@ try {
   const s = await pagina(b, CELU);
   await entrar(s, "socio@ejemplo.invalid");
   await s.goto(`${G}/app`);
-  await s.getByText(/Podés entrar|No podés entrar/).first().waitFor({ timeout: 60000 });
+  await s.getByText(/Al día|Por vencer|No podés entrar/).first().waitFor({ timeout: 60000 });
 
   // Primera vez: bienvenida (si este socio ya la vio en una corrida anterior, no está y eso también es correcto).
   const bien = s.locator("[data-bienvenida]");
@@ -26,7 +26,7 @@ try {
     await bien.locator("[data-bienvenida-saltear], [data-bienvenida-listo]").first().click();
     await s.locator("[data-bienvenida]").waitFor({ state: "detached", timeout: 30000 });
     await s.reload();
-    await s.getByText(/Podés entrar|No podés entrar/).first().waitFor({ timeout: 60000 });
+    await s.getByText(/Al día|Por vencer|No podés entrar/).first().waitFor({ timeout: 60000 });
     chequear(await s.locator("[data-bienvenida]").count() === 0, "saltearla la apaga: al volver no aparece", "la bienvenida volvió");
   } else ok("la bienvenida ya estaba vista: no vuelve");
 

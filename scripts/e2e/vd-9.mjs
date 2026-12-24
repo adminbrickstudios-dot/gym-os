@@ -113,7 +113,9 @@ try {
   await fila2.locator('button:has-text("Contar ahora")').click();
   await fila2.locator('input[aria-label="Plata contada"]').fill("650");
   await fila2.locator('button:has-text("Anotar lo que conté")').click();
-  await d.locator("[data-revisada]").getByText("Faltaban $50").waitFor({ timeout: 30000 });
+  await d.waitForLoadState("networkidle").catch(() => {});
+  if (!(await d.getByText("Faltaban $50").count()) && (await d.locator("[data-para-revisar-plegado]").count())) await d.locator("[data-para-revisar-plegado]").first().click();
+  await d.getByText("Faltaban $50").first().waitFor({ timeout: 30000 });
   ok("la dueña la cuenta después: “Faltaban $50”");
   // La pantalla se actualiza sola al contar: la tarjeta puede salir antes de que se toque "Listo" (el resultado es el mismo: ya no está en Para revisar).
   await d.locator("[data-revisada] button:has-text('Listo')").click({ timeout: 5000 }).catch(() => {});

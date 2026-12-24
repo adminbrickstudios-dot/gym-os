@@ -75,7 +75,7 @@ try {
   await medio("Transferencia").uncheck();
   m = await guardar("cobros");
   await c.reload();
-  await c.locator("text=/Podés entrar|No podés entrar/").first().waitFor({ timeout: 30000 });
+  await c.locator("text=/Al día|Por vencer|No podés entrar/").first().waitFor({ timeout: 30000 });
   chequear(await c.locator("text=Pagar por transferencia").count() === 0, "sin transferencias, la app no ofrece pagar por transferencia", "la app sigue ofreciendo transferencia");
   if (c.errores.length) falla(`app: ${c.errores.join(" | ")}`);
   await c.context().close();
