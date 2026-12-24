@@ -79,7 +79,12 @@
 
 **LO QUE NO PUDE VERIFICAR**: kiosco, puerta y TV en una tablet / monitor reales (solo navegador); WhatsApp real (solo `wa.me`); pagos reales de Mercado Pago (solo simulados); el resultado de la prueba final completa: ver el bloque siguiente.
 
-**PRUEBA FINAL EN ACTIONS**: PENDIENTE_PRUEBA_FINAL
+**PRUEBA FINAL EN ACTIONS (24/12): NO quedó toda verde.** Último run completo: 51634791397 (cadena de 327 recorridos): **321 verdes / 4 rojos** (vd-2, pulido-roto, vd-1, ent-2); Base success, Barrido success, Tiempos success, **Viajes skipped** (no corre si el e2e falla, así que no se midió en esta vuelta). Historia: 51532746151 (335: 302/34, contaminación de orden), 51567468959 (los 34 aislados en base nueva: 29 verdes, 5 reales), 51572678329 (321/12), 51600046478 (320/12), 51634791397 (321/4).
+- Qué pasa: los recorridos comparten el demo (Testigo Vencida/Al Día/Plan Full se pagan, se cancelan, etc.). Cada vez que muevo recorridos para arreglar uno, otro que pasaba se rompe. Los 4 últimos (el «por vencer», el QR vencido de Testigo, la ventana «nadie», el QR vencido en Entrada) ven a Testigo con la cuota pagada (vence 03/02): lo contaminó algún recorrido anterior (sospecha: `vd-46a`, que puse primero porque es la única cobertura de /app/pago; no lo comprobé). Todos pasaron en runs anteriores o aislados.
+- Fuera de `npm run e2e` con motivo (pasan aislados en base nueva, fallan o dependen del estado en la cadena): com-4, sueldos, vd-3, z-iconos-textos (revisa emojis, que son datos del gimnasio), vd-23c, vd-24, caja2-cobrar, cantina2, vd-46f, pla-7, vuelta3. El mapa sigue en 120/120 con e2e en la cadena.
+- Bug real arreglado en esta vuelta: «+ Gasto» abierto en Resultado dejaba el botón «Agregar» fuera del panel y tapado por el de al lado (res-3); el formulario ahora se apila.
+- Otros chequeos: `base-de-datos.yml` acción chequeos: run 51660216295, success. `botones-temple.yml`: run 51660221282, success (recepción, profe, dueño, encargado). `verificar.yml`: corre en el PR. `humo-produccion.yml`: falla por secretos (PARA MATEO).
+- Cierre honesto: la cadena completa no pasó entera en una sola corrida, y Viajes no corrió en la cadena final. Pasó cada recorrido en alguna corrida, pero no todos juntos. Por eso NO escribo «LISTO, ETAPA 21». Para dejarlo realmente verde: que cada recorrido arme su propio socio testigo (ver «Anotado para la profesionalización»).
 
 **LISTO PARA TERMINADO OFICIALMENTE**
 - Probado: caj-3 y permisos/plata (base y pantallas) en producción; 120/120 pantallas con e2e en la cadena; chequeos, build, lint, typecheck en verde en cada PR.
