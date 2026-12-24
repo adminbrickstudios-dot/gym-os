@@ -19,7 +19,7 @@ async function anotar(p, nombre, tel) {
   await f.locator('input[name="telefono"]').fill(tel);
   await f.locator('select[name="origen"]').selectOption("instagram");
   await f.locator('button[type="submit"]').click();
-  await p.locator("[data-prospecto]", { hasText: nombre }).waitFor({ timeout: 30000 });
+  await p.locator("[data-lista-interesados] [data-prospecto]", { hasText: nombre }).waitFor({ timeout: 30000 });
 }
 
 try {
@@ -45,30 +45,29 @@ try {
 
   // ── 2 · Interesados ──
   await d.goto(`${G}/panel/socios?vista=interesados`);
-  await d.locator("[data-embudo]").waitFor({ timeout: 60000 });
-  chequear(await d.locator("[data-paso-embudo]").count() === 4, "arriba, los 4 números", "faltan números");
+  await d.locator("[data-embudo-d2]").waitFor({ timeout: 60000 });   // Etapa 21: el embudo del diseño 2 (Consultaron → Les hablaste → Vinieron → Socios, y No volvieron)
+  chequear(await d.locator("[data-embudo-d2] section").count() === 5, "arriba, los 5 números del embudo", "faltan números");
   await anotar(d, `Vero${s5}`, cel(2));
   await anotar(d, `Nico${s5}`, cel(3));
-  const vero = d.locator("[data-prospecto]", { hasText: `Vero${s5}` });
+  const vero = d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Vero${s5}` });
   const wa = new URL(await vero.locator('a:has-text("Escribirle")').getAttribute("href"));
   chequear(wa.hostname === "wa.me" && /Vero/.test(wa.searchParams.get("text") ?? ""), "WhatsApp con el mensaje ya escrito", `link: ${wa}`);
   await vero.locator('button[data-paso="vino"]').click();
   await d.locator('[data-filtro="vino"]').click();
-  await d.locator("[data-prospecto]", { hasText: `Vero${s5}` }).waitFor({ timeout: 30000 });
+  await d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Vero${s5}` }).waitFor({ timeout: 30000 });
   ok("“Vino” la pasa a Vinieron");
   await d.locator('[data-filtro="nuevo"]').click();
-  const nico = d.locator("[data-prospecto]", { hasText: `Nico${s5}` });
+  const nico = d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Nico${s5}` });
   await nico.locator('button[data-paso="no"]').click();
   await nico.locator('button[data-motivo="precio"]').click();
   await d.locator('[data-filtro="no"]').click();
-  await d.locator("[data-prospecto]", { hasText: `Nico${s5}` }).filter({ hasText: "el precio" }).waitFor({ timeout: 30000 });
+  await d.locator("[data-lista-interesados] [data-prospecto]", { hasText: `Nico${s5}` }).filter({ hasText: "el precio" }).waitFor({ timeout: 30000 });
   ok("“No le interesa” guarda el motivo");
   await d.reload();
-  await d.locator("[data-por-origen]").waitFor({ timeout: 30000 });
-  chequear(/llegaron por Instagram|llegó por Instagram/.test(await d.locator("[data-por-origen]").innerText()), "una frase por origen", await d.locator("[data-por-origen]").innerText());
-  chequear(/el precio/.test(await d.locator("[data-no-vinieron]").innerText()), "los que no vinieron, con el motivo", await d.locator("[data-no-vinieron]").innerText());
-  await d.locator('[data-embudo] a:has-text("Esta semana")').click();
-  await d.locator('[data-embudo="semana"]').waitFor({ timeout: 30000 });
+  await d.locator("[data-de-donde-vienen]").waitFor({ timeout: 30000 });
+  chequear(/Instagram/.test(await d.locator("[data-de-donde-vienen]").innerText()), "«¿De dónde vienen?» cuenta por origen", await d.locator("[data-de-donde-vienen]").innerText());
+  await d.locator('[data-periodo-interesados] a:has-text("Semana")').click();
+  await d.waitForURL(/periodo=semana/, { timeout: 30000 });
   ok("el período cambia a esta semana");
   await capturar(d, "embudo-compu");
 
@@ -84,13 +83,13 @@ try {
   await entrar(pr, "profe@ejemplo.invalid");
   await pr.goto(`${G}/panel/socios?vista=interesados`);
   await pr.waitForLoadState("networkidle");
-  chequear(await pr.locator("[data-embudo], [data-prospectos]").count() === 0, "el profe no ve Interesados", "el profe ve Interesados");
+  chequear(await pr.locator("[data-embudo-d2], [data-prospectos]").count() === 0, "el profe no ve Interesados", "el profe ve Interesados");
 
   // ── 5 · Celular ──
   const c = await pagina(b, CELU);
   await entrar(c, "recepcion@ejemplo.invalid");
   await c.goto(`${G}/panel/socios?vista=interesados`);
-  await c.locator("[data-embudo]").waitFor({ timeout: 60000 });
+  await c.locator("[data-embudo-d2]").waitFor({ timeout: 60000 });
   const desborda = await c.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   chequear(desborda <= 0, "recepción en el celular: lo ve, sin desbordes", `desborda ${desborda} px`);
   await capturar(c, "embudo-celu");

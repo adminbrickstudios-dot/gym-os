@@ -26,7 +26,7 @@ try {
     const id = await socioPorNombre(p, "Testigo Al Día", G);   // Etapa 21: los medios aparecen en el cobro de una cuota (la caja abierta o cerrada no importa)
     await p.goto(`${G}/panel/vender?socio=${id}&cuota=1`);
     await p.locator("button[aria-pressed]").first().waitFor({ timeout: 30000 });
-    return p.locator('button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()).filter((t) => /^(Efectivo|Transferencia|Débito|Crédito|Mercado Pago)$/.test(t)));   // Etapa 21: la Caja nueva suma otros botones con aria-pressed (Ordenar los botones…)
+    return p.locator('button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()).filter((t) => /^(Efectivo|Transferencia|Débito|Crédito)$/.test(t)));   // Etapa 21: la Caja nueva suma otros botones con aria-pressed (Ordenar los botones…)
   };
 
   // ── Los cuatro, y Mercado Pago apagado hasta conectar ──
@@ -34,7 +34,8 @@ try {
   let todos = true;
   for (const t of ["Efectivo", "Transferencia", "Débito", "Crédito"]) if (!(await medio(t).isChecked())) todos = false;
   chequear(todos, "por defecto se aceptan efectivo, transferencia, débito y crédito", "falta algún medio prendido por defecto");
-  chequear(await medio("Mercado Pago").isDisabled() && !(await medio("Mercado Pago").isChecked()), "Mercado Pago aparece apagado y no se puede prender todavía", "Mercado Pago se puede tocar");
+  // Etapa 21: con la Caja nueva Mercado Pago es un medio más del mostrador (QR o Point); viene apagado hasta que el dueño lo prenda.
+  chequear(await medio("Mercado Pago").count() === 1 && !(await medio("Mercado Pago").isChecked()), "Mercado Pago aparece como un medio del mostrador, apagado por defecto", "Mercado Pago no aparece o viene prendido");
   await capturar(p, "cfg3-compu-cobros", true);
 
   // ── Sin tarjetas: Vender ofrece efectivo y transferencia ──

@@ -53,18 +53,19 @@ try {
       await d.locator("main h1").waitFor({ timeout: 60000 });
       const enPases = await d.locator("li[data-plan]").evaluateAll((xs) => xs.map((x) => x.getAttribute("data-plan")));
       const enPantalla = [...enMembresias, ...enPases];
-      await d.goto(`${G}/panel/planes`);
+      const aPrecio = nombres.find((n) => enMembresias.includes(n)) ?? nombres[0];   // si todo es pase o pack, el precio se le pone en su parte
+      await d.goto(`${G}/panel/planes${enMembresias.includes(aPrecio) ? "" : "?parte=pases"}`);
       await d.locator("main h1").waitFor({ timeout: 60000 });
       const faltan = nombres.filter((n) => !enPantalla.includes(n));
       // Le pone precio al primero.
-      const primero = d.locator(`li[data-plan="${nombres[0]}"]`);
+      const primero = d.locator(`li[data-plan="${aPrecio}"]`);
       await abrirMasPlan(primero);
       await primero.locator('button:has-text("Precios")').click();
       await primero.locator('input[aria-label="Precio general"]').fill("20.000");
       await primero.locator('button:has-text("Guardar precios")').click();
       const conPrecio = await primero.getByText("$20.000").first().waitFor({ timeout: 30000 }).then(() => true, () => false);
       chequear(!faltan.length && conPrecio && /Clases/.test(menu) === conClases && w <= CELU.width + 1,
-        `${c.tipo}: entra el dueño, primeros pasos, ${nombres.length} planes de la plantilla (le pone precio a “${nombres[0]}”), ${conClases ? `Clases prendida (${t.modo_clases})` : "sin Clases en el menú"}`,
+        `${c.tipo}: entra el dueño, primeros pasos, ${nombres.length} planes de la plantilla (le pone precio a “${aPrecio}”), ${conClases ? `Clases prendida (${t.modo_clases})` : "sin Clases en el menú"}`,
         `${c.tipo}: faltan planes [${faltan.join(", ")}] · precio ${conPrecio} · clases en el menú ${/Clases/.test(menu)} (esperaba ${conClases}) · ancho ${w}`);
       if (conClases && t.actividades.length) {
         await d.goto(`${G}/panel/clases/grilla`);

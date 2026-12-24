@@ -13,6 +13,7 @@ import { CELU, COMPU, CLAVE_DEMO, GIMNASIO, chequear, entrar, falla, navegador, 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
 const db = new pg.Client({ connectionString: url }); await db.connect();
 const q = async (s, p) => (await db.query(s, p)).rows;
+const masInicio = async (p) => { if (await p.locator("[data-mas-inicio]").count()) await abrirMasInicio(p); };
 const claves = Object.fromEntries(execSync("node scripts/local/supabase-local.mjs claves").toString().trim().split(/\r?\n/).map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? `http://127.0.0.1:${process.env.PUERTO_SUPABASE ?? "54321"}`, claves.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 
@@ -117,17 +118,17 @@ try {
   d.setDefaultNavigationTimeout(120000);
   await entrar(d, mail2, undefined, G2);
   await d.goto(`${G2}/panel`);
-  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
+  await masInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más» (si el Inicio la tiene)
   await d.locator("[data-ofrecer-ejemplos]").waitFor({ timeout: 60000 });
   ok("un gimnasio sin socios ofrece “Cargar 10 socios de ejemplo”");
-  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
+  await masInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más» (si el Inicio la tiene)
   await d.locator("[data-cargar-ejemplos]").click();
   await d.locator("[data-datos-ejemplo]").waitFor({ timeout: 60000 });
   chequear(/Estás viendo datos de ejemplo/.test(await d.locator("[data-datos-ejemplo]").innerText()), "queda el aviso fijo “Estás viendo datos de ejemplo · Borrarlos”", "no hay aviso de ejemplos");
   const ej = await q(`select telefono, email, es_ejemplo from public.socios where gimnasio_id = $1`, [g2]);
   chequear(ej.length === 10 && ej.every((x) => x.es_ejemplo && x.telefono.startsWith("+549000") && x.email.endsWith("@ejemplo.invalid")),
     "son 10 socios ficticios (teléfonos +54 9 000…, mails @ejemplo.invalid) marcados como ejemplo", JSON.stringify(ej.slice(0, 2)));
-  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
+  await masInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más» (si el Inicio la tiene)
   await d.locator("[data-primeros-pasos]").waitFor({ timeout: 30000 });
   if (await d.locator('[data-primeros-pasos] button[aria-expanded="false"]').count()) await d.locator('[data-primeros-pasos] button:has-text("Ver todos los pasos")').click();
   chequear((await d.locator('[data-paso="socios"]').getAttribute("data-hecho")) === "false", "los ejemplos no tachan el paso “Tus socios”", "los ejemplos tacharon “Tus socios”");
@@ -135,10 +136,10 @@ try {
   // Los reales no se tocan al borrar: se suma uno real, se borran los ejemplos.
   await q(`insert into public.socios (gimnasio_id, nombre, apellido) values ($1, 'Socio', 'Real Intacto')`, [g2]);
   await d.locator("[data-borrar-ejemplos]").click();
-  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
+  await masInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más» (si el Inicio la tiene)
   await d.locator("[data-datos-ejemplo]").waitFor({ state: "detached", timeout: 60000 });
   const quedan = await q(`select nombre, es_ejemplo from public.socios where gimnasio_id = $1`, [g2]);
-  await abrirMasInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más»
+  await masInicio(d);   // Etapa 21: esto vive en la hoja «Avisos y más» (si el Inicio la tiene)
   chequear(quedan.length === 1 && quedan[0].nombre === "Socio" && !quedan[0].es_ejemplo, "“Borrarlos” saca los 10 y deja el socio real intacto", JSON.stringify(quedan));
   chequear((await q(`select 1 from public.suscripciones where gimnasio_id = $1`, [g2])).length === 0, "se fueron también sus planes de ejemplo", "quedaron suscripciones de ejemplo");
   chequear((await d.locator('[data-paso="socios"]').getAttribute("data-hecho", { timeout: 30000 })) === "true", "con un socio real, “Tus socios” se tacha", "no se tachó con un socio real");

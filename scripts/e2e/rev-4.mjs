@@ -69,7 +69,7 @@ try {
         await deshacer.click();
         await p.locator('input[aria-label^="Por qué se deshace el presente"]').fill("Prueba de la segunda pasada");
         await p.locator('button[type="submit"]:has-text("Deshacer")').click();
-        chequear(await aparece(p.getByRole("button", { name: /Deshacer el presente de Testigo Al D[ií]a/ }), 3000) === false, "y lo deshace con motivo (se equivocó de persona)", "no se deshizo el presente");
+        chequear(await p.getByRole("button", { name: /Deshacer el presente de Testigo Al D[ií]a/ }).first().waitFor({ state: "detached", timeout: 20000 }).then(() => true, () => false), "y lo deshace con motivo (se equivocó de persona)", "no se deshizo el presente");
       } else chequear(/cupo|no puede|fuera|El presente se da/i.test(r), `sumarlo: la base dice por qué no (“${r}”)`, `al sumarlo: ${r}`);
     } else ok("la búsqueda no trae a Testigo Al Día (ya está en la clase)");
   } else falta("sumar a alguien a la clase: la lista no ofrece buscar socios");

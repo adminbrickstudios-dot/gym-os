@@ -21,7 +21,7 @@ try {
   await p.evaluate(() => { window.__marca = "misma-pagina"; });
   // Se frena la respuesta de la lista nueva para poder ver el estado "pidiendo".
   await p.route("**/panel/socios?**", async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue().catch(() => {}); });
-  const filtro = p.locator("[data-filtro-estados] a[data-estado]").first();
+  const filtro = p.locator('[data-filtro-estados] a[data-estado][aria-pressed="false"]').first();   // Etapa 21: un chip que no sea el que ya está marcado (el marcado no cambia la dirección)
   await filtro.waitFor({ timeout: 15000 });
   const clave = await filtro.getAttribute("data-estado");
   await filtro.click();

@@ -39,6 +39,7 @@ try {
   chequear(/2 días · 3 ejercicios/.test(await fila.innerText()), "la rutina queda en la lista: “2 días · 3 ejercicios”", await fila.innerText());
 
   await fila.click();
+  await p.locator("[data-rutina-elegida] h2", { hasText: R }).waitFor({ timeout: 30000 });   // se espera a que la elegida sea la nuestra
   await p.locator("[data-editar-rutina]").click();
   await p.locator("[data-editor-rutina]").waitFor({ timeout: 60000 });
   chequear(await p.locator('[data-dia="1"]').getByLabel("Repeticiones").first().inputValue() === "8-10", "al volver a abrirla, están sus series y repeticiones", "no guardó las repeticiones");
