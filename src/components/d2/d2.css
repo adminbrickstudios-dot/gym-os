@@ -922,3 +922,6 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
 @media (max-width: 1023px) {
   .d2-red, .d2-hueco-campana, .d2 [data-campana-flotante] a { width: 44px; height: 44px; border-radius: 22px; }
 }
+
+/* Etapa 21: «+ Gasto» abierto vive en una columna angosta; el formulario de Gastos (4 columnas desde sm) dejaba «Agregar» fuera del panel, tapado por el de al lado. Acá se apila. */
+.d2-rs-masgasto[open] form.grid { grid-template-columns: minmax(0, 1fr); }
