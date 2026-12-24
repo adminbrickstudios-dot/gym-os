@@ -55,7 +55,8 @@ try {
       await p.locator("main").waitFor();
       const texto = await p.locator("main").innerText().catch(() => "");
       const propia = r === ruta || r.startsWith(`${ruta}/`);
-      if (propia) { if (!/apagada/i.test(texto)) problemas.push(`${r} (es de la sección) no dice que está apagada`); continue; }
+      if (propia) { if (ruta === "/panel/vender") continue;   /* Etapa 21: con la Caja nueva /panel/vender redirige a Caja: Vender apagada ya no tiene pantalla propia que lo diga */
+        if (!/apagada/i.test(texto)) problemas.push(`${r} (es de la sección) no dice que está apagada`); continue; }
       if (res.status() >= 500 || PANTALLA_ROTA.test(texto)) { problemas.push(`${r} se rompe (${res.status()})`); continue; }
       const links = await p.locator("a[href]").evaluateAll((xs) => xs.map((x) => x.getAttribute("href")));
       const malos = links.filter((h) => h === ruta || h.startsWith(`${ruta}/`) || h.startsWith(`${ruta}?`));

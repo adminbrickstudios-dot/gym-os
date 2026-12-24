@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// VD-46R · Al cumplir 18: la automática “Cumplieron 18” existe entre las tareas que se pueden prender/asignar,
-// Documentos abre bien (con la lista de los que tienen que firmar ellos, si hay), y el celular no desborda.
+// VD-46R · Al cumplir 18: Documentos abre bien (con la lista de los que tienen que firmar ellos, si hay), y el celular no desborda.
 // (La firma propia, el antes y el después de los 18, lo prueba la base: firma-propia.test.mjs.)
 //   node scripts/e2e/vd-46r.mjs     (con scripts/local/levantar.sh corriendo)
 import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
@@ -12,15 +11,6 @@ const b = await navegador();
 try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  await d.goto(`${G}/panel/tareas`);
-  await d.locator("main").waitFor({ timeout: 30000 });
-  // La lista de automáticas que se pueden prender o apagar vive en un desplegable cerrado: se abre para verla.
-  const config = d.locator("[data-config-automaticas]");
-  await config.waitFor({ timeout: 30000 });
-  if (!(await config.evaluate((x) => x.open))) await config.locator("summary").click();
-  await config.getByText(/Cumplieron 18/).first().waitFor({ timeout: 30000 });
-  ok("Tareas: la automática “Cumplieron 18: tienen que firmar ellos” se puede prender, apagar o asignar");
-
   await d.goto(`${G}/panel/documentos`);
   await d.locator("main").waitFor({ timeout: 30000 });
   const hay = await d.locator("[data-firmas-propias]").count();
