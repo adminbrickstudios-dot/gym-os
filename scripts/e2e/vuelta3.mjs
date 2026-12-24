@@ -8,7 +8,7 @@
 //   node scripts/e2e/vuelta3.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, PLATAFORMA, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, PLATAFORMA, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
 process.on("unhandledRejection", (e) => { console.log(`✗ se cortó (sin atrapar): ${String(e?.message ?? e).split("\n").slice(0, 3).join(" | ")}`); process.exit(1); });
 
 const G = GIMNASIO();
@@ -81,6 +81,7 @@ try {
   const antes = await plata();
   const visitasAntes = Number((await q(`select count(*) n from public.ingresos where gimnasio_id = $1 and motivo = 'pase_externo'`, [gid]))[0].n);
   await d.goto(`${G}/panel/entrada`);
+  await abrirMasEntrada(d);   // Etapa 21: el Pase externo vive en la hoja «Más de Entrada»
   const pase = d.locator("[data-pase-externo]");
   await pase.waitFor({ timeout: 60000 });
   await pase.locator("summary").click();

@@ -8,7 +8,7 @@ const G = GIMNASIO();
 const TABLET = { width: 820, height: 1180 };
 const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL }); await db.connect();
 const antes = await ponerLlave("kiosco_2", true);
-const [{ id: gim, accesos }] = (await db.query(`select g.id, c.accesos_activos as accesos from public.gimnasios g join public.configuracion_gimnasio c on c.gimnasio_id = g.id where g.es_demo limit 1`)).rows;
+const [{ id: gim, accesos }] = (await db.query(`select g.id, c.accesos_activos as accesos from public.gimnasios g join public.configuracion_gimnasio c on c.gimnasio_id = g.id where g.slug = 'demo'`)).rows;
 const b = await navegador();
 let socio;
 try {

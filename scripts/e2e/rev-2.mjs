@@ -21,7 +21,7 @@ try {
   // Lunes: Inicio y el resumen ("¿me roban?").
   await entrar(d, "duena@ejemplo.invalid");
   await d.locator("main h1").first().waitFor({ timeout: 60000 });
-  await d.locator("[data-numero]").first().waitFor({ timeout: 60000 });
+  await d.getByText("Entraron hoy").first().waitFor({ timeout: 60000 });
   const txt = await d.locator("body").innerText();
   const numeros = ["Entraron hoy", "Adentro", "Cobrado hoy", "A cobrar hoy", "Plata en juego hoy"].filter((x) => txt.includes(x)).length;   // Etapa 21: el Inicio del diseño 2 pone los números en el tope, no en una lista de definiciones
   chequear(numeros >= 4, "Inicio: los números grandes con su etiqueta (BASE-4: más de 4 por defecto)", `Inicio tiene ${numeros} números`);

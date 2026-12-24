@@ -18,9 +18,9 @@ const ESPERADO = {
   por_vencer: { ruta: "/panel/vencen-hoy?pestana=por_vencer", marcado: '[data-pestana="por_vencer"][aria-current="page"]' },
   plata_riesgo: { ruta: "/panel/retencion?lista=riesgo" },
   no_vienen: { ruta: "/panel/retencion?lista=no_viene" },
-  al_dia: { ruta: "/panel/socios?estado=al_dia", marcado: '[data-filtro-estados] [aria-current="page"]' },
-  altas_mes: { ruta: "/panel/socios?estado=nuevos", marcado: '[data-filtro-otros] [aria-current="page"]' },
-  bajas_mes: { ruta: "/panel/socios?estado=bajas", marcado: '[data-filtro-otros] [aria-current="page"]' },
+  al_dia: { ruta: "/panel/socios?estado=al_dia", marcado: '[data-filtro-estados] a[aria-pressed="true"], [data-filtro-estados] [aria-current="page"]' },
+  altas_mes: { ruta: "/panel/socios?estado=nuevos", marcado: "[data-fila-socio]" },   // Etapa 21: Socios del diseño 2 no tiene chip de «Altas del mes»: se chequea que la lista abra con filas
+  bajas_mes: { ruta: "/panel/socios?estado=bajas", marcado: '[data-filtro-estados] a[aria-pressed="true"], [data-filtro-estados] [aria-current="page"]' },
 };
 const numeroDe = (t) => Number(String(t).replace(/\$|\s|%/g, "").replace(/\./g, "").replace(",", ".").match(/-?[\d.]+/)?.[0] ?? NaN);
 
