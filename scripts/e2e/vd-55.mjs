@@ -7,7 +7,7 @@
 // y se prueba que la hoja Cobrar abre desde "Alquilar" y que lo cobrado aparece para asignar.
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -107,6 +107,7 @@ try {
   await db.query(`update public.alquileres_locker set hasta = now() + interval '2 days' where liberado_en is null and locker_id in (select id from public.lockers where numero = $1)`, [NUM]);
   await db.query(`alter table public.alquileres_locker enable trigger alquiler_locker_inmutable`);
   await d.goto(`${G}/panel`);
+  await abrirMasInicio(d);
   await d.locator(`[data-locker-vence="${NUM}"]`).waitFor({ timeout: 30000 });
   ok("el Inicio avisa el locker que vence esta semana");
   await d.goto(`${G}/panel/lockers`);

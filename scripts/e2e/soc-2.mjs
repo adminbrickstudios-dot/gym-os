@@ -18,7 +18,7 @@ try {
   await p.locator("h1").waitFor();
   const tabs = await p.locator('nav, [role="tablist"]').locator("a.pestana").allInnerTexts();
   chequear(tabs.map((t) => t.replace(/\W/g, "")).join(",") === "Resumen,Pagos,Asistencia,Notas", `pestañas: ${tabs.join(" · ")}`, `pestañas: ${tabs.join(" | ")}`);
-  chequear(await p.locator("main", { hasText: "Últimas entradas" }).count() > 0, "Resumen: plan, contacto y últimas entradas", "Resumen incompleto");
+  chequear(await p.locator("main", { hasText: "Último pago" }).count() > 0 && await p.locator("main", { hasText: "WhatsApp" }).count() > 0, "Resumen: plan, último pago y contacto (las entradas viven en la pestaña Asistencia)", "Resumen incompleto");
 
   await p.locator('a.pestana:not([data-pestana-bloque]):has-text("Pagos")').click();
   await p.waitForURL(/pestana=pagos/);

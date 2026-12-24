@@ -9,7 +9,7 @@
 //   npm run e2e:cliente           (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, entrarSocio, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
+import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, entrarSocio, esperarAntiRobot, esperarCobro, falla, navegador, ok, pagina, resultado, abrirMasInicio, abrirHojaCaja, cerrarHoja } from "./comun.mjs";
 import { altaGimnasio } from "./alta-gimnasio.mjs";
 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -47,6 +47,7 @@ try {
   // ── 2. El dueño entra y ve los primeros pasos ──
   const d = await nueva(COMPU);
   await entrar(d, MAIL_DUENO, claveDueno, G);
+  await abrirMasInicio(d);
   const pasos = d.locator("[data-primeros-pasos]");
   await pasos.waitFor({ timeout: 60000 });
   const hechos0 = Number(await pasos.getAttribute("data-primeros-pasos"));
@@ -154,9 +155,11 @@ try {
   const r = await nueva(COMPU);
   await entrar(r, MAIL_RECEP, claveRecep, G);
   await r.goto(`${G}/panel/caja`);
+  await abrirHojaCaja(r);
   await r.locator('input[placeholder="$ 0"]').first().fill("5.000");
-  await r.locator('button:has-text("Abrir caja")').first().click();
-  await r.locator('button:has-text("Cerrar caja")').waitFor({ timeout: 30000 });
+  await r.locator('dialog[open] button:has-text("Abrir caja")').first().click();
+  await r.locator('dialog[open] button:has-text("Cerrar caja")').waitFor({ timeout: 30000 });
+  await cerrarHoja(r);
   await r.goto(`${G}/panel/vender?socio=${uno}&cuota=1`);
   await r.getByText("Cuota Libre mensual").first().waitFor({ timeout: 60000 });
   chequear(/\$30\.000/.test(await r.locator("main").innerText()), "la recepción abre la caja y la cuota sale $30.000", "la cuota no sale $30.000");
@@ -167,13 +170,14 @@ try {
   await r.locator('[data-veredicto="verde"]').waitFor({ timeout: 60000 });
   ok("cobra en efectivo y en la Entrada el socio está al día (verde)");
   await r.goto(`${G}/panel/caja`);
-  await r.locator('button:has-text("Cerrar caja")').click();
+  await abrirHojaCaja(r);
+  await r.locator('dialog[open] button:has-text("Cerrar caja")').click();
   await r.locator('input[placeholder="$ contado"]').fill("35.000");
-  await r.locator('button:has-text("Cerrar con este monto")').click();
-  await r.locator('button:has-text("Listo")').waitFor({ timeout: 30000 });
-  const cierre = await r.locator("main").innerText();
+  await r.locator('dialog[open] button:has-text("Cerrar con este monto")').click();
+  await r.locator('dialog[open] button:has-text("Listo")').waitFor({ timeout: 30000 });
+  const cierre = await r.locator("dialog[open]").innerText();
   chequear(!/Faltan|Sobran/.test(cierre), "cierra la caja con $35.000 contados: cierra justo", `al cerrar: ${cierre.slice(0, 200)}`);
-  await r.locator('button:has-text("Listo")').click();
+  await r.locator('dialog[open] button:has-text("Listo")').click();
 
   // ── 5. Los socios en la app ──
   const s1 = await nueva(CELU);

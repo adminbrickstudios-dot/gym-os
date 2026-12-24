@@ -4,7 +4,7 @@
 //   npm run e2e:vd-53            (con scripts/local/levantar.sh corriendo; una corrida por base nueva)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -24,6 +24,7 @@ try {
   const rc = await pagina(b, COMPU);
   await entrar(rc, "recepcion@ejemplo.invalid");
   await rc.goto(`${G}/panel`);
+  await abrirMasInicio(rc);
   await rc.locator("h1").waitFor({ timeout: 30000 });
   chequear(await rc.locator("[data-fichaje]").count() === 0, "gimnasio sin fichaje: el Inicio de la recepción no tiene el botón", "el botón de fichar aparece con el fichaje apagado");
 
@@ -39,6 +40,7 @@ try {
 
   // ── La recepción ficha entrada y salida desde el Inicio ──
   await rc.goto(`${G}/panel`);
+  await abrirMasInicio(rc);
   const entrar_ = rc.locator("[data-fichar=entrada]");
   await entrar_.waitFor({ timeout: 30000 });
   await entrar_.click();

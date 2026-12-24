@@ -20,8 +20,9 @@ const ancho = async (que) => {
 try {
   // Lunes: Inicio y el resumen ("¿me roban?").
   await entrar(d, "duena@ejemplo.invalid");
-  await d.locator("main dl").first().waitFor({ timeout: 60000 });
-  const numeros = await d.locator("main dl").first().locator("dt").count();
+  await d.locator("main h1").first().waitFor({ timeout: 60000 });
+  const txt = await d.locator("main").innerText();
+  const numeros = ["Entraron hoy", "Adentro", "Cobrado hoy", "A cobrar hoy"].filter((x) => txt.includes(x)).length;   // Etapa 21: el Inicio del diseño 2 pone los números en el tope, no en una lista de definiciones
   chequear(numeros >= 4, "Inicio: los números grandes con su etiqueta (BASE-4: más de 4 por defecto)", `Inicio tiene ${numeros} números`);
   await ancho("Inicio");
   await d.goto(`${G}/panel/resumen`);

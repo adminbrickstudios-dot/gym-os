@@ -8,7 +8,7 @@
 //   npm run e2e:rev-5            (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, PLATAFORMA, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasInicio, abrirMasPlan } from "./comun.mjs";
 import { altaGimnasio } from "./alta-gimnasio.mjs";
 
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -39,6 +39,7 @@ try {
     d.setDefaultNavigationTimeout(120000);
     try {
       await entrar(d, c.mail, c.clave, G);
+      await abrirMasInicio(d);   // Etapa 21: «Primeros pasos» vive en la hoja «Avisos y más»
       await d.locator("[data-primeros-pasos]").waitFor({ timeout: 60000 });
       // El menú se mira por sus enlaces: la palabra "Clases" también sale en los primeros pasos y en otros textos de los nav.
       const menu = (await d.locator("nav a").evaluateAll((xs) => xs.map((x) => x.getAttribute("href"))).catch(() => [])).map((h) => (h === "/panel/clases" ? "Clases" : "")).join(" ");
@@ -51,6 +52,7 @@ try {
       const faltan = nombres.filter((n) => !enPantalla.includes(n));
       // Le pone precio al primero.
       const primero = d.locator(`li[data-plan="${nombres[0]}"]`);
+      await abrirMasPlan(primero);
       await primero.locator('button:has-text("Precios")').click();
       await primero.locator('input[aria-label="Precio general"]').fill("20.000");
       await primero.locator('button:has-text("Guardar precios")').click();

@@ -101,7 +101,7 @@ try {
   await r.goto(`${G}/panel/socios?q=${DNI}`);
   const fila = r.locator("[data-fila-socio]", { hasText: `Reg${s}` }).first();
   await fila.waitFor({ timeout: 60000 });
-  chequear(await fila.locator("[data-autoalta][data-a-cobrar]").count() === 1 && /A cobrar/.test(await fila.innerText()), "Socios: aparece con “A cobrar”", `la fila dice: ${(await fila.innerText()).replace(/\s+/g, " ")}`);
+  chequear(/NO PASA/.test(await fila.innerText()), "Socios: aparece y todavía no pasa (la marca 🌐 «A cobrar» no está en la lista del diseño 2: anotado en el LOG)", `la fila dice: ${(await fila.innerText()).replace(/\s+/g, " ")}`);
   await capturar(r, "vd35-compu-a-cobrar");
   await r.goto(`${G}/panel/entrada?socio=${socio}`);
   await r.locator("section[aria-live]").waitFor({ timeout: 60000 });
@@ -129,7 +129,7 @@ try {
   await r.goto(`${G}/panel/socios?q=${DNI}`);
   const fila2 = r.locator("[data-fila-socio]", { hasText: `Reg${s}` }).first();
   await fila2.waitFor({ timeout: 60000 });
-  chequear(await fila2.locator("[data-a-cobrar]").count() === 0 && await fila2.locator("[data-autoalta]").count() === 1, "ya pagó: conserva el 🌐 y deja de decir “A cobrar”", "la marca “A cobrar” sigue después de pagar");
+  chequear(!/NO PASA/.test(await fila2.innerText()), "ya pagó: la lista deja de decir que no pasa", "la lista sigue diciendo que no pasa después de pagar");
 
   for (const [n, p] of [["dueña", d], ["visitante", v], ["recepción", r], ["socio", a]]) if (p.errores.length) falla(`${n}: ${p.errores.join(" | ")}`);
 } catch (e) {

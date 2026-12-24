@@ -12,10 +12,12 @@ const s5 = Date.now().toString().slice(-5);
 const plan = (p, n) => p.locator(`li[data-plan="${n}"]`);
 async function nuevo(p, tipo, nombre, precio) {
   await p.locator('button:has-text("Nuevo plan")').click();
-  if (tipo) await p.locator("label", { hasText: new RegExp(`^${tipo}$`) }).first().click();
+  if (tipo) await p.locator("label", { hasText: new RegExp(`^\\W*${tipo}`) }).first().click();
   await p.locator('input[name="nombre"]').fill(nombre);
   await p.locator('input[name="precio"]').fill(precio);
   await p.locator('button:has-text("Crear")').click();
+  await p.locator('button:has-text("Nuevo plan")').waitFor({ timeout: 30000 });   // el formulario se cierra cuando se creó
+  await p.goto(`${G}/panel/planes${tipo ? "?parte=pases" : ""}`);   // Etapa 21: los pases y packs están en su parte
   await plan(p, nombre).waitFor({ timeout: 30000 });
 }
 try {

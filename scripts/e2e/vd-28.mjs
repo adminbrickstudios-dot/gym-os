@@ -84,11 +84,10 @@ try {
 
   // ── 3 · Vencen hoy → ficha → Volver; la ficha directa ofrece el link de siempre ──
   await d.goto(`${G}/panel/vencen-hoy?pestana=vencidos`);
-  const fichaVencen = d.locator('[data-fila-socio] a.d2-tr-link').first();
+  const fichaVencen = d.locator('main a[href^="/panel/socios/"]').first();   // Etapa 21: Vencen y cobrar lista a la persona con link directo a la ficha
   await fichaVencen.waitFor({ timeout: 30000 });
   const hrefV = await fichaVencen.getAttribute("href");
   await fichaVencen.click();
-  await d.locator("[data-ficha-completa]").first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}/, { timeout: 30000 });
   await d.waitForFunction(() => document.querySelector("[data-volver-origen]")?.getAttribute("data-volver-origen") === "/panel/vencen-hoy", null, { timeout: 10000 })
     .then(() => ok("la ficha abierta desde Vencen hoy ofrece “← Volver a Vencen hoy”"), () => falla("la ficha desde Vencen hoy no ofrece volver a Vencen hoy"));

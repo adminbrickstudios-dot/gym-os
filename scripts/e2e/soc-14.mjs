@@ -4,7 +4,7 @@
 // aceptó y se puede ver el texto de esa versión.
 //   npm run e2e:soc-14           (con scripts/local/levantar.sh corriendo; después de e2e:reg-1)
 import { execFileSync } from "node:child_process";
-import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, falla, navegador, pagina, resultado, fichaDe } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -28,7 +28,7 @@ try {
     await p.goto(`${G}/panel/socios?q=Online`);
   }
   if (!(await fila.count())) throw new Error("no hay socios anotados desde la página ni siquiera después de correr reg-1");
-  await fila.click();
+  await p.goto(`${G}${fichaDe(await fila.getAttribute("href"))}`);
   await p.locator('[data-origen="alta_web"]').waitFor({ timeout: 30000 });
   const t = await p.locator("[data-origen]").innerText();
   chequear(/Se anotó solo desde la página/.test(t) && /Aceptó el reglamento \(versión \d+\)/.test(t), "alta online: cómo llegó y qué versión del reglamento aceptó", `dice: ${t}`);

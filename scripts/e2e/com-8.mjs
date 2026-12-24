@@ -57,7 +57,7 @@ try {
   await d.locator("[data-evento]", { hasText: NOMBRE }).locator("button", { hasText: "Cancelarlo" }).click();
   await d.locator('[data-evento="cerrado"]', { hasText: NOMBRE }).waitFor({ timeout: 30000 });
   await r.goto(`${G}/panel/vender`);
-  await r.locator("text=¿Cómo paga?").waitFor({ timeout: 60000 });
+  await r.locator("main h1").waitFor({ timeout: 60000 });   // Etapa 21: «¿Cómo paga?» ya no es un título fijo de Vender
   chequear(await r.locator("main button", { hasText: NOMBRE }).count() === 0, "la dueña lo cancela y sale de Vender", "sigue en Vender");
   for (const p of [d, r, v, so]) if (p.errores.length) falla(p.errores.join(" | "));
 } catch (e) {

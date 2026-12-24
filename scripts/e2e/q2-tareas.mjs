@@ -15,7 +15,7 @@ try {
   d.setDefaultNavigationTimeout(120000);
   await entrar(d, "duena@ejemplo.invalid");
   await d.goto(`${G}/panel/tareas`);
-  await d.getByRole("button", { name: /Nueva tarea/ }).click();
+  await d.locator("[data-nueva-tarea-d2]").click();
   const form = d.locator("[data-nueva-tarea]");
   await form.waitFor({ timeout: 60000 });
   await form.locator("input").first().fill(QUE);
@@ -50,7 +50,7 @@ try {
 
   // Celular: Editar y Borrar a mano, sin desbordes.
   const QUE3 = `Revisar extintores Q2 ${s}`;
-  await d.getByRole("button", { name: /Nueva tarea/ }).click().catch(() => {});
+  await d.locator("[data-nueva-tarea-d2]").click().catch(() => {});
   const form2 = d.locator("[data-nueva-tarea]");
   await form2.locator("input").first().fill(QUE3);
   await form2.locator('button[type="submit"]').click();

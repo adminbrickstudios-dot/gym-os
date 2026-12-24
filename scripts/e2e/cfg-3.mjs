@@ -2,7 +2,7 @@
 // CFG-3 · Medios de pago: lo que el dueño prende es lo único que ofrecen
 // Vender y la app del socio; los datos de transferencia (con banco) en la app.
 //   npm run e2e:cfg-3            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, entrarSocio, falla, navegador, ok, pagina, resultado, socioPorNombre } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -17,12 +17,13 @@ try {
     await p.waitForFunction(([sel, n]) => Number(document.querySelector(sel)?.getAttribute("data-respuestas")) > n, [`[data-pie="${k}"]`, antes], { timeout: 30000 });
     return (await pie(k).locator(".mensaje").first().innerText()).replace(/\s+/g, " ").trim();
   };
-  const medio = (t) => cont.locator("label", { hasText: t }).locator('input[role="switch"]');
+  const medio = (t) => cont.locator("label", { hasText: t }).locator('input[role="switch"]').first();
   const abrirCobros = async () => { await p.goto(`${G}/panel/configuracion?pestana=cobros`); await p.locator('fieldset[data-pestana-activa="cobros"]').waitFor({ timeout: 30000 }); };
   const mediosEnVender = async () => {
-    await p.goto(`${G}/panel/vender`);
-    await p.locator("text=¿Cómo paga?").waitFor({ timeout: 30000 });
-    return p.locator('aside button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()));
+    const id = await socioPorNombre(p, "Testigo Al Día", G);   // Etapa 21: los medios aparecen en el cobro de una cuota (la caja abierta o cerrada no importa)
+    await p.goto(`${G}/panel/vender?socio=${id}&cuota=1`);
+    await p.locator("button[aria-pressed]").first().waitFor({ timeout: 30000 });
+    return p.locator('button[aria-pressed]').evaluateAll((xs) => xs.map((x) => x.textContent.replace(/[^A-Za-zéáíóú ]/g, "").trim()));
   };
 
   // ── Los cuatro, y Mercado Pago apagado hasta conectar ──
