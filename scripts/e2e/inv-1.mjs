@@ -3,7 +3,7 @@
 // que lo invita) y pasa; sin DNI no; un socio no puede ser "invitado"; el
 // socio invita desde su app y la recepción confirma; la dueña lo ve en Inicio.
 //   npm run e2e:inv-1            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, abrirMasEntrada } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -28,7 +28,8 @@ try {
   await entrar(r, "recepcion@ejemplo.invalid");
   await r.goto(`${G}/panel/entrada`);
   const form = r.locator("[data-form-invitado]");
-  await r.locator('[data-accion-rapida="invitado"]').click();
+  await abrirMasEntrada(r);   // Etapa 21: los invitados están en «Más de Entrada»
+  await r.locator('dialog[open] [data-invitados] button:has-text("Invitado")').click();
   await form.locator('input[aria-label="Nombre del invitado"]').fill(`Pedro Amigo${s5}`);
   await form.locator('input[aria-label="Socio que invita"]').fill("Testigo Al Día");
   await form.locator("button.fila", { hasText: "Testigo Al Día" }).first().click();

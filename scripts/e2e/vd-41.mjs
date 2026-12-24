@@ -56,8 +56,8 @@ try {
   // Resultado muestra la misma ganancia.
   await d.goto(`${G}/panel/resultado`);
   const gr = d.locator("[data-gastos] [data-ganancia]");
-  await gr.waitFor({ timeout: 60000 });
-  const txt = await gr.innerText();
+  await gr.waitFor({ state: "attached", timeout: 60000 });   // Etapa 21: en el diseño 2 la ganancia de Gastos está en el HTML pero oculta (la muestra «Te quedó»)
+  const txt = await gr.textContent();
   const enResultado = (/pérdida/.test(txt) ? -1 : 1) * Math.abs(pesos(txt.split(" de ")[0]));
   chequear(Math.abs(enResultado - conFijo) < 0.01, "Resultado muestra la misma ganancia (ingresos − gastos)", `${enResultado} vs ${conFijo}`);
   chequear(await d.locator("[data-gastos] [data-desvio]").count() === 1, "Resultado muestra el desvío contra el presupuesto", "sin desvío en Resultado");

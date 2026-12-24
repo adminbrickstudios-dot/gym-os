@@ -2,7 +2,7 @@
 // VD-46G · Plan familiar: arranca apagado, el dueño lo prende en Configuración, arma un grupo con titular desde la
 // ficha, el miembro ve quién paga, y todo vuelve a como estaba. Celular sin desbordes.
 //   node scripts/e2e/vd-46g.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, navegador, ok, pagina, resultado, idDeHref } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, navegador, ok, pagina, resultado, idDeHref, fichaDe } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -21,10 +21,8 @@ try {
 
   // Dos socios cualquiera: se vinculan y uno paga por el grupo.
   await d.goto(`${G}/panel/socios`);
-  await d.locator('a[href^="/panel/socios/"]').first().waitFor({ timeout: 30000 });
-  const filas = await d.locator('a[href^="/panel/socios/"]').evaluateAll((as) =>
-    as.map((a) => ({ href: a.getAttribute("href"), texto: a.innerText.split("\n")[0].trim() }))
-      .filter((x) => /\/panel\/socios\/[0-9a-f-]{36}$/.test(x.href) && x.texto));
+  await d.locator("[data-fila-socio] a.d2-tr-link").first().waitFor({ timeout: 30000 });
+  const filas = (await d.locator("[data-fila-socio] a.d2-tr-link").evaluateAll((as) => as.map((a) => ({ href: a.getAttribute("href"), texto: a.innerText.split("\n")[0].trim() })))).map((x) => ({ ...x, href: fichaDe(x.href) })).filter((x) => x.texto);   // Etapa 21: el link de la fila abre el panel lateral; la ficha completa es /panel/socios/<id>
   const [a, c] = [filas[0], filas.find((x) => x.href !== filas[0].href)];
   await d.goto(`${G}${a.href}`);
   const familia = d.locator("[data-familia]");

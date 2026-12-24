@@ -75,7 +75,7 @@ export function verbosPermitidos(secciones: SeccionMinima[], opciones: { puedeCo
     if (opciones.puedeCobrar) v.add("cobrar");
     if (tiene("entrada")) v.add("entrada");
     if (tiene("socios")) { v.add("ficha"); v.add("nuevo_socio"); }
-    if (tiene("vender")) v.add("vender");
+    if (tiene("vender") || tiene("caja")) v.add("vender");   // Etapa 21: con la Caja nueva la sección «vender» ya no está en la lista; «vender» sigue llevando a vender (que es la Caja)
     if (tiene("caja")) { v.add("abrir_turno"); v.add("cerrar_turno"); }
     if (tiene("gastos")) v.add("gasto");
   }

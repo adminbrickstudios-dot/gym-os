@@ -30,6 +30,7 @@ async function ponerDni(d, nombre, dni) {
   await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
   // La fila exacta: "Testigo Pack Vencido" también aparece al buscar "Testigo Vencida" y sale primero por orden de nombre.
   await d.locator('[data-fila-socio] a.d2-tr-link').filter({ hasText: new RegExp(`${nombre}(?!\\p{L})`, "u") }).first().click();
+  await d.locator("[data-ficha-completa]").first().click();
   await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
   await d.locator('a:has-text("Editar")').click();
   await d.locator('input[name="dni"]').fill(dni);
