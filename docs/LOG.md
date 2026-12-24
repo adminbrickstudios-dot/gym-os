@@ -47,6 +47,46 @@
 
 ---
 
+## 2026-12-24 · Etapa 21: cobertura completa y cierre (rama `dia/2026-12-20`; caj-3 en producción por PR #106; vuelta atrás: el commit de producción anterior al merge de esta etapa)
+
+**QUÉ HICE**
+1. **caj-3 (Caja con operador PIN)**: causa raíz: `exigir_rol` / `exigir_equipo` (migración `20261104007100_pin_equipo`) pedían primero el rol de la sesión de la PC, y con operador PIN esa sesión no tiene el permiso; resultado «Sin permiso» en `/panel/caja?socio=…`. Migraciones nuevas (no se editó la entregada), pruebas de base con operador PIN, otro gimnasio y rol sin permiso. Aplicadas en producción con copia y chequeos en verde (PR #106).
+2. **Mapa de cobertura** (`node scripts/medir/mapa-cobertura.mjs`, tabla en `docs/base/PROGRESO.md`, Etapa 21): 120 pantallas, **120 con e2e propio en la cadena `npm run e2e`**, 0 sin e2e. Para llegar: ~110 recorridos portados al diseño 2 (selectores nuevos, hojas «Caja», «Avisos y más», «Más de Entrada», «Más del plan»), todos verdes en Actions antes de entrar a la cadena; escritos `vista-landing.mjs` (nuevo, `/admin/vista-landing`) y helpers en `comun.mjs` (`abrirHojaCaja`, `abrirMasInicio`, `abrirMasEntrada`, `abrirMasPlan`, `direccionDeSiempre`, …).
+3. **Ramas `disenoDos()`** sacadas (caja/planilla, cantina, layout).
+4. **Funciones que el diseño 2 había perdido y se restauraron** (con su recorrido): Mensajes en el menú de dueña/encargado, «vender» en el buscador (lleva a Caja), chip «Vencen esta semana» (por vencer + vence hoy), gastos fijos, Campañas de Interesados, Elegir qué números ver (Inicio), precio por día del aumento programado en Planes, foto del socio en Entrada, `data-numero` en las tarjetas del Inicio, links de Estadísticas/TV/Grados/Duplicados/Resumen de hoy, suma del menú Para hacer hoy, Atenuable en Socios.
+5. **Cambio de comportamiento a saber**: con Caja nueva, Mercado Pago es un medio más del mostrador (switch habilitado, apagado por defecto); cfg-3 ajustado.
+
+**QUÉ SE BORRÓ Y POR QUÉ** (prueba de algo que ya no existe): `planes2.mjs`, `z-diseno.mjs`, `vd-46l.mjs` (pantallas reemplazadas por el diseño 2); `vd-13.mjs` (checklist de apertura/cierre y automáticas del Para hacer hoy clásico, sin pantalla); `q2-tareas.mjs` (editar/borrar tareas y repetición, sin pantalla); `vd-46r.mjs` recortado a Documentos. En `resultado3` se quitó el panel «Morosidad»; en `vuelta3` el orden guardado de Socios; en `reg-1` «cómo paga el interesado»; en `vd-4` el «Anular la entrada» por fila (limpia por base).
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO** (funciones que el diseño 2 dejó sin pantalla; no se tocaron, decide Mateo si vuelven)
+- Resultado: NPS «¿Nos recomiendan?», cupones usados, retención, motivos de baja, tasa de cobro, por sede, panel «Morosidad» y **«Lo que les debés a los socios» (es plata: lo reporto, no lo toqué)**.
+- Rutinas: «Quién la hizo». Socios: cambio en lote (plan / WhatsApp / etiqueta), filtro por etiqueta, marca 🌐 «A cobrar» (autoalta), orden guardado.
+- Clases: mover / cancelar el día. Planes: duplicar, historial, adelantado.
+- Para hacer hoy: automáticas, checklist de apertura/cierre, su configuración, editar/borrar tareas y repetición.
+- Entrada: «Anular la entrada» por fila en «Hoy en la puerta» (queda solo en el aviso). Interesados: cómo paga (transferencia / mostrador) en la tarjeta; motivo de «No volvieron». Caja: foto y «Queda poco» del producto.
+- `crearDemo` (`src/app/admin/acciones.ts:292`) avisa «Vence en 7 días» pero la demo de prospecto dura 14 (migración `20261125120000`).
+- Los recorridos dependen del orden/estado del demo (se filtra plata entre recorridos): `vd-4`, `vd-52`, `ent-4`, `com-4` (una vez «Hechos hoy 0» y luego pasó).
+
+**QUÉ CORRÉS VOS**: nada obligatorio para esta etapa (las migraciones de caj-3 ya están aplicadas). Para repetir: `Actions → Pruebas completas → pantallas=true`.
+
+**QUÉ CONFIGURÁS VOS**: los secretos de `humo-produccion.yml` (falla por secretos faltantes, no por la app); `COPIA_CLAVE` si seguía pendiente (ver «PARA MATEO»).
+
+**SIN ARREGLAR / APARTADO CON MOTIVO** (por eso no escribo «LISTO, ETAPA 21» sin tu visto bueno)
+- `vd-4` (rechazo en la tablet con aviso rojo): 11 pasos pasan; el último necesita a Testigo Vencida vencida y otro recorrido ya le pagó un pack. `vd-52` (liquidación de profes): pide base nueva; en el demo de CI Diego ya trae regla; es plata, no se tocan datos. Los dos quedan fuera de `npm run e2e`.
+- `cls-celu`: CLS 0,19 en `/panel` y 0,127 en `/panel/entrada` en celular (límite 0,1). Es un medidor; queda sin arreglar.
+- `inventario-pantallas`: compara con la foto vieja (`scripts/e2e/inventario/*.json`): «faltan 55 interactivos» de la pantalla clásica; hay que renovar la foto con Mateo. `velocidad-hoy`: mide milisegundos sobre el Para hacer hoy clásico (selectores «Nueva tarea»/`[data-tarea]`).
+- Herramientas, no recorridos, fuera de la cadena a propósito: `barrido-*` y `botones` (workflows propios), `base-simulacion`, `diag-accion`, `diseno-comparar`, `guias-capturas`, `medir-js`, `clon-temple-l1`, `comun`, `estado-demo`, `alta`, `alta-gimnasio` (ayudas importadas). `vd-25` apartado por Mateo (landing de Pase 2.0).
+
+**LO QUE NO PUDE VERIFICAR**: kiosco, puerta y TV en una tablet / monitor reales (solo navegador); WhatsApp real (solo `wa.me`); pagos reales de Mercado Pago (solo simulados); el resultado de la prueba final completa: ver el bloque siguiente.
+
+**PRUEBA FINAL EN ACTIONS**: PENDIENTE_PRUEBA_FINAL
+
+**LISTO PARA TERMINADO OFICIALMENTE**
+- Probado: caj-3 y permisos/plata (base y pantallas) en producción; 120/120 pantallas con e2e en la cadena; chequeos, build, lint, typecheck en verde en cada PR.
+- No probado: lo de «Lo que no pude verificar» y lo apartado arriba.
+- Anotado para la profesionalización: devolver (o dar de baja con decisión tuya) las funciones perdidas del diseño 2; arreglar los CLS de celular; renovar la foto del inventario; hacer los recorridos independientes del orden (cada uno con su propio socio testigo) para poder meter `vd-4`/`vd-52` a la cadena.
+
+
 ## 2026-12-22 · Etapa 20: cerrar lo que quedó abierto (rama `dia/2026-12-20`, PR #105, producción `96304dc`; vuelta atrás: `769a5d0`)
 
 **QUÉ HICE**
