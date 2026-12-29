@@ -20,12 +20,16 @@ function CartelMovida({ cartel, poner }: { cartel: Cartel; poner: (c: Cartel | n
   );
 }
 const MOVIDA = "Clase movida. Los anotados se mudan con ella y quedan en Para hacer hoy para avisarles.";
+// Al mover, la clase vieja queda cancelada y la elegida cambia: el cartel con «Deshacer» vive en la grilla, que no se desarma.
+const AVISO = "pase:clase-movida";
 
 export function ArrastreClases() {
   const router = useRouter();
   const [cartel, setCartel] = useState<Cartel | null>(null);
   const arrastrada = useRef<{ id: string; inicio: string; dia: string } | null>(null);
   useEffect(() => {
+    const movida = (e: Event) => setCartel((e as CustomEvent<Cartel>).detail);
+    window.addEventListener(AVISO, movida);
     const ini = (e: DragEvent) => {
       const c = (e.target as HTMLElement).closest?.<HTMLElement>("[data-clase-movible]");
       if (c) { arrastrada.current = { id: c.dataset.claseD2!, inicio: c.dataset.claseInicio!, dia: c.dataset.claseDia! }; e.dataTransfer?.setData("text/plain", c.dataset.claseD2!); }
@@ -41,7 +45,7 @@ export function ArrastreClases() {
       if (r.error) setCartel({ texto: r.error, error: true }); else { setCartel({ texto: MOVIDA, mov: r.movimiento_id }); router.refresh(); }
     };
     document.addEventListener("dragstart", ini); document.addEventListener("dragover", sobre); document.addEventListener("drop", soltar);
-    return () => { document.removeEventListener("dragstart", ini); document.removeEventListener("dragover", sobre); document.removeEventListener("drop", soltar); };
+    return () => { window.removeEventListener(AVISO, movida); document.removeEventListener("dragstart", ini); document.removeEventListener("dragover", sobre); document.removeEventListener("drop", soltar); };
   }, [router]);
   return cartel ? <CartelMovida cartel={cartel} poner={setCartel} /> : null;
 }
@@ -51,7 +55,7 @@ export function MoverClase({ claseId, cuando }: { claseId: string; cuando: strin
   const router = useRouter();
   const [abierto, setAbierto] = useState(false);
   const [nuevo, setNuevo] = useState(cuando);
-  const [cartel, setCartel] = useState<Cartel | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [ocupado, empezar] = useTransition();
   return (
     <div className="space-y-2" data-mover-clase>
@@ -61,11 +65,12 @@ export function MoverClase({ claseId, cuando }: { claseId: string; cuando: strin
           <input type="datetime-local" className="campo" aria-label="Nuevo día y hora" value={nuevo} onChange={(e) => setNuevo(e.target.value)} data-mover-cuando />
           <button type="button" className="d2-pildora d2-p d2-toque" disabled={ocupado} data-mover-confirmar onClick={() => empezar(async () => {
             const r = await moverClaseA(claseId, nuevo);
-            if (r.error) setCartel({ texto: r.error, error: true }); else { setCartel({ texto: MOVIDA, mov: r.movimiento_id }); setAbierto(false); router.refresh(); } })}>Mover</button>
+            if (r.error) { setError(r.error); return; }
+            setError(null); window.dispatchEvent(new CustomEvent<Cartel>(AVISO, { detail: { texto: MOVIDA, mov: r.movimiento_id } })); setAbierto(false); router.refresh(); })}>Mover</button>
           <button type="button" className="d2-pildora d2-toque" onClick={() => setAbierto(false)}>No</button>
         </div>
       )}
-      {cartel && <CartelMovida cartel={cartel} poner={setCartel} />}
+      {error && <p role="alert" className="tarjeta p-3">{error}</p>}
     </div>
   );
 }
