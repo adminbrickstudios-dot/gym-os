@@ -66,7 +66,7 @@ try {
   }
   await s.goto(`${G}/app/plan`);
   await s.locator("main h1").waitFor({ timeout: 60000 });
-  chequear((await s.locator('[data-pestana="yo"]').getAttribute("aria-current")) === "page", "en Mi plan la pestaña Yo queda marcada", "la pestaña Yo no está marcada en /app/plan");
+  chequear((await s.locator('[data-pestana="pagos"]').getAttribute("aria-current")) === "page", "en Mi plan la pestaña Pagos queda marcada", "la pestaña Pagos no está marcada en /app/plan");
 
   // 3. Estados con palabras en el historial.
   await s.goto(`${G}/app/historial`);

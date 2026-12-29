@@ -3,9 +3,17 @@
 // los botones de todos los días están, no desborda, y la ocupación / avisos / recomendación que ahora viajan en el lote no rompen nada.
 // El aviso "te quedan N días" (llave aviso_vencimiento) apagada no aparece (con la llave prendida lo prueba la base: profe-id-y-aviso-vencimiento).
 //   node scripts/e2e/inicio-socio.mjs     (con scripts/local/levantar.sh corriendo)
+import { execSync } from "node:child_process";
+import pg from "pg";
 import { abrirQr, CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
+// Con su propio dato: el testigo no trae DNI y el gimnasio demo tiene el QR apagado; sin ninguno de los dos no hay nada que mostrar. Se deja como estaba.
+const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() });
+await db.connect();
+const TESTIGO = `from public.gimnasios g where g.id = s.gimnasio_id and g.slug = 'demo' and s.nombre = 'Testigo' and s.apellido = 'Al Día'`;
+const DNI = "47000111";
+await db.query(`update public.socios s set dni = $1 ${TESTIGO} and s.dni is null`, [DNI]);
 const b = await navegador();
 try {
   const s = await pagina(b, CELU);
@@ -54,5 +62,7 @@ try {
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 }
+await db.query(`update public.socios s set dni = null ${TESTIGO} and s.dni = $1`, [DNI]);
+await db.end();
 await b.close();
 resultado();
