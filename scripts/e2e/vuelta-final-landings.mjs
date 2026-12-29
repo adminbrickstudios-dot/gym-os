@@ -53,7 +53,7 @@ try {
   const dibujos = await v.locator("svg[data-ilustracion]").evaluateAll((l) => l.map((s) => s.getAttribute("aria-hidden")));
   chequear(dibujos.length >= 3 && dibujos.every((a) => a === "true"), `${dibujos.length} dibujos en SVG, todos decorativos (aria-hidden)`, `dibujos: ${JSON.stringify(dibujos)}`);
   const imagenes = await v.locator("[data-landing-nueva] img:not([alt*='Logo'])").count();
-  chequear(imagenes === 0, "Sin fotos: solo dibujos (el logo aparte)", `hay ${imagenes} imágenes que no son el logo`);
+  chequear(imagenes === 0, "Sin fotos: solo dibujos (el logo aparte)", `hay ${imagenes} imágenes que no son el logo: ${await v.locator("[data-landing-nueva] img:not([alt*='Logo'])").evaluateAll((l) => l.map((i) => `${i.alt}|${i.getAttribute("src")}`.slice(0, 90)).join(" , "))}`);
   // Solo los precios de las tarjetas de plan: la misma sección trae las clases de la semana, con sus horarios (que también son «numero»).
   const planes = await v.locator("[data-bloque-pagina=planes] li.tarjeta [class*=numero]").allInnerTexts();
   chequear(planes.length === 0 || planes.every((t) => /^\$\s?\d/.test(t.trim())), `Planes con precio en pesos (${planes.slice(0, 3).join(" · ") || "sin precios mostrados"})`, `precios mal formateados: ${planes.join(" | ")}`);

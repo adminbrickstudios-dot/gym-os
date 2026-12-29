@@ -12,15 +12,15 @@ const G = GIMNASIO();
 const b = await navegador();
 // Lo que se espera de cada número: la ruta, y el elemento que dice que el filtro quedó puesto.
 const ESPERADO = {
-  a_cobrar: { ruta: "/panel/vencen-hoy?pestana=cobrar", marcado: '[data-pestana="cobrar"][aria-current="page"]' },
-  vencen: { ruta: "/panel/vencen-hoy", marcado: '[data-pestana="hoy"][aria-current="page"]' },
-  deben: { ruta: "/panel/vencen-hoy?pestana=vencidos", marcado: '[data-pestana="vencidos"][aria-current="page"]' },
-  por_vencer: { ruta: "/panel/vencen-hoy?pestana=por_vencer", marcado: '[data-pestana="por_vencer"][aria-current="page"]' },
-  plata_riesgo: { ruta: "/panel/retencion?lista=riesgo" },
-  no_vienen: { ruta: "/panel/retencion?lista=no_viene" },
-  al_dia: { ruta: "/panel/socios?estado=al_dia", marcado: '[data-filtro-estados] a[aria-pressed="true"], [data-filtro-estados] [aria-current="page"]' },
-  altas_mes: { ruta: "/panel/socios?estado=nuevos", marcado: "[data-fila-socio]" },   // Etapa 21: Socios del diseño 2 no tiene chip de «Altas del mes»: se chequea que la lista abra con filas
-  bajas_mes: { ruta: "/panel/socios?estado=bajas", marcado: '[data-filtro-estados] a[aria-pressed="true"], [data-filtro-estados] [aria-current="page"]' },
+  a_cobrar: { ruta: "/panel/bloque/hoy?pestana=vencen_hoy&sub=cobrar", marcado: '[data-pestana="cobrar"][aria-current="page"]' },
+  vencen: { ruta: "/panel/bloque/hoy?pestana=vencen_hoy", marcado: '[data-pestana="hoy"][aria-current="page"]' },
+  deben: { ruta: "/panel/bloque/hoy?pestana=vencen_hoy&sub=vencidos", marcado: '[data-pestana="vencidos"][aria-current="page"]' },
+  por_vencer: { ruta: "/panel/bloque/hoy?pestana=vencen_hoy&sub=por_vencer", marcado: '[data-pestana="por_vencer"][aria-current="page"]' },
+  plata_riesgo: { ruta: "/panel/bloque/socios?pestana=retencion&lista=riesgo" },
+  no_vienen: { ruta: "/panel/bloque/socios?pestana=retencion&lista=no_viene" },
+  al_dia: { ruta: "/panel/bloque/socios?pestana=socios&estado=al_dia", marcado: '[data-filtro-estados] a[aria-pressed="true"], [data-filtro-estados] [aria-current="page"]' },
+  altas_mes: { ruta: "/panel/bloque/socios?pestana=socios&estado=nuevos", marcado: "[data-fila-socio]" },   // Etapa 21: Socios del diseño 2 no tiene chip de «Altas del mes»: se chequea que la lista abra con filas
+  bajas_mes: { ruta: "/panel/bloque/socios?pestana=socios&estado=bajas", marcado: '[data-filtro-estados] a[aria-pressed="true"], [data-filtro-estados] [aria-current="page"]' },
 };
 const numeroDe = (t) => Number(String(t).replace(/\$|\s|%/g, "").replace(/\./g, "").replace(",", ".").match(/-?[\d.]+/)?.[0] ?? NaN);
 

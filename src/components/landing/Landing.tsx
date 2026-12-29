@@ -470,6 +470,10 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
           )}
           {desde != null && hayPlanes && <p className="mt-4 text-center" data-precio-desde>Planes desde <a href="#planes" className="numero underline underline-offset-4">{formatearPesos(desde)}</a></p>}
           <div className="mt-8 flex flex-col gap-3">
+            {/* Arriba del ingreso: quien todavía no es socio la ve sin bajar. */}
+            {hayProbar && (
+              <p className="mt-4 text-center"><a href="#probar" className="inline-flex items-center gap-2 min-h-11 underline underline-offset-4" data-probar-gratis><Icono nombre="regalo" /> Probá una clase</a></p>
+            )}
             {sesion ? (
               <AccesoSocio altas={altas} sesion={sesion} estilo={foto || video ? "!bg-white/15 !text-white !border-white/30" : ""} sinAltasWhatsapp={whatsapp} />
             ) : (
@@ -487,10 +491,6 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
             )}
             {ahora?.texto && (
               <li className="flex items-center gap-3" data-dato-horario><span aria-hidden className="icono"><Icono nombre="reloj" /></span><span>{ahora.texto}</span></li>
-            )}
-            {hayProbar && (
-              <li><a href="#probar" className="flex items-center gap-3" data-probar-gratis>
-                <span aria-hidden className="icono"><Icono nombre="regalo" /></span><span className="underline underline-offset-4">Probá una clase</span></a></li>
             )}
             {whatsapp && (
               <li><a href={whatsapp} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3" data-dato-whatsapp>

@@ -18,7 +18,7 @@ try {
   const nav = s.locator("[data-nav-socio]");
   await nav.waitFor({ timeout: 60000 });
   const claves = (await nav.getAttribute("data-nav-socio")).split(",");
-  chequear(claves[0] === "inicio" && claves.at(-1) === "yo" && claves.length >= 2 && claves.length <= 4, `pestañas: ${claves.join(" · ")}`, `pestañas raras: ${claves}`);
+  chequear(claves[0] === "inicio" && claves.at(-1) === "yo" && claves.length >= 2 && claves.length <= 5, `pestañas: ${claves.join(" · ")}`, `pestañas raras: ${claves}`);
   chequear(await nav.locator("a[aria-current=page]").getAttribute("data-pestana") === "inicio", "en el inicio, la pestaña activa es Inicio", "no marca Inicio");
   await sinDesborde(s, "inicio");
   await capturar(s, "vd36-celu-inicio");
@@ -41,7 +41,7 @@ try {
     await s.locator(`[data-yo-fila=${fila}]`).click();
     await s.waitForURL(destino, { timeout: 30000 });
     await s.locator("main h1").waitFor({ timeout: 60000 });
-    chequear(await s.locator("[data-nav-socio] a[aria-current=page]").getAttribute("data-pestana") === "yo", `Yo → ${fila}: la pestaña sigue en Yo`, `${fila} no marca Yo`);
+    chequear(await s.locator("[data-nav-socio] a[aria-current=page]").getAttribute("data-pestana") === (fila === "historial" ? "pagos" : "yo"), `Yo → ${fila}: marca su pestaña (Pagos o Yo)`, `${fila} no marca su pestaña`);
     await sinDesborde(s, `Yo → ${fila}`);
     await s.goto(`${G}/app/yo`);
     await s.locator("[data-mi-plan]").waitFor({ timeout: 60000 });
