@@ -12,13 +12,13 @@ export type Alta = { abierta: boolean; whatsapp: string | null };
 export function BotonCrearCuenta({ alta, mail = "" }: { alta: Alta; mail?: string }) {
   if (alta.abierta) {
     return (
-      <a href={mail ? `/hacete-socio?mail=${encodeURIComponent(mail)}` : "/hacete-socio"} className="boton text-lg w-full" data-crear-cuenta>
+      <a href={mail ? `/hacete-socio?mail=${encodeURIComponent(mail)}` : "/hacete-socio"} className="boton text-lg w-full" data-crear-cuenta data-quiero-ser-socio data-hacete-socio>
         <Icono nombre="persona" /> Crear mi cuenta
       </a>
     );
   }
   if (!alta.whatsapp) return null;
-  return <a href={alta.whatsapp} target="_blank" rel="noopener noreferrer" className="boton text-lg w-full" data-whatsapp-gimnasio><Icono nombre="mensaje" /> Escribinos por WhatsApp</a>;
+  return <a href={alta.whatsapp} target="_blank" rel="noopener noreferrer" className="boton text-lg w-full" data-whatsapp-gimnasio data-escribinos-whatsapp><Icono nombre="mensaje" /> Escribinos por WhatsApp</a>;
 }
 
 export function FormularioIngreso({ siguiente, emailInicial, alta, equipo = false }: { siguiente: string | null; emailInicial?: string; alta?: Alta; equipo?: boolean }) {

@@ -14,6 +14,9 @@ import { LogoImagen } from "@/components/ui/LogoImagen";
 import { Icono } from "@/components/ui/Icono";
 import { agruparClases, estiloTipografia } from "@/lib/landing-estilo";
 import { NOMBRE_PRODUCTO } from "@/lib/producto";
+import { precioDesde } from "@/lib/landing-precio";
+import { Barra, Kettlebell, LineaPista } from "@/components/ilustraciones/Gimnasio";
+import { FormularioIngreso } from "@/app/ingresar/FormularioIngreso";
 
 // La landing pública de un gimnasio. Todo lo que muestra sale de
 // landing_publica(): textos, orden de las secciones, planes, precios,
@@ -48,7 +51,7 @@ export function Logo({ marca, grande = false }: { marca: Marca; grande?: boolean
 
 function Bloque({ id, tipo, titulo, children }: { id: string; tipo: Seccion["tipo"]; titulo: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={id} className="px-4 py-12 sm:py-20">
+    <section aria-labelledby={id} className="px-4 py-12 sm:py-20" data-bloque-pagina={tipo}>
       <div className="mx-auto max-w-5xl">
         <h2 id={id} className="flex items-center gap-4 mb-8 sm:mb-10 scroll-mt-24">
           <span className="icono" aria-hidden><Icono nombre={EMOJI_SECCION[tipo]} /></span>
@@ -100,7 +103,7 @@ export function TarjetaPlan({ p, whatsapp, mostrarPrecio, altas }: { p: PlanPubl
       {mostrarPrecio && p.precio != null && (
         <p className="mt-6 flex items-baseline gap-2 flex-wrap">
           <span className="numero text-5xl sm:text-6xl">{formatearPesos(p.precio)}</span>
-          <span className="texto-suave">{unidadPlan(p)}</span>
+          <span className="texto-suave"> {unidadPlan(p)}</span>
         </p>
       )}
       {variantes.map((v) => (
@@ -307,11 +310,11 @@ function Ubicacion({ s, sedes }: { s: Extract<Seccion, { tipo: "ubicacion" }>; s
     <Bloque id="ubicacion" tipo={s.tipo} titulo={s.titulo}>
       <ul className="grid gap-3 sm:grid-cols-2">
         {conDireccion.map((x) => (
-          <li key={x.nombre} className="tarjeta p-6">
+          <li key={x.nombre} className="tarjeta p-6" data-sede-direccion>
             {conDireccion.length > 1 && <p className="titulo text-xl mb-1">{x.nombre}</p>}
             <p className="text-xl">{x.direccion}</p>
             <div className="flex flex-wrap gap-2 mt-6">
-              {x.mapa_url && <a href={x.mapa_url} target="_blank" rel="noopener noreferrer" className="boton"><Icono nombre="ubicacion" /> Cómo llegar</a>}
+              {x.mapa_url && <a href={x.mapa_url} target="_blank" rel="noopener noreferrer" className="boton" data-link-mapa><Icono nombre="ubicacion" /> Cómo llegar</a>}
               {x.telefono && <a href={`tel:${x.telefono}`} className="boton"><Icono nombre="telefono" /> Llamar</a>}
             </div>
           </li>
@@ -420,6 +423,11 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
   const whatsapp = linkWhatsapp(contacto.whatsapp, contacto.mensaje_whatsapp);
   const hayPlanes = landing.planes.length > 0 && landing.secciones.some((s) => s.tipo === "planes");
   const hayProbar = landing.secciones.some((s) => s.tipo === "probar");
+  const altas = landing.crear_cuenta ?? !!landing.altas_online;
+  const desde = precioDesde(landing);
+  // En qué es fuerte: las actividades que cargó el dueño (hasta 4).
+  const actividades = landing.secciones.find((s) => s.tipo === "actividades");
+  const fuertes = (actividades?.tipo === "actividades" ? actividades.contenido.items ?? [] : []).map((i) => i.nombre?.trim()).filter((n): n is string => !!n).slice(0, 4);
   const foto = urlMarca(portada.foto_path);
   // "Abierto ahora" en la portada solo con una sede (con varias, va en Horarios, por sede).
   const ahora = agenda?.sedes.length === 1 ? agenda.sedes[0] : null;
@@ -433,11 +441,19 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
   const frase = (titulo && titulo.toLowerCase() !== marca.nombre.trim().toLowerCase() ? titulo : "") || portada.bajada || (direccion ? `${direccion.split(",").slice(-1)[0].trim()} · Gimnasio` : "Gimnasio");
   const base = propsMarca(marca);
   return (
-    <div {...base} style={{ ...base.style, ...estiloTipografia(marca.tipografia) }} className="min-h-dvh" data-pagina-gimnasio data-tipografia={marca.tipografia ?? "condensada"}>
+    <div {...base} style={{ ...base.style, ...estiloTipografia(marca.tipografia) }} className="min-h-dvh overflow-x-clip" data-pagina-gimnasio data-landing-nueva data-tipografia={marca.tipografia ?? "condensada"}>
       <AvisoCierres agenda={agenda} />
 
       {/* L1 (Mateo, 14/11): una sola pantalla, pocas cosas. Nombre, una frase, Quiero ser socio, Ya soy socio y tres datos. */}
-      <section className="relative isolate flex flex-col justify-center px-5 py-10 min-h-[100dvh]" data-primer-pantallazo data-portada={video ? "video" : foto ? "foto" : "tipografica"}>
+      <section className="relative isolate flex flex-col justify-center px-5 py-10 min-h-[100dvh]" data-primer-pantallazo data-portada={video ? "video" : foto ? "foto" : "ilustrada"}>
+        {/* Sin foto ni video: las ilustraciones de Pase en el color del gimnasio, desde atrás (nunca tapan el texto). */}
+        {!foto && !video && (
+          <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden pointer-events-none" style={{ color: "var(--acento)" }}>
+            <LineaPista className="absolute inset-x-0 bottom-0 h-40 sm:h-64 w-full opacity-40" />
+            <Barra className="absolute -left-10 top-10 w-64 sm:w-96 opacity-20 -rotate-12" />
+            <Kettlebell className="absolute right-4 bottom-24 w-20 sm:w-32 opacity-25" />
+          </div>
+        )}
         {foto && <><Foto src={foto} alt="" prioridad sizes="100vw" /><div className="absolute inset-0 -z-10 bg-black/60" /></>}
         {video && (
           <video className="video-portada absolute inset-0 -z-10 w-full h-full object-cover" src={video} poster={foto ?? undefined}
@@ -447,8 +463,22 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
           <div className="flex justify-center"><Logo marca={marca} grande /></div>
           <h1 className="titular text-center text-[clamp(3rem,13vw,5rem)] mt-5 break-words" data-nombre-gimnasio>{marca.nombre}</h1>
           {frase && <p data-frase className={`mt-3 text-center text-lg sm:text-xl leading-snug ${foto || video ? "text-white/90" : "texto-suave"}`}>{frase}</p>}
+          {fuertes.length > 0 && (
+            <ul className="mt-5 flex flex-wrap justify-center gap-2" data-fuertes aria-label="Lo que se entrena">
+              {fuertes.map((f) => <li key={f} className="pildora text-base">{f}</li>)}
+            </ul>
+          )}
+          {desde != null && hayPlanes && <p className="mt-4 text-center" data-precio-desde>Planes desde <a href="#planes" className="numero underline underline-offset-4">{formatearPesos(desde)}</a></p>}
           <div className="mt-8 flex flex-col gap-3">
-            <AccesoSocio altas={landing.crear_cuenta ?? !!landing.altas_online} sesion={sesion} estilo={foto || video ? "!bg-white/15 !text-white !border-white/30" : ""} sinAltasWhatsapp={whatsapp} />
+            {sesion ? (
+              <AccesoSocio altas={altas} sesion={sesion} estilo={foto || video ? "!bg-white/15 !text-white !border-white/30" : ""} sinAltasWhatsapp={whatsapp} />
+            ) : (
+              // Etapa 23 · 2: el mismo ingreso que en /ingresar, acá mismo.
+              <section className="tarjeta p-5 text-left text-[var(--texto)]" aria-label="Entrar" data-ingreso-landing>
+                <FormularioIngreso siguiente={null} alta={{ abierta: altas, whatsapp }} />
+                <p className="text-center text-sm mt-2"><a href="/ingresar?modo=socio" className="underline underline-offset-4 inline-flex items-center min-h-11" data-ya-soy-socio>Entrar con un código al celular o al mail</a></p>
+              </section>
+            )}
           </div>
           <ul className={`mt-8 space-y-3 text-base ${foto || video ? "text-white/95" : ""}`} data-datos-rapidos>
             {direccion && (
@@ -488,6 +518,7 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
             )}
             {contacto.email && <a href={`mailto:${contacto.email}`} className="boton"><Icono nombre="mail" /> Mail</a>}
             <a href="/privacidad" className="boton" data-privacidad-link><Icono nombre="candado" /> Privacidad</a>
+            {(landingCargada as { tiene_terminos?: boolean }).tiene_terminos && <a href="/terminos" className="boton" data-reglamento><Icono nombre="documento" /> Reglamento</a>}
             {landing.prueba_social?.resena?.link && <a href={landing.prueba_social.resena.link} target="_blank" rel="noopener noreferrer" className="boton"><Icono nombre="estrella" /> Dejanos tu reseña</a>}
           </div>
         </div>
