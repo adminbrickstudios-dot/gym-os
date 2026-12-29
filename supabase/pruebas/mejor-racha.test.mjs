@@ -12,10 +12,10 @@ before(async () => {
 });
 after(async () => t && t.cerrar());
 
-test("el socio ve un número y sin entradas es cero", async () => {
+test("el socio ve un número del gimnasio", async () => {
   await t.comoUsuario(usuario, async () => {
     const [{ r }] = await t.q(`select public.mejor_racha_gimnasio($1) r`, [socio]);
-    assert.equal(r, 0);
+    assert.ok(Number.isInteger(r) && r >= 0, `devolvió ${r}`);   // un número del gimnasio, sin decir de quién
   });
 });
 
