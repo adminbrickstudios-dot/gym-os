@@ -38,6 +38,20 @@ async function capturar(rol, ruta, vp, esperar) {
   await p.waitForLoadState("networkidle").catch(() => {});
   await p.waitForFunction(() => document.body.innerText.trim().length > 40 && !document.querySelector(".esqueleto, [aria-busy='true']"), null, { timeout: 20000 }).catch(() => {});
   if (esperar) await esperar(p);
+  if (rol === "socio") {
+    // La bienvenida del primer día tapa la pantalla: se saltea, como haría el socio.
+    const saltear = p.locator("[data-bienvenida-saltear]");
+    if (await saltear.count()) { await saltear.first().click(); await p.locator("[data-bienvenida]").waitFor({ state: "detached", timeout: 20000 }).catch(() => {}); }
+    const depurar = await p.evaluate(() => {
+      const el = document.querySelector(".d2-app-estado, .d2-app-card .d2-h2, .d2-ent-nombre, [data-progreso-d2] .d2-h2");
+      if (!el) return null;
+      const reglas = [];
+      const andar = (lista) => { for (const r of lista) { if (r.cssRules && !r.selectorText) andar(r.cssRules); else if (r.selectorText && r.style?.textTransform) { try { if (el.matches(r.selectorText)) reglas.push(`${r.selectorText} => ${r.style.textTransform}`); } catch {} } } };
+      for (const s of document.styleSheets) { try { andar(s.cssRules); } catch {} }
+      return { clase: el.className, transform: getComputedStyle(el).textTransform, reglas };
+    });
+    if (depurar) console.log(`[mayúsculas ${ruta}] ${JSON.stringify(depurar)}`);
+  }
   await p.waitForTimeout(600);
   return p.screenshot({ type: "png" });
 }

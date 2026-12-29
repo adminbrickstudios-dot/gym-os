@@ -988,3 +988,8 @@ a.d2-en-video .icono-e, a.d2-en-video .icono-svg { width: 56px; height: 56px; fo
 body:has([data-progreso-d2]) [data-cab-app] { display: none; }
 .d2-pg-elegir { display: inline-flex; align-items: center; gap: 8px; }
 .d2-pg-elegir select { min-height: 44px; max-width: 160px; border-radius: 22px; border: 0; background: var(--d2-gris); color: var(--d2-tx); padding: 0 12px; font: 700 16px var(--fuente); }
+/* Etapa 23 · 5 · medidas de la imagen aprobada: accesos bajos y grises en un renglón, la pestaña activa en color (sin bloque) y la racha sin cortar. */
+html:root .d2-app .d2-app-acc a { min-height: 44px; height: 44px; padding: 0 4px; border-radius: 22px; background: var(--d2-gris); font-size: 13px; font-weight: 700; white-space: nowrap; text-align: center; justify-content: center; }
+html:root nav[data-nav-socio] a[aria-current="page"] { background: transparent; color: var(--acento); }
+.d2-pg-nums b { font-size: 24px; white-space: nowrap; }
+.d2-pg-sem span[data-vino="no"] { background: var(--d2-line); }
