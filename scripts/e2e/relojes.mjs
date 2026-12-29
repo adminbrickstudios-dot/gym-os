@@ -18,6 +18,7 @@ try {
   await r.goto(`${G}/panel`);
   await r.waitForFunction(() => document.documentElement.dataset.entradaLista === "si", null, { timeout: 60000 });
   await r.waitForLoadState("networkidle").catch(() => {});
+  await r.waitForTimeout(8000);   // Etapa 23: la precarga del menú es una sola vez, no «por minuto»: se cuenta cuando ya terminó
   const pedidos = [];
   r.on("request", (q) => {
     const u = new URL(q.url());

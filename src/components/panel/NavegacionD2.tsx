@@ -5,6 +5,7 @@ import { CambiarDeParte } from "./CambiarDeParte";
 // Los números salen de la misma llamada compartida de siempre (pedirVivo); los ítems, de las secciones que el rol y el gimnasio ya tienen prendidas.
 import { direccionFinal } from "@/lib/panel/organizacion";
 import Link from "@/components/Enlace";
+import { actuoDesde } from "@/components/actuo";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
@@ -80,7 +81,8 @@ export function NavegacionD2(props: Props) {
   // Etapa 23 · velocidad: con la pantalla quieta se precargan las secciones del menú, de a una; la que se está por tocar, en el acto.
   const precargar = useCallback(function precargarRuta(ruta: string) {
     // Después de guardar, Next borra lo precargado (onInvalidate): se vuelve a traer, para que el siguiente toque siga siendo al instante.
-    router.prefetch(direccionFinal(ruta), { kind: PrefetchKind.FULL, onInvalidate: () => { window.setTimeout(() => precargarRuta(ruta), 500); } });
+    const pedido = performance.now();
+    router.prefetch(direccionFinal(ruta), { kind: PrefetchKind.FULL, onInvalidate: () => { if (actuoDesde(pedido)) window.setTimeout(() => precargarRuta(ruta), 500); } });
   }, [router]);
   useEffect(() => {
     const cola = ["/panel", ...(rutas ? rutas.split("|") : [])];

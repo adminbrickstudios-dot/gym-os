@@ -11,6 +11,7 @@ import "./transiciones.css";
 import { Icono } from "@/components/ui/Icono";
 
 type Pestana = { clave: string; ruta: string; emoji: string; titulo: string; activa: (p: string) => boolean };
+import { actuoDesde } from "@/components/actuo";
 type ConTransicion = Document & { startViewTransition?: (cb: () => Promise<void> | void) => unknown };
 
 export function NavSocio({ clases, rutina }: { clases: boolean; rutina: boolean }) {
@@ -24,7 +25,8 @@ export function NavSocio({ clases, rutina }: { clases: boolean; rutina: boolean 
 
   // Etapa 23 · velocidad: las pestañas se precargan de a una con la pantalla quieta; la que se está por tocar, en el acto.
   const precargar = useCallback(function precargarRuta(destino: string) {
-    router.prefetch(destino, { kind: PrefetchKind.FULL, onInvalidate: () => { window.setTimeout(() => precargarRuta(destino), 500); } });
+    const pedido = performance.now();
+    router.prefetch(destino, { kind: PrefetchKind.FULL, onInvalidate: () => { if (actuoDesde(pedido)) window.setTimeout(() => precargarRuta(destino), 500); } });
   }, [router]);
   const destinos = ["/app", clases && "/app/clases", rutina && "/app/rutina", "/app/historial", "/app/yo"].filter(Boolean).map((r) => `${r}${q}`).join("|");
   useEffect(() => {
