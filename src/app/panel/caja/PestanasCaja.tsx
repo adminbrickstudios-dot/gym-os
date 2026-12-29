@@ -1,6 +1,6 @@
 // Ítem 9 (2/12): Caja en pestañas — Hoy (el turno de ahora), Turnos anteriores, Cierre del día y Registro. Links comunes del servidor
 // (sin JS en el navegador); la pestaña vive en la dirección, así andan Atrás y los links. La recepción solo ve Hoy (arqueo ciego).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 
 const PESTANAS = [

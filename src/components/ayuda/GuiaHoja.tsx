@@ -1,6 +1,6 @@
 // C3 · Una guía de uso: hasta 10 pasos, cada uno con su captura (si existe) y el botón que lleva a hacerlo. Se lee en el celular
 // y se imprime en A4 (la regla de impresión de globals.css deja solo la clase "recibo-hoja"; los estilos de la hoja son locales).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { BotonImprimir } from "./BotonImprimir";
 import { CapturaGuia } from "./CapturaGuia";
 import { type Guia, type PasoGuia, VERSION_GUIAS } from "@/lib/guias";

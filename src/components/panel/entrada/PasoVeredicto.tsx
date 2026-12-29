@@ -1,7 +1,7 @@
 "use client";
 // E4 · El paso "veredicto" de la ventana grande: color, foto, nombre, lo que dice la base y los botones que dice la guía.
 // No calcula nada: todo (v, guia, apto, firmar) viene de estado_acceso / guia_entrada.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, type RefObject } from "react";
 import type { ResultadoSocio } from "@/app/panel/acciones";
 import type { CupoDejarPasar, EventoHoy, Guia, PromesaPago, Veredicto } from "@/app/panel/entrada/acciones";

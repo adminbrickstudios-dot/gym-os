@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirRol, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { HojaD2 } from "@/components/d2/HojaD2";
 import { Icono } from "@/components/ui/Icono";
 import { type GastosMes } from "./Gastos";

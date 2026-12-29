@@ -1,7 +1,7 @@
 "use client";
 // C9 · Lo que el dueño decide del "Anotate acá": si el registro está abierto, qué plan llega elegido, y cómo mandar el link.
 // El interruptor es el mismo de Configuración (un solo dato); el plan sugerido es de la base.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { Interruptor } from "@/components/ui/Interruptor";

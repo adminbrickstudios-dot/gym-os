@@ -1,6 +1,6 @@
 "use client";
 import { Icono } from "@/components/ui/Icono";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useEffect, useRef } from "react";
 
 /** `recargar`: el href se abre con navegación completa (así una pantalla con cambios sin guardar puede avisar antes). */

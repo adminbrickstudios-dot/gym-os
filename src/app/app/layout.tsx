@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { traerLanding, urlMarca } from "@/lib/landing";
 import { propsMarca } from "@/lib/marca";

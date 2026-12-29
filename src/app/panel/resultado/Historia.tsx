@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { formatearPesos } from "@/lib/formato";
 
 export type MesHistoria = { mes: string; entro: number | string; salio: number | string; quedo: number | string; pagos: number | string; ticket: number | string | null; bajas: number | string; activos_al_inicio: number | string; pct_bajas: number | string | null };

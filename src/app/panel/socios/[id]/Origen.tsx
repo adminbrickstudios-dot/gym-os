@@ -1,5 +1,5 @@
 // Cómo llegó el socio y qué reglamento aceptó (SOC-14). Sale de hechos que ya están.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { fechaCorta } from "@/lib/formato";
 import { Icono } from "@/components/ui/Icono";
 

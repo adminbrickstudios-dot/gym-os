@@ -1,6 +1,6 @@
 // Inicio de la app del socio con el diseño 2 (molde docs/base/diseno/app-socio-referencia.html): saludo, el estado lleno de color con su QR,
 // tres accesos, las clases de hoy, la rutina de hoy y el mes. Todo sale de lo que el Inicio ya lee; lo que la base no tiene no se muestra.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { Icono } from "@/components/ui/Icono";
 import "@/components/d2/d2.css";

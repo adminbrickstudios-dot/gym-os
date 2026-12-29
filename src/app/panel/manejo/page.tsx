@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { dominioPlataforma } from "@/lib/dominios";
 import { normalizarHost } from "@/lib/host";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { BotonAcceso } from "@/components/panel/BotonAcceso";
 import { Encabezado } from "@/components/panel/Marco";
 import { Mensaje } from "@/components/ui/Mensaje";

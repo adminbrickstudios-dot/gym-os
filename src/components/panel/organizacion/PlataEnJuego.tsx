@@ -1,7 +1,7 @@
 // Pase 2.0 · organización (26/11 · organizacion/inicio.png): "Plata en juego hoy" en el Inicio. Solo muestra lo que calcula la base
 // (plata_en_juego: vencen hoy + deben + transferencias por aprobar, e interesados de ayer sin plata): no mueve plata ni calcula nada acá.
 // "Resolver ahora" lleva a Para hacer hoy. Lo vacío no se muestra (regla 5).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { formatearPesos } from "@/lib/formato";
 import { Icono } from "@/components/ui/Icono";
 

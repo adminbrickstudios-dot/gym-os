@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { direccionFinal } from "@/lib/panel/organizacion";
+import Link from "@/components/Enlace";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { archivarRutina, guardarRutina, guardarRutina2, type ItemRutina } from "../acciones";
@@ -43,7 +44,7 @@ export function Editor({ id, inicial, ejercicios, confirmarArchivar = false, com
     const orden = [...items].sort((a, b) => a.dia - b.dia || a.clave - b.clave).map((x) => ({ dia: x.dia, ejercicio_id: x.ejercicio_id, series: x.series, repeticiones: x.repeticiones, nota: x.nota ?? null,
       ...(completo ? { superserie: x.superserie ?? null, calentamiento: !!x.calentamiento, porcentaje_max: x.porcentaje_max ?? null, semana_desde: x.semana_desde ?? null, semana_hasta: x.semana_hasta ?? null } : {}) }));
     const r = completo ? await guardarRutina2(id, nombre, descripcion, semanas.trim() ? Number(semanas) : null, orden) : await guardarRutina(id, nombre, descripcion, orden);
-    if (r.error) setError(r.error); else { setGuardada(huella); borrarBorradorDe(claveBorrador); router.push("/panel/rutinas"); }
+    if (r.error) setError(r.error); else { setGuardada(huella); borrarBorradorDe(claveBorrador); router.push(direccionFinal("/panel/rutinas")); }
   });
   return (
     <div className="space-y-8" data-editor-rutina>
@@ -94,7 +95,7 @@ export function Editor({ id, inicial, ejercicios, confirmarArchivar = false, com
         {id && <button type="button" className="boton texto-suave ml-auto" disabled={ocupado}
           onClick={async () => {
             if (confirmarArchivar && !(await confirmar(`Archivar “${nombre.trim() || "esta rutina"}”: deja de aparecer en la lista de rutinas.`, { boton: "Archivar", peligro: true }))) return;
-            empezar(async () => { const r = await archivarRutina(id); if (r.error) setError(r.error); else router.push("/panel/rutinas"); });
+            empezar(async () => { const r = await archivarRutina(id); if (r.error) setError(r.error); else router.push(direccionFinal("/panel/rutinas")); });
           }}>Archivar</button>}
       </div>
       {dialogo}

@@ -1,7 +1,7 @@
 // Diseño 2 · la ficha del que está elegido, al costado de la lista (socios-ficha.png). Lo mismo que la ficha de siempre, en resumen:
 // el estado con su motivo (el que calcula la base), Cobrar / WhatsApp / Congelar / Más, plan y teléfono, cómo paga, cuándo viene y los últimos pagos.
 // Las pestañas llevan a la ficha completa en esa pestaña. Lo que la base no trae no se muestra.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { Icono } from "@/components/ui/Icono";
 import type { NumerosFicha, Historia } from "@/components/panel/organizacion/FichaNumeros";

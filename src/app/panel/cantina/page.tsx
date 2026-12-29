@@ -6,7 +6,7 @@ import { intentar } from "@/lib/panel/intentar";
 import { llavePrendida } from "@/lib/panel/llaves";
 import { contextoPanel, exigirRol, lectura, rpcLote } from "@/lib/panel/servidor";
 import { Cantina2 } from "./Cantina2";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 import { NumerosD2, PedidoD2, TarjetasD2 } from "./CantinaD2";
 import { MenuLista } from "@/components/d2/MenuLista";

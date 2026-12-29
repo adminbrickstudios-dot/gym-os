@@ -2,7 +2,7 @@
 // Pase 2.0 · organización (26/11): las pestañas arriba de una entrada del menú que junta varias pantallas (/panel/bloque/<entrada>?pestana=).
 // La pantalla de cada pestaña es la de siempre: el proxy reescribe la dirección por dentro (la del navegador queda como pestaña, así andan
 // Atrás y los links), y acá solo se dibuja la fila de pestañas mirando la dirección. Las pestañas que llegan ya son las que el rol ve.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { usePathname, useSearchParams } from "next/navigation";
 
 export type PestanasDeBloque = { clave: string; titulo: string; pestanas: { seccion: string; titulo: string }[] };

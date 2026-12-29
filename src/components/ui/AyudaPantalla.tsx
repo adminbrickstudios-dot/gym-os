@@ -1,6 +1,6 @@
 "use client";
 import { Icono } from "@/components/ui/Icono";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

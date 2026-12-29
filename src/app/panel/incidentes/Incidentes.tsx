@@ -1,6 +1,6 @@
 "use client";
 // VD-46I: cargar un incidente de la sala (sin diagnóstico) y corregirlo dentro de las 24 h.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { buscarSociosRapido, type ResultadoSocio } from "../acciones";
 import { AvisoSalud } from "@/components/ui/AvisoSalud";

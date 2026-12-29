@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { FilaContacto } from "@/components/panel/FilaContacto";
 import { Vacio } from "@/components/ui/Vacio";
 import { fechaConEl } from "@/lib/formato";

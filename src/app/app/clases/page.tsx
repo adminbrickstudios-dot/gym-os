@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Cargando } from "./Cargando";
 import { CancelarReserva } from "../CancelarReserva";
 import { miSocio } from "@/lib/app/socio";

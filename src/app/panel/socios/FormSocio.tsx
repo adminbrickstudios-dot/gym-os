@@ -1,7 +1,8 @@
 "use client";
+import { direccionFinal } from "@/lib/panel/organizacion";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { guardarSocio, propuestaAltaPasada, prospectoPorDni, prospectoPorTelefono, type EstadoForm, type PlanParaAlta, type ProspectoOfrecido } from "./acciones";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { AvisoSalud } from "@/components/ui/AvisoSalud";
@@ -180,7 +181,7 @@ function FormInterno({ socioId, socio, prospectoId, planes = [], puedeCobrar = f
       abrirCobrar({ socioId: estado.socioId, origen: "otro" });
       return;
     }
-    router.push(estado.destino);
+    router.push(direccionFinal(estado.destino));
   }, [estado.destino, estado.cobrar, estado.socioId, estado.nombre, estado.linkContrasena, estado.avisoLink, socioId, router]);
   // Viene de un Interesado con el alta hecha: la hoja de cobro se abre sola.
   useEffect(() => {

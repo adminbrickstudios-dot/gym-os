@@ -1,6 +1,6 @@
 "use client";
 // VD-53 · El botón de Inicio para la recepción y los profes: "Fichar entrada" / "Fichar salida".
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ficharAhora, type ResFichaje } from "@/app/panel/fichar/acciones";

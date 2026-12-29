@@ -7,7 +7,7 @@ import { memoriaCorta } from "@/lib/rapidez/memoria";
 import { accionDeGimnasio, direccionPropia, esDelGimnasioConSesion, leerRutaGimnasio, usaGimnasioElegido } from "@/lib/proxy-rutas";
 import { rutaGimnasio, urlDeHost } from "@/lib/urls";
 import { dominiosViejos } from "@/lib/dominios";
-import { BLOQUES, REDIRECCION_BLOQUE } from "@/lib/panel/organizacion";
+import { BLOQUES, REDIRECCION_BLOQUE, direccionFinal } from "@/lib/panel/organizacion";
 import { DESTINO } from "@/lib/panel/rutas";
 
 // VD-47: qué gimnasio es cada dirección se recuerda 60 s en este servidor: la
@@ -30,18 +30,11 @@ const CABECERAS = ["x-gymos-contexto", "x-gimnasio-id", "x-gimnasio-slug", "x-gi
  */
 function aSuPestana(req: NextRequest, organizacion: boolean | null | undefined): NextResponse | null {
   if (organizacion !== true || req.method !== "GET") return null;
-  const destino = REDIRECCION_BLOQUE[req.nextUrl.pathname];
-  if (!destino) return null;
-  const [ruta, consulta] = destino.split("?");
-  const viejos = new URLSearchParams(req.nextUrl.search);
-  const nuevos = new URLSearchParams(consulta);
-  const propia = viejos.get("pestana");
-  viejos.delete("pestana");
-  if (propia) nuevos.set("sub", propia);
-  viejos.forEach((v, k) => nuevos.append(k, v));
+  if (!REDIRECCION_BLOQUE[req.nextUrl.pathname]) return null;
+  const [ruta, consulta] = direccionFinal(req.nextUrl.pathname + req.nextUrl.search).split("?");
   const url = req.nextUrl.clone();
   url.pathname = ruta;
-  url.search = `?${nuevos}`;
+  url.search = `?${consulta}`;
   return NextResponse.redirect(url, 307);
 }
 

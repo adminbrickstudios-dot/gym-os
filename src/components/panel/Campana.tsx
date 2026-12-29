@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { pedirVivo } from "@/lib/panel/vivo-cliente";

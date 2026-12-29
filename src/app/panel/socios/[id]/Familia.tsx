@@ -1,6 +1,6 @@
 "use client";
 // Grupo familiar: quiénes son de la misma familia (con su estado) y sumar a alguien.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { PuntoEstado } from "@/components/panel/Estado";
 import { buscarSociosRapido, type ResultadoSocio } from "@/app/panel/acciones";

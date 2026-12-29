@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { headers } from "next/headers";
 import { fechaCorta, formatearPesos } from "@/lib/formato";
 import { miSocio } from "@/lib/app/socio";

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { EVENTO_ABRIR_ENTRADA } from "./entrada/comun";
 import { Icono } from "@/components/ui/Icono";
 

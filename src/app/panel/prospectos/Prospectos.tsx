@@ -1,7 +1,7 @@
 "use client";
 // La lista de prospectos: filtros por estado, WhatsApp armado, mover de
 // estado con un toque y "Hacerlo socio" (abre el alta con sus datos).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { fechaCorta } from "@/lib/formato";

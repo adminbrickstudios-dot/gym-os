@@ -4,7 +4,7 @@ import { NOMBRE_ROL } from "@/lib/panel/secciones";
 import { contextoPanel } from "@/lib/panel/servidor";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { cookies } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { CambiarContrasena } from "./CambiarContrasena";
 import { MiPin } from "./MiPin";
 import { AjustesAyuda } from "./AjustesAyuda";

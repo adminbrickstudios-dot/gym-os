@@ -1,6 +1,6 @@
 "use client";
 // VD-55: la lista de lockers, alquilar (con un cobro ya hecho, o cortesía), renovar, liberar, y la configuración (tarifas y alta).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState } from "react";
 import { buscarSociosRapido, type ResultadoSocio } from "../acciones";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";

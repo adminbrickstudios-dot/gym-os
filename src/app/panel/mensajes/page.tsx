@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Fragment } from "react";
 import { fechaHoraHumana } from "@/lib/formato";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { ActualizarSola } from "@/components/ui/ActualizarSola";
 import { Encabezado } from "@/components/panel/Marco";

@@ -25,7 +25,7 @@ try {
   await p.locator("[data-superserie]").first().fill("1");
   await p.locator("[data-porcentaje]").first().fill("75");
   await p.getByRole("button", { name: "Guardar rutina" }).click();
-  await p.waitForURL((u) => u.pathname === "/panel/rutinas", { timeout: 30000 }).then(() => ok("guardó y volvió a la lista"), () => falla("no guardó"));
+  await p.waitForURL((u) => u.pathname === "/panel/bloque/sala", { timeout: 30000 }).then(() => ok("guardó y volvió a la lista"), () => falla("no guardó"));
   const fila = sql(`select r.semanas || '|' || x.calentamiento || '|' || x.superserie || '|' || x.porcentaje_max from public.rutinas r join public.rutina_ejercicios x on x.rutina_id = r.id where r.gimnasio_id = ${G0} and r.nombre = 'E2E Editor completo' and r.activa`);
   chequear(fila === "6|true|1|75.00", "en la base quedó: 6 semanas, calentamiento, superserie 1 y 75 %", `en la base quedó: ${fila}`);
   // Reabrir muestra lo guardado.

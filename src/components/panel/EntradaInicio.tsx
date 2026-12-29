@@ -2,7 +2,7 @@
 // Pista Semáforo (inicio-panel.png) · la tarjeta ENTRADA del Inicio: el DNI o el QR se escribe acá mismo y abre la ventana de Entrada
 // con eso (el mismo camino que Ctrl+K "entrada 123…" y la barrita: no hay una entrada nueva). Cobrar, Alta y Pase diario a un toque.
 // Si la ventana no está montada (sin sede activa), va a la pantalla de Entrada de siempre con lo escrito.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icono } from "@/components/ui/Icono";

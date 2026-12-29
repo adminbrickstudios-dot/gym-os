@@ -2,7 +2,7 @@ import { llavePrendida } from "@/lib/panel/llaves";
 import { saldoPendiente } from "@/lib/saldo";
 import { headers } from "next/headers";
 import { conSemaforo } from "@/lib/semaforo";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Recomendacion } from "./Recomendacion";
 import { AvisosDelDia, type AvisoDelDia } from "./AvisosDelDia";
 import { AvisoClave, type AvisoClaveDatos } from "./AvisoClave";

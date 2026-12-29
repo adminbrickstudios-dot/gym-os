@@ -1,6 +1,6 @@
 // Vuelta grande 29/11 · ítems 2 y 3: un solo botón de acceso para todo el panel (Manejo, Inicio, "Más de Entrada", los accesos de cada
 // panel). Grande: ícono de color, título y una línea de qué es. El press es CSS (:active), sin JS. Chico: una fila compacta.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { CSSProperties } from "react";
 import { Icono } from "@/components/ui/Icono";
 

@@ -1,6 +1,6 @@
 // Clases con el diseño 2 (molde docs/base/diseno/clases-referencia.html): la semana en una grilla (hora × día) y, al costado, la clase elegida con sus anotados.
 // Todo sale de las funciones de siempre (clases_del_dia, lista_clase, config_clases_panel): ningún dato propio. Las acciones (presente, anotar, avisar) siguen en la clase.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { ClaseExtra } from "./ClaseExtra";
 import { ArrastreClases, CancelarDia, MoverClase } from "./MoverClases";
 import { Icono } from "@/components/ui/Icono";

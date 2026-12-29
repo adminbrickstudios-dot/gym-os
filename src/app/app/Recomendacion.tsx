@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ResumenApp } from "@/lib/app/resumen";
 import { Icono } from "@/components/ui/Icono";
 

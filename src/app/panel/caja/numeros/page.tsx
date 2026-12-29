@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { SelectorSede } from "@/components/panel/SelectorSede";
 import { fechaHoraHumana, formatearPesos } from "@/lib/formato";
 import { Pendiente } from "../../transferencias/Pendiente";

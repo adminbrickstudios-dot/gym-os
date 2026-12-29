@@ -2,7 +2,7 @@
 // VD-5 · El "Cobrar" de la ficha, Vencen hoy y Retención: abre la hoja Cobrar en el lugar.
 // Sigue siendo un link a Vender con el socio (se puede abrir en otra pestaña, y si la hoja no
 // está montada, navega como siempre).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { useRutaDisponible } from "@/components/panel/LinkPanel";
 import { abrirCobrar, hayHojaCobrar, type OrigenCobro } from "./evento";

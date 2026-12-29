@@ -6,8 +6,9 @@
 // ROJO (no pudo entrar) no se achica: queda grande hasta que alguien lo atienda o lo cierre. AMARILLO: 1,5 s grande y la pastilla con el motivo.
 // Se apilan 3 como máximo; el resto se junta en "+N entradas más" (abre Últimas entradas). Con prefers-reduced-motion no hay animación (globals.css).
 // Los datos vienen del "oído" compartido (entradas-vivo.ts): nada se calcula acá, solo se muestra lo que dijo estado_acceso / registrar_ingreso.
+import { direccionFinal } from "@/lib/panel/organizacion";
 import { usePathname, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useCallback, useEffect, useState } from "react";
 import type { AlertaViva, EntradaViva } from "@/app/panel/entrada/ventana-acciones";
 import type { ResultadoSocio } from "@/app/panel/acciones";
@@ -153,7 +154,7 @@ export function AvisosEntrada({ gimnasioId, sedeId, puedeCobrar, conVentana, aho
   const cobrar = (a: Aviso) => {
     cerrar(a.id);
     if (hayHojaCobrar()) abrirCobrar({ socioId: a.socioId, origen: "otro", sedeId });
-    else router.push(`/panel/vender?socio=${a.socioId}&cuota=1`);
+    else router.push(direccionFinal(`/panel/vender?socio=${a.socioId}&cuota=1`));
   };
 
   if (avisos.length === 0 && estado !== "con_demora") return null;

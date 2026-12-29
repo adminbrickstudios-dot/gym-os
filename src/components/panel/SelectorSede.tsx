@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 
 /** Pestañas de sede, solo si la persona puede elegir entre varias. */

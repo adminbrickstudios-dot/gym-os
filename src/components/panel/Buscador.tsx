@@ -1,5 +1,6 @@
 "use client";
-import Link from "next/link";
+import { direccionFinal } from "@/lib/panel/organizacion";
+import Link from "@/components/Enlace";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition, type MouseEvent } from "react";
 import { buscarSociosRapido, type ResultadoSocio } from "@/app/panel/acciones";
@@ -91,7 +92,7 @@ export function Buscador({ secciones, buscaSocios, compacto = false, d2 = false,
   useEffect(() => { document.querySelector("[data-fila-marcada]")?.scrollIntoView({ block: "nearest" }); }, [marcado, tope]);
 
   // La hoja deja una entrada en el historial (para que el "atrás" la cierre): al ir a otra pantalla esa entrada se reemplaza, no se suma otra.
-  const ir = (ruta: string) => { const dentro = !!window.history.state?.__hoja; setAbierto(false); if (dentro) router.replace(ruta); else router.push(ruta); };
+  const ir = (ruta: string) => { const dentro = !!window.history.state?.__hoja; setAbierto(false); if (dentro) router.replace(direccionFinal(ruta)); else router.push(direccionFinal(ruta)); };
   const alLink = (e: MouseEvent<HTMLAnchorElement>, ruta: string) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) { setAbierto(false); return; } e.preventDefault(); ir(ruta); };
   const cobrarA = (socioId: string) => { setAbierto(false); abrirCobrar({ socioId, origen: "buscador" }); };
   const ejecutar = (a: Accion) => {

@@ -2,7 +2,7 @@
 // Ítem 11 (2/12) · "Algo especial" en la ficha: un precio acordado por un tiempo, días extra (las cortesías de siempre, más abajo) y un plan
 // a medida (un plan privado solo para este socio, en Planes). Detrás de la llave algo_especial. Es plata: nada optimista, se muestra lo que
 // la base guardó; el cobro lo aplica solo.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { formatearPesos, leerMonto } from "@/lib/formato";
 import { Icono } from "@/components/ui/Icono";

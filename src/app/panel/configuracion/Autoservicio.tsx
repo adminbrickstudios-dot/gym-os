@@ -1,6 +1,6 @@
 "use client";
 // VD-35 / VD-39 · Lo que los socios hacen solos. Dos interruptores que guardan al tocarlos (la base valida).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { Interruptor } from "@/components/ui/Interruptor";
 import { Mensaje } from "@/components/ui/Mensaje";

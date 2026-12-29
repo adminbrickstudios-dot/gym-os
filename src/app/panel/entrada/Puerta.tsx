@@ -20,7 +20,7 @@ import { Tilde } from "@/components/ui/Tilde";
 import { Icono } from "@/components/ui/Icono";
 import { InterruptorSonido } from "@/components/panel/InterruptorSonido";
 import { Hace } from "@/components/ui/Hace";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import "@/components/d2/d2.css";
 

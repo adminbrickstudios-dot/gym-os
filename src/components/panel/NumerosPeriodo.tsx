@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { formatearPesos } from "@/lib/formato";
 import { Icono } from "@/components/ui/Icono";

@@ -45,11 +45,11 @@ try {
   d.removeAllListeners("dialog");   // pagina() acepta todo solo: acá se mira el aviso y se contesta a mano
   let mensaje = "";
   d.once("dialog", async (x) => { mensaje = x.message(); await x.dismiss(); });
-  await d.locator('aside a[href="/panel/socios"], nav a[href="/panel/socios"]').first().click();
+  await d.locator('aside a[href="/panel/bloque/socios?pestana=socios"], nav a[href="/panel/bloque/socios?pestana=socios"]').first().click();
   await d.waitForTimeout(600);
   chequear(/cambios sin guardar/i.test(mensaje) && /^\/panel\/(configuracion|bloque\/ajustes)$/.test(new URL(d.url()).pathname), "un link del menú con cambios sin guardar pregunta y, al cancelar, se queda", `mensaje “${mensaje}” en ${d.url()}`);
   d.once("dialog", (x) => x.accept());
-  await d.locator('aside a[href="/panel/socios"], nav a[href="/panel/socios"]').first().click();
+  await d.locator('aside a[href="/panel/bloque/socios?pestana=socios"], nav a[href="/panel/bloque/socios?pestana=socios"]').first().click();
   await d.waitForURL(/\/panel\/socios/, { timeout: 30000 });
   chequear(true, "al aceptar, el link navega");
 

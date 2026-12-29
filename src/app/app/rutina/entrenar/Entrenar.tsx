@@ -1,6 +1,6 @@
 "use client";
 // Entrenar: ejercicio por ejercicio. Cada serie se guarda en el celular con un id propio y se sube cuando hay conexión (sin duplicar).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { enviarSeries, type SerieCola } from "./acciones";
