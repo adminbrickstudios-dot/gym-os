@@ -74,7 +74,10 @@ export function NavegacionD2(props: Props) {
   }, [rutas, router]);
 
   // Etapa 23 · velocidad: con la pantalla quieta se precargan las secciones del menú, de a una; la que se está por tocar, en el acto.
-  const precargar = useCallback((ruta: string) => router.prefetch(direccionFinal(ruta), { kind: PrefetchKind.FULL }), [router]);
+  const precargar = useCallback(function precargarRuta(ruta: string) {
+    // Después de guardar, Next borra lo precargado (onInvalidate): se vuelve a traer, para que el siguiente toque siga siendo al instante.
+    router.prefetch(direccionFinal(ruta), { kind: PrefetchKind.FULL, onInvalidate: () => { window.setTimeout(() => precargarRuta(ruta), 500); } });
+  }, [router]);
   useEffect(() => {
     const cola = ["/panel", ...(rutas ? rutas.split("|") : [])];
     let reloj = window.setTimeout(function seguir() {

@@ -23,7 +23,9 @@ export function NavSocio({ clases, rutina }: { clases: boolean; rutina: boolean 
   useEffect(() => { terminar.current?.(); terminar.current = null; }, [ruta]);
 
   // Etapa 23 · velocidad: las pestañas se precargan de a una con la pantalla quieta; la que se está por tocar, en el acto.
-  const precargar = useCallback((destino: string) => router.prefetch(destino, { kind: PrefetchKind.FULL }), [router]);
+  const precargar = useCallback(function precargarRuta(destino: string) {
+    router.prefetch(destino, { kind: PrefetchKind.FULL, onInvalidate: () => { window.setTimeout(() => precargarRuta(destino), 500); } });
+  }, [router]);
   const destinos = ["/app", clases && "/app/clases", rutina && "/app/rutina", "/app/yo"].filter(Boolean).map((r) => `${r}${q}`).join("|");
   useEffect(() => {
     const cola = destinos.split("|");

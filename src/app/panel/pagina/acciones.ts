@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { cambioElGimnasio } from "@/lib/panel/refrescar";
 import { contextoPanel, rpc } from "@/lib/panel/servidor";
 
 /** Guarda portada y secciones juntas; devuelve la página tal como quedó en la base. */
@@ -7,7 +7,7 @@ export async function guardarPagina(portada: unknown, secciones: unknown): Promi
   const panel = await contextoPanel();
   try {
     const pagina = await rpc("guardar_pagina", { p_gimnasio_id: panel.gimnasio.id, p_portada: portada, p_secciones: secciones });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { pagina };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -17,7 +17,7 @@ export async function guardarAltas(prendidas: boolean, reglamento: string): Prom
   const panel = await contextoPanel();
   try {
     const altas = await rpc("guardar_altas", { p_gimnasio_id: panel.gimnasio.id, p_altas_online: prendidas, p_reglamento: reglamento });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { altas };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -27,7 +27,7 @@ export async function guardarCrearCuenta(visible: boolean): Promise<{ error?: st
   const panel = await contextoPanel();
   try {
     const v = await rpc<boolean>("guardar_crear_cuenta", { p_gimnasio_id: panel.gimnasio.id, p_visible: visible });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { visible: v };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -40,7 +40,7 @@ export async function guardarPruebaSocial(socios: boolean, puntaje: string, cant
   if ((pt !== null && !Number.isFinite(pt)) || (cn !== null && (!Number.isInteger(cn)))) return { error: "Reseñas: el puntaje es un número (ej: 4,8) y la cantidad un número entero" };
   try {
     const prueba = await rpc<import("./PruebaSocial").PruebaSocialPanel>("guardar_prueba_social", { p_gimnasio_id: panel.gimnasio.id, p_mostrar_socios: socios, p_puntaje: pt, p_cantidad: cn });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { prueba };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -50,7 +50,7 @@ export async function guardarVideoPortada(url: string): Promise<{ error?: string
   const panel = await contextoPanel();
   try {
     const guardado = await rpc<string | null>("guardar_video_portada", { p_gimnasio_id: panel.gimnasio.id, p_url: url });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { url: guardado };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -61,7 +61,7 @@ export async function guardarEstilo(acento: string, fondo: string, tipografia: s
   try {
     const pagina = await rpc("guardar_estilo_pagina", { p_gimnasio_id: panel.gimnasio.id, p_color_acento: acento, p_color_fondo: fondo, p_tipografia: tipografia });
     // Los colores también son los del panel y la app del socio.
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { pagina };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -85,7 +85,7 @@ export async function guardarMedicion(pixel: string, ga: string): Promise<{ erro
   const panel = await contextoPanel();
   try {
     const medicion = await rpc<import("./MedicionPagina").MedicionPanel>("guardar_medicion", { p_gimnasio_id: panel.gimnasio.id, p_pixel_meta: pixel, p_google_analytics: ga });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { medicion };
   } catch (e) { return { error: (e as Error).message }; }
 }
