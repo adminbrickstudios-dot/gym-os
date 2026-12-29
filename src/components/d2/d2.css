@@ -936,3 +936,10 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
 .d2-anular .campo { flex: 1; min-width: 140px; }
 /* Etapa 22 · CLS en celular: el botón de la hoja llega después (portal). En su propia fila, con el alto reservado, no empuja nada. */
 @media (max-width: 1023px) { .d2-der > [data-slot-hoja-d2] { display: flex; flex-basis: 100%; min-height: 44px; } }
+/* Etapa 22 · barrido de rotos: en celular ningún toque mide menos de 44 px. */
+@media (max-width: 1023px) {
+  .d2 .d2-ver, .d2 .d2-ver-todo, .d2 .d2-cl-lado-cab a.d2-mu { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .d2 .d2-hf .d2-hn a { display: inline-flex; min-height: 44px; min-width: 44px; align-items: center; }
+  .d2 .d2-buscar { height: auto; min-height: 46px; }
+  .d2 .d2-buscar input, .d2 input[aria-label="Buscar socio o producto"] { min-height: 44px; }
+}

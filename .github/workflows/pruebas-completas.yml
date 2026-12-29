@@ -179,7 +179,9 @@ jobs:
             psql -qAtc "update public.configuracion_gimnasio set secciones_apagadas = '{}' where gimnasio_id in (select id from public.gimnasios where es_demo)" "$(scripts/db/local.sh url)" > /dev/null || true
             # Tope por recorrido: el 3/12 ven-5 quedó colgado 5 h sin salida y el tope del job cortó la tanda entera (t13, 47039478838).
             # Un recorrido que pasa los 15 minutos cuenta como falla y la tanda sigue.
-            if ! timeout -k 30 900 node "$s"; then
+            # Etapa 22: el barrido de rotos (4 roles × 4 tamaños, tocando todo) no entra en 15 minutos.
+            tope=900; case "$s" in *barrido-rotos*) tope=5400 ;; esac
+            if ! timeout -k 30 $tope node "$s"; then
               echo "✗ $s" >> .local/fallas.txt
               echo "::warning::falló $s; últimos 200 renglones de .local/app.log:"
               tail -n 200 .local/app.log || true

@@ -43,7 +43,7 @@ export default async function Rutinas({ searchParams }: { searchParams: Promise<
       <>
         <RutinasD2 rutinas={todas} elegida={elegida} detalle={detalle} ejercicios={ejercicios} progreso={progreso} dia={Number(sp.dia) || 1} puedeCrear={hayEjercicios} esProfe={panel.yo.rol === "profe"} opcionesMandar={opcionesMandar} conMenu={["dueno", "encargado"].includes(panel.yo.rol)} />
         {!soloMandar && (
-          <div className="space-y-12 mt-10" id="ejercicios-rutinas">
+          <div className="space-y-12 mt-10 pb-24" id="ejercicios-rutinas">
             {biblioteca && panel.yo.rol !== "profe" && <Biblioteca plantillas={biblioteca} />}
             <Ejercicios ejercicios={ejercicios} confirmarSacar={activas.includes("mejoras_listas")} />
           </div>
