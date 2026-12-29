@@ -996,3 +996,6 @@ html:root nav[data-nav-socio] a[aria-current="page"] { background: transparent; 
 /* El saludo y «Mi progreso» van como se escriben, con la letra del texto; y cada clase de hoy, en un renglón. */
 html:root .d2-app .d2-app-cab h1 { font: 800 28px/1.15 var(--fuente); text-transform: none; letter-spacing: 0; }
 .d2-app-card[data-clases-hoy] li > span:nth-child(2) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; min-width: 0; }
+/* En el celular, el ejercicio a elección cede lugar y «+5 kg desde octubre» queda en un renglón. */
+[data-grafico-marca] .d2-app-hora { white-space: nowrap; }
+.d2-pg-elegir, .d2-pg-elegir select { min-width: 0; }
