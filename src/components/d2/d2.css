@@ -999,3 +999,9 @@ html:root .d2-app .d2-app-cab h1 { font: 800 28px/1.15 var(--fuente); text-trans
 /* En el celular, el ejercicio a elección cede lugar y «+5 kg desde octubre» queda en un renglón. */
 [data-grafico-marca] .d2-app-hora { white-space: nowrap; }
 .d2-pg-elegir, .d2-pg-elegir select { min-width: 0; }
+/* Etapa 23 · 6 · Interesados: en columnas angostas el botón baja de renglón en vez de cortarse, y el nombre se lee entero. */
+.d2-in-card > div { flex-wrap: wrap; }
+.d2-in-card b { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.d2-in-card > div > .d2-mu { white-space: nowrap; }
+html .d2 .d2-in-card .d2-pildora { padding: 0 12px; font-size: 13px; margin-left: auto; }
+@media (min-width: 1100px) { .d2-in-pos { grid-template-columns: repeat(4, minmax(0, 1fr)) 260px; } .d2-in-col { padding: 10px 8px; } }
