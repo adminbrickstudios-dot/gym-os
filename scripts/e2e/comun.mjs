@@ -417,7 +417,7 @@ export async function gimnasioDe(slug = "demo") {
 /** Un número distinto por corrida, para nombres y teléfonos que no chocan. */
 export const unico = () => String(Date.now()).slice(-6) + String(Math.floor(Math.random() * 90) + 10);
 
-/** Un socio propio del recorrido. estado: "al_dia" (cuota hasta dentro de 20 días), "vencido" (venció hace 10) o "nuevo" (sin plan). */
+/** Un socio propio del recorrido. estado: "al_dia" (cuota hasta dentro de 20 días), "vencido" (venció hace 10), "por_vencer" (le quedan 2 días) o "nuevo" (sin plan). */
 export async function socioDePrueba({ estado = "al_dia", slug = "demo", nombre = "Prueba", apellido, planNombre } = {}) {
   const g = await gimnasioDe(slug);
   const n = unico();
@@ -432,7 +432,7 @@ export async function socioDePrueba({ estado = "al_dia", slug = "demo", nombre =
     `select p.id, p.nombre, coalesce((select pp.monto from public.precios_plan pp where pp.plan_id = p.id order by pp.vigente_desde desc limit 1), 1000) as monto
        from public.planes p where p.gimnasio_id = $1 and p.tipo = 'membresia' and ($2::text is null or p.nombre = $2)
         and p.hora_desde is null and p.max_ingresos_semana is null order by p.nombre limit 1`, [g.id, planNombre ?? null]);
-  const [desde, hasta] = estado === "vencido" ? [-40, -10] : [-10, 20];
+  const [desde, hasta] = estado === "vencido" ? [-40, -10] : estado === "por_vencer" ? [-28, 2] : [-10, 20];
   const [{ d, h }] = await consulta(`select privado.medianoche($1::date + $2::int, $4) as d, privado.medianoche($1::date + $3::int, $4) as h`, [g.hoy, desde, hasta, g.zona]);
   const [{ id: suscripcion }] = await consulta(
     `insert into public.suscripciones (gimnasio_id, socio_id, plan_id, inicio) values ($1,$2,$3,$4) returning id`, [g.id, id, plan.id, d]);
@@ -445,4 +445,17 @@ export async function socioDePrueba({ estado = "al_dia", slug = "demo", nombre =
   await consulta(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, venta_item_id) values ($1,$2,$3,$4,$5,'pago',$6)`,
     [g.id, suscripcion, id, d, h, item]);
   return { ...socio, planId: plan.id, plan: plan.nombre, suscripcion };
+}
+/** Deja a «Testigo Vencida» como viene del demo aunque otro recorrido le haya cobrado: anula las coberturas posteriores a su vencimiento. */
+export async function vencerTestigo(slug = "demo") {
+  await consulta(`update public.coberturas c set anulada_en = now(), anulada_motivo = 'e2e: vuelve a vencida'
+     from public.socios s join public.gimnasios g on g.id = s.gimnasio_id
+    where c.socio_id = s.id and g.slug = $1 and s.nombre = 'Testigo' and s.apellido = 'Vencida' and c.anulada_en is null and c.hasta > now() - interval '19 days'`, [slug]);
+}
+/** Un producto propio del recorrido (sin control de stock), para no depender de cuál quedó primero en la lista. */
+export async function productoDePrueba({ slug = "demo", precio = 1500 } = {}) {
+  const g = await gimnasioDe(slug);
+  const nombre = `Producto E2e ${unico()}`;
+  await consulta(`insert into public.productos (gimnasio_id, nombre, precio) values ($1,$2,$3)`, [g.id, nombre, precio]);
+  return nombre;
 }

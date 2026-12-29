@@ -4,9 +4,10 @@
 // a Testigo Vencida (20 días) una línea "Recargo por pagar tarde" que no se
 // puede sacar, solo descontar. Al final lo vuelve a apagar.
 //   npm run e2e:pla-7            (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, idDeHref } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, idDeHref, vencerTestigo } from "./comun.mjs";
 
 const G = GIMNASIO();
+await vencerTestigo();
 const b = await navegador();
 const d = await pagina(b, COMPU);
 const pie = d.locator('[data-pie="cobros"]');
