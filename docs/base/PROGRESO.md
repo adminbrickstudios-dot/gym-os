@@ -759,7 +759,7 @@ Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde 
 2. Pruebas independientes (cada recorrido arma su propio dato con un helper de `comun.mjs`)
 - [x] 2a Vuelven a la cadena: vd-4, vd-52, com-4, sueldos, vd-3, vd-23c, vd-24, caja2-cobrar, cantina2, vd-46f, pla-7, vuelta3
 - [x] 2b velocidad-hoy portado al diseño 2
-- [ ] 2c Foto de inventario-pantallas renovada (después del punto 1)
+- [x] 2c Foto de inventario-pantallas renovada (después del punto 1)
 
 3. Arreglos chicos
 - [x] 3a CLS en celular < 0,1 en /panel y /panel/entrada

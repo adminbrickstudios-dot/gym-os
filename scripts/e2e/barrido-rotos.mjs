@@ -36,14 +36,17 @@ async function revisar(p, rol, tam, ruta, red) {
     const centroVisible = (x, y, e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const st = getComputedStyle(a); if (/(auto|scroll|hidden|clip)/.test(st.overflowX + st.overflowY)) { const q = a.getBoundingClientRect(); if (x < q.left || x > q.right || y < q.top || y > q.bottom) return false; } } return true; };
     const o = { blanco: document.body.innerText.trim().length < 20, ancho: document.documentElement.scrollWidth - window.innerWidth, cortados: [], fuera: [], tapados: [], chicos: [], vacioSinAccion: false };
     const cerrado = (e) => { const d = e.closest("details:not([open])"); return !!d && !e.closest("summary"); };
-    const todos = [...document.querySelectorAll("main *, header *")].filter((e) => vis(e) && !e.closest(".sr-only") && !cerrado(e));
+    // Etapa 22: las listas de «una pantalla» (d2-filas y compañía) mandan lo que no entra a una columna oculta: lo que queda ENTERO afuera
+    // de un contenedor que recorta no se ve ni se toca, así que no cuenta (lo cortado a medias sí). Se mide antes de mover ningún scroll.
+    const oculto = (e) => { const r = e.getBoundingClientRect(); for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (/(hidden|clip)/.test(s.overflowX + s.overflowY)) { const q = a.getBoundingClientRect(); if (r.left >= q.right - 1 || r.right <= q.left + 1 || r.top >= q.bottom - 1) return true; } } return false; };
+    const todos = [...document.querySelectorAll("main *, header *")].filter((e) => vis(e) && !e.closest(".sr-only") && !cerrado(e) && !oculto(e));
     for (const e of todos) {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
       const txt = (e.children.length === 0 ? e.textContent : "").trim();
       if (txt && e.scrollWidth > e.clientWidth + 2 && /(hidden|clip)/.test(s.overflowX) && !/ellipsis/.test(s.textOverflow) && s.display !== "inline") o.cortados.push(txt.slice(0, 40));
-      if (r.right > window.innerWidth + 2 && !dentroDeScroll(e) && !e.closest("[data-hoja-d2], dialog, [aria-hidden='true']")) o.fuera.push((e.textContent ?? "").trim().slice(0, 30) || e.tagName);
+      if (r.right > window.innerWidth + 2 && !dentroDeScroll(e) && !e.closest("[data-hoja-d2], dialog, [aria-hidden='true']")) o.fuera.push(`${(e.textContent ?? "").trim().slice(0, 30) || e.tagName} <${e.tagName.toLowerCase()} ${e.className}> en <${e.parentElement?.className}> x=${Math.round(r.left)}-${Math.round(r.right)} y=${Math.round(r.top)}`);
     }
-    const toques = [...document.querySelectorAll("main button, main a[href], main [role=tab], main input:not([type=hidden]), main select, main textarea, header button, header a[href]")].filter((e) => vis(e) && !cerrado(e) && !e.closest(".sr-only"));
+    const toques = [...document.querySelectorAll("main button, main a[href], main [role=tab], main input:not([type=hidden]), main select, main textarea, header button, header a[href]")].filter((e) => vis(e) && !cerrado(e) && !e.closest(".sr-only") && !oculto(e));
     for (const e of toques) {
       if (e.classList.contains("numero-inicio-a")) continue;   // link estirado: su ::after cubre toda la tarjeta
       const esCaja = e.tagName === "INPUT" && /checkbox|radio/.test(e.type); if (!esCelu || true) e.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
@@ -51,7 +54,7 @@ async function revisar(p, rol, tam, ruta, red) {
       const x = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth - 1), y = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight - 1);
       if (r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth && centroVisible(x, y, e)) { const t = document.elementFromPoint(x, y); if (t && getComputedStyle(t).pointerEvents !== "none" && !e.closest("label")?.contains(t) && t !== e && !e.contains(t) && !t.contains(e)) o.tapados.push(`${etiqueta} (tapado por ${t.tagName.toLowerCase()}${t.className ? "." + String(t.className).split(" ")[0] : ""}) [${e.outerHTML.slice(0, 90).replace(/\s+/g, " ")}] sobre [${t.outerHTML.slice(0, 90).replace(/\s+/g, " ")}] pos=${Math.round(x)},${Math.round(y)}`); }
       const enLinea = e.tagName === "A" && e.closest("p, li, span, small, td") && e.parentElement && e.parentElement.childNodes.length > 1;
-      if (esCelu && (r.height < 43.5 || r.width < 43.5) && !enLinea && !e.closest("[data-barra], .sr-only")) o.chicos.push(`${etiqueta} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      if (esCelu && (r.height < 43.5 || r.width < 43.5) && !enLinea && !e.closest("[data-barra], .sr-only")) o.chicos.push(`${etiqueta} ${Math.round(r.width)}×${Math.round(r.height)} <${e.tagName.toLowerCase()} ${e.className}>`);
     }
     return o;
   }, tam === "390");
