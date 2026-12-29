@@ -993,3 +993,6 @@ html:root .d2-app .d2-app-acc a { min-height: 44px; height: 44px; padding: 0 4px
 html:root nav[data-nav-socio] a[aria-current="page"] { background: transparent; color: var(--acento); }
 .d2-pg-nums b { font-size: 24px; white-space: nowrap; }
 .d2-pg-sem span[data-vino="no"] { background: var(--d2-line); }
+/* El saludo y «Mi progreso» van como se escriben, con la letra del texto; y cada clase de hoy, en un renglón. */
+html:root .d2-app .d2-app-cab h1 { font: 800 28px/1.15 var(--fuente); text-transform: none; letter-spacing: 0; }
+.d2-app-card li > span:nth-child(2) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; min-width: 0; }

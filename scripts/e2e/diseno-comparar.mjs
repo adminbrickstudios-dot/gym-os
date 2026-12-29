@@ -25,6 +25,15 @@ const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL }); awai
 const llaves = {}; for (const k of ["puerta_2", "tv_2", "kiosco_2", "diseno_2", "caja_2", "hoy_2", "socios_2", "cantina", "planes_2", "clases_2", "interesados_2", "rutinas_2", "resultado_2", "app_2"]) llaves[k] = await ponerLlave(k, true);
 const gid = (await db.query(`select id from public.gimnasios where es_demo and slug = 'demo' limit 1`)).rows[0].id;
 const socio = (await db.query(`select id from public.socios where gimnasio_id = $1 and dado_de_baja_en is null order by numero limit 1`, [gid])).rows[0].id;
+// "Con un demo cargado": dos pesos anotados antes (para «antes», la sugerencia y el gráfico) y un objetivo. Se anulan al terminar.
+const anotados = (await db.query(`insert into public.registros_ejercicio (gimnasio_id, socio_id, ejercicio_id, momento, peso, repeticiones, anotado_por)
+  select s.gimnasio_id, s.id, i.id, now() - (v.dias || ' days')::interval, v.peso, 10, s.usuario_id
+    from public.socios s
+    cross join lateral (select e.id from public.ejercicios e where e.gimnasio_id = s.gimnasio_id) i
+    cross join (values (21, 35), (7, 40)) v(dias, peso)
+    where s.gimnasio_id = $1 and s.nombre = 'Testigo' and s.apellido = 'Al Día' and s.usuario_id is not null returning id`, [gid]).catch((e) => { console.log(`sin pesos de muestra: ${e.message}`); return { rows: [] }; })).rows.map((r) => r.id);
+const objetivo = (await db.query(`insert into public.objetivos_socio (gimnasio_id, socio_id, tipo, meta)
+  select gimnasio_id, id, 'asistencia', 3 from public.socios where gimnasio_id = $1 and nombre = 'Testigo' and apellido = 'Al Día' returning id`, [gid])).rows[0]?.id;
 const b = await navegador();
 const sesiones = {};
 // La comparación mira el diseño como lo ve la gente: con sus mayúsculas y «Más de Entrada» cerrado.
@@ -96,6 +105,8 @@ try {
     } catch (e) { console.log(`✗ ${nombre}: ${e.message.split("\n")[0]}`); }
   }
 } finally {
+  await db.query(`update public.registros_ejercicio set anulado_en = now() where id = any($1)`, [anotados]).catch(() => {});
+  if (objetivo) await db.query(`update public.objetivos_socio set quitado_en = now() where id = $1`, [objetivo]).catch(() => {});
   await db.query(`update public.ingresos set anulado_en = now(), anulado_motivo = 'comparación de diseño' where socio_id = $1 and anulado_en is null and momento > now() - interval '1 hour'`, [socio]).catch(() => {});
   await db.query(`update public.pantallas_tv set revocada_en = now() where gimnasio_id = $1 and revocada_en is null`, [gid]).catch(() => {});
   await db.query(`delete from public.pantallas_puerta where gimnasio_id = $1`, [gid]).catch(() => {});
