@@ -26,7 +26,7 @@ export function NavSocio({ clases, rutina }: { clases: boolean; rutina: boolean 
   const precargar = useCallback(function precargarRuta(destino: string) {
     router.prefetch(destino, { kind: PrefetchKind.FULL, onInvalidate: () => { window.setTimeout(() => precargarRuta(destino), 500); } });
   }, [router]);
-  const destinos = ["/app", clases && "/app/clases", rutina && "/app/rutina", "/app/yo"].filter(Boolean).map((r) => `${r}${q}`).join("|");
+  const destinos = ["/app", clases && "/app/clases", rutina && "/app/rutina", "/app/historial", "/app/yo"].filter(Boolean).map((r) => `${r}${q}`).join("|");
   useEffect(() => {
     const cola = destinos.split("|");
     let reloj = window.setTimeout(function seguir() {
@@ -55,7 +55,8 @@ export function NavSocio({ clases, rutina }: { clases: boolean; rutina: boolean 
     { clave: "inicio", ruta: "/app", emoji: "inicio", titulo: "Inicio", activa: (p) => p === "/app" },
     clases && { clave: "clases", ruta: "/app/clases", emoji: "calendario", titulo: "Clases", activa: (p) => p.startsWith("/app/clases") },
     rutina && { clave: "rutina", ruta: "/app/rutina", emoji: "pesa", titulo: "Rutina", activa: (p) => p.startsWith("/app/rutina") },
-    { clave: "yo", ruta: "/app/yo", emoji: "persona", titulo: "Yo", activa: (p) => /^\/app\/(yo|historial|cuenta|novedades|pago|mensajes|info|ayuda|resumen|pedir-datos|plan|recibo|locker|pt)/.test(p) },
+    { clave: "pagos", ruta: "/app/historial", emoji: "plata", titulo: "Pagos", activa: (p) => /^\/app\/(historial|pago|plan|recibo)/.test(p) },
+    { clave: "yo", ruta: "/app/yo", emoji: "persona", titulo: "Yo", activa: (p) => /^\/app\/(yo|cuenta|novedades|mensajes|info|ayuda|resumen|pedir-datos|locker|pt)/.test(p) },
   ];
   const pestanas = todas.filter((x): x is Pestana => !!x);
   return (

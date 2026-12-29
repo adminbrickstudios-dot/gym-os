@@ -1,6 +1,6 @@
 "use client";
 // VD-23: la primera vez, tres pantallas cortas (tu QR · tus clases · tus pagos) que se saltean.
-// Va adentro del inicio y no tapa nada: ver o saltear la bienvenida queda anotado en la base.
+// Etapa 23 · 5: aparece abajo, sobre la pantalla (no la empuja): ver o saltear la bienvenida queda anotado en la base.
 import { useState, useTransition } from "react";
 import { marcarBienvenida } from "./acciones";
 import { Icono } from "@/components/ui/Icono";
@@ -25,7 +25,7 @@ export function Bienvenida({ socioId, nombre, qr, clases, pagos }: { socioId: st
     if (r.error) setError(r.error);
   });
   return (
-    <section className="tarjeta p-5 space-y-3 aparecer" data-bienvenida={p.clave} aria-label="Bienvenida">
+    <section className="tarjeta p-5 space-y-3 aparecer fixed inset-x-3 bottom-20 z-40 mx-auto max-w-lg [box-shadow:var(--sombra-flota)]" data-bienvenida={p.clave} aria-label="Bienvenida">
       <p className="text-4xl" aria-hidden><Icono nombre={p.emoji} /></p>
       <h2 className="titulo text-2xl">{p.titulo}</h2>
       <p className="texto-suave">{p.texto}</p>

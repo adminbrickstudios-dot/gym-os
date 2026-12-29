@@ -35,7 +35,7 @@ try {
 
   // 4 · los botones de todos los días
   const botones = await s.locator("[data-boton-inicio]").count();
-  chequear(botones >= 4 && botones <= 6, `${botones} botones de todos los días`, `hay ${botones} botones (se esperan de 4 a 6)`);
+  chequear(botones >= 1 && botones <= 3, `${botones} accesos de todos los días`, `hay ${botones} accesos (se esperan de 1 a 3)`);
 
   // 5 · la llave del aviso de vencimiento viene apagada: no hay aviso de "te quedan N días"
   chequear(await s.locator('[data-aviso-app="vence_pronto"]').count() === 0, "con la llave apagada no hay aviso de vencimiento", "aparece el aviso de vencimiento con la llave apagada");

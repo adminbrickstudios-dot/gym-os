@@ -1,6 +1,6 @@
 # Permisos por rol (sacado de la base real)
 
-Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 432 funciones piden un rol del equipo con `privado.exigir_equipo`; 532 no (las decide la propia función con la sesión, el socio o RLS); 35 son solo del servidor.
+Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 433 funciones piden un rol del equipo con `privado.exigir_equipo`; 532 no (las decide la propia función con la sesión, el socio o RLS); 35 son solo del servidor.
 **Un permiso denegado es un error, nunca una lista vacía.** Lo prueba `supabase/pruebas/permisos-equipo.test.mjs` y el chequeo de RLS de `npm run chequeos`.
 
 | Función | dueno | encargado | recepcion | profe |
@@ -370,6 +370,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `quitar_respuesta_rapida` | ✓ | ✓ | — | — |
 | `quitar_rutina_socio` | ✓ | ✓ | ✓ | ✓ |
 | `quitar_tv_promo` | ✓ | ✓ | — | — |
+| `mejor_racha_gimnasio` | ✓ | ✓ | ✓ | ✓ |
 | `racha_socio` | ✓ | ✓ | ✓ | ✓ |
 | `ranking_constancia` | ✓ | ✓ | ✓ | ✓ |
 | `recibo_sueldo` | ✓ | — | — | — |

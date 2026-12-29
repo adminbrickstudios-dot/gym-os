@@ -6,8 +6,10 @@ import { miSocio } from "@/lib/app/socio";
 import { intentar } from "@/lib/panel/intentar";
 import { rpc } from "@/lib/panel/servidor";
 import { Icono } from "@/components/ui/Icono";
+import { saldoPendiente } from "@/lib/saldo";
+import { BloquePago } from "../BloquePago";
 
-export const metadata: Metadata = { title: "Mi historial" };
+export const metadata: Metadata = { title: "Pagos" };
 type Historial = {
   pagos: { fecha: string; monto: number; medio: string; estado: string; detalle: string | null; motivo: string | null; venta_id?: string; recibo?: boolean }[];
   entradas: { momento: string; tipo: "entrada" | "clase"; actividad: string | null }[];
@@ -18,16 +20,27 @@ const ESTADO: Record<string, string> = { aprobado: "Aprobado", pendiente: "En re
 export default async function HistorialSocio({ searchParams }: { searchParams: Promise<{ socio?: string }> }) {
   const pedido = (await searchParams).socio;
   return intentar(async () => {
-    const { yo } = await miSocio(pedido);
+    const { g, yo } = await miSocio(pedido);
     if (yo.elegir || !yo.socio) return <p className="texto-suave">Elegí primero <Link href="/app" className="underline">qué socio sos</Link>.</p>;
-    const h = await rpc<Historial>("mi_historial", { p_socio_id: yo.socio.socio_id });
+    const [h, online] = await Promise.all([
+      rpc<Historial>("mi_historial", { p_socio_id: yo.socio.socio_id }),
+      rpc<{ disponible: boolean; monto?: number; descripcion?: string }>("pago_online_disponible", { p_socio_id: yo.socio.socio_id }, { lectura: true }).catch(() => null),
+    ]);
+    const v = yo.acceso!;
+    const debePagar = !v.puede || v.color === "amarillo" || v.color === "naranja";
+    const saldo = saldoPendiente(v.avisos);
     const zona = yo.zona!;
     const q = yo.socios.length > 1 ? `?socio=${yo.socio.socio_id}` : "";
     const dia = (m: string, conHora = false) => (conHora ? fechaHoraHumana(m, zona) : fechaHumana(m, zona));
     return (
       <div className="space-y-8">
-        <Link href={`/app/yo${q}`} className="texto-suave inline-flex min-h-11 items-center">← Volver</Link>
-        <h1 className="titular text-[28px]"><Icono nombre="recibo" /> Mi historial</h1>
+        <h1 className="titular text-[28px]"><Icono nombre="recibo" /> Pagos</h1>
+        <section className="space-y-3" aria-label="Pagar" data-pagar-app>
+          <p className="texto-suave">{yo.plan ? yo.plan.nombre : "Sin plan mensual"} · {v.texto}</p>
+          {saldo && <p className="mensaje mensaje-aviso"><Icono nombre="plata" /> Saldo pendiente {saldo}: se paga en la recepción.</p>}
+          <BloquePago gimnasioId={g.id} socioId={yo.socio.socio_id} yo={yo} online={online} debePagar={debePagar} />
+          {!yo.transferencia && !online?.disponible && <p className="mensaje mensaje-info"><Icono nombre="mensaje" /> Para ponerte al día, pagá en el mostrador.</p>}
+        </section>
         <section aria-labelledby="pagos" data-historial-pagos>
           <h2 id="pagos" className="titulo text-2xl mb-3">Pagos</h2>
           {h.pagos.length === 0 ? <p className="texto-suave">Todavía no hay pagos.</p> : (

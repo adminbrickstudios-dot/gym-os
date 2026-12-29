@@ -9056,6 +9056,9 @@ isOneToOne: false
 "racha_socio":
 { Args: { "p_socio_id": string }; Returns: Json
                            },
+"mejor_racha_gimnasio":
+{ Args: { "p_socio_id": string }; Returns: number
+                           },
 "ranking_constancia":
 { Args: { "p_gimnasio_id": string }; Returns: Json
                            },

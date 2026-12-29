@@ -126,8 +126,9 @@ try {
   for (const [tam, vp] of [["compu", COMPU], ["celu", CELU]]) {
     const s = await pagina(b, vp);
     await entrarSocio(s, "+5490000100002");
+    await s.goto(`${GIMNASIO()}/app/yo`);
     await s.locator("[data-info-gimnasio-acceso]").waitFor({ timeout: 30000 });
-    ok(`${tam} · el inicio de la app ofrece “Info del gimnasio” sin que el socio la busque`);
+    ok(`${tam} · Yo, en la app, ofrece “Info del gimnasio” sin que el socio la busque`);
     await s.locator("[data-info-gimnasio-acceso]").click();
     await s.waitForURL(/\/app\/info/, { timeout: 30000 });
     await s.locator("[data-info-gimnasio]").waitFor({ timeout: 30000 });

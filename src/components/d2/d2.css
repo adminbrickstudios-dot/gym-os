@@ -955,3 +955,17 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
   .d2 .d2-fila[data-fila-tarea] .d2-tx { white-space: normal; }
   .d2 input[data-no-molestar-dias] { min-height: 44px; }
 }
+
+/* Etapa 23 · 5 · Inicio del socio: la barra del gimnasio no va en el Inicio (la fecha y el nombre ya están en el saludo). */
+body:has([data-app-d2]) [data-cab-app] { display: none; }
+.d2-app-qr > summary { list-style: none; cursor: pointer; min-height: 50px; border-radius: 25px; background: #052E14; color: #BBF7D0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 16px; margin-top: 6px; }
+.d2-app-qr > summary::-webkit-details-marker { display: none; }
+.d2-app-qr[open] > summary { margin-bottom: 10px; }
+.d2-app-hero [data-bloque-qr] { color: var(--d2-tx); }
+.d2-app-card-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.d2-app-card-cab a { min-height: 44px; display: inline-flex; align-items: center; }
+.d2-app-card li { grid-template-columns: 48px minmax(0, 1fr) auto; font-size: 14px; }
+.d2-app-card li .pildora { grid-column: 1 / -1; }
+.d2-app-casi { color: #FBBF24; }
+.d2-app-anotada { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #123B23; color: var(--d2-ve, #4ADE80); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.d2-app-rut { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
