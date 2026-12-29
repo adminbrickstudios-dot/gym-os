@@ -159,8 +159,8 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
       <div key={f.clave} className={`d2-hf${sel?.clave === f.clave ? " d2-sel" : ""}${saliendo.has(f.clave) ? " fila-se-va" : ""}`} data-fila-hoy={f.tipo} data-clave={f.clave}
         onClick={() => { if (conMensaje.includes(f)) { setElegida(f.clave); setEscribiendo(false); } }}>
         {manual
-          ? <input type="checkbox" className="d2-cb" aria-label={`Hecho: ${f.titulo}`} onClick={(e) => e.stopPropagation()}
-              onChange={() => resolver(f, `Hecho: ${f.nombre ?? f.titulo}`, () => tildarHecho(f.clave, f.nombre ?? f.titulo))} data-tildar-hoy />
+          ? <label className="d2-cb-toque" onClick={(e) => e.stopPropagation()}><input type="checkbox" className="d2-cb" aria-label={`Hecho: ${f.titulo}`}
+              onChange={() => resolver(f, `Hecho: ${f.nombre ?? f.titulo}`, () => tildarHecho(f.clave, f.nombre ?? f.titulo))} data-tildar-hoy /></label>
           : <span className="d2-cb" aria-hidden />}
         <b className="d2-hn">{f.socioId ? <NombreSocio id={f.socioId} className="hover:underline">{nombre}</NombreSocio> : nombre}</b>
         <span className="d2-hw">{f.motivo ?? f.linea}{f.linea && f.motivo && f.linea !== f.motivo ? ` · ${f.linea}` : ""}

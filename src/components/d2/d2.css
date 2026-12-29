@@ -943,3 +943,9 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
   .d2 .d2-buscar { height: auto; min-height: 46px; }
   .d2 .d2-buscar input, .d2 input[aria-label="Buscar socio o producto"] { min-height: 44px; }
 }
+/* Etapa 22 · la casilla de «Para hacer hoy» se toca en 44 px sin mover la grilla. */
+.d2-cb-toque { display: contents; }
+@media (max-width: 1023px) {
+  .d2-hf .d2-cb-toque { grid-area: cb; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -13px; cursor: pointer; }
+  .d2 .d2-go { min-height: 44px; }
+}

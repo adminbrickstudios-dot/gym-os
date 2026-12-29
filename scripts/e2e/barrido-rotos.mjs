@@ -44,7 +44,7 @@ async function revisar(p, rol, tam, ruta, red) {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
       const txt = (e.children.length === 0 ? e.textContent : "").trim();
       if (txt && e.scrollWidth > e.clientWidth + 2 && /(hidden|clip)/.test(s.overflowX) && !/ellipsis/.test(s.textOverflow) && s.display !== "inline") o.cortados.push(txt.slice(0, 40));
-      if (r.right > window.innerWidth + 2 && !dentroDeScroll(e) && !e.closest("[data-hoja-d2], dialog, [aria-hidden='true']")) o.fuera.push((e.textContent ?? "").trim().slice(0, 30) || e.tagName);
+      if (r.right > window.innerWidth + 2 && !dentroDeScroll(e) && !e.closest("[data-hoja-d2], dialog, [aria-hidden='true']")) o.fuera.push(`${(e.textContent ?? "").trim().slice(0, 30) || e.tagName} <${e.tagName.toLowerCase()} ${e.className}> en <${e.parentElement?.className}> x=${Math.round(r.left)}-${Math.round(r.right)} y=${Math.round(r.top)}`);
     }
     const toques = [...document.querySelectorAll("main button, main a[href], main [role=tab], main input:not([type=hidden]), main select, main textarea, header button, header a[href]")].filter((e) => vis(e) && !cerrado(e) && !e.closest(".sr-only") && !oculto(e));
     for (const e of toques) {
