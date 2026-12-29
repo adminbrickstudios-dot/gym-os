@@ -7,7 +7,7 @@
 //   node scripts/e2e/socio-flujo-2.mjs      (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, aparece, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { abrirQr, CELU, COMPU, GIMNASIO, aparece, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -56,6 +56,7 @@ try {
   await s.goto(`${G}/app`);
   await s.locator("[data-botones-inicio]").waitFor({ timeout: 60000 });
   chequear(await s.locator("[data-mi-qr]").count() === 0, "solo DNI: la app del socio no muestra el QR", "con el QR apagado la app muestra el QR");
+  await abrirQr(s);
   const dni = s.locator("[data-tu-dni-inicio]");
   chequear(await aparece(dni, 5000) && /Tu DNI para entrar/.test(await dni.innerText()) && (await dni.innerText()).includes(DNI_PUNTOS),
     `solo DNI: la app dice “Tu DNI para entrar” con el DNI (${DNI_PUNTOS})`, `no muestra el DNI: ${await dni.count() ? await dni.innerText() : "(no está)"}`);
@@ -65,6 +66,7 @@ try {
   await poner(d, { [QR]: true, [TABLET]: false });
   await s.goto(`${G}/app`);
   await s.locator("[data-botones-inicio]").waitFor({ timeout: 60000 });
+  await abrirQr(s);
   chequear(await aparece(s.locator("[data-mi-qr]"), 30000), "solo QR: la app del socio muestra su QR", "con el QR prendido la app no muestra el QR");
   chequear(await s.locator("[data-tu-dni-inicio]").count() === 0, "solo QR: no muestra “Tu DNI para entrar” (el QR es la llave)", "con el QR prendido la app igual muestra el DNI");
 

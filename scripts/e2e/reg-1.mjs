@@ -89,7 +89,8 @@ try {
   await f2.locator('button[type="submit"]').click();
   await v2.locator("[data-alta-ya-socio]").waitFor({ timeout: 30000 });
   ok("el mismo DNI no se anota dos veces: “¡Ya sos socio!”");
-  // ── Visitante 3: en el mostrador ──
+  // ── Visitante 3: en el mostrador (otro celular: el de antes quedó con la sesión de quien ya era socio) ──
+  await v2.context().clearCookies();
   await v2.goto(`${G}/hacete-socio`);
   const f3 = v2.locator("[data-form-alta]");
   await f3.waitFor({ timeout: 30000 });

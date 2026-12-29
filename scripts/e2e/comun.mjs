@@ -466,3 +466,10 @@ export async function productoDePrueba({ slug = "demo", precio = 1500 } = {}) {
   await consulta(`insert into public.productos (gimnasio_id, nombre, precio) values ($1,$2,$3)`, [g.id, nombre, precio]);
   return nombre;
 }
+
+/** El QR (o el DNI) del Inicio del socio está plegado si ya puede entrar: lo abre como lo abriría él. */
+export async function abrirQr(p) {
+  const d = p.locator("[data-abrir-qr]");
+  await d.waitFor({ timeout: 60000 });
+  if (!(await d.evaluate((e) => e.open))) await d.locator("summary").click();
+}

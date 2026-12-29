@@ -4,6 +4,7 @@ import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { Reservar } from "./clases/Reservar";
+import { QrDesplegable } from "./QrDesplegable";
 import "@/components/d2/d2.css";
 
 export type ClaseDeHoy = { clase_id: string; actividad: string; emoji: string | null; hora: string; cupo: number | null; confirmadas: number; mia: string | null; posicion: number | null };
@@ -29,10 +30,7 @@ export function AppInicioD2({ cabecera, nombre, sinLeer, color, titulo, detalle,
         <p className="d2-app-estado">{titulo}</p>
         <p className="d2-app-sub">{detalle}</p>
         {qrTitulo ? (
-          <details className="d2-app-qr" open={qrAbierto} data-abrir-qr>
-            <summary className="d2-toque"><Icono nombre="llave" /> {qrTitulo}</summary>
-            {children}
-          </details>
+          <QrDesplegable abierto={!!qrAbierto} titulo={qrTitulo}>{children}</QrDesplegable>
         ) : children}
       </section>
       <nav className="d2-app-acc" aria-label="Accesos" data-botones-inicio data-modo-botones={botones}>

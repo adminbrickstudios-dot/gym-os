@@ -53,7 +53,10 @@ try {
   ok("tocar de nuevo una serie la desmarca (1/4)");
 
   // 2. Volver y la pestaña Yo.
-  for (const [ruta, que] of [["/app/historial", "Historial"], ["/app/cuenta", "Mi membresía"]]) {
+  await s.goto(`${G}/app/historial`);
+  await s.locator('[data-nav-socio] [data-pestana="pagos"][aria-current="page"]').waitFor({ timeout: 60000 });
+  ok("Pagos es una pestaña de abajo y queda marcada");
+  for (const [ruta, que] of [["/app/cuenta", "Mi membresía"]]) {
     await s.goto(`${G}/app/yo`);
     await s.goto(`${G}${ruta}`);
     await s.locator("main h1").waitFor({ timeout: 60000 });

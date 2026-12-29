@@ -3,7 +3,7 @@
 // los botones de todos los días están, no desborda, y la ocupación / avisos / recomendación que ahora viajan en el lote no rompen nada.
 // El aviso "te quedan N días" (llave aviso_vencimiento) apagada no aparece (con la llave prendida lo prueba la base: profe-id-y-aviso-vencimiento).
 //   node scripts/e2e/inicio-socio.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { abrirQr, CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -23,6 +23,7 @@ try {
 
   // 2 · cómo entra: el QR, el QR bloqueado, el escaneo, o el DNI: uno de los cuatro, y arriba (no más abajo del 7° bloque de la pantalla)
   const bloque = s.locator("[data-bloque-qr]");
+  await abrirQr(s);
   await bloque.waitFor({ timeout: 30000 });
   const lugar = await bloque.evaluate((el) => { let n = 0; for (let x = el.previousElementSibling; x; x = x.previousElementSibling) n++; return n; });
   chequear(lugar <= 8, `cómo entra queda arriba (bloque ${lugar + 1})`, `cómo entra quedó en el bloque ${lugar + 1}: muy abajo`);
