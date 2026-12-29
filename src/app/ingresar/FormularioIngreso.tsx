@@ -17,7 +17,7 @@ export function BotonCrearCuenta({ alta, mail = "" }: { alta: Alta; mail?: strin
       </a>
     );
   }
-  if (!alta.whatsapp) return null;
+  if (!alta.whatsapp) return <a href="/?pagina=1" className="boton text-lg w-full" data-ver-pagina-gimnasio><Icono nombre="web" /> Ver la página del gimnasio</a>;
   return <a href={alta.whatsapp} target="_blank" rel="noopener noreferrer" className="boton text-lg w-full" data-whatsapp-gimnasio data-escribinos-whatsapp><Icono nombre="mensaje" /> Escribinos por WhatsApp</a>;
 }
 
