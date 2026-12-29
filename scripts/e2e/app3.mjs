@@ -46,9 +46,9 @@ try {
   chequear(serv.every((x) => x < 1000), `la copia guardada se sirve en menos de 1 s (Inicio ${serv[0]} ms, Rutina ${serv[1]} ms)`, `tardó ${serv.join("/")} ms`);
   await p.context().setOffline(false);
   // Cerrar sesión borra lo guardado.
-  await p.goto(`${G}/app`);
-  await p.evaluate(() => { const f = document.querySelector('form[action="/salir"]'); f?.addEventListener("submit", (e) => e.preventDefault(), { once: true }); });
-  await p.locator('form[action="/salir"] button').click();
+  await p.goto(`${G}/app/yo`);
+  await p.evaluate(() => { const f = document.querySelector('[data-cerrar-sesion]')?.closest("form"); f?.addEventListener("submit", (e) => e.preventDefault(), { once: true }); });
+  await p.locator("[data-cerrar-sesion]").click();
   await p.waitForTimeout(800);
   const quedan = await p.evaluate(async () => { if (!(await caches.keys()).includes("pase-offline-v1")) return false; return (await (await caches.open("pase-offline-v1")).keys()).some((x) => !x.url.includes("/_next/")); });
   chequear(!quedan, "al salir se borra lo guardado en el celular", "quedó la copia sin conexión después de salir");

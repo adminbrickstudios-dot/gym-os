@@ -8,7 +8,7 @@
 //   6. En el veredicto, una letra suelta ("S") no marca la salida: va al buscador.
 //   7. El tema que la persona guardó vale en un dispositivo nuevo (cookie vacía).
 //   node scripts/e2e/pulido-roto.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { abrirQr, CELU, COMPU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const TABLET = { width: 820, height: 1180 };
@@ -69,6 +69,7 @@ try {
   const s = await pagina(b, CELU);
   await entrar(s, "socio@ejemplo.invalid");
   await s.goto(`${G}/app`);
+  await abrirQr(s);
   const qr = s.locator("[data-mi-qr]");
   await qr.waitFor({ timeout: 30000 });
   // 28/11: el QR vale por ventanas de 30 s (mi_qr). Si la app abre en los últimos segundos de una, arranca vencido y se renueva a los 5 s
@@ -104,8 +105,8 @@ try {
   await s.goto(`${G}/socio`);
   await s.waitForURL((u) => u.pathname === "/app", { timeout: 30000 });
   ok("con la sesión abierta, /socio lleva a la app del socio");
-  await s.goto(`${G}/app`);
-  await s.locator('form[action="/salir"]:has(input[name=a][value=socio]) button').first().click();
+  await s.goto(`${G}/app/yo`);
+  await s.locator("[data-cerrar-sesion]").click();
   // H3b: el socio vuelve a la página de su gimnasio (no al login del equipo); sin gimnasio conocido, a su ingreso.
   await s.waitForURL((u) => (u.pathname === "/" || u.pathname.startsWith("/g/")) || (u.pathname === "/ingresar" && u.searchParams.get("modo") === "socio"), { timeout: 30000 });
   ok("“Salir” del socio vuelve a la página de su gimnasio (no al login del equipo)");

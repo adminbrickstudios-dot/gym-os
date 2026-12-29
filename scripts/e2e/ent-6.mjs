@@ -10,7 +10,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { abrirQr, CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
@@ -54,6 +54,7 @@ try {
   await s.goto(`${G}/app`);
   // La tablet muestra el cartel 4 s: se anota lo primero que muestre, desde antes del escaneo.
   await t.evaluate(() => { window.__vioPasa = null; new MutationObserver(() => { const e = document.querySelector("[data-kiosco-resultado]"); if (e && !window.__vioPasa) window.__vioPasa = e.textContent; }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+  await abrirQr(s);
   await s.locator('button:has-text("Escanear el QR de la entrada")').click();
   const res = s.locator("[data-resultado-escaneo]");
   await res.waitFor({ timeout: 45000 });

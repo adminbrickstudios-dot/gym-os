@@ -11,7 +11,7 @@ try {
   const { userAgent, isMobile, hasTouch } = devices["iPhone 13"];
   const s = await pagina(b, CELU, { userAgent, isMobile, hasTouch });
   await entrar(s, "socio@ejemplo.invalid");
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/yo`);   // Etapa 23: «instalar» vive en Yo
   const aviso = s.locator('[data-instalar="iphone"]');
   await aviso.waitFor({ timeout: 60000 });
   chequear(/Compartir.+Agregar a inicio/.test(await aviso.innerText()), "en iPhone: “tocá Compartir y después Agregar a inicio”", await aviso.innerText());

@@ -4,7 +4,7 @@
 //   node scripts/e2e/qr-reloj-adelantado.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { abrirQr, CELU, GIMNASIO, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
@@ -23,7 +23,8 @@ try {
     await entrar(s, "socio@ejemplo.invalid");
     await s.context().clock.setSystemTime(new Date(Date.now() + adelanto));
     await s.goto(`${G}/app`);
-    await s.locator("[data-mi-qr]").waitFor({ timeout: 60000 });
+    await abrirQr(s);
+  await s.locator("[data-mi-qr]").waitFor({ timeout: 60000 });
     pedidos = 0;
     await s.waitForTimeout(10_000);
     chequear(pedidos <= 2, `${que}: ${pedidos} pedido(s) de QR en 10 s`, `${que}: ${pedidos} pedidos de QR en 10 s (se pedía otro sin parar)`);

@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, consulta, socioDePrueba } from "./comun.mjs";
+import { abrirQr, CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, consulta, socioDePrueba } from "./comun.mjs";
 
 const G = GIMNASIO();
 const TABLET = { width: 820, height: 1180 };
@@ -75,6 +75,7 @@ try {
   const s = await pagina(b2, CELU);
   await entrar(s, "socio@ejemplo.invalid");
   await s.goto(`${G}/app`);
+  await abrirQr(s);
   await s.locator('button:has-text("Escanear el QR de la entrada")').click();
   const res = s.locator("[data-resultado-escaneo]");
   await res.waitFor({ timeout: 45000 });

@@ -30,9 +30,11 @@ try {
     chequear(await s.locator("[data-bienvenida]").count() === 0, "saltearla la apaga: al volver no aparece", "la bienvenida volvió");
   } else ok("la bienvenida ya estaba vista: no vuelve");
 
-  // La semana, la racha y la meta del mes (de la base).
+  // La semana, la racha y la meta del mes (de la base). Etapa 23: el detalle vive en Yo.
+  await s.goto(`${G}/app/yo`);
+  await s.locator("[data-progreso]").first().waitFor({ timeout: 60000 });
   const prog = s.locator("[data-progreso]");
-  chequear(await prog.count() >= 1, "el inicio muestra el progreso", "no hay progreso");
+  chequear(await prog.count() >= 1, "Yo muestra el progreso", "no hay progreso");
   if ((await prog.first().getAttribute("data-progreso")) !== "vacio") {
     chequear(await s.locator("[data-progreso] ol li").count() === 7, "la semana tiene 7 días", "la semana no tiene 7 días");
     const meta = await s.locator("[data-meta-mes]").getAttribute("data-meta-mes");
@@ -59,6 +61,10 @@ try {
   await entraste.waitFor({ timeout: 60000 });
   const t = (await entraste.innerText()).replace(/\s+/g, " ").trim();
   chequear(/Entraste \d{2}:\d{2}/.test(t) && /este mes/.test(t), `“${t}”`, `texto raro: ${t}`);
+  await capturar(s, "vd23-celu-entraste");
+  await sinDesborde(s, "inicio con Entraste");
+  await s.goto(`${G}/app/yo`);
+  await s.locator("[data-progreso]").first().waitFor({ timeout: 60000 });
   chequear(await s.locator("[data-meta-mes]").count() === 1, "con la entrada, la meta del mes aparece", "falta la meta del mes");
   await capturar(s, "vd23-celu-entraste");
   await sinDesborde(s, "inicio con Entraste");

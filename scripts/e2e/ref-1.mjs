@@ -20,7 +20,7 @@ const b = await navegador();
 try {
   const s = await pagina(b, CELU);
   await entrar(s, "socio@ejemplo.invalid");
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/yo`);   // Etapa 23: «traé un amigo» vive en Yo
   const card = s.locator("[data-referir]");
   await card.waitFor({ timeout: 60000 });
   const link = await card.locator("[data-copiar-link]").getAttribute("data-copiar-link");

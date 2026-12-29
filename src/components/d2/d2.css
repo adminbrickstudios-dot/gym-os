@@ -1005,3 +1005,5 @@ html:root .d2-app .d2-app-cab h1 { font: 800 28px/1.15 var(--fuente); text-trans
 .d2-in-card > div > .d2-mu { white-space: nowrap; }
 html .d2 .d2-in-card .d2-pildora { padding: 0 12px; font-size: 13px; margin-left: auto; }
 @media (min-width: 1100px) { .d2-in-pos { grid-template-columns: repeat(4, minmax(0, 1fr)) 260px; } .d2-in-col { padding: 10px 8px; } }
+/* Etapa 23 · 6: la bienvenida flota; mientras está, la pantalla deja aire abajo para que nada quede tapado sin poder alcanzarse. */
+body:has([data-bienvenida]) { padding-bottom: 340px; }
