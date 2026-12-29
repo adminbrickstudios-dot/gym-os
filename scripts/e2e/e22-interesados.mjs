@@ -21,7 +21,7 @@ chequear(await aparece(fila, 20000), "el interesado está en la lista", "no est�
 await fila.locator('[data-paso="no"]').click();
 await fila.locator('[data-motivo="precio"]').click();
 let motivo = null;
-for (let i = 0; i < 40 && motivo !== "precio"; i++) { await p.waitForTimeout(500); motivo = (await consulta(`select motivo from public.prospectos where id = $1`, [p2.id]))[0].motivo; }
+for (let i = 0; i < 40 && motivo !== "precio"; i++) { await p.waitForTimeout(500); motivo = (await consulta(`select motivo from public.prospectos_eventos where prospecto_id = $1 and tipo = 'no_interesa'`, [p2.id]))[0]?.motivo; }
 chequear(motivo === "precio", "queda anotado el motivo", "no se anotó el motivo");
 await ir();
 chequear(await aparece(p.locator("[data-motivos-no]", { hasText: "El precio" }), 30000), "«No volvieron» muestra el motivo", "no muestra el motivo");
