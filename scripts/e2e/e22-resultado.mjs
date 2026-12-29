@@ -6,7 +6,7 @@ await socioDePrueba({ estado: "vencido" });
 const feliz = await socioDePrueba();
 const { id: g } = feliz.gimnasio;
 await consulta(`insert into public.encuestas (gimnasio_id, socio_id, puntaje) values ($1,$2,10)`, [g, feliz.id]);
-const [cupon] = await consulta(`insert into public.cupones (gimnasio_id, codigo, tipo, valor, creado_por) values ($1,$2,'porcentaje',10,gen_random_uuid()) returning id`, [g, `E22${feliz.apellido.slice(3)}`]);
+const [cupon] = await consulta(`insert into public.cupones (gimnasio_id, codigo, tipo, valor, creado_por) select $1,$2,'porcentaje',10,e.id from public.equipo e where e.gimnasio_id = $1 limit 1 returning id`, [g, `E22${feliz.apellido.slice(3)}`]);
 await consulta(`insert into public.cupones_usos (gimnasio_id, cupon_id, venta_id, socio_id) select $1,$2,v.id,$3 from public.ventas v where v.socio_id = $3 limit 1`, [g, cupon.id, feliz.id]);
 const baja = await socioDePrueba();
 await consulta(`update public.socios set dado_de_baja_en = now(), motivo_baja = 'precio' where id = $1`, [baja.id]);

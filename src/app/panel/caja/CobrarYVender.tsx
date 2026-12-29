@@ -165,7 +165,7 @@ export function CobrarYVender({ sedeId, turnoId: turnoInicial, socioInicial, pre
         <div className="cja-gb">
           {productos.map((p) => {
             const n = c.notaStock(p.producto_id);
-            return acomodable(productos.map((x) => x.producto_id), p.producto_id, <BotonGrande key={p.producto_id} dato="producto" nombre={p.nombre} precio={p.precio} foto={urlFotoProducto(p.foto_path)} nota={n?.texto.toLowerCase()} apagado={n?.sinStock ? "Sin stock" : undefined}
+            return acomodable(productos.map((x) => x.producto_id), p.producto_id, <BotonGrande key={p.producto_id} dato="producto" nombre={p.nombre} precio={p.precio} foto={urlFotoProducto(p.foto_path)} nota={n ? `${n.poco ? "queda poco · " : ""}${n.texto.toLowerCase()}` : undefined} apagado={n?.sinStock ? "Sin stock" : undefined}
               elegido={elegido("producto", p.producto_id)} onClick={() => c.agregar({ tipo: "producto", nombre: p.nombre, producto_id: p.producto_id, precio_fijo: p.precio })} />, true);
           })}
           <button type="button" className="cja-bt cja-otro d2-toque" onClick={() => c.setOtro({ descripcion: "", monto: "" })}><Icono nombre="mas" /> Otro monto</button>

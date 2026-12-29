@@ -5,11 +5,29 @@ import { Icono } from "@/components/ui/Icono";
 import type { ItemRutina } from "./acciones";
 import type { Ejercicio } from "./tipos";
 import { MenuLista } from "@/components/d2/MenuLista";
+import { HojaD2 } from "@/components/d2/HojaD2";
 import { MandarA, type OpcionesMandar } from "./editar/MandarA";
 
 export type RutinaD2 = { id: string; nombre: string; descripcion: string | null; dias: number; ejercicios: number; plantilla?: boolean; asignados?: number };
 export type ProgresoD2 = { socio_id: string; nombre: string; rutina: string; toca_cambiar: boolean; veces_30: number; ultima: string | null; hoy: boolean };
 export type DetalleD2 = { nombre: string; descripcion: string | null; semanas?: number | null; items: ItemRutina[] };
+
+/** Etapa 22 · «Quién la hizo»: todos los que tienen rutina, cuándo entrenaron y a quién le toca cambiarla. */
+function QuienLaHizo({ progreso }: { progreso: ProgresoD2[] }) {
+  const fecha = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+  return (
+    <HojaD2 enLugar etiqueta="Quién la hizo" titulo="Quién la hizo" datos={{ "data-quien-la-hizo": String(progreso.length) }}>
+      {progreso.length === 0 ? <p className="d2-mu">Cuando asignes una rutina, acá ves quién entrena con ella y a quién le toca cambiarla.</p> : (
+        <ul className="d2-ru-van">{progreso.map((p) => (
+          <li key={p.socio_id} data-progreso-socio={p.nombre}>
+            <Link href={`/panel/rutinas/socio?id=${p.socio_id}`}>{p.nombre}</Link>
+            <span className="d2-mu">{p.rutina} · {p.hoy ? "Entrenó hoy" : p.ultima ? `Última vez: ${fecha(p.ultima)}` : "Todavía no marcó nada"} · {p.veces_30} en 30 días</span>
+            {p.toca_cambiar && <span className="d2-etq" data-tn="amarillo">Toca cambiarla</span>}
+          </li>))}</ul>
+      )}
+    </HojaD2>
+  );
+}
 
 export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia, puedeCrear, esProfe, opcionesMandar, conMenu = false }: {
   rutinas: RutinaD2[]; elegida: RutinaD2 | null; detalle: DetalleD2 | null; ejercicios: Ejercicio[]; progreso: ProgresoD2[]; dia: number; puedeCrear: boolean; esProfe: boolean;
@@ -36,7 +54,7 @@ export function RutinasD2({ rutinas, elegida, detalle, ejercicios, progreso, dia
             {!soloMandar && <a href="#ejercicios-rutinas">Ejercicios</a>}
           </nav>
         </div>
-        <div className="d2-der">{conMenu && <MenuLista tipo="rutinas" />}{puedeCrear && <Link href="/panel/rutinas/editar" className="d2-pildora d2-p d2-toque" data-rutina-nueva><Icono nombre="mas" /> Rutina nueva</Link>}</div>
+        <div className="d2-der">{!soloMandar && <QuienLaHizo progreso={progreso} />}{conMenu && <MenuLista tipo="rutinas" />}{puedeCrear && <Link href="/panel/rutinas/editar" className="d2-pildora d2-p d2-toque" data-rutina-nueva><Icono nombre="mas" /> Rutina nueva</Link>}</div>
       </header>
       <div className="d2-ru-pos">
         <section className="d2-ru-col" data-lista-rutinas>

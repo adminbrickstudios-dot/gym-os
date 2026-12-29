@@ -3,7 +3,7 @@ import { COMPU, GIMNASIO, abrirMasPlan, aparece, chequear, consulta, entrar, gim
 
 const g = await gimnasioDe();
 const nombre = `Plan e2e ${unico()}`;
-const [{ id }] = await consulta(`insert into public.planes (gimnasio_id, tipo, nombre, duracion_meses, renovacion) values ($1,'membresia',$2,1,'desde_vencimiento') returning id`, [g.id, nombre]);
+const [{ id }] = await consulta(`insert into public.planes (gimnasio_id, tipo, nombre, duracion_meses, renovacion) values ($1,'membresia',$2,1,'desde_pago') returning id`, [g.id, nombre]);
 await consulta(`insert into public.precios_plan (gimnasio_id, plan_id, monto, vigente_desde) values ($1,$2,12345,'2020-01-01T00:00:00Z')`, [g.id, id]);
 
 const b = await navegador();
