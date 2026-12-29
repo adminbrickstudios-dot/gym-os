@@ -740,3 +740,33 @@ Generado con `node scripts/medir/mapa-cobertura.mjs`: 120 pantallas, 120 con e2e
 
 120 pantallas · 120 con e2e propio en la cadena · 0 sin e2e propio
 
+
+## Etapa 22 · lo último antes de "Terminado oficialmente" (29/12, rama `dia/2026-12-29`)
+
+Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde Actions antes del merge; cada función vuelve con su e2e en la cadena. Si algo no tiene sentido en el diseño 2 se anota en el LOG, nunca se borra en silencio.
+
+1. Devolver lo que el diseño 2 perdió (estilo diseño 2; lo que no entra, en «Más» o «⋯»; con las funciones de base que ya existen)
+- [ ] 1a Clases: mover una clase (con Deshacer y anotados en Para hacer hoy → Avisar) y cancelar el día
+- [ ] 1b Planes: duplicar, historial y pago adelantado (3, 6, 12 meses)
+- [ ] 1c Socios: cambio en lote (plan, WhatsApp, etiqueta), filtro por etiqueta, marca «A cobrar» del autoalta, orden guardado
+- [ ] 1d Resultado: morosidad, retención, motivos de baja, tasa de cobro, por sede, cupones usados, «¿Nos recomiendan?», «Lo que les debés a los socios» (misma lógica)
+- [ ] 1e Para hacer hoy: automáticas, checklist de apertura y cierre con configuración, editar, borrar y repetir tareas
+- [ ] 1f Entrada: «Anular la entrada» por fila en «Hoy en la puerta»
+- [ ] 1g Interesados: cómo paga (transferencia o mostrador) en la tarjeta y motivo de «No volvieron»
+- [ ] 1h Rutinas: «Quién la hizo»
+- [ ] 1i Caja: foto del producto y «Queda poco»
+
+2. Pruebas independientes (cada recorrido arma su propio dato con un helper de `comun.mjs`)
+- [ ] 2a Vuelven a la cadena: vd-4, vd-52, com-4, sueldos, vd-3, vd-23c, vd-24, caja2-cobrar, cantina2, vd-46f, pla-7, vuelta3
+- [ ] 2b velocidad-hoy portado al diseño 2
+- [ ] 2c Foto de inventario-pantallas renovada (después del punto 1)
+
+3. Arreglos chicos
+- [ ] 3a CLS en celular < 0,1 en /panel y /panel/entrada
+- [ ] 3b crearDemo: el texto de cuántos días dura sale del dato
+
+4. Prueba final
+- [ ] Cadena completa de `npm run e2e` verde en UNA corrida + Viajes, barrido, barrido-rotos, botones-temple y chequeos contra producción (anotar el run)
+
+5. Cierre
+- [ ] Reporte en docs/LOG.md, «LISTO PARA TERMINADO OFICIALMENTE», PARA MATEO, «LISTO, ETAPA 22», frenar el loop
