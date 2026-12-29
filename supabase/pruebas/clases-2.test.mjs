@@ -81,3 +81,16 @@ test("feriado sin cierre previo crea el cierre y cancela las clases", async () =
   const [{ x }] = await t.q(`select cancelada_en is not null x from public.clases where id = $1`, [c2]);
   assert.equal(x, true);
 });
+
+test("con una prueba gratis anotada se puede mover y deshacer, y la prueba viaja con la clase; sigue sin editarse a mano", async () => {
+  const c = await nuevaClase(9);
+  const [{ id: pr }] = await t.q(`insert into public.pruebas_gratis (gimnasio_id, dni, nombre, modo, sede_id, clase_id, desde, hasta, origen) select $1, '31555777', 'Dani Prueba', 'clase', $2, id, inicio, fin, 'pagina' from public.clases where id = $3 returning id`, [t.g, sedeId, c]);
+  const donde = async () => (await t.q(`select clase_id from public.pruebas_gratis where id = $1`, [pr]))[0].clase_id;
+  const nuevo = new Date(Date.now() + 11 * 86400000).toISOString();
+  const r = await como(u.duena.id, async () => (await t.q(`select public.mover_clase_2($1,$2) r`, [c, nuevo]))[0].r);
+  assert.equal(await donde(), r.clase_id);
+  await como(u.duena.id, () => t.q(`select public.deshacer_mover_clase_2($1)`, [r.movimiento_id]));
+  assert.equal(await donde(), c);
+  for (const quien of [u.duena, u.rec, u.duena2]) await como(quien.id, () => t.falla(() => t.q(`update public.pruebas_gratis set clase_id = null where id = $1`, [pr]), /permission denied|permiso/));
+  await t.falla(() => t.q(`update public.pruebas_gratis set dni = '31555778' where id = $1`, [pr]), /solo se puede cambiar/);
+});
