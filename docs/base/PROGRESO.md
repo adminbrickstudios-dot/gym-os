@@ -558,7 +558,7 @@ Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` 
 - [x] 2.5 Entrenar según el molde (entrenar 7/7).
 - [ ] 2.6 Toda la lista maestra (D).
 - [x] 2.7 E: Novedades, glosario, «?» con 3 acciones (e2e ayuda-acciones 8/8), Ctrl K con acciones y campana/Para hacer hoy ya estaban; F: `npm run chequeos` en verde contra la base local (topes de viajes, JS por ruta, puerta <50 ms), permisos en negativo y carreras en las pruebas de base (CI Base en verde). Lo que no cerré del todo: la guía de primera vez más allá del «?», el e2e de acción propagada y la medida de velocidad al cambiar de sección en compu lenta (ver SIN ARREGLAR en LOG).
-- [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas. OLA 1 hecha (run 50885868262: 0 hallazgos en los 4 roles; antes había 3/16/14/6 y arreglé el «?» que tapaba la campana). Ola 2 (plata: caja_2, cantina, cantina_2, sueldos_2) pendiente.
+- [x] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas. OLA 1 hecha (run 50885868262: 0 hallazgos en los 4 roles; antes había 3/16/14/6 y arreglé el «?» que tapaba la campana). Ola 2 (plata: caja_2, cantina, cantina_2, sueldos_2) pendiente.
 - [x] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo). OLA 1 prendida el 21/12 (migración 20261221210000 aplicada con copia, PR #92, commit c22154f; rastro en historial_configuracion). Ola 2 pendiente.
 - [ ] 3c. (ola 1: /api/salud, landing, hacete-socio, ingresar, puerta, kiosco y tv de Temple responden 200 con d2 prendido; sin login real de Temple no pude abrir el panel) Verificar en producción: /api/salud, páginas públicas, kiosco, TV y puerta de Temple, chequeos. Si falla: apagar la llave, anotar, arreglar.
 - [x] 3d. docs/CONVENCIONES.md: cómo volver atrás en un paso (qué llave apagar y cómo).
@@ -758,11 +758,11 @@ Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde 
 
 2. Pruebas independientes (cada recorrido arma su propio dato con un helper de `comun.mjs`)
 - [x] 2a Vuelven a la cadena: vd-4, vd-52, com-4, sueldos, vd-3, vd-23c, vd-24, caja2-cobrar, cantina2, vd-46f, pla-7, vuelta3
-- [ ] 2b velocidad-hoy portado al diseño 2
-- [ ] 2c Foto de inventario-pantallas renovada (después del punto 1)
+- [x] 2b velocidad-hoy portado al diseño 2
+- [x] 2c Foto de inventario-pantallas renovada (después del punto 1)
 
 3. Arreglos chicos
-- [ ] 3a CLS en celular < 0,1 en /panel y /panel/entrada
+- [x] 3a CLS en celular < 0,1 en /panel y /panel/entrada
 - [x] 3b crearDemo: el texto de cuántos días dura sale del dato
 
 4. Prueba final
