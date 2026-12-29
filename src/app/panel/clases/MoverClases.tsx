@@ -79,6 +79,7 @@ export function MoverClase({ claseId, cuando }: { claseId: string; cuando: strin
 export function CancelarDia({ dia, sedeId }: { dia: string; sedeId: string }) {
   const router = useRouter();
   const [cual, setCual] = useState(dia);
+  useEffect(() => setCual(dia), [dia]);
   const [motivo, setMotivo] = useState("");
   const [feriado, setFeriado] = useState(false);
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({});

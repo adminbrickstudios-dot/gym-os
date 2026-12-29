@@ -180,7 +180,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
               </>
             );
           })()}
-          {gestiona && <CancelarDia key={elegida?.clase_id ?? "hoy"} dia={elegida ? diaDe(elegida.inicio) : hoy} sedeId={sede.id} />}
+          {gestiona && <CancelarDia dia={elegida ? diaDe(elegida.inicio) : hoy} sedeId={sede.id} />}
         </aside>
       </div>
     </div>
