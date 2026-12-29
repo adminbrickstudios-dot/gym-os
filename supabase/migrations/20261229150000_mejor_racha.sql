@@ -29,6 +29,28 @@ end $$;
 revoke all on function public.mejor_racha_gimnasio(uuid) from public, anon, authenticated;
 grant execute on function public.mejor_racha_gimnasio(uuid) to authenticated, service_role;
 
-do $$ begin
+-- "Mi progreso": desde qué mes viene y qué días vino en las últimas cuatro semanas (lunes a domingo, la última es esta).
+create or replace function public.progreso_fechas(p_socio_id uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $
+declare g uuid; zona text; desde date; inicio date;
+begin
+  select gimnasio_id into g from public.socios where id = p_socio_id;
+  if g is null then raise exception 'Sin permiso o socio inexistente' using errcode = '42501'; end if;
+  if p_socio_id not in (select privado.mis_socios()) then perform privado.exigir_equipo(g, array['dueno', 'encargado', 'recepcion', 'profe']); end if;
+  select zona_horaria into zona from public.gimnasios where id = g;
+  inicio := date_trunc('week', privado.dia_local(now(), zona))::date - 21;
+  select privado.dia_local(min(x.m), zona) into desde from (
+    select min(i.momento) m from public.ingresos i where i.socio_id = p_socio_id and i.anulado_en is null and i.resultado <> 'rechazado'
+    union all select s.creado_en from public.socios s where s.id = p_socio_id) x;
+  return jsonb_build_object('desde', desde, 'dias', (
+    select jsonb_agg(jsonb_build_object('dia', d, 'vino', exists (select 1 from public.ingresos i where i.socio_id = p_socio_id and i.anulado_en is null and i.resultado <> 'rechazado'
+             and i.momento >= privado.medianoche(d, zona) and i.momento < privado.medianoche(d + 1, zona))) order by d)
+      from (select inicio + n as d from generate_series(0, 27) as x(n)) q));
+end $;
+
+revoke all on function public.progreso_fechas(uuid) from public, anon, authenticated;
+grant execute on function public.progreso_fechas(uuid) to authenticated, service_role;
+
+do $ begin
   if has_function_privilege('anon', 'public.mejor_racha_gimnasio(uuid)', 'execute') then raise exception 'Verificación: anon puede ejecutar mejor_racha_gimnasio'; end if;
 end $$;

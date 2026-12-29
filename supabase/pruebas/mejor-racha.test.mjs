@@ -22,3 +22,12 @@ test("el socio ve un número y sin entradas es cero", async () => {
 test("alguien de afuera da error, no cero", async () => {
   await assert.rejects(() => t.comoUsuario(ajeno, () => t.q(`select public.mejor_racha_gimnasio($1)`, [socio])));
 });
+
+test("mis fechas: 28 días y desde cuándo; el de afuera, error", async () => {
+  await t.comoUsuario(usuario, async () => {
+    const [{ r }] = await t.q(`select public.progreso_fechas($1) r`, [socio]);
+    assert.equal(r.dias.length, 28);
+    assert.ok(r.desde);
+  });
+  await assert.rejects(() => t.comoUsuario(ajeno, () => t.q(`select public.progreso_fechas($1)`, [socio])));
+});

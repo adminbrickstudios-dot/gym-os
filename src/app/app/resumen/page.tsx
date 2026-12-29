@@ -6,7 +6,7 @@ import { rpc } from "@/lib/panel/servidor";
 import { frasesDelAnio, type ResumenApp } from "@/lib/app/resumen";
 import { MetaPropia } from "./MetaPropia";
 import { llavePrendida } from "@/lib/panel/llaves";
-import { ProgresoD2 } from "./ProgresoD2";
+import { ProgresoD2, type Fechas } from "./ProgresoD2";
 import type { Objetivo } from "@/components/rutinas/Objetivos";
 import type { Progreso } from "@/components/rutinas/Progreso";
 import type { ProgresoSocio } from "../ProgresoInicio";
@@ -24,17 +24,19 @@ export default async function MiAnio({ searchParams }: { searchParams: Promise<{
     // Ítem 18: el ranking del mes, solo si el gimnasio lo prendió (apagado, la base dice que no: no se muestra).
     const ranking = await rpc<{ puesto: number; nombre: string; visitas: number }[]>("ranking_constancia", { p_gimnasio_id: g.id }).catch(() => null);
     const conObj = await llavePrendida("rutinas_2");
-    const [inicioP, objetivosP, ritmoP, marcasP] = await Promise.all([
+    const [inicioP, objetivosP, ritmoP, marcasP, fechas] = await Promise.all([
+
       rpc<ProgresoSocio>("progreso_inicio", { p_socio_id: yo.socio.socio_id }).catch(() => null),
       conObj ? rpc<Objetivo[]>("objetivos_de_socio", { p_socio_id: yo.socio.socio_id }).catch(() => null) : null,
       conObj ? rpc<{ objetivo_id: string; texto: string }[]>("ritmo_objetivos", { p_socio_id: yo.socio.socio_id }).catch(() => null) : null,
       rpc<Progreso>("progreso_socio", { p_socio_id: yo.socio.socio_id }).catch(() => null),
+      rpc<Fechas>("progreso_fechas", { p_socio_id: yo.socio.socio_id }, { lectura: true }).catch(() => null),
     ]);
     const frases = frasesDelAnio(r.anio);
     const logradas = r.insignias.filter((i) => i.lograda);
     return (
       <div className="space-y-6" data-mi-anio>
-        <ProgresoD2 nombre={yo.socio.nombre} inicio={inicioP} objetivos={objetivosP} ritmo={ritmoP} marcas={marcasP} />
+        <ProgresoD2 nombre={yo.socio.nombre} inicio={inicioP} objetivos={objetivosP} ritmo={ritmoP} marcas={marcasP} fechas={fechas} zona={yo.zona!} agregar={conObj ? `/app/rutina${q}#objetivos` : null} />
         <Link href={`/app/yo${q}`} className="texto-suave inline-flex min-h-11 items-center">← Volver</Link>
         <h1 className="titular text-[28px]">Mi año {r.anio.anio}</h1>
         <section className="tarjeta p-5 space-y-2" aria-label="Resumen del año" data-resumen-anio>

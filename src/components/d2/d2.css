@@ -984,3 +984,7 @@ a.d2-en-video .icono-e, a.d2-en-video .icono-svg { width: 56px; height: 56px; fo
 .d2-en-acciones button { padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
 .d2-en-anotar { display: grid; gap: 4px; font-size: 12.5px; color: var(--d2-mu); }
 .d2-en-anotar textarea { min-height: 72px; border-radius: 14px; border: 0; background: var(--d2-card); color: var(--d2-tx); padding: 10px 12px; font: 500 16px var(--fuente); }
+/* Etapa 23 · 5 · Mi progreso: es la pantalla (sin la barra del gimnasio), con el ejercicio a elección. */
+body:has([data-progreso-d2]) [data-cab-app] { display: none; }
+.d2-pg-elegir { display: inline-flex; align-items: center; gap: 8px; }
+.d2-pg-elegir select { min-height: 44px; max-width: 160px; border-radius: 22px; border: 0; background: var(--d2-gris); color: var(--d2-tx); padding: 0 12px; font: 700 16px var(--fuente); }
