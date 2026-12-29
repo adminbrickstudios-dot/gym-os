@@ -1,16 +1,17 @@
 #!/usr/bin/env node
 // Etapa 15 · Cantina 2: precio por cantidad, vencimiento con aviso en Para hacer hoy, combos y cámara en el conteo.
 //   node scripts/e2e/cantina2.mjs   (con scripts/local/levantar.sh corriendo; llaves cantina y cantina_2 prendidas en los [demo])
-import { COMPU, GIMNASIO, chequear, entrar, navegador, ok, pagina, falla, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, chequear, entrar, navegador, ok, pagina, falla, resultado, productoDePrueba } from "./comun.mjs";
 
 const G = GIMNASIO();
+const PRODUCTO = await productoDePrueba();
 const b = await navegador();
 try {
   const p = await pagina(b, COMPU);
   await entrar(p, "duena@ejemplo.invalid");
   await p.goto(`${G}/panel/cantina?pestana=combos`);
   await p.locator("[data-cantina-2]").waitFor({ timeout: 40000 });
-  const fila = p.locator("[data-fila-c2]").first();
+  const fila = p.locator("[data-fila-c2]", { hasText: PRODUCTO }).first();
   const precioTxt = await fila.locator("b").innerText();
   const mas = await fila.innerText();
   const m = /\$\s*([\d.]+)/.exec(mas);

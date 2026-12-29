@@ -5,23 +5,16 @@
 // principal que corresponde. Las 25 situaciones de la tabla están en la prueba
 // de la base (supabase/pruebas/guia-entrada.test.mjs).
 //   node scripts/e2e/vd-2.mjs     (con scripts/local/levantar.sh corriendo)
-import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, socioDePrueba } from "./comun.mjs";
 
 const G = GIMNASIO();
 const b = await navegador();
 
-async function primero(p, estado) {
-  await p.goto(`${G}/panel/socios?estado=${estado}`);
-  // El vencido de "Plan Full" (24 h): uno de "Plan Mañana" a la noche sale rojo por fuera de horario y la guía propone "Dejar pasar", no Cobrar.
-  const a = p.locator('[data-fila-socio] a.d2-tr-link', estado === "deben" ? { hasText: "Plan Full" } : {}).first();
-  await a.waitFor({ timeout: 30000 });
-  return (await a.locator("b").first().innerText()).replace(/#\d+/, "").trim();
-}
-
 try {
   const r = await pagina(b, COMPU);
   await entrar(r, "recepcion@ejemplo.invalid");
-  const verde = await primero(r, "al_dia"), amarillo = await primero(r, "por_vencer"), rojo = await primero(r, "deben");
+  // Un socio propio por color (el helper elige un plan sin horario ni tope semanal).
+  const [verde, amarillo, rojo] = [(await socioDePrueba()).completo, (await socioDePrueba({ estado: "por_vencer" })).completo, (await socioDePrueba({ estado: "vencido" })).completo];
 
   const abrirCon = async (nombre) => {
     await r.goto(`${G}/panel/socios`);

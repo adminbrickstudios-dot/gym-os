@@ -52,7 +52,7 @@ try {
   chequear(/Testigo Por Vencer/.test(await hecho.innerText()), "con el lector entra directo", `dice: ${await hecho.innerText()}`);
   await r.reload(); await abrirMasEntrada(r); await r.locator("[data-hoy]").waitFor();
   chequear(/con llavero/.test(await r.locator("[data-hoy]").innerText()), "en “Hoy” dice “con llavero”", "Hoy no dice llavero");
-  await r.locator(`button[aria-label="Anular la entrada de Testigo Por Vencer"]`).first().click();
+  await r.locator(`[data-hoy] button[aria-label="Anular la entrada de Testigo Por Vencer"]`).first().click();   // la puerta también tiene ese botón, detrás de la hoja
   await r.locator('input[aria-label="Por qué se anula la entrada"]').fill("Prueba del llavero");
   await r.locator('[data-hoy] button:has-text("Anular")').click();
   if (r.errores.length) falla(`recepción: ${r.errores.join(" | ")}`);

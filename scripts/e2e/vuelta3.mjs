@@ -130,7 +130,7 @@ try {
   chequear(await v.locator('input[name="dni"]').count() === 1, "prendido de nuevo, el alta vuelve a pedirlo", "no volvió a pedir el DNI");
 
   // ── 4b · Cambiar solo esta + notas ──
-  const [clase] = await q(`select id, inicio, fin from public.clases where gimnasio_id = $1 and inicio > now() + interval '1 hour' and cancelada_en is null order by inicio limit 1`, [gid]).catch(() => []);
+  const [clase] = await q(`select id, inicio, fin from public.clases where gimnasio_id = $1 and inicio > now() + interval '1 hour' and cancelada_en is null and horario_id is not null order by inicio limit 1`, [gid]).catch(() => []);
   if (!clase) falla("no hay una clase futura en el demo para probar “Cambiar solo esta”");
   else {
     await d.goto(`${G}/panel/clases/${clase.id}`);

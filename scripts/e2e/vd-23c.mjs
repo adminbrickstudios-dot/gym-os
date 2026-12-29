@@ -4,7 +4,7 @@
 //   node scripts/e2e/vd-23c.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, vencerTestigo } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -13,6 +13,7 @@ const [{ id: gim }] = (await db.query(`select id from public.gimnasios where slu
 const [antes] = (await db.query(`select alias_transferencia, meta_visitas_mes from public.configuracion_gimnasio where gimnasio_id = $1`, [gim])).rows;
 // Para que la tarjeta de Pagar exista, el gimnasio demo tiene que tener su alias.
 if (!antes.alias_transferencia) await db.query(`update public.configuracion_gimnasio set alias_transferencia = 'demo.gymos.alias' where gimnasio_id = $1`, [gim]);
+await vencerTestigo();
 const b = await navegador();
 try {
   const s = await pagina(b, CELU);

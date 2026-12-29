@@ -2,11 +2,12 @@
 // Caja nueva (llave caja_2) · Cobrar y vender: un producto en efectivo (con vuelto), la cuota de un socio por transferencia, Vender redirige y
 // sale del menú, y en el celular no desborda. Prende la llave ella misma y la deja como estaba.
 //   node scripts/e2e/caja2-cobrar.mjs     (con scripts/local/levantar.sh corriendo; solo el gimnasio demo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, ponerDiseno2, ponerLlave, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, ponerDiseno2, ponerLlave, resultado, productoDePrueba } from "./comun.mjs";
 
 const G = GIMNASIO();
 const antes = await ponerLlave("caja_2", true);
 const antesD2 = await ponerDiseno2(false);   // «de siempre»: con el diseño 2 prendido, Caja se prueba en diseno2-caja
+const PRODUCTO = await productoDePrueba();
 const b = await navegador();
 const numero = (t) => Number(String(t).replace(/[^\d,]/g, "").replace(",", ".") || 0);
 try {
@@ -19,7 +20,7 @@ try {
   chequear(await d.locator('[data-item-d2="vender"], aside a[href="/panel/vender"]').count() === 0, "Vender salió del menú", "Vender sigue en el menú");
 
   // Un producto, en efectivo, con vuelto (si la caja estaba cerrada, se abre sola con el cobro).
-  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  await pos.locator('[data-boton-caja="producto"]', { hasText: PRODUCTO }).click();
   const total = numero(await pos.locator("[data-total-caja]").innerText());
   chequear(total > 0, `el producto suma al cobro (${total})`, "el total quedó vacío");
   await pos.getByRole("button", { name: "Efectivo" }).click();
@@ -183,7 +184,7 @@ try {
   await d.goto(`${G}/panel/caja`);
   await pos.getByLabel("Buscar socio o producto").fill(nombre);
   await pos.locator("[data-socios-hallados] button", { hasText: nombre }).first().click();
-  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  await pos.locator('[data-boton-caja="producto"]', { hasText: PRODUCTO }).click();
   const una = pos.locator("[data-cobrar-una-parte]");
   chequear(await aparece(una, 30000), "con el fiado prendido aparece “Paga una parte”", "no aparece “Paga una parte”");
   await una.click();
@@ -245,7 +246,7 @@ try {
   const pie2 = du.locator('[data-pie="cobros"]');
   if (!(await pie2.locator('button:has-text("Guardar")').isDisabled())) { await pie2.locator('button:has-text("Guardar")').click(); await du.waitForTimeout(2500); }
   await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
-  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  await pos.locator('[data-boton-caja="producto"]', { hasText: PRODUCTO }).click();
   await pos.getByRole("button", { name: "Mercado Pago" }).click();
   await pos.locator("[data-cobrar]:not([disabled])").click();
   chequear(await aparece(pos.locator("[data-cobrado]"), 30000), "se cobra con Mercado Pago en el mostrador", "no cobró con Mercado Pago");
@@ -254,7 +255,7 @@ try {
 
   // Ventas sin conexión: quedan guardadas, se avisan y se mandan solas al volver internet.
   await d.goto(`${G}/panel/caja`, { waitUntil: "networkidle" });
-  await pos.locator('[data-boton-caja="producto"]:not([disabled])').first().click();
+  await pos.locator('[data-boton-caja="producto"]', { hasText: PRODUCTO }).click();
   await d.context().setOffline(true);
   await pos.locator("[data-cobrar]:not([disabled])").click();
   chequear(await aparece(d.locator("[data-ventas-sin-mandar]"), 15000), "sin internet la venta queda guardada y avisada", "la venta sin internet no quedó guardada");

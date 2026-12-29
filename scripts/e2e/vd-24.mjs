@@ -7,7 +7,7 @@
 //   node scripts/e2e/vd-24.mjs     (con scripts/local/levantar.sh corriendo)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, vencerTestigo } from "./comun.mjs";
 
 const G = GIMNASIO();
 const url = process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim();
@@ -27,6 +27,7 @@ const { id: clase, dia } = (await db.query(`insert into public.clases (gimnasio_
   returning id, to_char(inicio at time zone $4, 'YYYY-MM-DD') as dia`, [gim, sede, act, zona])).rows[0];
 const { id: reservaOtro } = (await db.query(`insert into public.reservas (gimnasio_id, clase_id, socio_id, estado) values ($1,$2,$3,'confirmada') returning id`, [gim, clase, porVencer.id])).rows[0];
 
+await vencerTestigo();
 const b = await navegador();
 try {
   // 1) Clase llena → "Anotarme en espera".
