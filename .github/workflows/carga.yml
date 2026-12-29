@@ -4,6 +4,8 @@
 name: Carga
 
 on:
+  # Etapa 23 · 1: en cada PR, 20 gimnasios de 300 socios a la vez; si el p95 de una lectura pasa 150 ms, no pasa.
+  pull_request:
   push:
     branches: ["noche/**", "dia/**", "carril/**"]
   workflow_dispatch:
@@ -100,3 +102,36 @@ jobs:
             .local/explain-carga.md
           if-no-files-found: ignore
           retention-days: 30
+
+  veinte:
+    name: 20 gimnasios de 300 socios, p95 de cada lectura < 150 ms
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Base nueva, demo y 20 gimnasios de 300 socios
+        run: |
+          scripts/db/local.sh nueva
+          node scripts/datos/sembrar-demo.mjs --url "$(scripts/db/local.sh url)" --dominio localhost --socios 300
+          node scripts/datos/cargar-gimnasios.mjs --url "$(scripts/db/local.sh url)" --gimnasios 20 --socios 300 --historia 3
+          psql "$(scripts/db/local.sh url)" -c "vacuum analyze"
+      - name: Los 20 a la vez
+        shell: bash
+        run: |
+          mkdir -p .local
+          node scripts/medir/carga.mjs --url "$(scripts/db/local.sh url)" --usuarios 20 --conexiones 20 --segundos 60 \
+            --pausa-min 1000 --pausa-max 3000 --calentamiento 10 --presupuesto 150 --md .local/veinte.md | tee .local/veinte.log
+          cat .local/veinte.md >> "$GITHUB_STEP_SUMMARY"
