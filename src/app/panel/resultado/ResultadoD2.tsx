@@ -1,6 +1,7 @@
 // Resultado con el diseño 2 (molde docs/base/diseno/resultado-referencia.html): cuatro números, en qué se fue, los últimos meses y el equipo con sus sueldos.
 // Todo sale de resultado_mes, ganancia_mes, resultado_historia y liquidacion_profes. Pagar mueve plata: el botón lleva a Sueldos, donde está su confirmación y sus permisos.
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
 import type { GananciaMes } from "@/lib/gastos";
@@ -15,8 +16,8 @@ const CAT: Record<string, string> = { alquiler: "Alquiler", sueldos: "Sueldos", 
 const millones = (n: number) => (Math.abs(n) >= 1_000_000 ? `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)}k` : String(Math.round(n)));
 const pct = (v: number, total: number) => (total > 0 ? Math.round((100 * v) / total) : 0);
 
-export function ResultadoD2({ r, gastos, historia, profes, anterior, siguiente, meses, esDueno }: {
-  r: Res; gastos: GananciaMes | null; historia: Historia | null; profes: FilaProfe[] | null; anterior: string; siguiente: string | null; meses: number; esDueno: boolean;
+export function ResultadoD2({ r, gastos, historia, profes, anterior, siguiente, meses, esDueno, mas }: {
+  r: Res; gastos: GananciaMes | null; historia: Historia | null; profes: FilaProfe[] | null; anterior: string; siguiente: string | null; meses: number; esDueno: boolean; mas: ReactNode;
 }) {
   const nombre = (d: string) => `${MESES[Number(d.slice(5, 7)) - 1]} ${d.slice(0, 4)}`;
   const base = Number(r.anterior_mismo_periodo);
@@ -46,6 +47,7 @@ export function ResultadoD2({ r, gastos, historia, profes, anterior, siguiente, 
           </nav>
         </div>
         <div className="d2-der">
+          {mas}
           <details className="d2-cl-profe" data-para-contador>
             <summary className="d2-pildora d2-g d2-toque"><Icono nombre="descargar" /> Para el contador</summary>
             <div>{[["ventas", "Ventas"], ["pagos", "Pagos"], ["caja", "Caja"]].map(([q, t]) => <a key={q} href={`/panel/resultado/exportar?que=${q}&mes=${r.mes.slice(0, 7)}`} download>{t}</a>)}</div>
