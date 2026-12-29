@@ -957,7 +957,11 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
 }
 
 /* Etapa 23 · 5 · Inicio del socio: la barra del gimnasio no va en el Inicio (la fecha y el nombre ya están en el saludo). */
-body:has([data-app-d2]) [data-cab-app] { display: none; }
+/* Sin encabezado, pero el «?» de ayuda queda, al lado de la campana (Etapa 23 · 6). */
+body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] { position: absolute; inset-inline: 0; top: 6px; background: transparent; border: 0; pointer-events: none; }
+body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] > div { justify-content: flex-end; padding-right: 72px; }
+body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] > div > a, body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] > div > div > :not(#ayuda-lugar) { display: none; }
+body:has([data-app-d2], [data-progreso-d2]) #ayuda-lugar { pointer-events: auto; }
 .d2-app-qr > summary { list-style: none; cursor: pointer; min-height: 50px; border-radius: 25px; background: #052E14; color: #BBF7D0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 16px; margin-top: 6px; }
 .d2-app-qr > summary::-webkit-details-marker { display: none; }
 .d2-app-qr[open] > summary { margin-bottom: 10px; }
@@ -985,7 +989,6 @@ a.d2-en-video .icono-e, a.d2-en-video .icono-svg { width: 56px; height: 56px; fo
 .d2-en-anotar { display: grid; gap: 4px; font-size: 12.5px; color: var(--d2-mu); }
 .d2-en-anotar textarea { min-height: 72px; border-radius: 14px; border: 0; background: var(--d2-card); color: var(--d2-tx); padding: 10px 12px; font: 500 16px var(--fuente); }
 /* Etapa 23 · 5 · Mi progreso: es la pantalla (sin la barra del gimnasio), con el ejercicio a elección. */
-body:has([data-progreso-d2]) [data-cab-app] { display: none; }
 .d2-pg-elegir { display: inline-flex; align-items: center; gap: 8px; }
 .d2-pg-elegir select { min-height: 44px; max-width: 210px; border-radius: 22px; border: 0; background: var(--d2-gris); color: var(--d2-tx); padding: 0 12px; font: 700 16px var(--fuente); }
 /* Etapa 23 · 5 · medidas de la imagen aprobada: accesos bajos y grises en un renglón, la pestaña activa en color (sin bloque) y la racha sin cortar. */
