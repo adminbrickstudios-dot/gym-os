@@ -197,7 +197,7 @@ try {
   await d.goto(`${G}/panel/entrada`);
   await d.getByLabel("Buscar socio").fill(nombre);
   await d.locator("button.fila", { hasText: nombre }).first().click();
-  await d.getByRole("link", { name: "Ver ficha" }).or(d.getByRole("link", { name: /Ficha/ })).first().click();
+  await d.getByRole("link", { name: /\bficha\b/i }).first().click(); // \b: «Fichar» del encabezado no es la ficha
   const saldo = d.locator("[data-saldo-pendiente]");
   chequear(await aparece(saldo, 30000) && /Saldo pendiente/.test(await saldo.innerText()), "la ficha dice el saldo pendiente", "la ficha no muestra el saldo");
   await capturar(d, "hecho-e3-saldo-pendiente", true);
