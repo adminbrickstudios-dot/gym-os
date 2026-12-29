@@ -34,12 +34,9 @@ try {
   await entrar(d, "duena@ejemplo.invalid");
   const rd = await d.goto(`${G}/hacete-socio`);
   chequear(rd?.status() === 200, "con sesión de dueña: 200", `con sesión de dueña: ${rd?.status()}`);
-  await sano(d, "con sesión de dueña, directo");
+  // Etapa 23 · 3: quien ya es del gimnasio va directo a su cuenta.
+  chequear(/\/panel/.test(d.url()), "con sesión de dueña: va a su panel", `quedó en ${d.url()}`);
   await capturar(d, "hacete-socio-sesion-duena");
-  await d.goto(`${G}/?pagina=1`);
-  const boton = d.locator("[data-quiero-ser-socio], [data-crear-cuenta]").first();
-  if (await aparece(boton, 15000)) { await boton.click(); await d.waitForURL(/hacete-socio/, { timeout: 30000 }); await sano(d, "con sesión de dueña, desde la portada"); }
-  else chequear(true, "la portada de la dueña no ofrece el botón (sesión de equipo): se salta", "");
   chequear(ed.filter((m) => /#441|Server Components render/i.test(m)).length === 0, "con sesión de dueña: sin React #441 en la consola", `consola: ${ed.filter((m) => /#441|Server Components/i.test(m))[0]}`);
   await d.context().close();
 
@@ -47,7 +44,7 @@ try {
   const s = await pagina(b, CELU); const es = []; errores(s, es);
   await entrar(s, "socio@ejemplo.invalid").catch(() => {});
   await s.goto(`${G}/hacete-socio`);
-  await sano(s, "con sesión de socio");
+  chequear(/\/app/.test(s.url()), "con sesión de socio: va a su app", `quedó en ${s.url()}`);
   chequear(es.filter((m) => /#441|Server Components render/i.test(m)).length === 0, "con sesión de socio: sin React #441 en la consola", `consola: ${es.filter((m) => /#441|Server Components/i.test(m))[0]}`);
   await s.context().close();
 } finally {

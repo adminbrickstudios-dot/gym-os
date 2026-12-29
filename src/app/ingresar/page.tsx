@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { COOKIE_ULTIMO, destinoDeLaCuenta } from "@/lib/app/destino-cuenta";
 import { altaDeAca, CascaraIngreso, traerMarca } from "./Encabezado";
 import { FormularioIngreso } from "./FormularioIngreso";
 import { IngresoSocio } from "./IngresoSocio";
@@ -24,11 +26,13 @@ export default async function Ingresar({ searchParams }: { searchParams: Promise
   // Un cierre por inactividad (?inactividad=1) sí vuelve a mostrar el ingreso.
   if (marca && inactividad !== "1" && !reclamando) {
     const sesion = await sesionEnEsteGimnasio();
-    if (sesion && socio && sesion.esSocio) {
-      const destino = destinoSeguro(siguiente ?? null, "/app");
-      redirect(destino === "/app" || destino.startsWith("/app/") || destino.startsWith("/app?") ? destino : "/app");
+    if (sesion) {
+      // Etapa 23 · 3: en cualquier modo, a su cuenta de este gimnasio (o a donde iba, si es de esa parte).
+      const porDefecto = socio && sesion.esSocio ? "/app" : destinoDeLaCuenta(sesion, (await cookies()).get(COOKIE_ULTIMO)?.value);
+      const destino = destinoSeguro(siguiente ?? null, porDefecto);
+      const sirve = destino.startsWith("/app") ? sesion.esSocio : destino.startsWith("/panel") ? sesion.esEquipo : false;
+      redirect(sirve ? destino : porDefecto);
     }
-    if (sesion && !socio && sesion.esEquipo) redirect(destinoSeguro(siguiente ?? null, "/panel"));
   }
   const alta = marca ? await altaDeAca() : undefined;
 

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { COOKIE_ULTIMO, destinoDeLaCuenta } from "@/lib/app/destino-cuenta";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAnon, supabaseUrl } from "@/lib/entorno";
 import { propsMarca } from "@/lib/marca";
@@ -95,7 +96,10 @@ export default async function HaceteSocio({ searchParams }: { searchParams: Prom
   // Etapa 23 · 2: con la cuenta abierta y sin ficha acá (otro gimnasio de Pase, o Google), sigue con su nombre y su mail puestos.
   const { data: u } = await (await crearClienteServidor()).auth.getUser();
   const completo = String(u.user?.user_metadata?.nombre ?? u.user?.user_metadata?.full_name ?? "").trim().split(/\s+/).filter(Boolean);
-  const cuenta = u.user?.email && !(await sesionEnEsteGimnasio()) ? { mail: u.user.email, nombre: completo[0] ?? "", apellido: completo.slice(1).join(" ") } : null;
+  // Etapa 23 · 3: quien ya es de este gimnasio va directo a su cuenta.
+  const sesion = u.user ? await sesionEnEsteGimnasio() : null;
+  if (sesion) redirect(destinoDeLaCuenta(sesion, (await cookies()).get(COOKIE_ULTIMO)?.value));
+  const cuenta = u.user?.email ? { mail: u.user.email, nombre: completo[0] ?? "", apellido: completo.slice(1).join(" ") } : null;
   const origen = ORIGENES.includes(String(o ?? "").toLowerCase()) ? String(o).toLowerCase() : "";
   const raiz = await raizDelGimnasio();
   const wa = linkWhatsapp(d.contacto.whatsapp, "Hola! Quiero hacerme socio.");

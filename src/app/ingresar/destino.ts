@@ -3,6 +3,7 @@ import { COOKIE_GIMNASIO, OPCIONES_COOKIE_GIMNASIO } from "@/lib/cookie-gimnasio
 import type { crearClienteServidor } from "@/lib/supabase/servidor";
 import type { MiSesion } from "@/lib/panel/servidor";
 import { NOMBRE_PRODUCTO } from "@/lib/producto";
+import { COOKIE_DOBLE, COOKIE_ULTIMO } from "@/lib/app/destino-cuenta";
 
 // Lo que comparten el ingreso con contraseña y "olvidé mi contraseña": a dónde
 // va la persona una vez que tiene sesión. No es una acción del servidor (no se
@@ -81,6 +82,10 @@ export async function destinoTrasEntrar(supabase: Cliente, siguiente: string | n
   }
   const socio = yo.socios.some((s) => s.gimnasio_id === gimnasioId);
   if (yo.equipo.some((e) => e.gimnasio_id === gimnasioId)) {
+    // Las dos cosas: se anota para el botón de cambiar, y va a lo último que usó.
+    const galletas = await cookies();
+    if (socio) galletas.set(COOKIE_DOBLE, gimnasioId!, { ...OPCIONES_COOKIE_GIMNASIO, httpOnly: false });
+    if (socio && !siguiente && galletas.get(COOKIE_ULTIMO)?.value === "app") return { destino: "/app" };
     const destino = destinoSeguro(siguiente, "/panel");
     return { destino: !socio && destino.startsWith("/app") ? "/panel" : destino };
   }

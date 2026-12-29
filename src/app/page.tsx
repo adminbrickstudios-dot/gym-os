@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { COOKIE_GIMNASIO } from "@/lib/cookie-gimnasio";
+import { COOKIE_ULTIMO, destinoDeLaCuenta } from "@/lib/app/destino-cuenta";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+import type { MiSesion } from "@/lib/panel/servidor";
+import { rutaGimnasio } from "@/lib/urls";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { LandingGimnasio, LandingOculta } from "@/components/landing/Landing";
@@ -28,6 +33,26 @@ const landingDelHost = cache(async () => {
   if (!landing) notFound();
   return { tipo: "gimnasio" as const, landing, agenda, eventos, medicion, clases };
 });
+
+async function destinoEnLaPlataforma(): Promise<string | null> {
+  const galletas = await cookies();
+  if (!galletas.getAll().some((c) => c.name.startsWith("sb-"))) return null;
+  try {
+    const supabase = await crearClienteServidor();
+    if (!(await supabase.auth.getUser()).data.user) return null;
+    const { data, error } = await supabase.rpc("mi_sesion");
+    if (error || !data) return null;
+    const yo = data as MiSesion;
+    const slugs = [...new Set([...yo.equipo, ...yo.socios].map((x) => x.slug))];
+    const recordado = galletas.get(COOKIE_GIMNASIO)?.value;
+    const slug = recordado && slugs.includes(recordado) ? recordado : slugs.length === 1 ? slugs[0] : null;
+    if (!slug) return slugs.length ? "/elegir" : yo.es_admin ? "/admin" : null;
+    const de = { esEquipo: yo.equipo.some((e) => e.slug === slug), esSocio: yo.socios.some((s) => s.slug === slug) };
+    return destinoDeLaCuenta(de, galletas.get(COOKIE_ULTIMO)?.value) === "/panel" ? `/entrar/${slug}` : rutaGimnasio(slug, "/app");
+  } catch {
+    return null;   // la base no responde: la página de siempre, nunca un error
+  }
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const r = await landingDelHost();
@@ -74,7 +99,7 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
     const sesion = await sesionEnEsteGimnasio();
     // D83 (memoria): con la sesión abierta en este gimnasio, la dirección del gimnasio (su dominio, el QR, /g/<slug>) lleva directo a su app
     // (el equipo, a su panel). Para ver la portada hay "Ver la página del gimnasio" (?pagina=1). Sin sesión, la portada de siempre.
-    if (sesion && (await searchParams).pagina !== "1") redirect(sesion.esEquipo ? "/panel" : "/app");
+    if (sesion && (await searchParams).pagina !== "1") redirect(destinoDeLaCuenta(sesion, (await cookies()).get(COOKIE_ULTIMO)?.value));
     if (!r.landing.publicada) return <LandingOculta marca={r.landing.marca} contacto={r.landing.contacto} altas={false} sesion={sesion} />;   // el alta online pide la página publicada: oculta no hay "Quiero ser socio"
     const h = await headers();
     const host = h.get("x-forwarded-host") ?? h.get("host") ?? "";
@@ -91,6 +116,11 @@ export default async function Inicio({ searchParams }: { searchParams: Promise<{
         <Medicion medicion={r.medicion} />
       </>
     );
+  }
+  // Etapa 23 · 3: en pasegym.com con la sesión abierta, un gimnasio → entra directo; varios → el recordado, o elige. ?pagina=1 muestra la página.
+  if ((await searchParams).pagina !== "1") {
+    const destino = await destinoEnLaPlataforma();
+    if (destino) redirect(destino);
   }
   // VD-26: la plataforma muestra la página para venderle Gym OS a los dueños. Los precios salen de los planes
   // que BRIK dejó activos en el super admin; si no hay ninguno, no se muestra ningún precio.

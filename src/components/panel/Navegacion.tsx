@@ -1,4 +1,5 @@
 "use client";
+import { CambiarDeParte } from "./CambiarDeParte";
 import Link from "@/components/Enlace";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -168,6 +169,7 @@ export function Navegacion(props: Props) {
         <Menu props={props} actual={actual} pendientes={pendientes} />
         <div className="flex-none pt-4 space-y-3">
           <Link href="/panel/cuenta" className="block px-3 text-sm hover:underline"><Icono nombre="persona" /> <span className="font-semibold">{props.persona}</span> <span className="texto-tenue">· {props.rol}</span></Link>
+          <CambiarDeParte a="/app" className="boton w-full !justify-start text-[15px]" />
           {props.cambiarGimnasio && <Link href="/elegir" className="boton w-full !justify-start text-[15px]"><Icono nombre="repetir" /> Cambiar de gimnasio</Link>}
           <Salir />
         </div>

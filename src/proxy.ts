@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_GIMNASIO, OPCIONES_COOKIE_GIMNASIO as OPCIONES_COOKIE } from "@/lib/cookie-gimnasio";
 import { clasificarHost, normalizarHost } from "@/lib/host";
 import { memoriaCorta } from "@/lib/rapidez/memoria";
+import { COOKIE_ULTIMO } from "@/lib/app/destino-cuenta";
 import { accionDeGimnasio, direccionPropia, esDelGimnasioConSesion, leerRutaGimnasio, usaGimnasioElegido } from "@/lib/proxy-rutas";
 import { rutaGimnasio, urlDeHost } from "@/lib/urls";
 import { dominiosViejos } from "@/lib/dominios";
@@ -85,7 +86,7 @@ async function conSesion(req: NextRequest, cabeceras: Headers, supabaseUrl: stri
   // Pase 2.0 · organización: una pestaña se sirve reescribiendo por dentro a la pantalla de siempre (con la sesión renovada igual).
   const seguir = () => (reescribir ? NextResponse.rewrite(reescribir, { request: { headers: cabeceras } }) : NextResponse.next({ request: { headers: cabeceras } }));
   let respuesta = seguir();
-  if (!esProtegida(ruta) && ruta !== "/ingresar") return respuesta;
+  // Etapa 23 · 3: la sesión se renueva sola en TODAS las rutas (también "/" y /hacete-socio).
   // ESC-02: la landing y el ingreso de alguien sin sesión no verifican nada (ahorra un getClaims por cada visita anónima).
   if (!esProtegida(ruta) && !req.cookies.getAll().some((c) => c.name.startsWith("sb-"))) return respuesta;
 
@@ -115,6 +116,10 @@ async function conSesion(req: NextRequest, cabeceras: Headers, supabaseUrl: stri
     destino.pathname = "/ingresar";
     destino.search = `?siguiente=${encodeURIComponent(ruta + req.nextUrl.search)}${ruta.startsWith("/app") ? "&modo=socio" : ""}`;
     return NextResponse.redirect(destino);
+  }
+  // Etapa 23 · 3: qué usó por último (para quien es socio y equipo a la vez).
+  if (data?.claims?.sub && req.method === "GET" && (ruta === "/app" || ruta === "/panel")) {
+    respuesta.cookies.set(COOKIE_ULTIMO, ruta.slice(1), OPCIONES_COOKIE);
   }
   return respuesta;
 }
@@ -227,7 +232,7 @@ async function proxyInterno(req: NextRequest) {
         marcarGimnasio(elegido);
         const destino = req.nextUrl.clone();
         destino.pathname = que.ruta;
-        r = NextResponse.rewrite(destino, { request: { headers: cabeceras } });
+        r = await conSesion(req, cabeceras, supabaseUrl, anon, destino);
       } else if (que.accion === "redirigir") {
         const destino = req.nextUrl.clone();
         destino.pathname = que.ruta;
@@ -236,7 +241,7 @@ async function proxyInterno(req: NextRequest) {
         marcarGimnasio(elegido);
         const destino = req.nextUrl.clone();
         destino.pathname = "/";
-        r = NextResponse.rewrite(destino, { request: { headers: cabeceras } });
+        r = await conSesion(req, cabeceras, supabaseUrl, anon, destino);
       }
       r.cookies.set(COOKIE_GIMNASIO, elegido.slug, OPCIONES_COOKIE);
       return r;
