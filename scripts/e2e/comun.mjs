@@ -396,3 +396,53 @@ export async function abrirMasEntrada(p) {
   await p.locator("button[data-mas-entrada]").first().click();
   await p.locator("dialog[data-hoja-d2][open]").waitFor({ timeout: 15000 });
 }
+
+/* ── Etapa 22: cada recorrido arma su propio dato (no depende del orden ni de lo que dejó otro) ── */
+
+/** Una consulta a la base local como dueña (sin RLS): para preparar datos y comprobar lo que quedó. */
+export async function consulta(sql, params = []) {
+  const { default: pg } = await import("pg");
+  const { execSync } = await import("node:child_process");
+  const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() });
+  await db.connect();
+  try { return (await db.query(sql, params)).rows; } finally { await db.end(); }
+}
+/** Gimnasio demo por slug: id, zona, su primera sede y el día de hoy allí. */
+export async function gimnasioDe(slug = "demo") {
+  return (await consulta(
+    `select g.id, g.zona_horaria as zona, (now() at time zone g.zona_horaria)::date::text as hoy,
+            (select s.id from public.sedes s where s.gimnasio_id = g.id order by s.creado_en, s.id limit 1) as sede_id
+       from public.gimnasios g where g.slug = $1`, [slug]))[0];
+}
+/** Un número distinto por corrida, para nombres y teléfonos que no chocan. */
+export const unico = () => String(Date.now()).slice(-6) + String(Math.floor(Math.random() * 90) + 10);
+
+/** Un socio propio del recorrido. estado: "al_dia" (cuota hasta dentro de 20 días), "vencido" (venció hace 10) o "nuevo" (sin plan). */
+export async function socioDePrueba({ estado = "al_dia", slug = "demo", nombre = "Prueba", apellido, planNombre } = {}) {
+  const g = await gimnasioDe(slug);
+  const n = unico();
+  const ap = apellido ?? `E2e${n}`;
+  const telefono = `+549000${n}`;
+  const [{ id }] = await consulta(
+    `insert into public.socios (gimnasio_id, nombre, apellido, telefono, email) values ($1,$2,$3,$4,$5) returning id`,
+    [g.id, nombre, ap, telefono, `prueba.${n}@ejemplo.invalid`]);
+  const socio = { id, nombre, apellido: ap, completo: `${nombre} ${ap}`, telefono, gimnasio: g };
+  if (estado === "nuevo") return socio;
+  const [plan] = await consulta(
+    `select p.id, p.nombre, coalesce((select pp.monto from public.precios_plan pp where pp.plan_id = p.id order by pp.vigente_desde desc limit 1), 1000) as monto
+       from public.planes p where p.gimnasio_id = $1 and p.tipo = 'membresia' and ($2::text is null or p.nombre = $2)
+        and p.hora_desde is null and p.max_ingresos_semana is null order by p.nombre limit 1`, [g.id, planNombre ?? null]);
+  const [desde, hasta] = estado === "vencido" ? [-40, -10] : [-10, 20];
+  const [{ d, h }] = await consulta(`select privado.medianoche($1::date + $2::int, $4) as d, privado.medianoche($1::date + $3::int, $4) as h`, [g.hoy, desde, hasta, g.zona]);
+  const [{ id: suscripcion }] = await consulta(
+    `insert into public.suscripciones (gimnasio_id, socio_id, plan_id, inicio) values ($1,$2,$3,$4) returning id`, [g.id, id, plan.id, d]);
+  const [{ id: venta }] = await consulta(
+    `insert into public.ventas (gimnasio_id, sede_id, socio_id, estado, origen, confirmada_en, creado_en) values ($1,$2,$3,'confirmada','recepcion',$4,$4) returning id`, [g.id, g.sede_id, id, d]);
+  const [{ id: item }] = await consulta(
+    `insert into public.venta_items (gimnasio_id, venta_id, tipo, plan_id, suscripcion_id, descripcion, precio_unitario) values ($1,$2,'cuota',$3,$4,'Cuota',$5) returning id`,
+    [g.id, venta, plan.id, suscripcion, plan.monto]);
+  await consulta(`insert into public.pagos (gimnasio_id, venta_id, medio, monto, estado, aprobado_en, creado_en) values ($1,$2,'transferencia',$3,'aprobado',$4,$4)`, [g.id, venta, plan.monto, d]);
+  await consulta(`insert into public.coberturas (gimnasio_id, suscripcion_id, socio_id, desde, hasta, origen, venta_item_id) values ($1,$2,$3,$4,$5,'pago',$6)`,
+    [g.id, suscripcion, id, d, h, item]);
+  return { ...socio, planId: plan.id, plan: plan.nombre, suscripcion };
+}

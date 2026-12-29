@@ -2,6 +2,7 @@
 // Todo sale de las funciones de siempre (clases_del_dia, lista_clase, config_clases_panel): ningún dato propio. Las acciones (presente, anotar, avisar) siguen en la clase.
 import Link from "next/link";
 import { ClaseExtra } from "./ClaseExtra";
+import { ArrastreClases, CancelarDia, MoverClase } from "./MoverClases";
 import { Icono } from "@/components/ui/Icono";
 import { sedeActiva } from "@/lib/panel/sede";
 import { SelectorSede } from "@/components/panel/SelectorSede";
@@ -48,6 +49,9 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
   const ahora = Date.now();
   const elegida = visibles.find((c) => c.clase_id === sp.clase)
     ?? visibles.find((c) => !c.cancelada && new Date(c.fin).getTime() >= ahora) ?? visibles[0] ?? null;
+  // Etapa 22: día local de un instante y si la clase se puede mover.
+  const diaDe = (m: string) => new Intl.DateTimeFormat("en-CA", { timeZone: zona }).format(new Date(m));
+  const movible = (c: Clase) => gestiona && !c.cancelada && new Date(c.fin).getTime() >= ahora;
   const ajena = (c: Clase) => panel.yo.rol === "profe" && (c.profe_id !== undefined ? c.profe_id !== panel.yo.equipo_id : c.profe !== panel.yo.nombre);
   const [lista] = elegida && !ajena(elegida)
     ? (proxima?.[0]?.clase_id === elegida.clase_id && listaProxima && listaProxima[elegida.clase_id] ? [listaProxima[elegida.clase_id]] as const
@@ -110,6 +114,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
       {puedeCambiar && <SelectorSede sedes={panel.sedes} actual={sede.id} ruta="/panel/clases" />}
       <div className="d2-cl-pos">
         <section className="d2-cl-semana" data-grilla-semana aria-label="Clases de la semana">
+          {gestiona && <ArrastreClases />}
           <div className="d2-cl-grid" style={{ gridTemplateColumns: `52px repeat(${dias.length}, minmax(0, 1fr))` }}>
             <span />
             {dias.map((d) => <b key={d} className={`d2-cl-dia ${d === hoy ? "es-hoy" : ""}`}>{etiquetaDia(d)}</b>)}
@@ -120,12 +125,12 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
                 {dias.map((d) => {
                   const cs = delDia(d).filter((c) => hora(c.inicio) === h);
                   return (
-                    <div key={d} className={`d2-cl-celda ${cs.length ? "" : "vacia"}`}>
+                    <div key={d} data-dia-destino={d} className={`d2-cl-celda ${cs.length ? "" : "vacia"}`}>
                       {cs.map((c) => {
                         const e = estado(c);
                         const pasada = new Date(c.fin).getTime() < ahora;
                         return (
-                          <Link key={c.clase_id} href={q({ clase: c.clase_id })} data-clase-d2={c.clase_id} aria-current={elegida?.clase_id === c.clase_id ? "true" : undefined}
+                          <Link key={c.clase_id} href={q({ clase: c.clase_id })} data-clase-d2={c.clase_id} data-clase-inicio={c.inicio} data-clase-dia={d} data-clase-movible={movible(c) ? "" : undefined} draggable={movible(c)} aria-current={elegida?.clase_id === c.clase_id ? "true" : undefined}
                             className={`d2-cl-card ${d === hoy ? "es-hoy" : ""} ${c.cancelada || pasada ? "apagada" : ""}`}>
                             <span className="d2-cl-nom"><Icono nombre={c.emoji ?? "calendario"} /> {c.actividad}</span>
                             <span className="d2-cl-sub">{c.cancelada ? "Cancelada" : `${c.profe ?? "Sin profe"} · ${e.lleno ? "LLENA" : c.cupo != null ? `${c.confirmadas}/${c.cupo}` : `${c.confirmadas}`}`}</span>
@@ -140,7 +145,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
             ))}
           </div>
           <p className="d2-cl-pie"><span><i className="d2-cl-pt" data-estado="hay" /> hay lugar · <i className="d2-cl-pt" data-estado="casi" /> casi llena · <i className="d2-cl-pt" data-estado="lleno" /> llena</span>
-            {gestiona && <span>Mover una clase: arrastrala desde su día en <Link href="/panel/clases/grilla">la grilla</Link></span>}</p>
+            {gestiona && <span>Mover una clase: arrastrala a otro día, o elegila y tocá «Mover»</span>}</p>
         </section>
         <aside className="d2-cl-lado" data-clase-elegida={elegida?.clase_id ?? ""}>
           {!elegida ? <p className="d2-mu">Elegí una clase para ver quién está anotado.</p> : (() => {
@@ -157,6 +162,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
                     <Link href={`/panel/clases/${elegida.clase_id}`} className="d2-pildora d2-g d2-toque"><Icono nombre="celular" /> Avisar</Link>
                   </div>
                 )}
+                {movible(elegida) && <MoverClase key={elegida.clase_id} claseId={elegida.clase_id} cuando={`${diaDe(elegida.inicio)}T${hora(elegida.inicio)}`} />}
                 {elegida.cancelada && <p className="d2-mu">Cancelada{elegida.cancelada_motivo ? ` · ${elegida.cancelada_motivo}` : ""}</p>}
                 {lista && (
                   <>
@@ -174,6 +180,7 @@ export async function ClasesD2({ panel, sp }: { panel: PanelGimnasio; sp: BuscaC
               </>
             );
           })()}
+          {gestiona && <CancelarDia key={elegida?.clase_id ?? "hoy"} dia={elegida ? diaDe(elegida.inicio) : hoy} sedeId={sede.id} />}
         </aside>
       </div>
     </div>

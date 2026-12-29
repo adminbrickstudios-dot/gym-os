@@ -49,3 +49,9 @@ export async function crearClaseExtra(sedeId: string, actividadId: string, inici
     revalidatePath("/panel/clases"); return { id };
   } catch (e) { return { error: (e as Error).message }; }
 }
+/** Etapa 22 · mover eligiendo día y hora (la del gimnasio). */
+export async function moverClaseA(claseId: string, inicioLocal: string): Promise<R & { movimiento_id?: string }> {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(inicioLocal)) return { error: "Elegí el día y la hora." };
+  const { gimnasio } = await contextoPanel();
+  return moverClase(claseId, instante(inicioLocal, gimnasio.zona_horaria));
+}
