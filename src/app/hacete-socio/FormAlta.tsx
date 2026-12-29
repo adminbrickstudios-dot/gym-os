@@ -28,7 +28,11 @@ const hoyLocal = (anos = 0) => { const d = new Date(); return `${d.getFullYear()
 const esMenorDe18 = (nac: string) => /^\d{4}-\d{2}-\d{2}$/.test(nac) && nac > hoyLocal(18) && nac <= hoyLocal();
 
 /** `avisoDatos`: el aviso de la ley 25.326, armado en el servidor (es texto fijo: así no viaja en el JS de la página, que tiene tope). */
-export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { datos: DatosAlta; planInicial: string | null; origen?: string; avisoDatos?: ReactNode }) {
+export function FormAlta({ datos, planInicial, origen = "", avisoDatos, mailInicial = "", cuenta = null }: {
+  datos: DatosAlta; planInicial: string | null; origen?: string; avisoDatos?: ReactNode; mailInicial?: string;
+  /** Etapa 23 · 2: ya entró con su cuenta (otro gimnasio o Google): sin contraseña, con nombre y mail puestos. */
+  cuenta?: { mail: string; nombre: string; apellido: string } | null;
+}) {
   const [r, accion, enviando] = useActionState<ResultadoAlta, FormData>(altaOnline, {});
   const planes = datos.planes ?? [];
   const [plan, setPlan] = useState(planes.some((p) => p.id === planInicial) ? planInicial : null);
@@ -38,11 +42,24 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
   const campos = datos.campos ?? { dni: true, nacimiento: true, mail: true };
   const [dijoMenor, setDijoMenor] = useState(r.datos?.es_menor ?? "");
   const menor = campos.nacimiento ? esMenorDe18(nac) : dijoMenor === "si";
-  const v = (c: string) => r.datos?.[c] ?? "";
+  const v = (c: string) => r.datos?.[c] ?? (c === "email" ? cuenta?.mail ?? mailInicial : c === "nombre" ? cuenta?.nombre ?? "" : c === "apellido" ? cuenta?.apellido ?? "" : "");
+  // Etapa 23 · 2: dos pasos cortos. (1) nombre, mail y contraseña; (2) DNI, celular, nacimiento, plan y reglamento. Es un solo envío.
+  const [paso, setPaso] = useState<1 | 2>(cuenta?.nombre && cuenta.apellido ? 2 : 1);
+  const [visto, setVisto] = useState(r);
+  if (r !== visto) {
+    setVisto(r);
+    if (r.campo === "email" || r.campo === "contrasena") setPaso(1);
+  }
+  const seguir = (boton: HTMLButtonElement) => {
+    const campos1 = boton.closest("form")?.querySelectorAll<HTMLInputElement>('[data-paso-alta="1"] input') ?? [];
+    for (const c of campos1) if (!c.reportValidity()) return;
+    setPaso(2);
+  };
+  const clase = (n: 1 | 2, visible: string) => (paso === n ? visible : `${visible} paso-oculto`);
   const conReglamento = !!datos.reglamento;
   // D83: crear la cuenta no pide plan. Si el gimnasio tiene las altas con plan prendidas, el plan es opcional ("Lo elijo en el gimnasio") y el medio de pago solo aparece si eligió uno.
   const conPlanes = planes.length > 0;
-  const PASOS: [string, string][] = [...(conPlanes ? [["plan", "Tu plan"] as [string, string]] : []), ["datos", "Tus datos"], ...(conReglamento ? [["reglamento", "Reglamento"] as [string, string]] : []), ...(plan ? [["pago", "Cómo pagás"] as [string, string]] : [])];
+  const PASOS: [string, string][] = [["datos", "Tus datos"], ...(conPlanes ? [["plan", "Tu plan"] as [string, string]] : []), ...(conReglamento ? [["reglamento", "Reglamento"] as [string, string]] : []), ...(plan ? [["pago", "Cómo pagás"] as [string, string]] : [])];
   const n = (id: string) => PASOS.findIndex(([x]) => x === id) + 1;
   const errorEn = (c: string) => (r.error && r.campo === c ? r.error : null);
   const invalido = (c: string) => (errorEn(c) ? { "aria-invalid": true as const, "aria-describedby": `error-${c}` } : {});
@@ -65,6 +82,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
     return (
       <div className="tarjeta p-6 space-y-5" role="status" data-alta-lista={r.medio ?? "sin-plan"}>
         <BorradorAutomatico clave="alta-socio" borrar />
+        {r.reclamada && <p className="text-lg" data-ficha-reclamada>Ya tenías tu ficha en {datos.marca.nombre}: quedó unida a tu cuenta, con tu plan y tus pagos.</p>}
         <p className="titulo text-3xl" data-alta-titulo><Icono nombre="ok" /> ¡Listo, {r.nombre}! {r.sinCuenta ? "Quedaste anotado en" : "Ya tenés tu cuenta en"} {datos.marca.nombre}.</p>
         <p className="text-lg">
           {r.plan ? <>Elegiste <strong>{r.plan}</strong>.</> : null}
@@ -103,12 +121,35 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
       <BorradorAutomatico clave="alta-socio" />
       {/* VD-61: pasos cortos, cada uno con su nombre; tocar uno lleva a ese paso. */}
       {PASOS.length > 1 && <nav aria-label="Pasos para crear tu cuenta" className="flex flex-wrap gap-2" data-pasos-alta>
-        {PASOS.map(([id, t], i) => <a key={id} href={"#paso-" + id} className="pildora !min-h-11 inline-flex items-center">{i + 1}. {t}</a>)}
+        {PASOS.map(([id, t], i) => <a key={id} href={"#paso-" + id} onClick={() => setPaso(id === "datos" ? 1 : 2)} className="pildora !min-h-11 inline-flex items-center">{i + 1}. {t}</a>)}
       </nav>}
       {/* React 19 vacía el formulario después de cada envío con error: los radios controlados se ven elegidos pero no viajan. Por eso el valor viaja en campos ocultos. */}
       <input type="hidden" name="plan" value={plan ?? ""} />
       <input type="hidden" name="medio" value={plan ? medio : ""} />
       <input type="hidden" name="origen" value={origen} />
+      <p className="etiqueta" data-paso-de>Paso {paso} de 2</p>
+
+      <fieldset id="paso-datos" className="scroll-mt-4">
+        <legend className="titulo text-2xl mb-3">{n("datos")}. Tus datos</legend>
+        <div className={clase(1, "grid gap-4 sm:grid-cols-2")} data-paso-alta="1">
+          <label className="block space-y-1"><span className="etiqueta">Nombre</span><input name="nombre" required maxLength={80} autoComplete="given-name" className="campo" defaultValue={v("nombre")} /></label>
+          <label className="block space-y-1"><span className="etiqueta">Apellido</span><input name="apellido" required maxLength={80} autoComplete="family-name" className="campo" defaultValue={v("apellido")} /></label>
+          {campos.mail && <><label className="block space-y-1">
+            <span className="etiqueta">{menor ? "Mail del adulto responsable" : "Mail"}</span>
+            <input name="email" type="email" required autoComplete="email" className="campo" defaultValue={v("email")} readOnly={!!cuenta} {...invalido("email")} />
+            <MensajeCampo c="email" />
+          </label>
+          {!cuenta && <label className="block space-y-1">
+            <span className="etiqueta">Contraseña</span>
+            <input name="contrasena" type="password" required minLength={8} autoComplete="new-password" className="campo" {...invalido("contrasena")} />
+            <span className="block text-sm texto-tenue">8 letras o más. Con el mail y esta contraseña entrás a tu perfil.</span>
+            <MensajeCampo c="contrasena" />
+          </label>}</>}
+          <button type="button" className="boton boton-principal text-lg sm:col-span-2 sm:justify-self-start px-10" onClick={(e) => seguir(e.currentTarget)} data-seguir-alta>Continuar</button>
+        </div>
+      </fieldset>
+
+      <div className={clase(2, "space-y-8")} data-paso-alta="2">
       {conPlanes && <fieldset id="paso-plan" className="space-y-3 scroll-mt-4">
         <legend className="titulo text-2xl mb-3">{n("plan")}. Tu plan <span className="texto-suave text-base font-normal">(opcional)</span></legend>
         <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Plan">
@@ -129,10 +170,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
         </div>
       </fieldset>}
 
-      <fieldset id="paso-datos" className="grid gap-4 sm:grid-cols-2 scroll-mt-4">
-        <legend className="titulo text-2xl mb-3">{n("datos")}. Tus datos</legend>
-        <label className="block space-y-1"><span className="etiqueta">Nombre</span><input name="nombre" required maxLength={80} autoComplete="given-name" className="campo" defaultValue={v("nombre")} /></label>
-        <label className="block space-y-1"><span className="etiqueta">Apellido</span><input name="apellido" required maxLength={80} autoComplete="family-name" className="campo" defaultValue={v("apellido")} /></label>
+      <div className="grid gap-4 sm:grid-cols-2">
         {campos.dni && <label className="block space-y-1 sm:col-span-2">
           <span className="etiqueta">DNI</span>
           <input name="dni" required inputMode="numeric" pattern="[0-9]{7,8}" minLength={7} maxLength={8} autoComplete="off" className="campo !text-2xl numero dni-ejemplo" placeholder="Ejemplo: 30123456" defaultValue={v("dni")} data-dni
@@ -159,18 +197,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
             <label className="block space-y-1"><span className="etiqueta">Celular del adulto responsable</span><input name="responsable_telefono" required type="tel" autoComplete="off" placeholder="387 555 1234" className="campo" defaultValue={v("responsable_telefono")} /></label>
           </div>
         )}
-        {campos.mail && <><label className="block space-y-1">
-          <span className="etiqueta">{menor ? "Mail del adulto responsable" : "Mail"}</span>
-          <input name="email" type="email" required autoComplete="email" className="campo" defaultValue={v("email")} {...invalido("email")} />
-          <MensajeCampo c="email" />
-        </label>
-        <label className="block space-y-1">
-          <span className="etiqueta">Contraseña</span>
-          <input name="contrasena" type="password" required minLength={8} autoComplete="new-password" className="campo" {...invalido("contrasena")} />
-          <span className="block text-sm texto-tenue">8 letras o más. Con el mail y esta contraseña entrás a tu perfil.</span>
-          <MensajeCampo c="contrasena" />
-        </label></>}
-      </fieldset>
+      </div>
 
       {conReglamento && (
         <fieldset id="paso-reglamento" className="space-y-3 scroll-mt-4">
@@ -206,6 +233,7 @@ export function FormAlta({ datos, planInicial, origen = "", avisoDatos }: { dato
       <button type="submit" disabled={enviando} className="boton boton-principal text-lg w-full sm:w-auto px-10" data-crear-cuenta-enviar>
         {enviando ? "Creando tu cuenta…" : <><Icono nombre="persona" /> Crear mi cuenta</>}
       </button>
+      </div>
     </form>
   );
 }

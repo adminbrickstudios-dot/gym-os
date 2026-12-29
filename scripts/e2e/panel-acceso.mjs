@@ -11,14 +11,12 @@ const b = await navegador();
 try {
   const p = await pagina(b, CELU);
   await p.goto(`${G}/ingresar`);
-  await p.fill("input[type=email]", "duena@ejemplo.invalid");
+  await p.fill("input[name=email]", "duena@ejemplo.invalid");
   await p.fill("input[type=password]", "mal-mal-mal");
   await p.click("button[type=submit]");
-  await p.getByText("El mail o la contraseña no son correctos").waitFor({ timeout: 30000 });
-  ok("contraseña mala: “El mail o la contraseña no son correctos”");
-  await p.getByRole("link", { name: /Soy socio/ }).click();
-  await p.waitForURL(/modo=socio/, { timeout: 30000 });
-  chequear(await p.getByRole("button", { name: /Celular/ }).isVisible() && await p.getByRole("button", { name: /Mail/ }).isVisible(), "“Soy socio”: celular, mail o contraseña", "faltan las formas de entrar");
+  await p.getByText("Contraseña incorrecta").waitFor({ timeout: 30000 });
+  ok("contraseña mala: “Contraseña incorrecta”");
+  chequear(await p.getByRole("button", { name: /Celular/ }).isVisible() && await p.getByRole("button", { name: /Mail/ }).isVisible(), "un solo ingreso: contraseña, y código por celular o mail", "faltan las formas de entrar");
   const ancho = await p.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `Ingresar en el celular sin desborde (${ancho}px)`, `desborda ${ancho}`);
 

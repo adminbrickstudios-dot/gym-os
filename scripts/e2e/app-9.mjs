@@ -48,7 +48,7 @@ try {
   await s.waitForURL(/\/ingresar|\/$/, { timeout: 30000 });
   await s.goto(`${G}/ingresar?modo=socio`);
   await s.getByRole("button", { name: /Contraseña/ }).click();
-  await s.fill("input[type=email]", MAIL);
+  await s.fill("input[name=email]", MAIL);
   await s.fill("input[type=password]", CLAVE);
   // Con 6 dígitos se manda solo (VD-33): solo se toca "Entrar" si el botón sigue ahí.
   await s.waitForURL(/\/app/, { timeout: 5000 }).catch(async () => {

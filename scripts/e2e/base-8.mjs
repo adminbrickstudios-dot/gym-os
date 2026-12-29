@@ -19,7 +19,7 @@ try {
   p.setDefaultNavigationTimeout(120000);
   await p.goto(`${G}/ingresar`);
   const intentar = async (clave) => {
-    await p.fill("input[type=email]", `nadie-${s}@ejemplo.invalid`);
+    await p.fill("input[name=email]", `nadie-${s}@ejemplo.invalid`);
     await p.fill("input[type=password]", clave);
     // Se espera la respuesta de ESTE intento: sin eso se lee el aviso del anterior (en la corrida lenta de Actions se leía con un intento de atraso).
     const respondio = p.waitForResponse((r) => r.request().method() === "POST" && /\/ingresar/.test(r.url()), { timeout: 60000 }).catch(() => null);

@@ -79,10 +79,14 @@ export async function destinoTrasEntrar(supabase: Cliente, siguiente: string | n
         : TEXTO_SIN_GIMNASIO,
     };
   }
-  if (yo.equipo.some((e) => e.gimnasio_id === gimnasioId)) return { destino: destinoSeguro(siguiente, "/panel") };
-  if (yo.socios.some((s) => s.gimnasio_id === gimnasioId)) return { destino: "/app" };
-  await supabase.auth.signOut();
-  return { error: "Tu usuario no es de este gimnasio. Revisá la dirección o pedile acceso al dueño." };
+  const socio = yo.socios.some((s) => s.gimnasio_id === gimnasioId);
+  if (yo.equipo.some((e) => e.gimnasio_id === gimnasioId)) {
+    const destino = destinoSeguro(siguiente, "/panel");
+    return { destino: !socio && destino.startsWith("/app") ? "/panel" : destino };
+  }
+  if (socio) return { destino: "/app" };
+  // Etapa 23 · 2: cuenta de otro gimnasio de Pase con su contraseña bien: se suma a este, sin crear otra (la sesión queda abierta).
+  return { destino: "/hacete-socio?sumarme=1" };
 }
 
 /**

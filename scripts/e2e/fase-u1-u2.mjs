@@ -110,7 +110,7 @@ try {
   chequear(!decodeURIComponent((await p.locator("[data-accesos-wa]").getAttribute("href")) ?? "").includes(CLAVE_IGNORADA), "el link de WhatsApp no lleva la contraseña que no se aplicó", "el link de WhatsApp lleva la contraseña que no se aplicó");
   const pn = await pagina(b);
   await pn.goto(`${B}/ingresar`);
-  await pn.fill("input[type=email]", MAIL_EXISTE);
+  await pn.fill("input[name=email]", MAIL_EXISTE);
   await pn.fill("input[type=password]", CLAVE_IGNORADA);
   await pn.click("button[type=submit]");
   chequear(await aparece(pn.locator("[role=alert]", { hasText: "no son correctos" }), 30000), "la contraseña que no se aplicó NO entra", "la contraseña que no se aplicó entró");
@@ -197,7 +197,7 @@ try {
   // El selector de “Soy socio” solo aparece en la dirección del gimnasio (en la de la plataforma no hay marca): se entra por su subdominio.
   const slugA = (await q(`select slug from public.gimnasios where id = $1`, [idA]))[0].slug;
   await ps.goto(`${GIMNASIO(slugA)}/ingresar?modo=socio`);
-  await ps.fill("input[type=email]", MAIL_SOCIO);
+  await ps.fill("input[name=email]", MAIL_SOCIO);
   await ps.fill("input[type=password]", CLAVE_SOCIO);
   await ps.click("button[type=submit]");
   await ps.waitForURL(/\/app/, { timeout: 60000 });

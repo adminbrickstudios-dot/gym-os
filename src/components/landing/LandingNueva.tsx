@@ -10,6 +10,7 @@ import { resumirHorarios, type Agenda } from "@/lib/horarios";
 import { conTextosPorDefecto } from "@/lib/landing-defaults";
 import { estiloTipografia } from "@/lib/landing-estilo";
 import { Icono } from "@/components/ui/Icono";
+import { FormularioIngreso } from "@/app/ingresar/FormularioIngreso";
 import { NOMBRE_PRODUCTO } from "@/lib/producto";
 import { Barra, Banco, Cronometro, Kettlebell, LineaPista, Mancuerna, Soga } from "@/components/ilustraciones/Gimnasio";
 import { precioDesde } from "@/lib/landing-precio";
@@ -86,10 +87,17 @@ export function LandingNueva({ landing: cargada, agenda = null, clases = [], ses
               </div>
               {desde != null && hayPlanes && <p className="mt-4 texto-suave" data-precio-desde>Planes desde <a href="#planes" className="numero underline underline-offset-4">{formatearPesos(desde)}</a></p>}
             </div>
-            <div className="relative flex items-end justify-center md:justify-end gap-4 max-w-md md:max-w-none mx-auto md:mx-0 w-full" aria-hidden>
-              <Barra className="w-[78%] max-w-[22rem] texto-suave" />
-              <Kettlebell className="w-[18%] max-w-[5rem] texto-suave mb-1" />
-            </div>
+            {sesion ? (
+              <div className="relative flex items-end justify-center md:justify-end gap-4 max-w-md md:max-w-none mx-auto md:mx-0 w-full" aria-hidden>
+                <Barra className="w-[78%] max-w-[22rem] texto-suave" />
+                <Kettlebell className="w-[18%] max-w-[5rem] texto-suave mb-1" />
+              </div>
+            ) : (
+              // Etapa 23 · 2: el mismo ingreso que en /ingresar, acá mismo.
+              <section className="tarjeta p-5 w-full max-w-sm mx-auto md:mr-0" aria-label="Entrar" data-ingreso-landing>
+                <FormularioIngreso siguiente={null} alta={{ abierta: altas, whatsapp }} />
+              </section>
+            )}
           </div>
         </div>
       </header>

@@ -66,7 +66,7 @@ try {
   const s = await pagina(b, CELU);
   s.setDefaultNavigationTimeout(120000);
   await s.goto(`${G}/ingresar?modo=socio`);
-  await s.fill("input[type=email]", MAIL);
+  await s.fill("input[name=email]", MAIL);
   await s.fill("input[type=password]", clave);
   await s.click("button[type=submit]");
   await s.waitForURL(/\/app/, { timeout: 60000 });
@@ -80,7 +80,7 @@ try {
   chequear(/La anterior ya no sirve/.test(await otra.caja.innerText()), "avisa que la anterior ya no sirve", "no avisa que la anterior dejó de servir");
   const s2 = await pagina(b, CELU);
   await s2.goto(`${G}/ingresar?modo=socio`);
-  await s2.fill("input[type=email]", MAIL);
+  await s2.fill("input[name=email]", MAIL);
   await s2.fill("input[type=password]", clave);
   await s2.click("button[type=submit]");
   await s2.locator("[role=alert]", { hasText: /no son correctos/ }).waitFor({ timeout: 30000 });

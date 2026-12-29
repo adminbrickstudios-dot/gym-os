@@ -23,13 +23,17 @@ const servidor = async (fn) => {
   try { return await fn(); } finally { await t.db.query("reset role"); await t.db.query("release savepoint s1"); }
 };
 
-test("formularios públicos: 10 por conexión y 3 por persona por hora; guarda el hash; solo el servidor", async () => {
+test("formularios públicos: tope por conexión (10; 60 en el alta) y 3 por persona por hora; guarda el hash; solo el servidor", async () => {
   await servidor(async () => {
     for (let i = 0; i < 3; i++) await t.q(`select public.registrar_envio_publico('alta_online', '10.9.0.1', '30111222')`);
     await t.falla(() => t.q(`select public.registrar_envio_publico('alta_online', '10.9.0.2', '30111222')`), /varias veces/);
-    for (let i = 0; i < 7; i++) await t.q(`select public.registrar_envio_publico('alta_online', '10.9.0.1', $1)`, [`dni-${i}`]);
+    for (let i = 0; i < 57; i++) await t.q(`select public.registrar_envio_publico('alta_online', '10.9.0.1', $1)`, [`dni-${i}`]);   // 60 en el alta: el wifi del gimnasio es uno solo
     await t.falla(() => t.q(`select public.registrar_envio_publico('alta_online', '10.9.0.1', 'otro')`), /esta conexión/);
     await t.q(`select public.registrar_envio_publico('consulta', '10.9.0.1', 'otro')`);   // otro formulario, otro contador
+    for (let i = 0; i < 9; i++) await t.q(`select public.registrar_envio_publico('consulta', '10.9.0.1', $1)`, [`c-${i}`]);
+    await t.falla(() => t.q(`select public.registrar_envio_publico('consulta', '10.9.0.1', 'otra más')`), /esta conexión/);
+    await t.q(`select public.anular_envio_publico_persona('alta_online', '30111222')`);   // un error de tipeo no gasta los 3 de la persona
+    await t.q(`select public.registrar_envio_publico('alta_online', '10.9.0.3', '30111222')`);
     await t.falla(() => t.q(`select public.registrar_envio_publico('inventado', '10.9.0.9', null)`), /desconocido/);
   });
   const [{ n }] = await t.q(`select count(*)::int n from public.envios_publicos where clave_hash = '30111222'`);

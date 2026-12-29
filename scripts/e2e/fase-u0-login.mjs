@@ -64,7 +64,7 @@ try {
   const p1 = await pagina(b, COMPU);
   p1.setDefaultNavigationTimeout(120000);
   await p1.goto(`${B}/ingresar`);
-  await p1.fill("input[type=email]", MAIL_ESCRITO.trim().toUpperCase());
+  await p1.fill("input[name=email]", MAIL_ESCRITO.trim().toUpperCase());
   await p1.fill("input[type=password]", CLAVE);
   await p1.click("button[type=submit]");
   await aterrizaComoDueno(p1, "puerta 1 (/ingresar)");
@@ -81,24 +81,25 @@ try {
   // Errores con el motivo real, sin perder el gimnasio. Cada intento espera SU respuesta (la acción termina y el botón vuelve a "Entrar"):
   // si no, se lee el aviso del intento anterior y el formulario se vacía en medio de lo que se escribe.
   const intentar = async (pagina, mail, clave) => {
-    await pagina.fill("input[type=email]", mail);
+    await pagina.fill("input[name=email]", mail);
     await pagina.fill("input[type=password]", clave);
     await pagina.click("button[type=submit]");
+    await pagina.locator("[role=alert]").first().waitFor({ timeout: 30000 }).catch(() => {});
     await pagina.locator("button[type=submit]:not([disabled])").waitFor({ timeout: 30000 });
     await pagina.waitForTimeout(400);
     return (await pagina.locator("[role=alert]").first().innerText({ timeout: 30000 }).catch(() => "")).replace(/\s+/g, " ");
   };
   const malaClave = await intentar(p2, MAIL, "contraseña-equivocada");
-  chequear(/no son correctos/.test(malaClave), `contraseña mala de una cuenta que existe: “${malaClave.slice(0, 90)}…”`, `contraseña mala: “${malaClave}”`);
+  chequear(/Contraseña incorrecta/.test(malaClave), `contraseña mala de una cuenta que existe: “${malaClave.slice(0, 90)}…”`, `contraseña mala: “${malaClave}”`);
   chequear(p2.url().includes(`gimnasio=${SLUG}`) || (await p2.locator("body").innerText()).includes(NOMBRE), "y el error no hizo perder el gimnasio", `el error terminó en ${p2.url()}`);
   const sinCuenta = await intentar(p2, `no-existe-${s}@ejemplo.invalid`, "cualquiera-123");
-  chequear(/no tiene cuenta|no son correctos/.test(sinCuenta), "un mail sin cuenta: error claro y la pantalla sigue siendo la del gimnasio", `mail sin cuenta: “${sinCuenta}”`);
+  chequear(/Todavía no tenés cuenta|no son correctos/.test(sinCuenta), "un mail sin cuenta: error claro y la pantalla sigue siendo la del gimnasio", `mail sin cuenta: “${sinCuenta}”`);
   chequear(p2.url().includes(`gimnasio=${SLUG}`) || (await p2.locator("body").innerText()).includes(NOMBRE), "y sigue mostrando el gimnasio (no cae al ingreso genérico)", "el error del mail sin cuenta hizo perder el gimnasio");
   // El ingreso correcto va en una página nueva de la misma puerta (sin el estado del formulario de los intentos fallidos).
   const p2b = await pagina(b, COMPU);
   p2b.setDefaultNavigationTimeout(120000);
   await p2b.goto(`${B}/g/${SLUG}/ingresar`);
-  await p2b.fill("input[type=email]", MAIL.toUpperCase());
+  await p2b.fill("input[name=email]", MAIL.toUpperCase());
   await p2b.fill("input[type=password]", CLAVE);
   await p2b.click("button[type=submit]");
   await aterrizaComoDueno(p2b, "puerta 2 (/g/<slug>/ingresar)");
@@ -108,7 +109,7 @@ try {
   p3.setDefaultNavigationTimeout(120000);
   await p3.goto(`${G}/dueno`);
   await p3.waitForURL(/\/ingresar/, { timeout: 60000 });
-  await p3.fill("input[type=email]", MAIL);
+  await p3.fill("input[name=email]", MAIL);
   await p3.fill("input[type=password]", CLAVE);
   await p3.click("button[type=submit]");
   await aterrizaComoDueno(p3, "puerta 3 (/dueno)");
@@ -118,11 +119,11 @@ try {
   p4.setDefaultNavigationTimeout(120000);
   await p4.goto(`${B}/g/${SLUG}/ingresar`);
   await p4.waitForURL(/\/ingresar/, { timeout: 60000 });
-  await p4.fill("input[type=email]", "duena@ejemplo.invalid");     // la dueña del demo
+  await p4.fill("input[name=email]", "duena@ejemplo.invalid");     // la dueña del demo
   await p4.fill("input[type=password]", "demo-gymos");
   await p4.click("button[type=submit]");
-  await p4.locator("[role=alert]", { hasText: /no es de este gimnasio/ }).first().waitFor({ timeout: 60000 });
-  ok("la dueña de otro gimnasio: “Tu usuario no es de este gimnasio” (no “mail o contraseña incorrectos”)");
+  await p4.waitForURL(/\/hacete-socio/, { timeout: 60000 });
+  ok("la dueña de otro gimnasio: con su contraseña pasa a sumarse a este (no entra a ningún panel)");
 
   // ── Mail que YA tiene cuenta + contraseña elegida: la cuenta existente conserva SU contraseña (la nueva no se aplica) y el alta lo dice ──
   const NOMBRE2 = `Gimnasio U0b ${s}`, CLAVE2 = `OtraClave-${s}`;
@@ -142,12 +143,12 @@ try {
   const p5 = await pagina(b, COMPU);
   p5.setDefaultNavigationTimeout(120000);
   await p5.goto(`${B}/ingresar`);
-  await p5.fill("input[type=email]", MAIL);
+  await p5.fill("input[name=email]", MAIL);
   await p5.fill("input[type=password]", CLAVE2);
   await p5.click("button[type=submit]");
   await p5.locator('[role="alert"]', { hasText: /S/ }).first().waitFor({ timeout: 30000 });
   ok("con la contraseña escrita en el segundo alta NO entra (la cuenta conserva la suya): por eso el alta tiene que avisarlo");
-  await p5.fill("input[type=email]", MAIL);
+  await p5.fill("input[name=email]", MAIL);
   await p5.fill("input[type=password]", CLAVE);
   await p5.click("button[type=submit]");
   await p5.waitForURL((u) => !u.pathname.startsWith("/ingresar"), { timeout: 60000 });

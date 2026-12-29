@@ -46,7 +46,7 @@ async function intentar(b, base, mail, clave = CLAVE, viewport = COMPU) {
   const p = await pagina(b, viewport);
   p.setDefaultNavigationTimeout(120000);
   await p.goto(`${base}/ingresar`);
-  await p.fill("input[type=email]", mail);
+  await p.fill("input[name=email]", mail);
   await p.fill("input[type=password]", clave);
   await p.click("button[type=submit]");
   const alerta = p.locator("[role=alert]", { hasText: /\S/ }).first();

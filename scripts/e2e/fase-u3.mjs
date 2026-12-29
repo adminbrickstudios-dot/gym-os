@@ -50,7 +50,7 @@ try {
   // ── Vía 1: la dirección de B ──
   // Su sesión es de la dirección de A; en la de B intenta ingresar con el mismo mail y contraseña.
   await p.goto(`${GB}/ingresar`);
-  await p.fill("input[type=email]", MAIL_A);
+  await p.fill("input[name=email]", MAIL_A);
   await p.fill("input[type=password]", CLAVE_DEMO);
   await p.click("button[type=submit]");
   await p.waitForTimeout(6000);   // entra al panel de B (y la pantalla dice que no tiene acceso) o el ingreso la rechaza: las dos están bien
@@ -62,7 +62,7 @@ try {
   c.setDefaultNavigationTimeout(120000);
   await c.goto(`${PLATAFORMA}/g/demo/ingresar`);                 // elige el gimnasio A y pide ingresar
   await c.waitForURL(/\/ingresar/, { timeout: 60000 });
-  await c.fill("input[type=email]", MAIL_A);
+  await c.fill("input[name=email]", MAIL_A);
   await c.fill("input[type=password]", CLAVE_DEMO);
   await c.click("button[type=submit]");
   await c.waitForURL((u) => !u.pathname.startsWith("/ingresar"), { timeout: 60000 });

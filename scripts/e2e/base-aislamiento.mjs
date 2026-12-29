@@ -37,7 +37,7 @@ try {
   const c = await pagina(b, COMPU);
   c.setDefaultNavigationTimeout(120000);
   await c.goto(`${GB}/ingresar`);
-  await c.fill("input[type=email]", "duena@ejemplo.invalid"); await c.fill("input[type=password]", "demo-gymos"); await c.click("button[type=submit]");
+  await c.fill("input[name=email]", "duena@ejemplo.invalid"); await c.fill("input[type=password]", "demo-gymos"); await c.click("button[type=submit]");
   await c.waitForTimeout(5000);
   chequear(!/\/panel/.test(c.url()) || /No tenés acceso/.test(await c.locator("body").innerText()), "la dueña del demo no entra al panel del otro gimnasio", `entró: ${c.url()}`);
   for (const [q, p] of [["profe", pr], ["dueña", d], ["otra dueña", x]]) if (p.errores.length) falla(`${q}: ${p.errores.join(" | ")}`);

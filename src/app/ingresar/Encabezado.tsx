@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import type { CSSProperties } from "react";
 import { traerLanding, urlMarca } from "@/lib/landing";
-import { iniciales } from "@/lib/landing-textos";
+import { iniciales, linkWhatsapp } from "@/lib/landing-textos";
 import { propsMarca } from "@/lib/marca";
 import { SinInternetIngreso } from "./SinInternetIngreso";
 import "./ingreso.css";
@@ -26,6 +26,14 @@ export async function registroAbierto() {
   const landing = h.get("x-gymos-contexto") === "gimnasio" && host ? await traerLanding(host) : null;
   // D83: "Soy nuevo" (crear la cuenta) sigue la llave de Crear mi cuenta, no las altas con plan.
   return !!landing && landing.publicada && !!(landing.crear_cuenta ?? landing.altas_online);
+}
+
+/** Etapa 23 · 2: si acá se puede crear la cuenta y, si no, a qué WhatsApp escribir. */
+export async function altaDeAca() {
+  const h = await headers();
+  const host = h.get("x-gimnasio-host");
+  const landing = h.get("x-gymos-contexto") === "gimnasio" && host ? await traerLanding(host) : null;
+  return { abierta: await registroAbierto(), whatsapp: linkWhatsapp(landing?.contacto?.whatsapp, "Hola! Quiero hacerme socio.") };
 }
 
 export type MarcaIngreso = Awaited<ReturnType<typeof traerMarca>>;

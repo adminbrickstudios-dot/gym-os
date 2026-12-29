@@ -54,7 +54,7 @@ try {
   ok("vuelve a entrar con la contraseña nueva");
   const vieja = await pagina(b, COMPU);
   await vieja.goto(`${G}/ingresar`);
-  await vieja.fill("input[type=email]", MAIL);
+  await vieja.fill("input[name=email]", MAIL);
   await vieja.fill("input[type=password]", CLAVE_DEMO);
   await vieja.click("button[type=submit]");
   await vieja.getByText("El mail o la contraseña no son correctos").waitFor({ timeout: 30000 });

@@ -32,7 +32,7 @@ try {
   await m.goto(`${PLATAFORMA}/g/demo`);
   await m.goto(`${PLATAFORMA}/ingresar?modo=socio`);
   chequear(((await m.locator("[data-marca-ingreso]").textContent())?.trim()) === nombreGim, "desde /g/demo también se ve la marca del demo", "desde /g/demo no se ve la marca del demo");
-  chequear(await m.locator("input[type=email]").isVisible() && await m.getByRole("button", { name: /Celular/ }).isVisible()
+  chequear(await m.locator("input[name=email]").isVisible() && await m.getByRole("button", { name: /Celular/ }).isVisible()
     && await m.getByRole("button", { name: /Mail/ }).isVisible() && await m.getByRole("button", { name: /Contraseña/ }).isVisible(),
   "D43: mail y contraseña a la vista y las tres vías (Contraseña, Celular, Mail)", "faltan el campo o los métodos");
   chequear(await sinDesborde(m), "celular 390: ingreso del socio sin desborde", "el ingreso del socio desborda en 390");
@@ -48,7 +48,7 @@ try {
   const e = await pagina(b, CELU);
   const textoError = async (mail) => {
     await e.goto(`${G}/ingresar`);
-    await e.fill("input[type=email]", mail);
+    await e.fill("input[name=email]", mail);
     await e.fill("input[type=password]", "mal-mal-mal");
     await e.click("button[type=submit]");
     return (await e.locator('[role=alert]').filter({ hasText: /\S/ }).first().innerText({ timeout: 30000 })).replace(/^\S+\s*/, "").trim();
