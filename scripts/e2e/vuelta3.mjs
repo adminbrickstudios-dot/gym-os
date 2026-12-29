@@ -146,8 +146,9 @@ try {
     const [c2] = await q(`select (extract(epoch from (fin - inicio)) / 60)::int m, reemplaza_a from public.clases where id = $1`, [nuevaId]);
     const [vieja] = await q(`select cancelada_en from public.clases where id = $1`, [clase.id]);
     chequear(c2.m === min + 5 && c2.reemplaza_a === clase.id && vieja.cancelada_en, "“Cambiar solo esta” cambia esa clase (la nueva reemplaza a la vieja)", `minutos ${min} → ${c2.m}; reemplaza_a ${c2.reemplaza_a}; vieja cancelada ${vieja.cancelada_en}`);
-    const [{ n: serieDesp }] = await q(`select count(*)::int n from public.clases where gimnasio_id = $1 and horario_id is not distinct from (select horario_id from public.clases where id = $2) and cancelada_en is null and inicio > now()`, [gid, nuevaId]);
-    chequear(serieDesp === serieAntes, "y la serie sigue igual", `clases de la serie ${serieAntes} → ${serieDesp}`);
+    const [{ n: serieDesp }] = await q(`select count(*)::int n from public.clases where gimnasio_id = $1 and horario_id is not distinct from (select horario_id from public.clases where id = $2) and cancelada_en is null and inicio > now()`, [gid, clase.id]);
+    // La nueva queda suelta (sin horario): de la serie sale solo la que se cambió.
+    chequear(serieDesp === serieAntes - 1, "y del resto de la serie no se toca nada", `clases de la serie ${serieAntes} → ${serieDesp}`);
     await d.goto(`${G}/panel/clases/${nuevaId}`); // la pantalla a la que redirige la acción se hidrata recién al recargar en esta prueba
     const notas = d.locator('[data-notas="clase"]');
     await notas.locator("summary").click();
