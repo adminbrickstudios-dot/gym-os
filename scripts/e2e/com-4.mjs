@@ -3,7 +3,7 @@
 // Ana (recepción) "llamarlo" para hoy → Ana la ve en su Inicio y la marca
 // hecha → la dueña la ve en "De todo el equipo", hecha por Ana. En el celular.
 //   npm run e2e:com-4            (con scripts/local/levantar.sh corriendo)
-import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, idDeHref } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, aparece, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, fichaDe, consulta } from "./comun.mjs";
 
 const G = GIMNASIO();
 const s = Date.now().toString().slice(-5);
@@ -37,9 +37,10 @@ try {
   chequear(await aparece(enInicio, 30000), "Ana la ve en Para hacer hoy", "la tarea no aparece en Para hacer hoy de Ana");
   await enInicio.locator("[data-tarea-hecha]").click();
   await r.locator('[data-fila-hoy="tareas"]', { hasText: QUE }).waitFor({ state: "detached", timeout: 30000 });
-  // Se espera a que la base la tenga hecha (la fila se va en pantalla antes de que termine la acción): se recarga hasta que no vuelva.
-  for (let i = 0; i < 15; i++) { await r.reload(); if (!(await r.locator('[data-fila-hoy="tareas"]', { hasText: QUE }).count())) break; }
-  ok("Ana la marca hecha");
+  // Se espera a que la base la tenga hecha: la fila se va en pantalla antes, y recargar enseguida cortaba la acción a mitad de camino.
+  let hecha = false;
+  for (let i = 0; i < 40 && !hecha; i++) { await r.waitForTimeout(500); hecha = (await consulta(`select 1 from public.tareas where que = $1 and hecha_en is not null`, [QUE])).length > 0; }
+  chequear(hecha, "Ana la marca hecha", "la base no la tiene hecha");
   const w = await r.evaluate(() => document.documentElement.scrollWidth);
   chequear(w <= CELU.width + 1, "la marca hecha desde el celular (sin desbordes)", `se desborda: ${w}px`);
   await capturar(r, "com4-celu-inicio");

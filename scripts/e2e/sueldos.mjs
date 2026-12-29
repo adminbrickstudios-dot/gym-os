@@ -11,9 +11,9 @@ const G = GIMNASIO();
 const db = new pg.Client({ connectionString: execSync("scripts/db/local.sh url").toString().trim() });
 await db.connect();
 const [{ id: gim }] = (await db.query(`select id from public.gimnasios where slug = 'demo'`)).rows;
-const [rita] = (await db.query(`select e.id, e.nombre from public.equipo e join auth.users u on u.id = e.usuario_id
-                                where e.gimnasio_id = $1 and u.email = 'recepcion@ejemplo.invalid'`, [gim])).rows;
-const reglasAntes = (await db.query(`select count(*)::int n from public.reglas_pago_profe where profe_id = $1`, [rita.id])).rows[0].n;
+// Etapa 22: una persona propia de esta prueba (sin usuario), para no depender de lo que ya cobró la del demo.
+const [rita] = (await db.query(`insert into public.equipo (gimnasio_id, nombre, rol) values ($1, $2, 'recepcion') returning id, nombre`, [gim, `Sueldo E2e ${Date.now().toString().slice(-6)}`])).rows;
+const reglasAntes = 0;
 const b = await navegador();
 try {
   const d = await pagina(b, COMPU);
@@ -68,7 +68,7 @@ try {
   const [{ id: due }] = (await db.query(`select id from public.equipo where gimnasio_id = $1 and rol = 'dueno' order by creado_en limit 1`, [gim])).rows;
   await db.query(`update public.pagos_profe set anulado_en = now(), anulado_por = $2, anulado_motivo = 'prueba e2e' where profe_id = $1 and tipo = 'adelanto' and anulado_en is null`, [rita.id, due]);
   if (reglasAntes === 0) await db.query(`delete from public.reglas_pago_profe where profe_id = $1`, [rita.id]);
-  await db.query(`update public.equipo set telefono = null, email_contacto = null where id = $1`, [rita.id]);
+  await db.query(`update public.equipo set telefono = null, email_contacto = null, activo = false where id = $1`, [rita.id]);
   await db.end();
 }
 resultado();
