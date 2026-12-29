@@ -56,11 +56,12 @@ try {
   // Vender: foto, "Quedan 3"; con 1 en el carrito "Queda poco"; con 3 queda sin stock y no deja agregar.
   await d.goto(`${G}/panel/vender`);
   const tile = d.locator("main button", { hasText: NOMBRE });
-  await tile.waitFor({ timeout: 30000 });   // Etapa 21: el botón de Caja dice «quedan N» en texto (sin foto ni aviso «Queda poco»: el diseño 2 no los trae)
+  await tile.waitFor({ timeout: 30000 });   // Etapa 22: el botón de Caja trae la foto y avisa «Queda poco»
+  chequear((await tile.locator("img").count()) === 1, "Caja: el producto se ve con su foto", "el botón no tiene la foto");
   chequear(/quedan 3/i.test(await tile.innerText()), "Caja: «quedan 3»", await tile.innerText());
   await tile.click();
   await tile.filter({ hasText: /quedan 2/i }).waitFor({ timeout: 10000 });
-  chequear(/quedan 2/i.test(await tile.innerText()), "con 1 en el carrito: «quedan 2»", await tile.innerText());
+  chequear(/queda poco.*quedan 2/i.test(await tile.innerText()), "con 1 en el carrito: «queda poco · quedan 2»", await tile.innerText());
   await tile.click(); await tile.click();
   chequear(await tile.isDisabled() && /sin stock/i.test(await tile.innerText()), "con 3 en el carrito el botón queda en “Sin stock” y no deja agregar más", await tile.innerText());
   await capturar(d, "vd18-compu-vender");

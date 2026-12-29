@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import QRCode from "qrcode";
 import pg from "pg";
-import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { CELU, COMPU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado, consulta, socioDePrueba } from "./comun.mjs";
 
 const G = GIMNASIO();
 const TABLET = { width: 820, height: 1180 };
@@ -27,17 +27,6 @@ async function guardar(d) {
   await d.waitForFunction((k) => Number(document.querySelector('[data-pie="reglas"]')?.getAttribute("data-respuestas")) > k, k, { timeout: 30000 });
 }
 const llave = (d, texto) => d.locator("[data-accesos] label", { hasText: texto }).locator("input");
-async function ponerDni(d, nombre, dni) {
-  await d.goto(`${G}/panel/socios?q=${encodeURIComponent(nombre)}`);
-  // La fila exacta: "Testigo Pack Vencido" también aparece al buscar "Testigo Vencida" y sale primero por orden de nombre.
-  await d.locator('[data-fila-socio] a.d2-tr-link').filter({ hasText: new RegExp(`${nombre}(?!\\p{L})`, "u") }).first().click();
-  await d.locator("[data-ficha-completa]").first().click();
-  await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/);
-  await d.locator('a:has-text("Editar")').click();
-  await d.locator('input[name="dni"]').fill(dni);
-  await d.locator('button:has-text("Guardar cambios")').click();
-  await d.waitForURL(/\/panel\/socios\/[0-9a-f-]{36}$/, { timeout: 30000 });
-}
 /** Anula las entradas de hoy de un socio, para que su próxima pasada sea una entrada nueva (una visita dura 5 h).
  *  Etapa 21: la lista «Hoy en la puerta» del diseño 2 ya no tiene «Anular la entrada» por fila (queda en el aviso de la Entrada):
  *  la limpieza de la prueba la anula por la base, con su motivo, igual que lo haría la acción. */
@@ -54,7 +43,9 @@ try {
   // ── Preparación: la dueña prende la tablet con QR y autoriza una ──
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  await ponerDni(d, "Testigo Vencida", DNI_ROJO);
+  // Etapa 22: un socio vencido propio, con su DNI (antes «Testigo Vencida», que otro recorrido podía haber dejado al día, o se confundía con «Testigo Vencida Con Pack»).
+  const moroso = await socioDePrueba({ estado: "vencido" });
+  await consulta(`update public.socios set dni = $1 where id = $2`, [DNI_ROJO, moroso.id]);
   await limpiarHoy(d, "Testigo Al Día");
   await reglas(d);
   if (!(await llave(d, "Tablet en la puerta").isChecked())) await llave(d, "Tablet en la puerta").click();
@@ -120,7 +111,7 @@ try {
   await t.locator('[data-kiosco="listo"]').waitFor({ timeout: 60000 });
   await t.locator('input[aria-label="Tu DNI"]').fill(DNI_ROJO);
   await t.locator('input[aria-label="Tu DNI"]').press("Enter");
-  const rojo = r.locator('[data-aviso-entrada="rojo"]', { hasText: "Vencida" });
+  const rojo = r.locator('[data-aviso-entrada="rojo"]', { hasText: moroso.apellido });
   await rojo.first().waitFor({ timeout: 12000 }).catch(async (e) => {
     // Para saber de qué lado se cortó: qué dijo la tablet y qué avisos tiene la recepción.
     const tab = await t.locator("main, body").first().innerText().then((x) => x.replace(/\s+/g, " ").slice(0, 300)).catch(() => "(sin tablet)");
@@ -136,7 +127,7 @@ try {
   await rojo.first().locator("[data-aviso-cobrar]").click();
   const hojaRojo = r.locator("[data-cobrar]");
   await hojaRojo.waitFor({ timeout: 20000 }).catch(() => {});
-  chequear(await hojaRojo.count() === 1 && /Vencida/.test(await hojaRojo.innerText()), "Cobrar desde el aviso rojo abre la hoja con ese socio", "Cobrar desde el aviso rojo no abrió la hoja del socio");
+  chequear(await hojaRojo.count() === 1 && (await hojaRojo.innerText()).includes(moroso.apellido), "Cobrar desde el aviso rojo abre la hoja con ese socio", "Cobrar desde el aviso rojo no abrió la hoja del socio");
   await r.keyboard.press("Escape");
 
   // ── "Hoy" en la pantalla Entrada se actualiza sola ──

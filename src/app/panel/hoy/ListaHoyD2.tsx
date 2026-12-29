@@ -52,7 +52,8 @@ function tonoEtiqueta(e: string): "azul" | "amarillo" | "rojo" | "gris" {
   return "rojo";
 }
 
-export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = false, equipo, hoy, socioId, gimnasio, primerMes }: {
+export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = false, equipo, hoy, socioId, gimnasio, primerMes, mas }: {
+  mas?: ReactNode;
   filas: FilaHoy[]; total: number; hechos: HechoHoy[]; zona: string; extra?: ExtraHoy; puedeAjustar?: boolean; equipo: PersonaTarea[]; hoy: string;
   socioId?: string | null; gimnasio: string; primerMes?: ReactNode;
 }) {
@@ -142,6 +143,7 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
     const wa = linkDe(f);
     const nombre = f.nombre ?? f.titulo;
     const boton = (() => {
+      if (f.href) return <Link href={f.href} className="d2-pildora d2-g d2-toque" data-avisar-clase>Avisar</Link>;
       if (f.tipo === "cobrar" && f.socioId && f.cobrar) return <BotonCobrar socioId={f.socioId} origen="otro" cuota className="d2-pildora d2-g d2-toque">Cobrar</BotonCobrar>;
       if (f.tipo === "vencen") return wa ? <button type="button" className="d2-pildora d2-p d2-toque" onClick={(e) => { e.stopPropagation(); avisar(f); }} data-whatsapp-hoy>WhatsApp</button>
         : (f.cobrar && f.socioId ? <BotonCobrar socioId={f.socioId} origen="otro" cuota className="d2-pildora d2-g d2-toque">Cobrar</BotonCobrar> : <span />);
@@ -204,6 +206,7 @@ export function ListaHoyD2({ filas, total, hechos, zona, extra, puedeAjustar = f
               </select>
             </label>
           )}
+          {mas}
           <button type="button" className="d2-pildora d2-p d2-toque" onClick={() => setNueva((v) => !v)} data-nueva-tarea-d2>+ Tarea</button>
           <span className="d2-hueco-campana" aria-hidden />
           <Link href="/panel/ayuda" className="d2-red d2-o d2-toque" aria-label="Ayuda" data-ayuda-redonda>?</Link>

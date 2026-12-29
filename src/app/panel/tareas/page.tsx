@@ -19,13 +19,13 @@ export const metadata: Metadata = { title: "Para hacer hoy" };
  * apertura y cierre, y las tareas que se anotan a mano (COM-4: cada uno ve las suyas; dueño y encargado, todas).
  * La ruta de siempre es /panel/tareas; /panel/hoy redirige acá.
  */
-export default async function PaginaTareas({ searchParams }: { searchParams: Promise<{ todas?: string; socio?: string }> }) {
+export default async function PaginaTareas({ searchParams }: { searchParams: Promise<{ todas?: string; socio?: string; mas?: string }> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
     const rol = panel.yo.rol;
     // Diseño 2: Para hacer hoy es una sola pantalla (para-hacer-hoy.png); el profe sigue con sus tareas.
-    if ((rol as string) !== "profe") return <ParaHacerHoyLista socioId={/^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null} />;
+    if ((rol as string) !== "profe") return <ParaHacerHoyLista socioId={/^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null} mas={sp.mas === "1"} todas={sp.todas === "1"} />;
     const gestion = rol === "dueno" || rol === "encargado";
     const todas = gestion && sp.todas === "1";
     const socioId = /^[0-9a-f-]{36}$/.test(sp.socio ?? "") ? sp.socio! : null;

@@ -145,7 +145,7 @@ export default async function Inicio() {
 function EsqueletoBloques() {
   const bloque = "rounded-[var(--radio)] bg-[var(--tarjeta)] animate-pulse";
   return (
-    <div className="space-y-10 sm:space-y-12" aria-busy="true" aria-label="Cargando">
+    <div className="space-y-10 sm:space-y-12 min-h-dvh" aria-busy="true" aria-label="Cargando">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {Array.from({ length: 4 }).map((_, i) => <div key={i} className={`${bloque} h-20`} />)}
       </div>

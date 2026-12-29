@@ -66,7 +66,7 @@ export default async function Planes({ searchParams }: { searchParams: Promise<{
           <Link href="/panel/cupones" className="d2-chip">Promos</Link>
         </nav>
         <div className={aumento ? "d2-pl-pos" : ""}>
-          <Editor d2 parte={parte} planes={planes} listas={listas} actividades={actividades} incluyen={incluyen} matriculas={matriculas} stock={stock} productos={productos} ajustes={ajustes} servicios={servicios} zona={zona} />
+          <Editor d2 parte={parte} planes={planes} listas={listas} actividades={actividades} incluyen={incluyen} matriculas={matriculas} stock={stock} productos={productos} ajustes={ajustes} servicios={servicios} zona={zona} esDueno={panel.yo.rol === "dueno"} />
           {aumento && <aside className="d2-pl-lado" data-subir-precios><h2 className="d2-h2">Subir precios <Icono nombre="tendencia" /></h2>
             <Aumento planes={planes.filter((x) => x.activo)} hoy={hoy} sugerido={sugerido} zona={zona} gimnasio={panel.gimnasio.nombre} avisoDias={aumento[0].aviso_dias} esDueno={panel.yo.rol === "dueno"} hechos={aumento[1]} /></aside>}
         </div>

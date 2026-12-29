@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { intentar } from "@/lib/panel/intentar";
 import { contextoPanel, exigirRol, fijo, lectura, rpcLote } from "@/lib/panel/servidor";
+import Link from "next/link";
+import { HojaD2 } from "@/components/d2/HojaD2";
+import { Icono } from "@/components/ui/Icono";
 import { type GastosMes } from "./Gastos";
+import { MasDelMes } from "./MasDelMes";
 import { ResultadoD2 } from "./ResultadoD2";
 import type { FilaProfe } from "../profes/Liquidacion";
 import "@/components/d2/d2.css";
@@ -20,7 +24,7 @@ type Resultado = {
 const moverMes = (d: string, n: number) => { const x = new Date(Date.UTC(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1 + n, 1)); return x.toISOString().slice(0, 10); };
 
 /** RES-1: la plata del mes, clara. Todo lo calcula la base al abrirla (mismas reglas que Inicio y el Resumen). */
-export default async function ResultadoMes({ searchParams }: { searchParams: Promise<{ mes?: string; meses?: string }> }) {
+export default async function ResultadoMes({ searchParams }: { searchParams: Promise<{ mes?: string; meses?: string; mas?: string }> }) {
   const sp = await searchParams;
   return intentar(async () => {
     const panel = await contextoPanel();
@@ -41,6 +45,10 @@ export default async function ResultadoMes({ searchParams }: { searchParams: Pro
     );
     const anterior = moverMes(r.mes, -1);
     const profes = liquidacion?.profes ?? null;
-    return <><ResultadoD2 r={r} gastos={gastos} historia={historia} profes={profes} anterior={anterior} siguiente={r.en_curso ? null : moverMes(r.mes, 1)} meses={sp.meses === "12" ? 12 : 6} esDueno={esDueno} />{todoAnios && <div className="d2 d2-rs-anios" data-todos-los-anios-d2><TodosLosAnios t={todoAnios} /></div>}</>;
+    // Etapa 22: la hoja «Más del mes» pide sus datos recién cuando se abre.
+    const masDelMes = sp.mas === "1"
+      ? <HojaD2 enLugar abierta etiqueta="Más del mes" titulo="Más del mes" datos={{ "data-mas-mes": "" }}><MasDelMes gimnasioId={panel.gimnasio.id} mes={r.mes} enCurso={r.en_curso} /></HojaD2>
+      : <Link href={`/panel/resultado?mes=${r.mes.slice(0, 7)}&mas=1`} scroll={false} className="d2-pildora d2-g d2-toque" data-mas-mes><Icono nombre="mas" /> Más del mes</Link>;
+    return <><ResultadoD2 mas={masDelMes} r={r} gastos={gastos} historia={historia} profes={profes} anterior={anterior} siguiente={r.en_curso ? null : moverMes(r.mes, 1)} meses={sp.meses === "12" ? 12 : 6} esDueno={esDueno} />{todoAnios && <div className="d2 d2-rs-anios" data-todos-los-anios-d2><TodosLosAnios t={todoAnios} /></div>}</>;
   });
 }

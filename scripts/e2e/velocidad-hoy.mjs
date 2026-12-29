@@ -38,51 +38,42 @@ async function medir(p, nombre, boton, primero, respuesta) {
 try {
   const d = await pagina(b, COMPU);
   await entrar(d, "duena@ejemplo.invalid");
-  // Carga de la pantalla, por la dirección del menú (el bloque Hoy, pestaña Para hacer hoy).
+  // Carga de la pantalla (diseño 2: /panel/tareas).
   const t0 = Date.now();
-  await d.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
+  await d.goto(`${G}/panel/tareas`);
   await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
   const carga = Date.now() - t0;
   medidas.push({ nombre: "abrir Para hacer hoy", primero: null, respuesta: carga });
   chequear(carga < 1500, `abrir Para hacer hoy: ${carga} ms`, `abrir Para hacer hoy tardó ${carga} ms`);
+  await d.locator("html[data-hidratado='1']").waitFor({ timeout: 15000 });
+  const grupos = await d.locator("[data-filtros-hoy] [data-filtro-hoy]").evaluateAll((xs) => xs.map((x) => x.textContent.replace(/\d+/g, "").trim()));
+  chequear(["Cobrar", "Avisar", "Aprobar", "Contestar"].every((g) => grupos.includes(g)), `grupos: ${grupos.join(" · ")}`, `faltan grupos: ${grupos.join(" · ")}`);
 
   // Anotar una tarea: "Guardando…" al instante y la tarea en la lista en menos de 1 s.
   const que = `Velocidad ${s5}`;
-  await d.locator("button", { hasText: "Nueva tarea" }).first().click();
+  await d.locator("[data-nueva-tarea-d2]").click();
   const form = d.locator("[data-nueva-tarea]");
   await form.locator("input.campo").first().fill(que);
   await medir(d, "anotar una tarea", form.locator('button[type="submit"]'),
     () => [...document.querySelectorAll("[data-nueva-tarea] button[type=submit]")].some((x) => x.disabled),
-    () => [...document.querySelectorAll("[data-tarea]")].some((x) => x.textContent.includes(document.querySelector("[data-nueva-tarea] input.campo")?.dataset.q ?? "§")) || [...document.querySelectorAll("[data-tarea]")].some((x) => /Velocidad \d{6}/.test(x.textContent)));
-  const fila = d.locator("[data-tarea]", { hasText: que }).first();
+    () => [...document.querySelectorAll('[data-fila-hoy="tareas"]')].some((x) => /Velocidad \d{6}/.test(x.textContent)));
+  const fila = d.locator('[data-fila-hoy="tareas"]', { hasText: que }).first();
   await fila.waitFor({ timeout: 15000 });
 
-  // La lista dividida (2/12): Cobrar, Avisar, Aprobar y Contestar, siempre con su número; lo resuelto se va al instante y se puede deshacer.
-  await d.goto(`${G}/panel/bloque/hoy?pestana=hoy`);
-  await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
-  const grupos = await d.locator("[data-filtros-hoy] [data-filtro-hoy]").evaluateAll((xs) => xs.map((x) => x.textContent.replace(/\d+/g, "").trim()));
-  chequear(["Cobrar", "Avisar", "Aprobar", "Contestar"].every((g) => grupos.includes(g)), `grupos: ${grupos.join(" · ")}`, `faltan grupos: ${grupos.join(" · ")}`);
-  const filaTarea = d.locator('[data-fila-hoy="tareas"]', { hasText: que }).first();
-  if (await filaTarea.count()) {
-    await medir(d, "resolver en la lista (se va)", filaTarea.locator("[data-tarea-hecha]"),
-      new Function(`return () => [...document.querySelectorAll('[data-fila-hoy="tareas"]')].every((x) => !x.textContent.includes("${que}") || x.classList.contains("fila-se-va"))`)(),
-      () => !!document.querySelector("[data-deshacer-hoy]"));
-    await d.locator("[data-deshacer-hoy] button").click();
-    await d.locator('[data-fila-hoy="tareas"]', { hasText: que }).first().waitFor({ timeout: 5000 })
-      .then(() => ok("Deshacer la trae de vuelta"), () => falla("Deshacer no la trajo"));
-  }
-  await d.goto(`${G}/panel/bloque/hoy?pestana=tareas`);
-  await d.locator("[data-para-hacer-hoy]").waitFor({ timeout: 30000 });
-  await fila.waitFor({ timeout: 15000 });
+  // Resolverla: se va al instante y se puede deshacer.
+  await medir(d, "resolver en la lista (se va)", fila.locator("[data-tarea-hecha]"),
+    new Function(`return () => [...document.querySelectorAll('[data-fila-hoy="tareas"]')].every((x) => !x.textContent.includes("${que}") || x.classList.contains("fila-se-va"))`)(),
+    () => !!document.querySelector("[data-deshacer-hoy]"));
+  await d.locator("[data-deshacer-hoy] button").click();
+  await d.locator('[data-fila-hoy="tareas"]', { hasText: que }).first().waitFor({ timeout: 5000 })
+    .then(() => ok("Deshacer la trae de vuelta"), () => falla("Deshacer no la trajo"));
 
-
-  // Tildarla: el tilde cambia al instante (optimista) y queda firme cuando responde la base.
-  await medir(d, "tildar la tarea", fila.locator("button").first(),
-    () => [...document.querySelectorAll('[data-tarea="hecha"]')].some((x) => /Velocidad \d{6}/.test(x.textContent)),
-    () => [...document.querySelectorAll('[data-tarea="hecha"]')].some((x) => /Velocidad \d{6}/.test(x.textContent) && !x.querySelector("button").disabled));
-
-  // El checklist (si el demo tiene ítems): tildar y volver a dejarlo como estaba.
-  const item = d.locator("[data-checklist-item]").first();
+  // El checklist vive en la hoja «Apertura y más»: tildar y volver a dejarlo como estaba.
+  await d.goto(`${G}/panel/tareas?mas=1`);
+  const hoja = d.locator("dialog[data-hoja-d2][open]");
+  await hoja.locator("[data-mas-de-hoy]").waitFor({ timeout: 30000 });
+  await d.locator("html[data-hidratado='1']").waitFor({ timeout: 15000 });
+  const item = hoja.locator("[data-checklist-item]").first();
   if (await item.count()) {
     const antes = await item.getAttribute("data-checklist-item");
     const despues = antes === "hecho" ? "pendiente" : "hecho";
@@ -94,21 +85,11 @@ try {
   }
 
   // Limpieza: se borra la tarea de la prueba.
-  await d.reload();
-  const deNuevo = d.locator("[data-tarea]", { hasText: que }).first();
+  const deNuevo = hoja.locator("[data-tarea]", { hasText: que }).first();
   await deNuevo.waitFor({ timeout: 30000 });
-  // Hecha no tiene Borrar (solo las pendientes): se reabre y se borra.
-  if (await deNuevo.getAttribute("data-tarea") === "hecha") {
-    await deNuevo.locator("button").first().click();
-    // Se espera a que la base confirme (el botón vuelve a estar activo): antes, "Sí, borrar" quedaba apagado mientras terminaba de reabrir.
-    await d.waitForFunction((q) => [...document.querySelectorAll("[data-tarea]")].some((x) => x.textContent.includes(q) && x.getAttribute("data-tarea") !== "hecha"
-      && x.querySelector("[data-borrar]") && ![...x.querySelectorAll("button")].some((bt) => bt.disabled)), que, { timeout: 15000 });
-  }
-  await d.locator("[data-tarea]", { hasText: que }).first().locator("[data-borrar]").click();
-  const confirmar = d.locator("[data-tarea]", { hasText: que }).first().locator("[data-confirmar-borrar]");
-  await d.waitForFunction((q) => { const x = [...document.querySelectorAll("[data-tarea]")].find((y) => y.textContent.includes(q)); const bt = x?.querySelector("[data-confirmar-borrar]"); return bt && !bt.disabled; }, que, { timeout: 15000 });
-  await confirmar.click();
-  await d.locator("[data-tarea]", { hasText: que }).waitFor({ state: "detached", timeout: 30000 });
+  await deNuevo.locator("[data-borrar]").click();
+  await deNuevo.locator("[data-confirmar-borrar]").click();
+  await hoja.locator("[data-tarea]", { hasText: que }).waitFor({ state: "detached", timeout: 30000 });
   ok("la tarea de la prueba se borró");
   await d.context().close();
 
@@ -122,9 +103,9 @@ try {
       // La carga de Para hacer hoy por rol (la segunda vez, con la app ya caliente): dónde se va el tiempo.
       if (vista === COMPU) {
         await marcarUsable(p);
-        await p.goto(`${G}/panel/bloque/hoy?pestana=tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
+        await p.goto(`${G}/panel/tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
         const t = Date.now();
-        await p.goto(`${G}/panel/bloque/hoy?pestana=tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
+        await p.goto(`${G}/panel/tareas`); await p.locator("main h1").first().waitFor({ timeout: 30000 });
         const total = Date.now() - t;
         const nav = await p.evaluate(() => { const n = performance.getEntriesByType("navigation")[0]; return n ? { ttfb: Math.round(n.responseStart), html: Math.round(n.responseEnd), listo: Math.round(n.domContentLoadedEventEnd), usable: window.__usable ?? null } : null; });
         // "usable" = cuando React tomó la página (data-hidratado): desde ahí cada toque anda. El total de la prueba suma además la espera de red

@@ -16,6 +16,11 @@ const [{ g, sede, act, profe, duena }] = (await db.query(`select g.id g, (select
   (select id from public.equipo where gimnasio_id = g.id and rol = 'dueno' limit 1) duena
   from public.gimnasios g where g.slug = 'demo'`)).rows;
 const mesPasado = (await db.query(`select to_char(date_trunc('month', now() - interval '1 month'), 'YYYY-MM') m`)).rows[0].m;
+// Etapa 22: la prueba deja al profe en cero (sin regla, sin pagos y sin clases del mes pasado) para no depender de la siembra ni de otro recorrido.
+await db.query(`delete from public.reglas_pago_profe where profe_id = $1`, [profe]);
+await db.query(`update public.pagos_profe set anulado_en = now(), anulado_por = $2, anulado_motivo = 'prueba e2e' where profe_id = $1 and anulado_en is null`, [profe, duena]);
+await db.query(`update public.clases set cancelada_en = now(), cancelada_motivo = 'prueba e2e' where profe_id = $1 and cancelada_en is null
+  and inicio >= ($2::date)::timestamp at time zone 'America/Argentina/Buenos_Aires' and inicio < (($2::date + interval '1 month'))::timestamp at time zone 'America/Argentina/Buenos_Aires'`, [profe, `${mesPasado}-01`]);
 // Dos clases del mes pasado de ese profe (3 y 2 presentes) y una cancelada que no cuenta.
 const clase = async (dia, presentes, cancelada = false) => {
   const [{ id }] = (await db.query(`insert into public.clases (gimnasio_id, sede_id, actividad_id, inicio, fin, profe_id, cancelada_en, cancelada_motivo)

@@ -20,7 +20,7 @@ import { RespuestaAviso } from "./RespuestaAviso";
 export type FilaHoy = {
   clave: string; tipo: "cobrar" | "vencen" | "transferencias" | "interesados" | "tareas"; titulo: string; linea: string; monto: number;
   socioId?: string; telefono?: string | null; mensaje?: string | null; avisoClave?: string; avisoReferencia?: string | null; cobrar?: boolean;
-  pagoId?: string; coincide?: boolean; tareaId?: string; manual?: boolean;
+  pagoId?: string; coincide?: boolean; tareaId?: string; manual?: boolean; href?: string;
   /** Etapa 5 (hoy_2): etiquetas de la fila, de quién es la tarea y si lleva «¿Qué te dijo?». */
   nombre?: string; motivo?: string;
   etiquetas?: string[]; de?: { para_rol: string; para_nombre: string; mia: boolean }; conRespuesta?: boolean;

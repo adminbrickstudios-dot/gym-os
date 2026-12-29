@@ -13,6 +13,10 @@ import { llavePrendida } from "@/lib/panel/llaves";
 import { ListaHoyD2, type PersonaTarea } from "../ListaHoyD2";
 import { ListaHoy, type ExtraHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
 import { PrimerMes, type PasoPrimerMes } from "../../tareas/PrimerMes";
+import Link from "next/link";
+import { HojaD2 } from "@/components/d2/HojaD2";
+import { Icono } from "@/components/ui/Icono";
+import { MasDeHoy } from "../MasDeHoy";
 
 type Socio = { socio_id: string; nombre: string; telefono: string | null; que: "vence" | "debe"; monto: number | string; plan: string | null };
 type Transferencia = { pago_id: string; socio_id: string; nombre: string; comprobante: number | string; debe: number | string; plan: string | null; coincide: boolean };
@@ -31,7 +35,7 @@ function etiquetasDe(socioId: string, promesa: Map<string, string>, hace: Map<st
 }
 
 /** socioId: la tarea nueva que se abre desde la ficha de un socio (?socio=). */
-export default async function ParaHacerHoy({ socioId = null }: { socioId?: string | null } = {}) {
+export default async function ParaHacerHoy({ socioId = null, mas = false, todas = false }: { socioId?: string | null; mas?: boolean; todas?: boolean } = {}) {
   return intentar(async () => {
     const panel = await contextoPanel();
     const { rol } = panel.yo;
@@ -40,7 +44,7 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
     const conExtra = await llavePrendida("hoy_2");
     const d2 = Boolean(rol !== "profe");   // el profe sigue con la lista clásica
     const ve = (ruta: string) => rutaDisponible(ruta, rol, panel.secciones_apagadas);
-    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra, cambiosGf] = await rpcLote(
+    const [plata, transferencias, avisos, interesados, tareas, hechos, primerMes, extra, cambiosGf, porAvisar] = await rpcLote(
       lectura<PlataEnJuegoDatos & { socios: Socio[] }>("plata_en_juego", g),
       ve("/panel/transferencias") ? lectura<Transferencia[]>("transferencias_a_revisar", g) : fijo<Transferencia[]>([]),
       ve("/panel/avisos") ? lectura<Aviso[]>("bandeja_avisos", g, true) : fijo<Aviso[] | null>([]),
@@ -51,6 +55,8 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
       conExtra ? lectura<ExtraHoy>("hoy_extra", g) : fijo<ExtraHoy | null>(null),
       // Etapa 15 · C13 (vuelve en la Etapa 21): solo la dueña; con la llave apagada la base lo niega y queda null.
       rol === "dueno" ? lectura<CambioGastoFijo[] | null>("cambios_gastos_fijos", g, true) : fijo<CambioGastoFijo[] | null>(null),
+      // Etapa 22: los anotados de clases canceladas o movidas que esperan aviso.
+      ve("/panel/clases") ? lectura<{ clase_id: string; actividad: string; anotados: number; cancelada: boolean }[] | null>("clases_por_avisar", g, true) : fijo<{ clase_id: string; actividad: string; anotados: number; cancelada: boolean }[] | null>(null),
     );
     const hoyISO = tareas.hoy;
     const sinMolestar = new Set<string>();   // no molestar: al avisado hace menos de N días, al que no contestó (hasta su vuelta) y al que prometió pagar más adelante
@@ -103,10 +109,17 @@ export default async function ParaHacerHoy({ socioId = null }: { socioId?: strin
           etiquetas: extra ? etiquetasDe(a.socio_id, promesa, haceDias) : undefined, conRespuesta: !!extra });
       }
     }
+    for (const c of porAvisar ?? []) {
+      const linea = `${c.anotados} ${c.anotados === 1 ? "anotado" : "anotados"} · ${c.cancelada ? "cancelada" : "cambió de horario"}`;
+      filas.push({ clave: `clase:${c.clase_id}`, tipo: "vencen", monto: 0, nombre: c.actividad, motivo: linea, titulo: `${c.actividad}: avisar a los anotados`, linea: "", href: "/panel/clases/por-avisar" });
+    }
     // Primero lo que deja plata (DISENO.md: "ordenada por plata en juego"), después el resto en su orden.
     filas.sort((a, b) => b.monto - a.monto);
     if (d2) {
-      return <ListaHoyD2 filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} extra={extra ?? undefined} puedeAjustar={rol === "dueno" || rol === "encargado"}
+      const hoja = mas
+        ? <HojaD2 enLugar abierta etiqueta="Apertura y más" titulo="Apertura, cierre y más" datos={{ "data-mas-hoy": "" }}><MasDeHoy panel={panel} todas={todas} /></HojaD2>
+        : <Link href="/panel/tareas?mas=1" scroll={false} className="d2-pildora d2-g d2-toque" data-mas-hoy><Icono nombre="mas" /> Apertura y más</Link>;
+      return <ListaHoyD2 mas={hoja} filas={filas} total={Number(plata.total)} hechos={hechos.hechos} zona={panel.gimnasio.zona_horaria} extra={extra ?? undefined} puedeAjustar={rol === "dueno" || rol === "encargado"}
         equipo={tareas.equipo ?? []} hoy={tareas.hoy} socioId={socioId} gimnasio={panel.gimnasio.nombre} primerMes={<>{cambiosGf && cambiosGf.length > 0 && <CambiosGastosFijos items={cambiosGf} />}{primerMes ? <PrimerMes pasos={primerMes} puedeCobrar={ve("/panel/vender")} /> : null}</>} />;
     }
     return (

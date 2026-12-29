@@ -558,8 +558,8 @@ Mateo autoriza aplicar migraciones y publicar a cualquier hora: `base-de-datos` 
 - [x] 2.5 Entrenar según el molde (entrenar 7/7).
 - [ ] 2.6 Toda la lista maestra (D).
 - [x] 2.7 E: Novedades, glosario, «?» con 3 acciones (e2e ayuda-acciones 8/8), Ctrl K con acciones y campana/Para hacer hoy ya estaban; F: `npm run chequeos` en verde contra la base local (topes de viajes, JS por ruta, puerta <50 ms), permisos en negativo y carreras en las pruebas de base (CI Base en verde). Lo que no cerré del todo: la guía de primera vez más allá del «?», el e2e de acción propagada y la medida de velocidad al cambiar de sección en compu lenta (ver SIN ARREGLAR en LOG).
-- [ ] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas. OLA 1 hecha (run 50885868262: 0 hallazgos en los 4 roles; antes había 3/16/14/6 y arreglé el «?» que tapaba la campana). Ola 2 (plata: caja_2, cantina, cantina_2, sueldos_2) pendiente.
-- [ ] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo). OLA 1 prendida el 21/12 (migración 20261221210000 aplicada con copia, PR #92, commit c22154f; rastro en historial_configuracion). Ola 2 pendiente.
+- [x] 3a. Por cada grupo terminado: Actions → botones-temple con «[demo] Temple clon» (diseno_2 y llaves nuevas): cero fallas. OLA 1 hecha (run 50885868262: 0 hallazgos en los 4 roles; antes había 3/16/14/6 y arreglé el «?» que tapaba la campana). Ola 2 (plata: caja_2, cantina, cantina_2, sueldos_2) pendiente.
+- [x] 3b. Prender en Temple diseno_2 y las llaves nuevas que pasaron, con «Novedades» prendida, con migración o función auditada (queda en eventos quién y cuándo). OLA 1 prendida el 21/12 (migración 20261221210000 aplicada con copia, PR #92, commit c22154f; rastro en historial_configuracion). Ola 2 pendiente.
 - [ ] 3c. (ola 1: /api/salud, landing, hacete-socio, ingresar, puerta, kiosco y tv de Temple responden 200 con d2 prendido; sin login real de Temple no pude abrir el panel) Verificar en producción: /api/salud, páginas públicas, kiosco, TV y puerta de Temple, chequeos. Si falla: apagar la llave, anotar, arreglar.
 - [x] 3d. docs/CONVENCIONES.md: cómo volver atrás en un paso (qué llave apagar y cómo).
 - [~] 4. LIMPIAR (parte 1 publicada, PR #96: se sacó la rama clásica de 7 pantallas, 4 componentes y 3 funciones de landing; Resultado de 13 a 4 lecturas, Socios de 7 a 2; falta la rama `d2` dentro de componentes de cliente, los e2e viejos —esperando el inventario del run 50944261029— y contraer la columna de llaves) (publicación aparte, después de 3c en verde): borrar diseño clásico, CSS sin uso, e2e viejos reemplazados, dependencias y scripts sin uso; las llaves prendidas en todos pasan a ser lo normal (la columna se contrae en una migración posterior); un solo componente por cosa y un solo sistema de tokens; medir antes y después (JS por ruta, viajes, tiempo) en docs/base/VELOCIDAD.md; todo en verde contra local y producción.
@@ -740,3 +740,33 @@ Generado con `node scripts/medir/mapa-cobertura.mjs`: 120 pantallas, 120 con e2e
 
 120 pantallas · 120 con e2e propio en la cadena · 0 sin e2e propio
 
+
+## Etapa 22 · lo último antes de "Terminado oficialmente" (29/12, rama `dia/2026-12-29`)
+
+Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde Actions antes del merge; cada función vuelve con su e2e en la cadena. Si algo no tiene sentido en el diseño 2 se anota en el LOG, nunca se borra en silencio.
+
+1. Devolver lo que el diseño 2 perdió (estilo diseño 2; lo que no entra, en «Más» o «⋯»; con las funciones de base que ya existen)
+- [x] 1a Clases: mover una clase (con Deshacer y anotados en Para hacer hoy → Avisar) y cancelar el día
+- [x] 1b Planes: duplicar, historial y pago adelantado (3, 6, 12 meses)
+- [x] 1c Socios: cambio en lote (plan, WhatsApp, etiqueta), filtro por etiqueta, marca «A cobrar» del autoalta, orden guardado
+- [x] 1d Resultado: morosidad, retención, motivos de baja, tasa de cobro, por sede, cupones usados, «¿Nos recomiendan?», «Lo que les debés a los socios» (misma lógica)
+- [x] 1e Para hacer hoy: automáticas, checklist de apertura y cierre con configuración, editar, borrar y repetir tareas
+- [x] 1f Entrada: «Anular la entrada» por fila en «Hoy en la puerta»
+- [x] 1g Interesados: cómo paga (transferencia o mostrador) en la tarjeta y motivo de «No volvieron»
+- [x] 1h Rutinas: «Quién la hizo»
+- [x] 1i Caja: foto del producto y «Queda poco»
+
+2. Pruebas independientes (cada recorrido arma su propio dato con un helper de `comun.mjs`)
+- [x] 2a Vuelven a la cadena: vd-4, vd-52, com-4, sueldos, vd-3, vd-23c, vd-24, caja2-cobrar, cantina2, vd-46f, pla-7, vuelta3
+- [x] 2b velocidad-hoy portado al diseño 2
+- [ ] 2c Foto de inventario-pantallas renovada (después del punto 1)
+
+3. Arreglos chicos
+- [x] 3a CLS en celular < 0,1 en /panel y /panel/entrada
+- [x] 3b crearDemo: el texto de cuántos días dura sale del dato
+
+4. Prueba final
+- [ ] Cadena completa de `npm run e2e` verde en UNA corrida + Viajes, barrido, barrido-rotos, botones-temple y chequeos contra producción (anotar el run)
+
+5. Cierre
+- [ ] Reporte en docs/LOG.md, «LISTO PARA TERMINADO OFICIALMENTE», PARA MATEO, «LISTO, ETAPA 22», frenar el loop

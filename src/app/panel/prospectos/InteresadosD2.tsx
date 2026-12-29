@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Icono } from "@/components/ui/Icono";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
 import type { Prospecto } from "./Prospectos";
-import { ORIGEN, type DatosEmbudo, type Periodo } from "./periodos";
+import { MOTIVOS, ORIGEN, type DatosEmbudo, type Periodo } from "./periodos";
 
 const pct = (parte: number, todo: number) => (todo > 0 ? `${Math.round((100 * parte) / todo)}%` : "—");
 const hace = (m: string, ahora: number) => {
@@ -48,7 +48,8 @@ export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora, con
           <section><h2>Les hablaste</h2><b>{embudo.hablamos}</b></section><i>→ {pct(embudo.vinieron, embudo.hablamos)}</i>
           <section><h2>Vinieron a probar</h2><b>{embudo.vinieron}</b></section><i>→ {pct(embudo.socios, embudo.vinieron)}</i>
           <section className="bien"><h2><Icono nombre="ok" /> Se hicieron socios</h2><b data-tn="verde">{embudo.socios}</b></section>
-          <section className="mal"><h2>No volvieron</h2><b data-tn="rojo">{noVolvieron}</b></section>
+          <section className="mal" data-no-volvieron><h2>No volvieron</h2><b data-tn="rojo">{noVolvieron}</b>
+            {embudo.no_vinieron.length > 0 && <p className="d2-mu" data-motivos-no>{embudo.no_vinieron.map((m) => `${MOTIVOS.find(([k]) => k === m.motivo)?.[1] ?? "Sin motivo"} ${m.cantidad}`).join(" · ")}</p>}</section>
         </div>
       )}
       <div className="d2-in-pos">
@@ -64,6 +65,8 @@ export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora, con
                 return (
                   <article key={p.id} className="d2-in-card" data-prospecto={p.id}>
                     <div><b>{p.nombre}</b><span className="d2-mu">{hace(p.creado_en, ahora)}</span></div>
+                    {/* Etapa 22: cómo dijo que paga al anotarse online (lo guarda la base en «interés»). */}
+                    {p.interes?.startsWith("Se anotó online") && <p className="d2-mu" data-como-paga><Icono nombre="plata" /> {p.interes.includes("transferencia") ? "Paga por transferencia" : "Paga en el mostrador"}</p>}
                     <div><span className="d2-chip">{ORIGEN[p.origen] ?? p.origen}</span>
                       {clave === "socio" && p.socio_id ? <Link href={`/panel/socios/${p.socio_id}`} className="d2-pildora d2-g d2-toque">{accion}</Link>
                         : wa ? <a href={wa} target="_blank" rel="noopener noreferrer" className="d2-pildora d2-p d2-toque" data-accion-interesado>{accion}</a>

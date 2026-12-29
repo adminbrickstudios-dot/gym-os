@@ -66,14 +66,15 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       );
     }
     // E8: todo en UN viaje a la base (lote_lecturas).
-    // Etapa 18: solo la lista y los filtros que la pantalla dibuja (antes también etiquetas, autoaltas, interesados, «Este mes» y el orden, que eran de la pantalla clásica).
     // Etapa 21: «Vencen esta semana» suma los que vencen hoy y los por vencer (así dice su número): la lista trae los dos.
-    const [filasBase, filtros, filasHoy] = await rpcLote(
+    const [filasBase, filtros, filasHoy, etiquetas, orden] = await rpcLote(
       lectura<Fila[]>("buscar_socios", { p_gimnasio_id: panel.gimnasio.id, p_texto: q, p_limite: limite, p_etiqueta: etiqueta, p_estado: estado, p_plan: plan, p_origen: web ? "web" : null }),
       lectura<Filtros>("filtros_socios", { p_gimnasio_id: panel.gimnasio.id }),
       estado === "por_vencer"
         ? lectura<Fila[]>("buscar_socios", { p_gimnasio_id: panel.gimnasio.id, p_texto: q, p_limite: limite, p_etiqueta: etiqueta, p_estado: "vence_hoy", p_plan: plan, p_origen: web ? "web" : null })
         : fijo<Fila[]>([]),
+      lectura<{ id: string; nombre: string; socios: number }[]>("etiquetas_gimnasio", { p_gimnasio_id: panel.gimnasio.id }),
+      lectura<Record<string, string> | null>("mi_orden_listas", { p_gimnasio_id: panel.gimnasio.id }, true),
     );
     const filas = [...filasHoy, ...filasBase].slice(0, limite);
     // Un link con los filtros de ahora, cambiando uno (null lo saca).
@@ -87,10 +88,10 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
     // Diseño 2: la lista y, al costado, la ficha del elegido (?socio=). Los mismos datos; el profe no entra a Socios.
     const elegido = uuid(sp.socio);
     const verHistorial = sp.ver === "historial";
-    const conD2 = (c: { estado?: string | null; plan?: string | null; socio?: string | null; ver?: string | null }) => {
-      const v = { estado, plan, socio: elegido, ver: verHistorial ? "historial" : null, ...c };
+    const conD2 = (c: { estado?: string | null; plan?: string | null; etiqueta?: string | null; socio?: string | null; ver?: string | null }) => {
+      const v = { estado, plan, etiqueta, socio: elegido, ver: verHistorial ? "historial" : null, ...c };
       const u = new URLSearchParams(); if (q) u.set("q", q);
-      if (v.estado) u.set("estado", v.estado); if (v.plan) u.set("plan", v.plan); if (v.socio) u.set("socio", v.socio); if (v.socio && v.ver) u.set("ver", v.ver);
+      if (v.estado) u.set("estado", v.estado); if (v.plan) u.set("plan", v.plan); if (v.etiqueta) u.set("etiqueta", v.etiqueta); if (v.socio) u.set("socio", v.socio); if (v.socio && v.ver) u.set("ver", v.ver);
       const x = u.toString(); return `/panel/socios${x ? `?${x}` : ""}`;
     };
     let ficha: ReactNode = null;
@@ -110,7 +111,7 @@ export default async function Socios({ searchParams }: { searchParams: Promise<{
       <>
         <MemoriaSocios actual={con({}).replace("/panel/socios", "")} />
         <Atenuable className="contents"><SociosD2 filas={filas} filtros={filtros} total={filtros.todos} q={q} estado={estado} plan={plan} elegido={elegido} zona={panel.gimnasio.zona_horaria} con={conD2} exportar={exportar}
-          puedeImportar={panel.yo.rol !== "recepcion"} ficha={ficha} hayMas={filas.length >= limite && limite < TOPE_LISTA} masHref={`${conD2({})}${conD2({}).includes("?") ? "&" : "?"}n=${limite + POR_PAGINA}`} /></Atenuable>
+          puedeImportar={panel.yo.rol !== "recepcion"} ficha={ficha} etiquetas={etiquetas} etiqueta={etiqueta} orden={orden ? orden.socios ?? "nombre" : null} puedeEtiquetar={panel.yo.rol !== "profe"} puedeArchivar={panel.yo.rol === "dueno" || panel.yo.rol === "encargado"} hayMas={filas.length >= limite && limite < TOPE_LISTA} masHref={`${conD2({})}${conD2({}).includes("?") ? "&" : "?"}n=${limite + POR_PAGINA}`} /></Atenuable>
       </>
     );
   });

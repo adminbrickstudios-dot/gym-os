@@ -83,7 +83,14 @@ try {
   chequear(ancho <= 1, "celular 390 px sin desbordes", `se desborda ${ancho}px`);
   await capturar(s, "vd20-celu-rutina");
 
-  // Etapa 21: «Quién la hizo» (progreso por socio en Rutinas) ya no existe en el diseño 2 (se anota en el LOG como función sin pantalla).
+  // El profe ve quién la hizo (Etapa 22: en la hoja «Quién la hizo»).
+  await p.goto(`${G}/panel/rutinas`);
+  await p.waitForLoadState("networkidle").catch(() => {});
+  await p.locator("[data-quien-la-hizo]").click();
+  const fila = p.locator("dialog[open] [data-progreso-socio='Testigo Al Día']");
+  await fila.waitFor({ timeout: 60000 });
+  chequear(/Entrenó hoy/.test(await fila.innerText()), "el profe ve en “Quién la hizo”: entrenó hoy", await fila.innerText());
+  chequear(await p.locator("dialog[open] [data-progreso-socio]").count() >= 3, "y los 3 asignados aparecen en la lista", "faltan socios en “Quién la hizo”");
 } finally {
   await db.query(`update public.rutinas_socio set quitada_en = now() where rutina_id = any($1::uuid[]) and quitada_en is null`, [[rut, copia].filter(Boolean)]);
   await db.query(`update public.rutinas set activa = false where id = any($1::uuid[])`, [[rut, copia].filter(Boolean)]);

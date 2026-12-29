@@ -8,6 +8,8 @@ import { AjustesDelPlan, resumenAjustes, VistaPrevia } from "./Ajustes";
 import { Servicios } from "./Servicios";
 import { Productos, type Producto } from "./Productos";
 import { Icono } from "@/components/ui/Icono";
+import { HistorialPlan } from "./HistorialPlan";
+import { duplicarPlan } from "./acciones2";
 import { BorradorAutomatico } from "@/lib/app/BorradorAutomatico";
 import { borrarBorradorDe } from "@/components/ui/BorradorDeEstado";
 
@@ -27,11 +29,11 @@ export type Actividad = { actividad_id: string; nombre: string; emoji: string | 
 
 export type Matricula = { monto: number; anual: boolean };
 
-function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajustes, mover, d2 = false }: {
-  d2?: boolean; p: Plan; lista?: ListaPrecios; fecha: (d: string) => string; hoy: string; actividades: Actividad[]; incluye: string[]; matricula?: Matricula;
+function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajustes, mover, d2 = false, esDueno = false, zona = "" }: {
+  esDueno?: boolean; zona?: string; d2?: boolean; p: Plan; lista?: ListaPrecios; fecha: (d: string) => string; hoy: string; actividades: Actividad[]; incluye: string[]; matricula?: Matricula;
   ajustes: AjustesPlanes | null; mover: (id: string, delta: -1 | 1) => Promise<{ error?: string }>;
 }) {
-  const [abierto, setAbierto] = useState<null | "precio" | "editar" | "ajustes" | "vista">(null);
+  const [abierto, setAbierto] = useState<null | "precio" | "editar" | "ajustes" | "vista" | "historial">(null);
   const aj = ajustes?.planes[p.plan_id];
   const [version, setVersion] = useVersion("planes", abierto === "editar" ? p.plan_id : null);
   const [datos, setDatos] = useState({ nombre: p.nombre, descripcion: p.descripcion ?? "", veces: p.max_ingresos_semana ? String(p.max_ingresos_semana) : "",
@@ -83,6 +85,8 @@ function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajust
               <button type="button" onClick={() => setAbierto("precio")}>Precios</button>
               {aj && ajustes && <button type="button" data-ajustes-abrir onClick={() => setAbierto("ajustes")}>Ajustes</button>}
               <button type="button" data-vista-abrir onClick={() => setAbierto("vista")}>Cómo lo ve el socio</button>
+              <button type="button" data-detalle-plan onClick={() => setAbierto("historial")}>Historial y adelantado</button>
+              <button type="button" data-duplicar-plan disabled={ocupado} onClick={() => correr(() => duplicarPlan(p.plan_id))}>Duplicar (queda pausado)</button>
               <button type="button" aria-label={`Subir ${p.nombre}`} disabled={ocupado} onClick={() => correr(() => mover(p.plan_id, -1))}>Subir en la lista</button>
               <button type="button" aria-label={`Bajar ${p.nombre}`} disabled={ocupado} onClick={() => correr(() => mover(p.plan_id, 1))}>Bajar en la lista</button>
             </div>
@@ -100,6 +104,7 @@ function FilaPlan({ p, lista, fecha, hoy, actividades, incluye, matricula, ajust
           <button type="button" className="boton boton-chico texto-suave" disabled={ocupado} onClick={() => correr(() => activarPlan(p.plan_id, !p.activo))}>{p.activo ? "Dejar de vender" : "Volver a vender"}</button>
         </div>
       )}
+      {abierto === "historial" && <HistorialPlan planId={p.plan_id} tipo={p.tipo} puedeDescontar={esDueno} zona={zona} cerrar={() => setAbierto(null)} />}
       {abierto === "precio" && lista && <Precios lista={lista} hoy={hoy} fecha={fecha} cerrar={() => setAbierto(null)} />}
       {abierto === "ajustes" && aj && ajustes && <AjustesDelPlan planId={p.plan_id} tipo={p.tipo} a={aj} r={ajustes} cerrar={() => setAbierto(null)} />}
       {abierto === "vista" && <VistaPrevia nombre={p.nombre} descripcion={p.descripcion} precio={p.precio} cerrar={() => setAbierto(null)}
@@ -223,8 +228,8 @@ function NuevoPlan() {
   );
 }
 
-export function Editor({ planes, listas, productos, zona, actividades, incluyen, matriculas, stock, ajustes, servicios, d2 = false, parte = "membresias" }: {
-  d2?: boolean; parte?: string;
+export function Editor({ planes, listas, productos, zona, actividades, incluyen, matriculas, stock, ajustes, servicios, d2 = false, parte = "membresias", esDueno = false }: {
+  d2?: boolean; parte?: string; esDueno?: boolean;
   planes: Plan[]; listas: Record<string, ListaPrecios>; productos: Producto[]; zona: string; actividades: Actividad[]; incluyen: Record<string, string[]>;
   matriculas: Record<string, Matricula>; stock: Record<string, Stock>; ajustes: AjustesPlanes | null; servicios: Servicio[];
 }) {
@@ -250,7 +255,7 @@ export function Editor({ planes, listas, productos, zona, actividades, incluyen,
             <NuevoPlan />
             {planes.length === 0 && <p className="d2-mu">Todavía no hay planes. Creá el primero: sin planes no se puede cobrar una cuota ni dar de alta con plan.</p>}
             {planes.length > 0 && mostrar.length === 0 && <p className="d2-mu">No hay {parte === "pases" ? "pases ni packs" : "membresías"} cargados.</p>}
-            <ul className="d2-pl-grid">{mostrar.map((p) => <FilaPlan key={p.plan_id} d2 p={p} lista={listas[p.plan_id]} fecha={fecha} hoy={hoy} actividades={actividades} incluye={incluyen[p.plan_id] ?? []} matricula={matriculas[p.plan_id]} ajustes={ajustes} mover={mover} />)}</ul>
+            <ul className="d2-pl-grid">{mostrar.map((p) => <FilaPlan key={p.plan_id} d2 esDueno={esDueno} zona={zona} p={p} lista={listas[p.plan_id]} fecha={fecha} hoy={hoy} actividades={actividades} incluye={incluyen[p.plan_id] ?? []} matricula={matriculas[p.plan_id]} ajustes={ajustes} mover={mover} />)}</ul>
           </>
         )}
         {parte === "productos" && <div className="space-y-12"><Productos productos={productos} stock={stock} /><Servicios servicios={servicios} /></div>}

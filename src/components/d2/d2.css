@@ -925,3 +925,14 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
 
 /* Etapa 21: «+ Gasto» abierto vive en una columna angosta; el formulario de Gastos (4 columnas desde sm) dejaba «Agregar» fuera del panel, tapado por el de al lado. Acá se apila. */
 .d2-rs-masgasto[open] form.grid { grid-template-columns: minmax(0, 1fr); }
+/* Etapa 22 · Socios: casillas de «Elegir varios» y la marca A COBRAR. */
+.d2-elige { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+.d2-socios .d2-tr:has(> .d2-elige) { grid-template-columns: 36px minmax(0, 1fr) 44px; }
+.d2-socios [data-orden] { margin: 0; }
+.d2-socios .d2-etq + .d2-etq[data-a-cobrar] { margin-left: 4px; }
+/* Etapa 22 · Entrada: anular una entrada desde «Hoy en la puerta». */
+.d2-anular-b { flex: none; width: 32px; height: 32px; border: 0; background: transparent; color: var(--d2-mu); cursor: pointer; }
+.d2-anular { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--d2-line); }
+.d2-anular .campo { flex: 1; min-width: 140px; }
+/* Etapa 22 · CLS en celular: el botón de la hoja llega después (portal). En su propia fila, con el alto reservado, no empuja nada. */
+@media (max-width: 1023px) { .d2-der > [data-slot-hoja-d2] { display: flex; flex-basis: 100%; min-height: 44px; } }

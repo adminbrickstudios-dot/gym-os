@@ -287,9 +287,10 @@ export const darRolBrik = async (email: string, rol: string) => hechoAdmin(() =>
 export const quitarRolBrik = async (usuarioId: string) => hechoAdmin(() => rpc("admin_quitar_rol_brik", { p_usuario_id: usuarioId }), ["/admin/seguridad"]);
 export async function crearDemo(interesado: string, tipo: string): Promise<{ error?: string; aviso?: string; gimnasioId?: string }> {
   try {
-    const r = await rpc<{ gimnasio_id: string; host: string }>("admin_crear_demo", { p_interesado: interesado, p_tipo: tipo || null, p_dominio_base: dominioBase() });
+    const r = await rpc<{ gimnasio_id: string; host: string; vence: string }>("admin_crear_demo", { p_interesado: interesado, p_tipo: tipo || null, p_dominio_base: dominioBase() });
     revalidatePath("/admin");
-    return { aviso: `Demo lista en ${r.host}. Vence en 7 días.`, gimnasioId: r.gimnasio_id };
+    const dias = Math.round((new Date(r.vence).getTime() - Date.now()) / 86400000);
+    return { aviso: `Demo lista en ${r.host}. Vence en ${dias} días.`, gimnasioId: r.gimnasio_id };
   } catch (e) { return { error: (e as Error).message }; }
 }
 /**
