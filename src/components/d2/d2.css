@@ -949,3 +949,9 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
   .d2-hf .d2-cb-toque { grid-area: cb; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -13px; cursor: pointer; }
   .d2 .d2-go { min-height: 44px; }
 }
+/* Etapa 22 · en celular la fila de «Para hacer hoy» muestra el texto entero y «Días de no molestar» mide 44 px. */
+@media (max-width: 1023px) {
+  .d2 .d2-fila[data-fila-tarea] { height: auto; min-height: 44px; }
+  .d2 .d2-fila[data-fila-tarea] .d2-tx { white-space: normal; }
+  .d2 input[data-no-molestar-dias] { min-height: 44px; }
+}
