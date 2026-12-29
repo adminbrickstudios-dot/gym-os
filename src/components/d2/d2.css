@@ -925,3 +925,8 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
 
 /* Etapa 21: «+ Gasto» abierto vive en una columna angosta; el formulario de Gastos (4 columnas desde sm) dejaba «Agregar» fuera del panel, tapado por el de al lado. Acá se apila. */
 .d2-rs-masgasto[open] form.grid { grid-template-columns: minmax(0, 1fr); }
+/* Etapa 22 · Socios: casillas de «Elegir varios» y la marca A COBRAR. */
+.d2-elige { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; cursor: pointer; }
+.d2-socios .d2-tr:has(> .d2-elige) { grid-template-columns: 36px minmax(0, 1fr) 44px; }
+.d2-socios [data-orden] { margin: 0; }
+.d2-socios .d2-etq + .d2-etq[data-a-cobrar] { margin-left: 4px; }
