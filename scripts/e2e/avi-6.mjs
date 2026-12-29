@@ -22,11 +22,11 @@ try {
   chequear(/contra la semana anterior|igual que la semana anterior|nuevo|socios distintos/.test(await d.locator("main").innerText()), "“Semana pasada”: siete días, comparados con la semana anterior", "sin comparación");
   await d.goto(`${G}/panel/campana`);
   await d.locator("main h1").waitFor({ timeout: 60000 });
-  const aviso = d.locator('a[href^="/panel/resumen?dia="]').first();
+  const aviso = d.locator('a[href*="resumen"][href*="dia="]').first();
   chequear(await aviso.count() === 1, "la campana trae “📊 Resumen de ayer/hoy”", "no está en la campana");
-  chequear(await d.locator('a[href^="/panel/resumen?semana="]').count() === 1, "y el de la semana pasada", "falta el de la semana");
+  chequear(await d.locator('a[href*="resumen"][href*="semana="]').count() === 1, "y el de la semana pasada", "falta el de la semana");
   await aviso.click();
-  await d.waitForURL(/\/panel\/resumen\?dia=/, { timeout: 30000 });
+  await d.waitForURL(/resumen.*dia=/, { timeout: 30000 });
   await d.locator("[data-resumen-numeros]").waitFor({ timeout: 60000 });
   ok("tocarlo abre ese día");
   if (d.errores.length) falla(`dueña: ${d.errores.join(" | ")}`);

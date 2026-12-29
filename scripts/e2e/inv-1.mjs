@@ -43,7 +43,7 @@ try {
   // El socio invita desde la app
   const s = await pagina(b, CELU);
   await entrar(s, "socio@ejemplo.invalid");
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/yo`);   // Etapa 23: invitar vive en Yo
   await s.locator('button:has-text("Invitar a alguien hoy")').click();
   await s.locator('input[aria-label="Nombre de tu invitado"]').fill(`Laura Amiga${s5}`);
   await s.locator('input[aria-label="DNI de tu invitado"]').fill(dni(2));

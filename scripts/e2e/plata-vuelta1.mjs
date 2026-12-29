@@ -48,7 +48,7 @@ try {
 
   const s = await pagina(b, CELU);
   await entrar(s, "socio@ejemplo.invalid");
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/historial`);   // Etapa 23: pagar vive en Pagos
   chequear(await aparece(s.locator("[data-adelantar-transferencia]"), 30000), "P7: al día puede adelantar la cuota por transferencia", "no está Adelantar");
 
   const v = await pagina(b, CELU);

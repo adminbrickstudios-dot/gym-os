@@ -68,6 +68,7 @@ try {
   {
     const s = await pagina(b, CELU);
     await entrar(s, "socio@ejemplo.invalid", undefined, G);
+    await s.goto(`${G}/app/yo`);   // Etapa 23: la ocupación vive en Yo
     chequear(await aparece(s.locator("[data-ocupacion-en-vivo]"), 20000), "la app del socio muestra 'Ahora hay N personas' cuando el dueño lo prendió", "la app del socio no muestra la ocupación");
     await s.context().close();
   }
