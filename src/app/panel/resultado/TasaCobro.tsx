@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 
 export type TasaDeCobro = { mes: string; tocaba: number; renovaron: number; tasa: number | null; pendientes: { socio_id: string; nombre: string; telefono: string | null; vencio: string }[] };
 

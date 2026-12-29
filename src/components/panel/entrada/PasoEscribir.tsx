@@ -1,6 +1,6 @@
 "use client";
 // E4 · El paso "escribir" de la ventana grande: el campo del DNI, las coincidencias y el "no hay nadie con ese DNI".
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { Dispatch, MutableRefObject, RefObject, SetStateAction } from "react";
 import type { ResultadoSocio } from "@/app/panel/acciones";
 import type { DetectorLector } from "@/app/panel/entrada/lector";

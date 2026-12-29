@@ -349,7 +349,7 @@ try {
   const eq = p.locator("[data-equipo-brik]");
   chequear(await existe(eq.getByText("Segundo factor obligatorio")) && await existe(eq.getByText("Usuarios de BRIK")), "seguridad: segundo factor obligatorio y usuarios de BRIK", "faltan las secciones de seguridad");
   chequear(await existe(eq.getByText("admin@ejemplo.invalid")), "el equipo de BRIK lista al admin con su rol", "no aparece el admin en el equipo de BRIK");
-  await eq.locator("input[type=email]").fill(MAIL_BRIK);
+  await eq.locator("input[name=email]").fill(MAIL_BRIK);
   await eq.locator("select").selectOption("lectura");
   await eq.locator("button", { hasText: "Dar o cambiar el rol" }).click();
   const filaBrik = eq.locator("li", { hasText: MAIL_BRIK });

@@ -1,4 +1,5 @@
 "use client";
+import { direccionFinal } from "@/lib/panel/organizacion";
 import { useEffect, useRef, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 
@@ -18,7 +19,7 @@ export function Atenuable({ children, className = "" }: { children: ReactNode; c
 
   const ir = (href: string) => {
     destino.current = href;
-    empezar(() => { router.push(href); });
+    empezar(() => { router.push(direccionFinal(href)); });
   };
   useEffect(() => {
     if (!pendiente) return;

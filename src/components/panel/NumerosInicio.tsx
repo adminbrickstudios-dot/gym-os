@@ -1,5 +1,5 @@
 import { Icono } from "@/components/ui/Icono";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { formatearNumero, formatearPesos } from "@/lib/formato";
 
 export type NumeroInicio = { clave: string; emoji: string; etiqueta: string; valor: number; formato?: "pesos" | "porcentaje"; serie?: number[] };

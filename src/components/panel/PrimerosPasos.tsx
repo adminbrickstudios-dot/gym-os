@@ -2,7 +2,7 @@
 // "Primeros pasos" del dueño en Inicio: el progreso lo calcula la base
 // (primeros_pasos), acá solo se muestra. Cada paso lleva a la pantalla que
 // lo resuelve. Se puede ocultar.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { ocultarPrimerosPasos } from "@/app/panel/acciones";
 import { Icono } from "@/components/ui/Icono";

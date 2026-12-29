@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Encabezado } from "@/components/panel/Marco";
 import { formatearPesos } from "@/lib/formato";
 import { NOMBRE_CATEGORIA, nombreMes, type GananciaMes } from "@/lib/gastos";

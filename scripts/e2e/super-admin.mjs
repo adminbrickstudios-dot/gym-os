@@ -59,10 +59,10 @@ try {
 
   await p.context().clearCookies();
   await p.goto(`${B}/ingresar`);
-  await p.fill("input[type=email]", `olympo${s}@ejemplo.invalid`);
+  await p.fill("input[name=email]", `olympo${s}@ejemplo.invalid`);
   await p.fill("input[type=password]", clave1);
   await p.click("button[type=submit]");
-  await p.locator("[role=alert]", { hasText: "no son correctos" }).waitFor({ timeout: 30000 });
+  await p.locator("[role=alert]", { hasText: /Contraseña incorrecta|no son correctos|Todavía no tenés cuenta/ }).waitFor({ timeout: 30000 });
   ok("la contraseña vieja ya no sirve");
   await entrar(p, `olympo${s}@ejemplo.invalid`, clave2, B);
   await p.waitForURL(/\/panel/, { timeout: 60000 });

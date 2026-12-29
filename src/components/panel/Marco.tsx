@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { NovedadDiseno2 } from "./NovedadDiseno2";
 import { headers } from "next/headers";
 import { Suspense, type ReactNode } from "react";

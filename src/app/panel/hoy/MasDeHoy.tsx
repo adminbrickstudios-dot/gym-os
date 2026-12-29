@@ -1,6 +1,6 @@
 // Etapa 22 · «Apertura, cierre y más» de Para hacer hoy: lo que se calcula solo, el checklist, las tareas (editar, borrar, repetir) y qué se avisa
 // y a quién. Los mismos componentes y lecturas de siempre; se piden recién al abrir la hoja (?mas=1).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { fijo, lectura, rpcLote, type PanelGimnasio } from "@/lib/panel/servidor";
 import { rutaDisponible } from "@/lib/panel/secciones";
 import { AutomaticasHoy, ChecklistHoy, ConfigurarAutomaticas, type Automatica, type ConfigAuto, type ItemChecklist, type PersonaConfig } from "../tareas/Hoy";

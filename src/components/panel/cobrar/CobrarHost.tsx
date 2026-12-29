@@ -1,6 +1,7 @@
 "use client";
 // VD-5 · La hoja Cobrar vive acá, una sola vez en todo el panel. Se abre con `abrirCobrar()`
 // (ficha, Vencen hoy, Retención, Entrada, Ctrl+K) y al terminar vuelve al lugar de origen.
+import { direccionFinal } from "@/lib/panel/organizacion";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
@@ -36,7 +37,7 @@ export function CobrarHost({ sedeId }: { sedeId: string }) {
     const o = pedido?.origen === "ficha" && !window.location.search.includes("desde=entrada") ? origenPara(ruta) : null;
     if (o) {
       guardarAviso(total != null ? `Cobro registrado: ${formatearPesos(total)}` : "Cobro registrado");
-      router.push(`${o.ruta}${o.q}`);
+      router.push(direccionFinal(`${o.ruta}${o.q}`));
     }
     router.refresh();
   };

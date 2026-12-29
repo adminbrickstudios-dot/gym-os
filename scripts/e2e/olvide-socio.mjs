@@ -43,11 +43,11 @@ try {
   chequear(await s.getByText("Otras formas de entrar").isVisible(), "las otras formas quedan abajo, en “Otras formas de entrar”", "no aparece “Otras formas de entrar”");
 
   // 2 · Error con nombre.
-  await s.fill("input[type=email]", `nadie-${Date.now() % 100000}@ejemplo.invalid`);
+  await s.fill("input[name=email]", `nadie-${Date.now() % 100000}@ejemplo.invalid`);
   await s.fill("input[type=password]", "no-importa-123");
   await s.click("button[type=submit]");
-  await s.locator("[role=alert]", { hasText: /Ese mail no tiene cuenta en/ }).waitFor({ timeout: 30000 });
-  ok("un mail sin cuenta en el gimnasio: “Ese mail no tiene cuenta en …”");
+  await s.locator("[data-sin-cuenta-aca]", { hasText: /Todavía no tenés cuenta en/ }).waitFor({ timeout: 30000 });
+  ok("un mail sin cuenta en el gimnasio: “Todavía no tenés cuenta en …”, con el botón para seguir");
 
   // 3 · Entra por el código del mail y crea su contraseña.
   await s.goto(`${G}/ingresar?modo=socio`);
@@ -93,10 +93,10 @@ try {
   await s.getByRole("button", { name: "Salir" }).click();
   await s.waitForURL(/\/ingresar|\/$/, { timeout: 30000 });
   await s.goto(`${G}/ingresar?modo=socio`);
-  await s.fill("input[type=email]", MAIL);
+  await s.fill("input[name=email]", MAIL);
   await s.fill("input[type=password]", VIEJA);
   await s.click("button[type=submit]");
-  await s.locator("[role=alert]", { hasText: /no son correctos/ }).waitFor({ timeout: 30000 });
+  await s.locator("[role=alert]", { hasText: /Contraseña incorrecta/ }).waitFor({ timeout: 30000 });
   ok("la contraseña vieja ya no entra");
   await s.fill("input[type=password]", NUEVA);
   await s.click("button[type=submit]");

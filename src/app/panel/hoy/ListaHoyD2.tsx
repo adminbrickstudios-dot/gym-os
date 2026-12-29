@@ -5,7 +5,7 @@
 // Grupos con su número y su plata, el mensaje del que está elegido al costado, y "Plata recuperada hoy". WhatsApp solo por wa.me, de a uno.
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { NombreSocio } from "@/components/panel/NombreSocio";
 import { Icono } from "@/components/ui/Icono";

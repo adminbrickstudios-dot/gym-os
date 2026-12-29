@@ -2,7 +2,7 @@ import "server-only";
 // N3 / N2 / N6 en Novedades: el resumen de la noche (solo el dueño), los aptos que vencen pronto (equipo) y "Qué hay de nuevo" (dueño y
 // encargado). Cada bloque existe solo si el gimnasio prendió su función; apagada, esta pantalla queda exactamente como antes.
 // Todo se calcula al abrir, con lo que pasó: no hay cron ni nada guardado.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
 import { rpc, type PanelGimnasio } from "@/lib/panel/servidor";

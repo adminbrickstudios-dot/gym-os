@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { guardarPermiso } from "./acciones";
 import { Icono } from "@/components/ui/Icono";

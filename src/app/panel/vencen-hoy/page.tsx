@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { FilaContacto } from "@/components/panel/FilaContacto";
 import { OrdenLista } from "@/components/panel/OrdenLista";
 import { Vacio } from "@/components/ui/Vacio";

@@ -1,7 +1,7 @@
 // Diseño 2 · Socios (docs/base/diseno/socios-ficha.png + socios-referencia.html). Solo con la llave diseno_2.
 // La misma lista y los mismos filtros de siempre (buscar_socios, filtros_socios) con el armado del molde: título con "N activos", buscador, Alta de socio,
 // Excel, filtros con su número, tabla Socio · Estado · Plan · Vino y, al costado, la ficha del que está elegido (?socio=). Todo lo calcula la base.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { fechaCorta, ultimaVez } from "@/lib/formato";

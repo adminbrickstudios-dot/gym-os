@@ -4,7 +4,7 @@ import { ResultadoPuerta, type ColorPuerta } from "@/components/ResultadoPuerta"
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { VolverAlOrigen } from "@/components/panel/VolverAlOrigen";
 import { colorVar, PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
 import { fechaCorta, formatearCelular, formatearPesos } from "@/lib/formato";

@@ -13,7 +13,7 @@ import { llavePrendida } from "@/lib/panel/llaves";
 import { ListaHoyD2, type PersonaTarea } from "../ListaHoyD2";
 import { ListaHoy, type ExtraHoy, type FilaHoy, type HechoHoy } from "../ListaHoy";
 import { PrimerMes, type PasoPrimerMes } from "../../tareas/PrimerMes";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { HojaD2 } from "@/components/d2/HojaD2";
 import { Icono } from "@/components/ui/Icono";
 import { MasDeHoy } from "../MasDeHoy";

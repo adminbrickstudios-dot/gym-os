@@ -1,6 +1,6 @@
 // Vuelta 2 (8/12) · arriba de Interesados: cuántos llegaron, con cuántos hablamos, cuántos vinieron y cuántos se hicieron socios.
 // Los números los cuenta la base (prospectos_embudo); acá solo se escriben en palabras.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { MOTIVOS, ORIGEN, type DatosEmbudo, type Periodo } from "./periodos";
 

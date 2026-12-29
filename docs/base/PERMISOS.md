@@ -1,6 +1,6 @@
 # Permisos por rol (sacado de la base real)
 
-Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 432 funciones piden un rol del equipo con `privado.exigir_equipo`; 532 no (las decide la propia función con la sesión, el socio o RLS); 33 son solo del servidor.
+Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada función en la base (`pg_proc`). 434 funciones piden un rol del equipo con `privado.exigir_equipo`; 532 no (las decide la propia función con la sesión, el socio o RLS); 35 son solo del servidor.
 **Un permiso denegado es un error, nunca una lista vacía.** Lo prueba `supabase/pruebas/permisos-equipo.test.mjs` y el chequeo de RLS de `npm run chequeos`.
 
 | Función | dueno | encargado | recepcion | profe |
@@ -351,6 +351,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `programar_cambio_plan_lote` | ✓ | ✓ | — | — |
 | `programar_lista_precios` | ✓ | ✓ | — | — |
 | `programar_precio` | ✓ | ✓ | — | — |
+| `progreso_fechas` | ✓ | ✓ | ✓ | ✓ |
 | `progreso_inicio` | ✓ | ✓ | ✓ | ✓ |
 | `prometieron_pagar` | ✓ | ✓ | ✓ | — |
 | `prospecto_es_socio` | ✓ | ✓ | ✓ | — |
@@ -370,6 +371,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 | `quitar_respuesta_rapida` | ✓ | ✓ | — | — |
 | `quitar_rutina_socio` | ✓ | ✓ | ✓ | ✓ |
 | `quitar_tv_promo` | ✓ | ✓ | — | — |
+| `mejor_racha_gimnasio` | ✓ | ✓ | ✓ | ✓ |
 | `racha_socio` | ✓ | ✓ | ✓ | ✓ |
 | `ranking_constancia` | ✓ | ✓ | ✓ | ✓ |
 | `recibo_sueldo` | ✓ | — | — | — |
@@ -976,6 +978,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `acreditar_cobro_debito`
 - `acreditar_pago_mp`
 - `actualizar_adhesion_debito`
+- `anular_envio_publico_persona`
 - `baja_push`
 - `caja_abierta`
 - `cerrar_evento_webhook`
@@ -985,6 +988,7 @@ Generado con `node scripts/datos/permisos-md.mjs` leyendo el cuerpo de cada func
 - `destinos_push_clases`
 - `destinos_push_mensajes`
 - `documentos_socio_base`
+- `estado_para_ingresar`
 - `entrar_con_google`
 - `ingreso_permitido`
 - `landing_publica_base`

@@ -1,6 +1,6 @@
 // Diseño 2 · Inicio (docs/base/diseno/inicio-nuevo.png + inicio-referencia.html). Solo se usa con la llave diseno_2.
 // Muestra lo mismo que el Inicio de siempre (mismos datos, mismos viajes a la base) con las piezas del molde: ni una cuenta nueva acá.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { Hace } from "@/components/ui/Hace";

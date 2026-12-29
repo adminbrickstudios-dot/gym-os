@@ -49,7 +49,7 @@ try {
   v.setDefaultNavigationTimeout(120000);
   await v.goto(`${G}/ingresar?modo=socio`);
   await v.locator("h1").first().waitFor({ timeout: 60000 });
-  chequear(await v.locator("[data-soy-nuevo]").count() === 0, "registro cerrado: el ingreso no ofrece “Soy nuevo”", "el ingreso ofrece anotarse con el registro cerrado");
+  chequear(await v.locator("[data-crear-cuenta]").count() === 0, "registro cerrado: el ingreso no ofrece “Soy nuevo”", "el ingreso ofrece anotarse con el registro cerrado");
   await v.goto(`${G}/hacete-socio`);
   chequear(await aparece(v.locator("[data-alta-cerrada]"), 30000) && await v.locator("[data-form-alta]").count() === 0, "registro cerrado: /hacete-socio manda a WhatsApp, sin formulario", "con el registro cerrado el formulario sigue");
 
@@ -58,7 +58,7 @@ try {
   await d.goto(`${G}/panel/configuracion?pestana=pagina`);
   await poner(true);
   await v.goto(`${G}/ingresar?modo=socio`);
-  const nuevo = v.locator("[data-soy-nuevo] a");
+  const nuevo = v.locator("[data-crear-cuenta]").first();
   await nuevo.waitFor({ timeout: 60000 });
   await nuevo.click();
   await v.waitForURL(/\/hacete-socio/, { timeout: 30000 });

@@ -1,7 +1,7 @@
 "use client";
 // VD-9 · Mi turno de caja, a la vista en la Entrada: abrirlo con un toque (con el fondo sugerido) o
 // ver desde cuándo está abierto y cerrarlo. Es la caja de la persona: lo cobrado en efectivo cae acá.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { abrirCaja } from "@/app/panel/caja/acciones";

@@ -4,7 +4,7 @@ import { BotonEntrada } from "@/components/panel/BotonEntrada";
 import { BotonFichar } from "@/components/panel/BotonFichar";
 import { LinkPanel } from "@/components/panel/LinkPanel";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Suspense } from "react";
 import { GrillaAccesos } from "@/components/panel/GrillaAccesos";
 import { PrimerosPasos, type PrimerosPasosDatos } from "@/components/panel/PrimerosPasos";

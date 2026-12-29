@@ -134,7 +134,7 @@ try {
   await abrirBuscador(r);
   await escribir(r, "nuevo gasto luz");
   await r.waitForTimeout(600);
-  chequear(await accion(r, "gasto").count() === 0 && await dialogo(r).locator('a[href="/panel/gastos"]').count() === 0, "la recepción NO ve acciones de dueño (gastos)", "la recepción ve la acción o la pantalla de gastos");
+  chequear(await accion(r, "gasto").count() === 0 && await dialogo(r).locator('a[href$="gastos"]').count() === 0, "la recepción NO ve acciones de dueño (gastos)", "la recepción ve la acción o la pantalla de gastos");
   await escribir(r, "nuevo socio");
   chequear(await accion(r, "nuevo_socio").first().waitFor({ timeout: 15000 }).then(() => true, () => false), "la recepción sí ve “Nuevo socio”", "la recepción no ve Nuevo socio");
   await escribir(r, `cobrar ${nombre}`);
@@ -147,7 +147,7 @@ try {
   await dialogo(d).locator(`a[href="/panel/socios/${socioId}"]`).first().waitFor({ timeout: 30000 });
   chequear(await dialogo(d).getByText("Socios", { exact: true }).count() >= 1, "búsqueda común: el socio sigue en su grupo “Socios”", "se perdió el grupo Socios");
   await escribir(d, "caja");
-  chequear(await dialogo(d).locator('a[href="/panel/caja"]').count() > 0, "búsqueda común: “caja” sigue llevando a Caja", "“caja” ya no muestra Caja");
+  chequear(await dialogo(d).locator('a[href="/panel/bloque/caja?pestana=caja"]').count() > 0, "búsqueda común: “caja” sigue llevando a Caja", "“caja” ya no muestra Caja");
   await cerrar(d);
 
   // ── Celular (390 px): abre con la lupa, no desborda ──

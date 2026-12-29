@@ -1,6 +1,6 @@
 // Resultado con el diseño 2 (molde docs/base/diseno/resultado-referencia.html): cuatro números, en qué se fue, los últimos meses y el equipo con sus sueldos.
 // Todo sale de resultado_mes, ganancia_mes, resultado_historia y liquidacion_profes. Pagar mueve plata: el botón lleva a Sueldos, donde está su confirmación y sus permisos.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";

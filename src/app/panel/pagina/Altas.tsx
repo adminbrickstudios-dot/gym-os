@@ -1,7 +1,7 @@
 "use client";
 // Hacerse socio desde la página: prender o apagar, y el reglamento que cada
 // socio nuevo acepta (cada cambio es una versión nueva; lo aceptado no cambia).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { Interruptor } from "@/components/ui/Interruptor";
 import { Mensaje } from "@/components/ui/Mensaje";

@@ -18,6 +18,7 @@ import {
 } from "@/lib/landing-estilo";
 import { guardarEstilo, guardarPagina, leerPaginaPorDefecto } from "./acciones";
 import { publicarPagina } from "../configuracion/acciones";
+import { VistaEnCelular } from "./VistaEnCelular";
 import { Fotos, UnaImagen, type Imagenes, type Reglas } from "../configuracion/Imagenes";
 import { useCambiosSinGuardar } from "@/components/ui/useCambiosSinGuardar";
 import { BorradorDeEstado, borrarBorradorDe } from "@/components/ui/BorradorDeEstado";
@@ -132,6 +133,7 @@ export function Editor({ inicial, agenda, clases = [], puedeEditar, direccion, a
   const [media, setMedia] = useState({ logo_path: inicial.vista.marca.logo_path, favicon_path: inicial.vista.marca.favicon_path, fotos: inicial.fotos });
   const [respuesta, setRespuesta] = useState<{ ok?: string; error?: string; n: number }>({ n: 0 });
   const [verVista, setVerVista] = useState(false);
+  const [celu, setCelu] = useState(false);
   const [arrastrando, setArrastrando] = useState<number | null>(null);
   const [sobre, setSobre] = useState<number | null>(null);
   const [pideRestaurar, setPideRestaurar] = useState(false);
@@ -251,7 +253,28 @@ export function Editor({ inicial, agenda, clases = [], puedeEditar, direccion, a
     secciones: secciones.filter((s) => s.visible).map(({ tipo, titulo, contenido }) => ({ tipo, titulo, contenido }) as Seccion),
   }), [inicial.vista, portada, secciones, estilo, media]);
 
-  const pagina = <LandingGimnasio landing={vista} agenda={agenda} clases={clases} />;
+  // Etapa 23 · 4: tocar algo en la vista previa lleva al control que lo cambia (y nada de la vista previa navega ni envía).
+  const tocarVista = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const t = e.target as Element;
+    const seccion = t.closest("[data-bloque-pagina]")?.getAttribute("data-bloque-pagina");
+    const donde = seccion ? `[data-editor-pagina] fieldset section[data-seccion="${seccion}"]`
+      : t.closest("[data-frase], [data-nombre-gimnasio]") ? '[data-bloque="portada"]'
+      : t.closest("img") ? '[data-bloque="imagenes"]'
+      : t.closest("[data-primer-pantallazo]") ? '[data-bloque="portada"]' : null;
+    const control = donde ? document.querySelector<HTMLElement>(donde) : null;
+    if (!control) return;
+    setVerVista(false);
+    window.setTimeout(() => { control.scrollIntoView({ behavior: "smooth", block: "start" }); control.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true }); }, 0);
+  };
+  const pagina = <div onClickCapture={tocarVista} data-tocar-para-editar><LandingGimnasio landing={vista} agenda={agenda} clases={clases} /></div>;
+  // Lo que falta para que la página sirva: se le dice al dueño (lo vacío no se muestra).
+  const falta = [
+    !(vista.sedes ?? []).some((x) => x.direccion) && "la dirección (Configuración → Gimnasio)",
+    !(agenda?.sedes ?? []).some((x) => x.franjas.length) && "los horarios (Configuración → Horarios)",
+    !vista.contacto.whatsapp && !vista.contacto.instagram && !vista.contacto.email && "cómo contactarte (WhatsApp, Instagram o mail, en Configuración)",
+  ].filter(Boolean) as string[];
   // En el celular se ve a tamaño real; transform: lo fijo de la página (la barra de WhatsApp) queda dentro del cuadro.
   const VistaCelu = (
     <div className="rounded-[var(--radio-grande)] border border-[var(--borde)] overflow-auto h-full [transform:translateZ(0)]" data-vista-previa>{pagina}</div>
@@ -277,6 +300,7 @@ export function Editor({ inicial, agenda, clases = [], puedeEditar, direccion, a
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-start" data-editor-pagina data-listo={listo}>
       <div className="space-y-4 min-w-0">
         <Estado publicadaInicial={inicial.vista.publicada} direccion={direccion} nombre={inicial.vista.marca.nombre} puedeEditar={puedeEditar} />
+        {falta.length > 0 && <div data-falta-en-la-pagina><Mensaje tipo="aviso">A tu página le falta {falta.join(" y ")}.</Mensaje></div>}
         {altas}
         {puedeEditar && <BorradorDeEstado clave="pagina" valor={est} aplicar={(v: Estado) => setEst(v)} />}
         {!puedeEditar && <p className="pildora"><Icono nombre="ojo" /> Solo el dueño cambia la página.</p>}
@@ -460,8 +484,13 @@ export function Editor({ inicial, agenda, clases = [], puedeEditar, direccion, a
       </div>
 
       <div className="hidden lg:block sticky top-4 h-[calc(100dvh-2rem)]">
-        <p className="etiqueta mb-2">Así la ve la gente{sucio ? " (sin guardar)" : ""}</p>
-        <div className="h-[calc(100%-2rem)]">{verVista ? null : <Miniatura>{pagina}</Miniatura>}</div>
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <p className="etiqueta">Así la ve la gente{sucio ? " (sin guardar)" : ""} · tocá algo para cambiarlo</p>
+          <span className="flex gap-1" role="group" aria-label="Vista">
+            {([[false, "Compu"], [true, "Celular"]] as const).map(([c, t]) => <button key={t} type="button" className={`pildora cursor-pointer ${celu === c ? "pildora-azul" : ""}`} aria-pressed={celu === c} onClick={() => setCelu(c)}>{t}</button>)}
+          </span>
+        </div>
+        <div className="h-[calc(100%-2.5rem)]">{verVista ? null : celu ? <VistaEnCelular>{pagina}</VistaEnCelular> : <Miniatura>{pagina}</Miniatura>}</div>
       </div>
 
       {verVista && (

@@ -35,7 +35,7 @@ try {
   chequear(!["fixed", "absolute", "sticky"].includes(pos), `el globo va en el flujo de la página (${pos}): no tapa ni intercepta clics`, `el globo flota (${pos})`);
   await capturar(d, "vd31-compu-globo");
   // Con el globo abierto se puede seguir trabajando: un clic en el menú navega.
-  await d.locator('a[href="/panel/socios"]').first().click();
+  await d.locator('a[href="/panel/bloque/socios?pestana=socios"]').first().click();
   await d.waitForURL(/\/panel\/socios/, { timeout: 30000 });
   chequear(await sale(d, "socios"), "con el globo de Inicio sin cerrar, se navega igual y sale el de Socios", "no salió el de Socios");
   await d.goBack(); await d.waitForURL((u) => u.pathname === "/panel", { timeout: 30000 });

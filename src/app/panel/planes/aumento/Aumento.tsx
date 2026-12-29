@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useEffect, useState, useTransition } from "react";
 import { formatearPesos } from "@/lib/formato";
 import { aplicarAumento, avisoPrevioAumento, guardarAvisoDias, vistaAumento, type AumentoHecho, type AvisoPrevio, type Aumento as Datos, type VistaAumento } from "../acciones";

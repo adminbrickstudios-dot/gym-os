@@ -64,7 +64,7 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
   // conMasDeEntrada: false deja "Más de Entrada" (ítem 5) como lo ve la gente: una hoja que se abre con su botón. Sin eso (las pruebas de antes
   // del ítem 5, que miran Hoy, Invitados, la caja del turno o la emergencia en la Entrada), un script de inicio la muestra abierta y en el
   // lugar (no flotando), como era la columna de la derecha. No cambia nada de la app: es solo de las pruebas. e2e/inicio-entrada.mjs la prueba de verdad.
-  const { conAyuda = false, conMayusculas = false, conLateral = false, conMasDeEntrada = true, conNovedad = false, ...deContexto } = opciones;
+  const { conAyuda = false, conMayusculas = false, conLateral = false, conMasDeEntrada = true, conNovedad = false, conPasos = false, ...deContexto } = opciones;
   const ctx = await b.newContext({ viewport, deviceScaleFactor: 1, ...deContexto });
   // Etapa 18: el cartel «Estrenás el diseño nuevo» (una vez por navegador) ocupa lugar en la pantalla; las pruebas lo dan por visto, salvo novedad-d2.mjs (conNovedad: true).
   if (!conNovedad) await ctx.addInitScript(() => { try { localStorage.setItem("pase.novedad.diseno2.visto", "1"); } catch {} });
@@ -77,6 +77,13 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
         const a = e.target?.closest?.("a[href]");
         if (a && /^\/panel\/socios\/[0-9a-f-]{36}$/.test(new URL(a.href, location.href).pathname)) a.setAttribute("data-ficha-completa", "");
       }, true);
+    });
+  }
+  // Etapa 23 · 2: el alta va en dos pasos; las pruebas de antes llenan todo de una. conPasos: true muestra los pasos como los ve la gente.
+  if (!conPasos) {
+    await ctx.addInitScript(() => {
+      const poner = () => { const s = document.createElement("style"); s.textContent = '[data-paso-alta].paso-oculto { display: grid !important; gap: 1rem; } [data-seguir-alta] { display: none !important; }'; document.head.appendChild(s); };
+      if (document.head) poner(); else document.addEventListener("DOMContentLoaded", poner, { once: true });
     });
   }
   if (conMasDeEntrada) {
@@ -164,7 +171,7 @@ export async function pagina(b, viewport = COMPU, opciones = {}) {
 /** Entra con mail y contraseña desde /ingresar de `base` y espera salir de /ingresar. */
 export async function entrar(p, mail, clave = CLAVE_DEMO, base = GIMNASIO()) {
   await p.goto(`${base}/ingresar`);
-  await p.fill("input[type=email]", mail);
+  await p.fill("input[name=email]", mail);
   await p.fill("input[type=password]", clave);
   await p.click("button[type=submit]");
   await p.waitForURL((u) => !u.pathname.startsWith("/ingresar"), { timeout: 60000 });
@@ -458,4 +465,11 @@ export async function productoDePrueba({ slug = "demo", precio = 1500 } = {}) {
   const nombre = `Producto E2e ${unico()}`;
   await consulta(`insert into public.productos (gimnasio_id, nombre, precio) values ($1,$2,$3)`, [g.id, nombre, precio]);
   return nombre;
+}
+
+/** El QR (o el DNI) del Inicio del socio está plegado si ya puede entrar: lo abre como lo abriría él. */
+export async function abrirQr(p) {
+  const d = p.locator("[data-abrir-qr]");
+  await d.waitFor({ timeout: 60000 });
+  if (!(await d.evaluate((e) => e.open))) await d.locator("summary").click();
 }

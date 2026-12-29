@@ -4,7 +4,7 @@
 // (cobrar, preciosPara, validarCupon, registrarUsoCupon) y las mismas cuentas de tipos.ts. El total que se
 // ve es el de siempre (totalCarrito, la misma cuenta que vender() en la base); la base lo vuelve a calcular
 // y exige que lo cobrado sea igual.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { PildoraEstado, PuntoEstado } from "@/components/panel/Estado";
 import { BotonAccion } from "@/components/ui/BotonAccion";

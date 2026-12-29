@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { CentroAyuda } from "@/components/ayuda/CentroAyuda";
 import { miSocio } from "@/lib/app/socio";
 import { VERSION_PREGUNTAS, preguntasPara } from "@/lib/ayuda-preguntas";

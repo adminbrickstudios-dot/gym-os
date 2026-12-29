@@ -43,24 +43,19 @@ await q(`update public.configuracion_gimnasio set altas_online = true, crear_cue
 const b = await navegador();
 let planPrueba = null;
 try {
-  // ── 1 · Apagada: la de siempre ──
-  await llave(false);
-  const v = await pagina(b, CHICO);
-  chequear(await esperarSelector(v, `${G}/`, "[data-pagina-gimnasio]") && (await v.locator("[data-landing-nueva]").count()) === 0,
-    "Llave apagada: la página del gimnasio de siempre", "con la llave apagada aparece la página nueva");
-
-  // ── 2 · Prendida ──
+  // Etapa 23 · 4: una sola landing; la llave landing_nueva ya no cambia la página.
   await llave(true);
-  chequear(await esperarSelector(v, `${G}/`, "[data-landing-nueva]"), "Llave prendida: la página nueva", "la página nueva no aparece con la llave prendida");
-  const hacete = v.locator("[data-hacete-socio]");
-  chequear((await hacete.getAttribute("href")) === "/hacete-socio" && /Hacete socio/.test(await hacete.innerText()), "Arriba: «Hacete socio» lleva a /hacete-socio", `el botón grande dice ${await hacete.innerText().catch(() => "—")}`);
+  const v = await pagina(b, CHICO);
+  chequear(await esperarSelector(v, `${G}/`, "[data-landing-nueva]"), "La página del gimnasio", "la página no aparece");
+  const hacete = v.locator("[data-hacete-socio]").first();
+  chequear((await hacete.getAttribute("href")) === "/hacete-socio", "Arriba: «Crear mi cuenta» lleva a /hacete-socio", `el botón dice ${await hacete.innerText().catch(() => "—")}`);
   chequear(await v.locator("[data-ya-soy-socio]").count() > 0, "Arriba: «Ya soy socio»", "falta «Ya soy socio» arriba");
   const dibujos = await v.locator("svg[data-ilustracion]").evaluateAll((l) => l.map((s) => s.getAttribute("aria-hidden")));
-  chequear(dibujos.length >= 4 && dibujos.every((a) => a === "true"), `${dibujos.length} dibujos en SVG, todos decorativos (aria-hidden)`, `dibujos: ${JSON.stringify(dibujos)}`);
+  chequear(dibujos.length >= 3 && dibujos.every((a) => a === "true"), `${dibujos.length} dibujos en SVG, todos decorativos (aria-hidden)`, `dibujos: ${JSON.stringify(dibujos)}`);
   const imagenes = await v.locator("[data-landing-nueva] img:not([alt*='Logo'])").count();
   chequear(imagenes === 0, "Sin fotos: solo dibujos (el logo aparte)", `hay ${imagenes} imágenes que no son el logo`);
   // Solo los precios de las tarjetas de plan: la misma sección trae las clases de la semana, con sus horarios (que también son «numero»).
-  const planes = await v.locator("[data-seccion=planes] li.tarjeta [class*=numero]").allInnerTexts();
+  const planes = await v.locator("[data-bloque-pagina=planes] li.tarjeta [class*=numero]").allInnerTexts();
   chequear(planes.length === 0 || planes.every((t) => /^\$\s?\d/.test(t.trim())), `Planes con precio en pesos (${planes.slice(0, 3).join(" · ") || "sin precios mostrados"})`, `precios mal formateados: ${planes.join(" | ")}`);
   const mapa = await v.locator("[data-link-mapa]").first().getAttribute("href").catch(() => null);
   chequear(!(await v.locator("[data-sede-direccion]").count()) || /^https:\/\/(www\.)?google\.[a-z.]+\/maps|^https:\/\/maps\./.test(mapa ?? ""), "Cómo llegar: link al mapa", `link al mapa: ${mapa}`);

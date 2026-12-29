@@ -955,3 +955,41 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
   .d2 .d2-fila[data-fila-tarea] .d2-tx { white-space: normal; }
   .d2 input[data-no-molestar-dias] { min-height: 44px; }
 }
+
+/* Etapa 23 · 5 · Inicio del socio: la barra del gimnasio no va en el Inicio (la fecha y el nombre ya están en el saludo). */
+body:has([data-app-d2]) [data-cab-app] { display: none; }
+.d2-app-qr > summary { list-style: none; cursor: pointer; min-height: 50px; border-radius: 25px; background: #052E14; color: #BBF7D0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 16px; margin-top: 6px; }
+.d2-app-qr > summary::-webkit-details-marker { display: none; }
+.d2-app-qr[open] > summary { margin-bottom: 10px; }
+.d2-app-hero [data-bloque-qr] { color: var(--d2-tx); }
+.d2-app-card-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.d2-app-card-cab a { min-height: 44px; display: inline-flex; align-items: center; }
+.d2-app-card li { grid-template-columns: 48px minmax(0, 1fr) auto; font-size: 14px; }
+.d2-app-card li .pildora { grid-column: 1 / -1; }
+.d2-app-casi { color: #FBBF24; }
+.d2-app-anotada { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 18px; background: #123B23; color: var(--d2-ve, #4ADE80); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.d2-app-rut { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+
+/* Etapa 23 · 5 · Entrenar a lo ancho, como el molde: sin la barra del gimnasio, «cómo se hace» arriba, + Serie y discos, y la nota. */
+body:has([data-entrenar-d2]) [data-cab-app] { display: none; }
+.d2-en { width: 100%; align-items: stretch; }
+.d2-en p { margin: 0; }
+.d2-en-top + .d2-en-barra { margin-top: -2px; }
+p.d2-en-sin { color: #FBBF24; font-weight: 700; font-size: 13px; } p.d2-en-ok { color: var(--d2-mu); font-size: 13px; }
+a.d2-en-video { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 150px; border-radius: 24px; background: var(--d2-card); color: var(--d2-mu); }
+a.d2-en-video .icono-e, a.d2-en-video .icono-svg { width: 56px; height: 56px; font-size: 56px; }
+.d2-en-mas { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--d2-mu); }
+.d2-en-mas button { min-height: 44px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; padding: 0 4px; }
+.d2-en-mas span { margin-left: auto; }
+.d2-en-acciones button { padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.d2-en-anotar { display: grid; gap: 4px; font-size: 12.5px; color: var(--d2-mu); }
+.d2-en-anotar textarea { min-height: 72px; border-radius: 14px; border: 0; background: var(--d2-card); color: var(--d2-tx); padding: 10px 12px; font: 500 16px var(--fuente); }
+/* Etapa 23 · 5 · Mi progreso: es la pantalla (sin la barra del gimnasio), con el ejercicio a elección. */
+body:has([data-progreso-d2]) [data-cab-app] { display: none; }
+.d2-pg-elegir { display: inline-flex; align-items: center; gap: 8px; }
+.d2-pg-elegir select { min-height: 44px; max-width: 160px; border-radius: 22px; border: 0; background: var(--d2-gris); color: var(--d2-tx); padding: 0 12px; font: 700 16px var(--fuente); }
+/* Etapa 23 · 5 · medidas de la imagen aprobada: accesos bajos y grises en un renglón, la pestaña activa en color (sin bloque) y la racha sin cortar. */
+html:root .d2-app .d2-app-acc a { min-height: 44px; height: 44px; padding: 0 4px; border-radius: 22px; background: var(--d2-gris); font-size: 13px; font-weight: 700; white-space: nowrap; text-align: center; justify-content: center; }
+html:root nav[data-nav-socio] a[aria-current="page"] { background: transparent; color: var(--acento); }
+.d2-pg-nums b { font-size: 24px; white-space: nowrap; }
+.d2-pg-sem span[data-vino="no"] { background: var(--d2-line); }

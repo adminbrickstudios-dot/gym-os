@@ -107,6 +107,7 @@ try {
   await controles.waitFor({ timeout: 60000 });
   await poner(false);
   chequear(await aparece(d.locator("[data-qr-alta-cerrado]"), 10000), "el panel avisa que con el registro cerrado el QR dice que hoy no se puede", "el panel no avisa del registro cerrado");
+  await v.context().clearCookies();   // el mismo celular ya tiene la cuenta recién creada: con sesión iría a su app
   await v.goto(link.replace(/^https?:\/\/[^/]+/, G));
   const cerrada = v.locator("[data-alta-cerrada]");
   chequear(await aparece(cerrada, 30000) && await v.locator("[data-form-alta]").count() === 0, "cerrado: el link no muestra el formulario", "cerrado: el formulario sigue");

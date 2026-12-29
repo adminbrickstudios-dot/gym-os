@@ -1,9 +1,13 @@
 "use client";
+import { useRecordadas } from "./recordar";
+import { CambiarDeParte } from "./CambiarDeParte";
 // Diseño 2 (llave diseno_2) · el menú lateral compacto de 220 px y la barra de abajo del celular. Igual a docs/base/diseno/*-referencia.html.
 // Los números salen de la misma llamada compartida de siempre (pedirVivo); los ítems, de las secciones que el rol y el gimnasio ya tienen prendidas.
-import Link from "next/link";
+import { direccionFinal } from "@/lib/panel/organizacion";
+import Link from "@/components/Enlace";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import type { Seccion } from "@/lib/panel/secciones";
 import { pedirVivo } from "@/lib/panel/vivo-cliente";
 import { EVENTO_PENDIENTES, ROJOS, hayAlgo, hayRojo, numeroDe, textoNumero, type Pendientes } from "@/lib/panel/pendientes";
@@ -31,6 +35,8 @@ const activa = (actual: string, ruta: string) => (ruta === "/panel" ? actual ===
 const editable = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 
 export function NavegacionD2(props: Props) {
+  const recordadas = useRecordadas(`${props.gimnasio}.${props.persona}`);
+  const como = (ruta: string) => recordadas[direccionFinal(ruta)] ?? ruta;
   const actual = usePathname();
   const router = useRouter();
   const [pendientes, setPendientes] = useState<Pendientes | null>(null);
@@ -65,11 +71,27 @@ export function NavegacionD2(props: Props) {
       if (!e.altKey || e.ctrlKey || e.metaKey || editable(e.target)) return;
       const n = Number(e.key);
       if (!Number.isInteger(n) || n < 1 || n > 9 || !destinos[n - 1]) return;
-      e.preventDefault(); router.push(destinos[n - 1]);
+      e.preventDefault(); router.push(direccionFinal(destinos[n - 1]));
     };
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
   }, [rutas, router]);
+
+  // Etapa 23 · velocidad: con la pantalla quieta se precargan las secciones del menú, de a una; la que se está por tocar, en el acto.
+  const precargar = useCallback(function precargarRuta(ruta: string) {
+    // Después de guardar, Next borra lo precargado (onInvalidate): se vuelve a traer, para que el siguiente toque siga siendo al instante.
+    router.prefetch(direccionFinal(ruta), { kind: PrefetchKind.FULL, onInvalidate: () => { window.setTimeout(() => precargarRuta(ruta), 500); } });
+  }, [router]);
+  useEffect(() => {
+    const cola = ["/panel", ...(rutas ? rutas.split("|") : [])];
+    let reloj = window.setTimeout(function seguir() {
+      const ruta = cola.shift();
+      if (!ruta) return;
+      if (document.visibilityState === "visible") precargar(ruta);
+      reloj = window.setTimeout(seguir, 250);
+    }, 1200);
+    return () => window.clearTimeout(reloj);
+  }, [rutas, actual, precargar]);
 
   // "Más ▾" se cierra con Esc, tocando afuera y al cambiar de pantalla.
   useEffect(() => { setMas(false); }, [actual]);
@@ -103,7 +125,7 @@ export function NavegacionD2(props: Props) {
             <div key={g.titulo} className="flex flex-col gap-px" data-grupo-d2={g.titulo}>
               <div className="d2-gr">{g.titulo}</div>
               {g.items.map((i) => (
-                <Link key={i.clave} href={i.s.ruta} className="d2-it d2-toque" aria-current={activa(actual, i.s.ruta) ? "page" : undefined} data-item-d2={i.clave}>
+                <Link key={i.clave} href={como(i.s.ruta)} onPointerEnter={() => precargar(como(i.s.ruta))} onTouchStart={() => precargar(como(i.s.ruta))} className="d2-it d2-toque" aria-current={activa(actual, i.s.ruta) ? "page" : undefined} data-item-d2={i.clave}>
                   <span className="d2-ic" aria-hidden><Icono nombre={i.s.emoji} sistema /></span>{i.titulo}<Numero clave={i.clave} />
                 </Link>
               ))}
@@ -116,6 +138,7 @@ export function NavegacionD2(props: Props) {
               <Link href="/panel/ayuda" className="d2-it d2-toque" role="menuitem"><span className="d2-ic" aria-hidden><Icono nombre="ayuda" sistema /></span>Ayuda</Link>
               <Link href="/panel/manejo" className="d2-it d2-toque" role="menuitem" data-boton-manejo><span className="d2-ic" aria-hidden><Icono nombre="grilla" sistema /></span>Manejo</Link>
               {props.cambiarGimnasio && <Link href="/elegir" className="d2-it d2-toque" role="menuitem"><span className="d2-ic" aria-hidden><Icono nombre="repetir" sistema /></span>Cambiar de gimnasio</Link>}
+              <CambiarDeParte a="/app" className="d2-it d2-toque" />
               <form action="/salir" method="post"><button type="submit" className="d2-it d2-toque w-full" role="menuitem"><span className="d2-ic" aria-hidden><Icono nombre="puerta" sistema /></span>Cerrar sesión</button></form>
             </div>
           )}
@@ -137,7 +160,7 @@ export function NavegacionD2(props: Props) {
         <ul className="grid grid-cols-5">
           {[{ ruta: "/panel", titulo: "Inicio", icono: "inicio", clave: "inicio" }, ...BARRA.filter((c) => porClave.has(c)).map((c) => ({ ruta: porClave.get(c)!.ruta, titulo: porClave.get(c)!.corto ?? porClave.get(c)!.titulo, icono: porClave.get(c)!.emoji, clave: c })), { ruta: "/panel/manejo", titulo: "Más", icono: "grilla", clave: "mas" }].map((a) => (
             <li key={a.clave}>
-              <Link href={a.ruta} aria-current={activa(actual, a.ruta) ? "page" : undefined} data-boton-manejo={a.clave === "mas" ? "" : undefined}
+              <Link href={a.ruta} onTouchStart={() => precargar(a.ruta)} onPointerEnter={() => precargar(a.ruta)} aria-current={activa(actual, a.ruta) ? "page" : undefined} data-boton-manejo={a.clave === "mas" ? "" : undefined}
                 className={`d2-toque flex flex-col items-center justify-center gap-0.5 h-16 text-[12px] font-semibold ${activa(actual, a.ruta) ? "" : "texto-tenue"}`}>
                 <span className="relative text-2xl" aria-hidden><Icono nombre={a.icono} sistema />
                   {a.clave === "mas" && hayAlgo(pendientes) && <span data-menu-punto={hayRojo(pendientes) ? "rojo" : "neutro"} className="absolute -top-1 -right-2 size-2.5 rounded-full" style={{ background: hayRojo(pendientes) ? "var(--rojo)" : "var(--texto-tenue)" }} />}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { rpc } from "@/lib/panel/servidor";
 import { Icono } from "@/components/ui/Icono";
 

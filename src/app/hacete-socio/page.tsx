@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { COOKIE_ULTIMO, destinoDeLaCuenta } from "@/lib/app/destino-cuenta";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseAnon, supabaseUrl } from "@/lib/entorno";
 import { propsMarca } from "@/lib/marca";
 import { linkWhatsapp } from "@/lib/landing-textos";
 import { traerLanding, urlMarca, type Marca, type PlanPublico } from "@/lib/landing";
 import { FormAlta } from "./FormAlta";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { sesionEnEsteGimnasio } from "@/lib/app/sesion-gimnasio";
 import type { Transferencia } from "./acciones";
 import { Icono } from "@/components/ui/Icono";
 import { raizDelGimnasio } from "@/lib/app/raiz-gimnasio";
@@ -73,9 +76,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // N4: el link puede llevar de dónde viene la persona (?o=instagram | qr | whatsapp | recomendado). Solo esos cuatro; cualquier otro texto no cuenta.
 const ORIGENES = ["instagram", "qr", "whatsapp", "recomendado"];
 
-export default async function HaceteSocio({ searchParams }: { searchParams: Promise<{ plan?: string; o?: string }> }) {
+export default async function HaceteSocio({ searchParams }: { searchParams: Promise<{ plan?: string; o?: string; mail?: string }> }) {
   const { d, error: fallo } = await datos();
-  const { plan, o } = await searchParams;
+  const { plan, o, mail } = await searchParams;
   if (fallo) {
     console.error("hacete-socio: no se pudo abrir el formulario:", fallo);
     // La base no respondió: la página lo dice con su salida (Probar de nuevo), nunca una pantalla de error genérica.
@@ -90,6 +93,14 @@ export default async function HaceteSocio({ searchParams }: { searchParams: Prom
     );
   }
   if (!d) notFound();
+  // Etapa 23 · 2: con la cuenta abierta y sin ficha acá (otro gimnasio de Pase, o Google), sigue con su nombre y su mail puestos.
+  const { data: u } = await (await crearClienteServidor()).auth.getUser();
+  const completo = String(u.user?.user_metadata?.nombre ?? u.user?.user_metadata?.full_name ?? "").trim().split(/\s+/).filter(Boolean);
+  // Etapa 23 · 3: quien ya es de este gimnasio va directo a su cuenta.
+  const sesion = u.user ? await sesionEnEsteGimnasio() : null;
+  // El envío del propio formulario vuelve a dibujar esta página ya con sesión: ahí se queda, para mostrar "¡Listo!" con su DNI.
+  if (sesion && !(await headers()).get("next-action")) redirect(destinoDeLaCuenta(sesion, (await cookies()).get(COOKIE_ULTIMO)?.value));
+  const cuenta = u.user?.email ? { mail: u.user.email, nombre: completo[0] ?? "", apellido: completo.slice(1).join(" ") } : null;
   const origen = ORIGENES.includes(String(o ?? "").toLowerCase()) ? String(o).toLowerCase() : "";
   const raiz = await raizDelGimnasio();
   const wa = linkWhatsapp(d.contacto.whatsapp, "Hola! Quiero hacerme socio.");
@@ -104,8 +115,9 @@ export default async function HaceteSocio({ searchParams }: { searchParams: Prom
           <h1 className="titular text-5xl sm:text-6xl">Crear mi cuenta</h1>
           <p className="texto-suave text-lg mt-3">Dejá tus datos y creá tu cuenta gratis. Con tu mail y tu contraseña entrás a tu perfil, ves tu QR y todo lo del gimnasio.</p>
         </div>
+        {cuenta && <p className="texto-suave" data-ya-con-cuenta>Entraste como <strong className="break-all">{cuenta.mail}</strong>. ¿Ya sos socio con otro mail? <a href="/auth/vincular?sumar=1" className="underline font-semibold inline-flex items-center min-h-11">Vinculá tu ficha con tu DNI</a></p>}
         {d.abierta
-          ? <FormAlta datos={d} planInicial={plan ?? d.plan_sugerido ?? null} origen={origen}
+          ? <FormAlta datos={d} planInicial={plan ?? d.plan_sugerido ?? null} origen={origen} mailInicial={mail ?? ""} cuenta={cuenta}
               avisoDatos={<p className="texto-suave text-sm">Ley 25.326: tus datos los guarda {d.marca.nombre}, solo para anotarte y cobrarte. Podés pedir verlos, corregirlos o borrarlos desde “Yo” en tu app, o en recepción. Leé la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline" data-politica>política de privacidad</a>.</p>} />
           : (
             // C9: lo que ve quien escanea el QR o abre el link con el registro apagado: dice que hoy no se puede y da el WhatsApp.

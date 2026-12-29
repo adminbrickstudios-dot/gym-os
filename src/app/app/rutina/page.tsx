@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { miSocio } from "@/lib/app/socio";
 import { intentar } from "@/lib/panel/intentar";
 import { rpc } from "@/lib/panel/servidor";
@@ -73,7 +73,7 @@ export default async function RutinaSocio({ searchParams }: { searchParams: Prom
           </li>
         ))}</ul>
         <section className="space-y-3 pt-4"><h2 className="titulo text-3xl"><Icono nombre="trofeo" /> Mis marcas</h2><MarcasProgreso datos={progreso} zona={yo.zona!} /></section>
-        {objetivos && <section className="space-y-3 pt-4"><h2 className="titulo text-3xl"><Icono nombre="objetivo" /> Mis objetivos</h2>{ritmo && ritmo.length > 0 && <ul className="space-y-2" data-ritmo>{ritmo.map((x) => <li key={x.objetivo_id} className="tarjeta p-3"><Icono nombre="tendencia" /> {x.texto}</li>)}</ul>}<Objetivos socioId={s.socio_id} objetivos={objetivos} ejercicios={[...new Map(r.items.map((x) => [x.ejercicio_id, { id: x.ejercicio_id, nombre: x.ejercicio }])).values()]} /></section>}
+        {objetivos && <section id="objetivos" className="space-y-3 pt-4 scroll-mt-4"><h2 className="titulo text-3xl"><Icono nombre="objetivo" /> Mis objetivos</h2>{ritmo && ritmo.length > 0 && <ul className="space-y-2" data-ritmo>{ritmo.map((x) => <li key={x.objetivo_id} className="tarjeta p-3"><Icono nombre="tendencia" /> {x.texto}</li>)}</ul>}<Objetivos socioId={s.socio_id} objetivos={objetivos} ejercicios={[...new Map(r.items.map((x) => [x.ejercicio_id, { id: x.ejercicio_id, nombre: x.ejercicio }])).values()]} /></section>}
       </div>
     );
   });

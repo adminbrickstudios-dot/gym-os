@@ -1,6 +1,6 @@
 // Rutinas con el diseño 2 (molde docs/base/diseno/rutinas-referencia.html): la lista de rutinas, la elegida por días y «Mandar a…» con cómo van los que la tienen.
 // Todo sale de rutinas_gimnasio, rutina_detalle(_2) y rutinas_progreso_equipo. Editar, asignar y mandar siguen en la pantalla de la rutina.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 import type { ItemRutina } from "./acciones";
 import type { Ejercicio } from "./tipos";

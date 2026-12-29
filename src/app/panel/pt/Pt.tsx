@@ -1,6 +1,6 @@
 "use client";
 // VD-58: la agenda de los PT (cargar horarios, marcar lo dado, cancelar), reservar por un socio y los packs.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState } from "react";
 import { buscarSociosRapido, type ResultadoSocio } from "../acciones";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";

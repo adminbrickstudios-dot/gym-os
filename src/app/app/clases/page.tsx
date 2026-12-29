@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Cargando } from "./Cargando";
 import { CancelarReserva } from "../CancelarReserva";
 import { miSocio } from "@/lib/app/socio";
@@ -71,6 +71,19 @@ export default async function ClasesSocio({ searchParams }: { searchParams: Prom
             </Link>
           ))}
         </nav>
+        {reserva && (yo.reservas?.length ?? 0) > 0 && (
+          <section className="space-y-2 mb-4" data-mis-clases>
+            <h2 className="titulo text-2xl">Mis reservas</h2>
+            <ul className="space-y-2">{yo.reservas!.map((r) => (
+              <li key={r.reserva_id} className="tarjeta flex flex-wrap items-center gap-3 px-4 py-3">
+                <span className="icono" aria-hidden>{r.emoji ?? <Icono nombre="calendario" />}</span>
+                <span className="flex-1 min-w-0"><span className="block font-semibold">{r.actividad}</span>
+                  <span className="block text-sm texto-suave first-letter:uppercase">{new Intl.DateTimeFormat("es-AR", { timeZone: ZONA, weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(r.inicio))}{r.estado === "espera" ? ` · ${r.posicion}° en espera` : ""}</span></span>
+                <CancelarReserva reservaId={r.reserva_id} />
+              </li>
+            ))}</ul>
+          </section>
+        )}
         {reserva && politica.bloqueo && <p role="alert" className="pildora pildora-rojo !rounded-[var(--radio)] !px-4 !py-3 w-full mb-4" data-bloqueo-reservas><Icono nombre="prohibido" /> {politica.bloqueo.texto}</p>}
         {reserva && avisos.length > 0 && <div className="space-y-2 mb-4" data-avisos-lugar>{avisos.map((a) => <Mensaje key={a.clase_id + a.tipo} tipo={a.tipo === "lugar_liberado" ? "exito" : "aviso"}>{a.texto}</Mensaje>)}</div>}
         {clases.length === 0 ? <p className="texto-suave">No quedan clases este día.{dias.indexOf(dia) < dias.length - 1 && <> <Link href={q(dias[dias.indexOf(dia) + 1])} className="underline">Ver el día siguiente</Link></>}</p> : (

@@ -9,7 +9,7 @@ import { exigirDesafio } from "./desafio";
 // La acción devuelve a dónde ir y el navegador navega. Redirigiendo dentro de
 // la acción, Next renderiza el destino en el mismo POST, sin los encabezados
 // del gimnasio que pone el middleware para esa ruta.
-export type EstadoIngreso = { error?: string; email?: string; destino?: string; ayuda?: string };
+export type EstadoIngreso = { error?: string; email?: string; destino?: string; ayuda?: string; sinCuenta?: { gimnasio: string; mail: string }; reclamar?: boolean };
 
 /** PLAT-02/08: cuando la persona no puede hacer nada sola (sin gimnasio, sin confirmar, desactivada), un link directo al WhatsApp de BRIK (si está cargado). */
 async function linkAyudaBrik(email: string): Promise<string | undefined> {
@@ -21,9 +21,12 @@ async function linkAyudaBrik(email: string): Promise<string | undefined> {
 }
 
 export async function ingresar(_: EstadoIngreso, form: FormData): Promise<EstadoIngreso> {
-  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  // Etapa 23 · 2: el campo es "Mail, DNI o celular" (se sigue llamando email para el navegador y las pruebas).
+  const escrito = String(form.get("email") ?? "").trim().toLowerCase();
   const contrasena = String(form.get("contrasena") ?? "");
-  if (!email || !contrasena) return { error: "Escribí tu mail y tu contraseña", email };
+  if (!escrito || !contrasena) return { error: "Escribí tu mail, DNI o celular y tu contraseña", email: escrito };
+  const conMail = escrito.includes("@");
+  const email = escrito;
 
   // BASE-8: pasado el tope de intentos fallidos (8 por mail, 20 por conexión cada 15 min) ni se prueba la contraseña.
   const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || null;
@@ -31,7 +34,18 @@ export async function ingresar(_: EstadoIngreso, form: FormData): Promise<Estado
   const permitido = await clienteServicio().rpc("ingreso_permitido", { p_destino: email, p_ip: ip });
   if (!permitido.error && permitido.data === false) return { error: "Hiciste muchos intentos seguidos. Probá de nuevo en 15 minutos.", email };
   const supabase = await crearClienteServidor();
-  const { error } = await supabase.auth.signInWithPassword({ email, password: contrasena });
+  // Con DNI o celular, la base dice (solo al servidor) qué mail tiene esa persona en ESTE gimnasio.
+  let mail = email;
+  if (!conMail) {
+    const e = await estadoDe(email);
+    if (e?.estado === "cuenta" && e.email) mail = e.email;
+    else {
+      await clienteServicio().rpc("registrar_ingreso_fallido", { p_destino: email, p_ip: ip });
+      if (!e) return { error: "Entrá con tu mail desde esta dirección.", email };
+      return sinEntrar(e.estado, e.gimnasio, email);
+    }
+  }
+  const { error } = await supabase.auth.signInWithPassword({ email: mail, password: contrasena });
   if (error) {
     if (!sinConexion(error) && !demasiadosIntentos(error)) await clienteServicio().rpc("registrar_ingreso_fallido", { p_destino: email, p_ip: ip });
     if (sinConexion(error)) return { error: TEXTO_SIN_CONEXION, email };
@@ -42,27 +56,30 @@ export async function ingresar(_: EstadoIngreso, form: FormData): Promise<Estado
     const motivo = motivoDeEntrada(error);
     if (motivo === "sin_confirmar") return { error: TEXTO_SIN_CONFIRMAR, email, ayuda: await linkAyudaBrik(email) };
     if (motivo === "desactivada") return { error: TEXTO_DESACTIVADA, email, ayuda: await linkAyudaBrik(email) };
-    return { error: await textoCredencialesMalas(email), email };
+    const e = await estadoDe(mail);
+    return e ? sinEntrar(e.estado, e.gimnasio, email) : { error: TEXTO_CREDENCIALES_MALAS, email };
   }
   const r = await destinoTrasEntrar(supabase, String(form.get("siguiente") ?? "") || null);
   return r.error ? { error: r.error, email, ayuda: r.error === TEXTO_SIN_GIMNASIO ? await linkAyudaBrik(email) : undefined } : r;
 }
 
-/**
- * F1.2 · Error con nombre: desde la dirección de un gimnasio, si el mail no tiene ficha ni usuario ahí, lo dice
- * ("Ese mail no tiene cuenta en Gimnasio X"). Solo se pregunta después de una contraseña mala, con el tope de intentos
- * fallidos ya aplicado (8 por mail y 20 por conexión cada 15 min). Si la cuenta existe, o la base no responde, o no es
- * la dirección de un gimnasio, queda el texto de siempre.
- */
-async function textoCredencialesMalas(email: string): Promise<string> {
-  const generico = TEXTO_CREDENCIALES_MALAS;
+/** Lo que hay en este gimnasio para lo que se escribió (null fuera de la dirección de un gimnasio o si la base no responde). */
+async function estadoDe(texto: string): Promise<{ gimnasio: string; estado: string; email: string | null } | null> {
   const gimnasioId = (await headers()).get("x-gimnasio-id");
-  if (!gimnasioId) return generico;
+  if (!gimnasioId) return null;
   const { clienteServicio } = await import("@/lib/supabase/servicio");
-  const { data, error } = await clienteServicio().rpc("mail_para_ingresar", { p_gimnasio_id: gimnasioId, p_email: email });
-  const r = data as { gimnasio: string | null; existe: boolean | null } | null;
-  if (error || !r?.gimnasio || r.existe !== false) return generico;
-  return `Ese mail no tiene cuenta en ${r.gimnasio}. Revisalo, o pedile a la recepción que te anote con ese mail.`;
+  const { data, error } = await clienteServicio().rpc("estado_para_ingresar", { p_gimnasio_id: gimnasioId, p_texto: texto });
+  const r = data as { gimnasio: string | null; estado: string | null; email: string | null } | null;
+  if (error || !r?.gimnasio || !r.estado) return null;
+  return { gimnasio: r.gimnasio, estado: r.estado, email: r.email };
+}
+
+/** Qué se le dice a quien no pudo entrar: siempre con un botón para seguir. */
+function sinEntrar(estado: string, gimnasio: string, escrito: string): EstadoIngreso {
+  if (estado === "nada") return { email: escrito, sinCuenta: { gimnasio, mail: escrito.includes("@") ? escrito : "" } };
+  if (estado === "ficha_sin_cuenta") return { email: escrito, reclamar: true, error: `Tu ficha ya está cargada en ${gimnasio}, pero todavía no tiene contraseña. Creala ahora.` };
+  if (estado === "varios") return { email: escrito, error: "Ese celular es de más de una persona: entrá con tu mail." };
+  return { email: escrito, error: "Contraseña incorrecta" };
 }
 
 // ── Socios: entrar con el celular y un código ───────────────────────

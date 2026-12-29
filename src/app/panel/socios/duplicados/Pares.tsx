@@ -1,7 +1,7 @@
 "use client";
 // Cada par de posibles duplicados, lado a lado. El dueño elige con cuál se
 // queda; confirma (no se deshace) y todo lo del otro pasa a ese.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { fechaCorta, formatearCelular } from "@/lib/formato";

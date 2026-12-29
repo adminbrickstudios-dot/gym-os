@@ -50,7 +50,7 @@ try {
   const so = await pagina(b, CELU);
   so.setDefaultNavigationTimeout(120000);
   await entrar(so, "socio@ejemplo.invalid");
-  await so.goto(`${G}/app`);
+  await so.goto(`${G}/app/yo`);
   chequear(await aparece(so.locator("[data-eventos-app] li", { hasText: NOMBRE }), 60000), "y la app: “Próximos eventos”", "la app no muestra el evento");
   await capturar(so, "com8-celu-app");
 

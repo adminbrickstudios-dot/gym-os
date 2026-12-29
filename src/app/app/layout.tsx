@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Enlace";
+import { CambiarDeParte } from "@/components/panel/CambiarDeParte";
 import type { ReactNode } from "react";
 import { traerLanding, urlMarca } from "@/lib/landing";
 import { propsMarca } from "@/lib/marca";
@@ -38,7 +39,7 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
   const ayudas = sesion ? await ayudasDeUsuario() : null;   // VD-31
   return (
     <div {...propsMarca(landing.marca)} className="min-h-dvh">
-      <header className="sticky top-0 z-20 bg-[var(--fondo)] border-b border-[var(--borde)]">
+      <header className="sticky top-0 z-20 bg-[var(--fondo)] border-b border-[var(--borde)]" data-cab-app>
         <div className="mx-auto max-w-lg px-4 h-14 flex items-center justify-between">
           <Link href="/app" className="titulo text-xl flex items-center gap-2 min-w-0 min-h-11">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -47,6 +48,7 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
           </Link>
           <div className="flex items-center gap-1">
             <span id="ayuda-lugar" />
+            <CambiarDeParte a="/panel" className="boton-texto min-h-11 inline-flex items-center gap-1" />
             <form action="/salir" method="post"><input type="hidden" name="a" value="socio" /><button className="boton-texto min-h-11 min-w-11">Salir</button></form>
           </div>
         </div>

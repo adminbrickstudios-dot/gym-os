@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { miSocio } from "@/lib/app/socio";
 import { estadoDe, motivoDe, type HiloSocio } from "@/lib/mensajes";
 import { conFotos } from "@/lib/mensajes-servidor";

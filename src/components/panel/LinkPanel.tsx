@@ -2,7 +2,7 @@
 // Un link a otra pantalla del panel que solo aparece si esa pantalla está
 // prendida para este gimnasio y este rol. Así ninguna pantalla manda a una
 // apagada (un botón a la nada). Las secciones y el rol los pone el Marco.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { createContext, useContext, type MouseEvent, type ReactNode } from "react";
 import { rutaDisponible, type Rol } from "@/lib/panel/secciones";
 

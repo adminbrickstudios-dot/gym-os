@@ -2,7 +2,8 @@
 // BASE-3 · Panel lateral con la ficha rápida del socio: se abre al tocar un aviso de la puerta.
 // Nombre, estado (lo dice la base), plan y vigencia, último pago, historial, últimos ingresos y COBRAR AHORA si no está vigente.
 // Esc y la ✕ lo cierran. Nunca queda trabado: si la ficha no carga, lo dice y se cierra igual.
-import Link from "next/link";
+import { direccionFinal } from "@/lib/panel/organizacion";
+import Link from "@/components/Enlace";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAtrasCierra } from "@/components/ui/useAtrasCierra";
@@ -79,7 +80,7 @@ export function PanelSocioLateral({ sedeId, zona }: { sedeId: string; zona?: str
     if (!socioId) return;
     setSocioId(null);
     if (hayHojaCobrar()) abrirCobrar({ socioId, origen: "otro", sedeId });
-    else router.push(`/panel/vender?socio=${socioId}&cuota=1`);
+    else router.push(direccionFinal(`/panel/vender?socio=${socioId}&cuota=1`));
   };
 
   return (

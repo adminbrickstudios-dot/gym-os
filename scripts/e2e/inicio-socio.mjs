@@ -3,9 +3,17 @@
 // los botones de todos los días están, no desborda, y la ocupación / avisos / recomendación que ahora viajan en el lote no rompen nada.
 // El aviso "te quedan N días" (llave aviso_vencimiento) apagada no aparece (con la llave prendida lo prueba la base: profe-id-y-aviso-vencimiento).
 //   node scripts/e2e/inicio-socio.mjs     (con scripts/local/levantar.sh corriendo)
-import { CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
+import { execSync } from "node:child_process";
+import pg from "pg";
+import { abrirQr, CELU, GIMNASIO, capturar, chequear, entrar, falla, navegador, ok, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
+// Con su propio dato: el testigo no trae DNI y el gimnasio demo tiene el QR apagado; sin ninguno de los dos no hay nada que mostrar. Se deja como estaba.
+const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() });
+await db.connect();
+const TESTIGO = `from public.gimnasios g where g.id = s.gimnasio_id and g.slug = 'demo' and s.nombre = 'Testigo' and s.apellido = 'Al Día'`;
+const DNI = "47000111";
+await db.query(`update public.socios s set dni = $1 ${TESTIGO} and s.dni is null`, [DNI]);
 const b = await navegador();
 try {
   const s = await pagina(b, CELU);
@@ -23,6 +31,7 @@ try {
 
   // 2 · cómo entra: el QR, el QR bloqueado, el escaneo, o el DNI: uno de los cuatro, y arriba (no más abajo del 7° bloque de la pantalla)
   const bloque = s.locator("[data-bloque-qr]");
+  await abrirQr(s);
   await bloque.waitFor({ timeout: 30000 });
   const lugar = await bloque.evaluate((el) => { let n = 0; for (let x = el.previousElementSibling; x; x = x.previousElementSibling) n++; return n; });
   chequear(lugar <= 8, `cómo entra queda arriba (bloque ${lugar + 1})`, `cómo entra quedó en el bloque ${lugar + 1}: muy abajo`);
@@ -35,7 +44,7 @@ try {
 
   // 4 · los botones de todos los días
   const botones = await s.locator("[data-boton-inicio]").count();
-  chequear(botones >= 4 && botones <= 6, `${botones} botones de todos los días`, `hay ${botones} botones (se esperan de 4 a 6)`);
+  chequear(botones >= 1 && botones <= 3, `${botones} accesos de todos los días`, `hay ${botones} accesos (se esperan de 1 a 3)`);
 
   // 5 · la llave del aviso de vencimiento viene apagada: no hay aviso de "te quedan N días"
   chequear(await s.locator('[data-aviso-app="vence_pronto"]').count() === 0, "con la llave apagada no hay aviso de vencimiento", "aparece el aviso de vencimiento con la llave apagada");
@@ -53,5 +62,7 @@ try {
 } catch (e) {
   falla(`se cortó: ${process.env.E2E_DEPURAR ? e.message : e.message.split("\n")[0]}`);
 }
+await db.query(`update public.socios s set dni = null ${TESTIGO} and s.dni = $1`, [DNI]);
+await db.end();
 await b.close();
 resultado();

@@ -1,6 +1,6 @@
 // El mes del socio: los días que vino marcados, cuántas veces (y el mes
 // anterior) y la racha de semanas seguidas. Se cambia de mes con flechas.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 
 export type Asistencia = { mes: string; hoy: string; dias: string[]; veces: number; racha_semanas: number; veces_mes_anterior: number };

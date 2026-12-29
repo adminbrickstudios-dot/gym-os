@@ -1,7 +1,7 @@
 // Diseño 2 · componentes reutilizables (Inicio, Entrada y lo que venga: Caja, Socios…). Sin estado: sirven en servidor y en cliente.
 // Los valores salen de d2.css (copiados del molde); acá no hay ningún color ni medida.
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import "./d2.css";
 
 export type TonoEtiqueta = "verde" | "amarillo" | "rojo" | "azul" | "nuevo";

@@ -18,7 +18,7 @@ export function Encuesta({ socioId }: { socioId: string }) {
             <p className="texto-suave">Nos alegra un montón. ¿Nos ayudás a que más gente nos conozca?</p>
             <div className="flex flex-wrap gap-2">
               {r.link_resena && <a href={r.link_resena} target="_blank" rel="noopener noreferrer" className="boton boton-principal"><Icono nombre="estrella" /> Dejar una reseña en Google</a>}
-              <a href="#referir" className="boton"><Icono nombre="usuarios" /> Invitar a un amigo</a>
+              <a href="/app/yo#referir" className="boton"><Icono nombre="usuarios" /> Invitar a un amigo</a>
             </div>
           </>
         ) : <p className="texto-suave">Lo vamos a tener en cuenta. Si querés contarnos más, escribile a recepción.</p>}

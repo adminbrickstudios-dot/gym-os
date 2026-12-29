@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { pedirCodigo, pedirCodigoMail, verificarCodigo, verificarCodigoMail } from "./acciones";
-import { FormularioIngreso } from "./FormularioIngreso";
+import { BotonCrearCuenta, FormularioIngreso, type Alta } from "./FormularioIngreso";
 import { PasoCodigo } from "@/components/cuentas/PasoCodigo";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { DesafioTurnstile } from "@/components/cuentas/DesafioTurnstile";
@@ -16,7 +16,7 @@ const VIAS: [Via, string, string][] = [["clave", "Contraseña", "llave"], ["celu
  * (con "@" es un mail, si no un celular) y debajo quedan los tres métodos de siempre: código por SMS, código
  * por mail y mail con contraseña (APP-9). Nada de acá revela si la cuenta existe.
  */
-export function IngresoSocio({ google = false }: { google?: boolean }) {
+export function IngresoSocio({ google = false, alta, siguiente = "/app", equipo = false }: { google?: boolean; alta?: Alta; siguiente?: string | null; equipo?: boolean }) {
   // D43: mail y contraseña es la forma principal; el código por celular o mail queda abajo, en "Otras formas de entrar".
   const [via, setVia] = useState<Via>("clave");
   const [valor, setValor] = useState("");
@@ -26,7 +26,7 @@ export function IngresoSocio({ google = false }: { google?: boolean }) {
     return (
       <div className="mt-6 space-y-6">
         {google && <BotonGoogle />}
-        <FormularioIngreso siguiente="/app" emailInicial={valor.includes("@") ? valor : undefined} />
+        <FormularioIngreso siguiente={siguiente} emailInicial={valor.includes("@") ? valor : undefined} alta={alta} equipo={equipo} />
         {vias}
       </div>
     );
@@ -35,6 +35,7 @@ export function IngresoSocio({ google = false }: { google?: boolean }) {
     <>
       {google && <div className="mt-6"><BotonGoogle /></div>}
       <PorCodigo key={intento} via={via} setVia={setVia} valor={valor} setValor={setValor} vias={vias} otraVez={() => setIntento((i) => i + 1)} />
+      {alta && <div className="mt-4"><BotonCrearCuenta alta={alta} /></div>}
     </>
   );
 }

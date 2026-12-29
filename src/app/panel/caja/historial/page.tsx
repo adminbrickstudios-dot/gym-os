@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Encabezado } from "@/components/panel/Marco";
 import { PestanasCaja } from "../PestanasCaja";
 import { SelectorSede } from "@/components/panel/SelectorSede";

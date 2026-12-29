@@ -2,7 +2,7 @@
 // VD-49 (D32) · Cobrar en efectivo sin turno: se abre el turno ACÁ, en la misma hoja, con el fondo, y se sigue con
 // el cobro sin perder lo cargado. El efectivo cae en la caja de quien cobra (con PIN, la de esa persona): lo decide
 // la base (vender → sin_caja / caja_ajena); esta pieza solo ofrece abrirla.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState } from "react";
 import { abrirCaja } from "@/app/panel/caja/acciones";
 import type { CajaCobro } from "@/app/panel/vender/acciones";

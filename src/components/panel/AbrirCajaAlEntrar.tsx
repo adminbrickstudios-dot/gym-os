@@ -2,7 +2,7 @@
 // Ítem 9 (2/12): cuando entra la recepción, su caja se abre sola (abrir_caja_sola: la primera libre de la sede, con el saldo que quedó,
 // aunque el turno anterior no se haya contado). Una vez por día y por dispositivo, sin frenar la pantalla. Lo decide la base: si no hay
 // caja libre o ya tiene la suya, no pasa nada. Si se abrió, un aviso corto con el saldo y "Corregir" (lleva a Caja).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useEffect, useState } from "react";
 import { abrirCajaSola, type CajaSola } from "@/app/panel/vender/acciones";
 import { formatearPesos } from "@/lib/formato";

@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Navegando } from "@/components/panel/Navegando";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import type { ReactNode } from "react";
 import { Aviso } from "@/components/panel/Marco";
 import { Marco, type DatosEntrada } from "@/components/panel/Marco";

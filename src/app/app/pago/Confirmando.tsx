@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useEffect, useState } from "react";
 import { estadoPagoOnline } from "../acciones";
 import { Icono } from "@/components/ui/Icono";

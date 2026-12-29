@@ -71,6 +71,28 @@ export const REDIRECCION_BLOQUE: Record<string, string> = Object.fromEntries(
     .map((p) => [DESTINO[p.seccion], `/panel/bloque/${b.clave}?pestana=${p.seccion}`] as const)));
 
 /** Las pestañas que esta persona ve (mismo criterio que el menú de siempre: su rol y lo que el gimnasio apagó). */
+/** next.config las redirige antes de llegar al proxy. */
+const MUDADAS: Record<string, string> = { "/panel/vender": "/panel/caja" };
+
+/**
+ * La dirección FINAL de un link interno (Etapa 23): la única cuenta, que usan los links (`Enlace`), los `router.push` y el proxy. Así ningún
+ * link de la app pasa por un 307. Si la pantalla usaba ?pestana= para lo suyo, viaja como ?sub=.
+ */
+export function direccionFinal(href: string): string {
+  const [, camino = "", consulta = "", ancla = ""] = /^([^?#]*)(\?[^#]*)?(#.*)?$/.exec(href) ?? [];
+  const ruta = MUDADAS[camino] ?? camino;
+  const destino = REDIRECCION_BLOQUE[ruta];
+  if (!destino) return ruta === camino ? href : ruta + consulta + ancla;
+  const [nueva, propiaDelBloque] = destino.split("?");
+  const viejos = new URLSearchParams(consulta);
+  const nuevos = new URLSearchParams(propiaDelBloque);
+  const propia = viejos.get("pestana");
+  viejos.delete("pestana");
+  if (propia) nuevos.set("sub", propia);
+  viejos.forEach((v, k) => nuevos.append(k, v));
+  return `${nueva}?${nuevos}${ancla}`;
+}
+
 export function pestanasPara(b: Bloque, secciones: Pick<Seccion, "clave">[]): Pestana[] {
   const visibles = new Set(secciones.map((s) => s.clave));
   // La lista única de Para hacer hoy: la base la da a dueño, encargado y recepción (privado.exigir_organizacion). Se muestra a quien ve

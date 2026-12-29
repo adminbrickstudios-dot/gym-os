@@ -1,7 +1,7 @@
 "use client";
 // Importar en cuatro pasos en una sola pantalla: archivo → qué columna es qué
 // → revisión con los errores de cada fila → importar. La base revisa y decide.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useState, useTransition } from "react";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { fechaCorta, formatearPesos } from "@/lib/formato";

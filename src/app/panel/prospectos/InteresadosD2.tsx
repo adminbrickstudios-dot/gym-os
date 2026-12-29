@@ -1,7 +1,7 @@
 // Interesados con el diseño 2 (molde docs/base/diseno/interesados-referencia.html): el embudo arriba, cuatro columnas por etapa y «¿De dónde vienen?» al costado.
 // Los números salen de prospectos_embudo y las tarjetas de prospectos_panel. «Contestar», «Invitar» y «Ofrecer plan» abren WhatsApp con wa.me (nunca se manda solo);
 // el cambio de estado y la carga a mano siguen en la lista de siempre, al final.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 import { linkWhatsappSocio } from "@/lib/whatsapp";
 import type { Prospecto } from "./Prospectos";

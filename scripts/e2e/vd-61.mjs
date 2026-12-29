@@ -35,9 +35,9 @@ try {
     // 1 · No tengo cuenta: equipo y socio.
     const p = await pagina(b, vp, extra);
     await p.goto(`${G}/ingresar`);
-    await p.locator("form input[type=email]").waitFor({ timeout: 30000 });
-    chequear(/no tenés cuenta/i.test(await p.locator("[data-sin-cuenta]").innerText()) && await p.locator('[data-sin-cuenta] a[href="/ingresar?modo=socio"]').count() === 1,
-      `${tam} · equipo: “¿No tenés cuenta?” manda al socio y dice que el acceso lo crea el dueño`, `${tam} · equipo: falta el “no tengo cuenta”`);
+    await p.locator("form input[name=email]").waitFor({ timeout: 30000 });
+    chequear(await p.locator("[data-crear-cuenta]").count() === 1,
+      `${tam} · ingreso: “Crear mi cuenta” siempre a la vista`, `${tam} · falta “Crear mi cuenta”`);
     chequear(await sinDesborde(p), `${tam} · ingreso del equipo sin desborde`, `${tam} · ingreso del equipo se desborda`);
     chequear((await medidas(p)).length === 0, `${tam} · ingreso del equipo: botones de 44 px e inputs de 16 px`, `${tam} · ${(await medidas(p)).join(" | ")}`);
     if (tam !== "compu") await capturar(p, `vd61-${tam}-equipo`);
@@ -45,7 +45,7 @@ try {
     // D43: lo primero es mail y contraseña; el celular está en la vía "Celular".
     await p.getByRole("button", { name: /Celular/ }).click();
     await p.locator("input[name=telefono]").waitFor({ timeout: 30000 });
-    chequear(await p.locator("[data-soy-nuevo], [data-sin-cuenta]").count() === 1, `${tam} · socio: “Soy nuevo, quiero anotarme” o “pedile a la recepción”`, `${tam} · socio: no dice qué hacer sin cuenta`);
+    chequear(await p.locator("[data-crear-cuenta], [data-escribinos-whatsapp], [data-soy-nuevo], [data-sin-cuenta]").count() >= 1, `${tam} · socio: “Soy nuevo, quiero anotarme” o “pedile a la recepción”`, `${tam} · socio: no dice qué hacer sin cuenta`);
     chequear(await sinDesborde(p), `${tam} · ingreso del socio sin desborde`, `${tam} · ingreso del socio se desborda`);
     chequear((await medidas(p)).length === 0, `${tam} · ingreso del socio: botones de 44 px e inputs de 16 px`, `${tam} · ${(await medidas(p)).join(" | ")}`);
     await capturar(p, `vd61-${tam}-socio`);
@@ -113,7 +113,7 @@ try {
   // 7 · La plataforma (sin gimnasio): la marca de Gym OS, sin desborde.
   const pl = await pagina(b, CELU);
   await pl.goto(`${PLATAFORMA}/ingresar`);
-  await pl.locator("form input[type=email]").waitFor({ timeout: 30000 });
+  await pl.locator("form input[name=email]").waitFor({ timeout: 30000 });
   chequear(await sinDesborde(pl), "plataforma · celular 390: sin desborde", "plataforma: se desborda");
   await pl.context().close();
 
@@ -137,11 +137,11 @@ try {
       if (!conPlan) chequear(pasos.length === 0 || /Tus datos/.test(pasos[0]), `${tam} · crear la cuenta sin plan: pasos con nombre (${pasos.join(" / ")})`, `${tam} · crear la cuenta sin plan: pasos ${pasos.join(" / ")}`);
       else {
         // D83: sin plan elegido no hay "Cómo pagás" (se paga en el gimnasio); al elegir un plan aparece como último paso.
-        chequear(/Tu plan/.test(pasos[0]) && !pasos.some((t) => /Cómo pagás/.test(t)), `${tam} · registro sin plan elegido: pasos con nombre, sin “Cómo pagás” (${pasos.join(" / ")})`, `${tam} · registro sin plan elegido: ${pasos.join("|")}`);
+        chequear(/Tus datos/.test(pasos[0]) && /Tu plan/.test(pasos[1]) && !pasos.some((t) => /Cómo pagás/.test(t)), `${tam} · registro sin plan elegido: pasos con nombre, sin “Cómo pagás” (${pasos.join(" / ")})`, `${tam} · registro sin plan elegido: ${pasos.join("|")}`);
         await a.locator('#paso-plan input[type="radio"]:not([value=""])').first().check({ force: true });
         await a.locator("[data-pasos-alta] a", { hasText: "Cómo pagás" }).first().waitFor({ timeout: 10000 }).catch(() => {});
         const conPago = await a.locator("[data-pasos-alta] a").allInnerTexts();
-        chequear(conPago.length === pasos.length + 1 && /Tu plan/.test(conPago[0]) && /Cómo pagás/.test(conPago.at(-1)), `${tam} · registro con plan: suma “Cómo pagás” al final (${conPago.join(" / ")})`, `${tam} · registro con plan sin “Cómo pagás”: ${conPago.join("|")}`);
+        chequear(conPago.length === pasos.length + 1 && /Tus datos/.test(conPago[0]) && /Cómo pagás/.test(conPago.at(-1)), `${tam} · registro con plan: suma “Cómo pagás” al final (${conPago.join(" / ")})`, `${tam} · registro con plan sin “Cómo pagás”: ${conPago.join("|")}`);
       }
       chequear(await sinDesborde(a), `${tam} · registro sin desborde`, `${tam} · registro se desborda`);
       // 29/11: la casilla del reglamento tiene 44 px tocables y el DNI de ejemplo se lee como ejemplo.

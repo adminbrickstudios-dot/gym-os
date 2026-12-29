@@ -1,7 +1,7 @@
 "use client";
 // VD-15 · "Entrada" en el encabezado de la ficha: abre la ventana de Entrada (VD-1) ya con este socio
 // elegido, sin salir de la ficha. Si la ventana no está montada (sin sede activa) lleva a la pantalla de Entrada.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { EVENTO_ABRIR_SOCIO } from "@/components/panel/AvisosEntrada";
 import { useRutaDisponible } from "@/components/panel/LinkPanel";
 import type { ResultadoSocio } from "@/app/panel/acciones";

@@ -770,3 +770,87 @@ Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde 
 
 5. Cierre
 - [ ] Reporte en docs/LOG.md, «LISTO PARA TERMINADO OFICIALMENTE», PARA MATEO, «LISTO, ETAPA 22», frenar el loop
+
+## Etapa 23 · rápido, fácil y perfecto (29/12) — reemplaza a la Etapa 22
+
+- [ ] 1 · Velocidad
+- [ ] 2 · Entrar y crear cuenta
+- [ ] 3 · Memoria para todos
+- [ ] 4 · Landing de cada gimnasio
+- [ ] 5 · App del socio y pantallas, iguales a las imágenes
+- [ ] 6 · Prueba final y cierre
+
+```
+ETAPA 23 · RÁPIDO, FÁCIL Y PERFECTO. Reemplaza a la Etapa 22, a cualquier versión anterior de la 23 y a sus adendas. Conservá TODO lo hecho. Si había otro loop activo, cancelalo: queda solo este.
+Terminá el paso en curso, commit y push. Copiá esto en docs/base/PROGRESO.md con una casilla por punto y seguí desde la primera sin tildar. NO preguntes nada. NO frenes hasta "LISTO, ETAPA 23". Lo que necesite a Mateo va a PARA MATEO y seguís.
+ORDEN: 1 → 2 → 3 → 4 → 5 → 6. Publicá cada punto apenas esté. El 1 y el 2, HOY.
+
+═══ 1. VELOCIDAD ═══
+Causas ya medidas, no las vuelvas a buscar:
+a) los links del menú pasan por un 307 a /panel/bloque/... (viaje doble);
+b) cada <Link> visible precarga y cada precarga llama a contexto_pantalla (99 pedidos al abrir Inicio);
+c) si aparece loading.tsx, React retiene el contenido unos 300 ms;
+d) hay unos 114 router.refresh / revalidatePath("/", "layout") que vacían el caché del navegador.
+Qué hacer:
+- Arreglo probado sobre d2d6297: git apply .local/velocidad-menu.patch. Medidor: node .local/medir-menu.mjs 150 (con APP_MODO=produccion). En la prueba, Resultado bajó de 839 a 18 ms y Socios de 710 a 41.
+- Pasalo a limpio: la dirección final sale de UNA función (organizacion.ts), no de una lista a mano. Ningún link interno pasa por un 307: menú, celular, Ctrl K, accesos de Inicio y app del socio.
+- Precargá las secciones del menú de a una, con la pantalla ya quieta, y la que se está por tocar en pointerenter/touchstart. Incluí Cantina y Caja, que en la prueba siguieron lentas la primera vez.
+- Datos frescos: se ve al instante lo precargado y se actualiza atrás, sin parpadeo ni esqueleto. Plata, Entrada y semáforo nunca se deciden con un dato viejo: el servidor valida en cada acción.
+- Cambiá los revalidatePath("/", "layout") por la ruta o etiqueta que cambió. Después de guardar, volvé a precargar.
+- Todos los botones reaccionan en menos de 100 ms. Modales y hojas abren sin esperar a la base. Plata: "Cobrando…" al instante y sin doble toque.
+Topes, en Actions, para que nada que los supere pase:
+- clic en el menú → pantalla completa < 200 ms (mediana, 150 ms de red), en TODAS las secciones, todos los roles y la app del socio;
+- botones < 100 ms; Inicio < 40 pedidos;
+- 20 gimnasios de 300 socios a la vez: p95 de cada lectura < 150 ms.
+Tabla antes/después en docs/base/VELOCIDAD.md.
+
+═══ 2. ENTRAR Y CREAR CUENTA ═══
+Causa encontrada: el error de Mateo es "Ese mail no tiene cuenta en <gimnasio>…" (src/app/ingresar/acciones.ts, ~línea 65). La persona nueva escribe su mail en /ingresar y queda sin salida.
+Un solo ingreso, igual en la landing y en /ingresar, como cualquier login moderno. Mail, DNI o celular + contraseña, y "Continuar":
+- cuenta y contraseña correctas: entra;
+- contraseña mala: "Contraseña incorrecta", con "Me la olvidé" al lado;
+- sin cuenta acá: "Todavía no tenés cuenta en <gimnasio>. Creala ahora", con el botón CREAR MI CUENTA, que sigue ahí mismo con el mail puesto;
+- cuenta en otro gimnasio de Pase: con su misma contraseña se suma a este, sin crear otra;
+- ficha ya cargada por el gimnasio: la reclama en el mismo paso, verificando, sin duplicar;
+- altas apagadas por el gimnasio: se lo dice, con el botón de WhatsApp.
+NUNCA un mensaje sin un botón para seguir.
+Crear cuenta: botón siempre visible, tan grande como "Entrar", en 2 pasos: (1) nombre, mail y contraseña; (2) DNI, celular, nacimiento y reglamento. Al terminar entra solo a su app.
+Google también para gente nueva: hoy /auth/vincular exige una ficha ya cargada. Sin ficha, pasa al paso 2 con nombre y mail puestos; con ficha, se verifica con código como hoy.
+Que no se trabe nadie:
+- si falla la vinculación, no queda una ficha sin cuenta: se deshace o se completa al reintentar;
+- los errores de tipeo no cuentan para el tope de 3 por hora, y el tope por conexión no traba a un gimnasio donde todos usan el mismo wifi.
+Seguridad: se mantienen los topes de intentos; nunca se muestran datos de otra persona ni alguien se queda con una ficha ajena sin verificar.
+e2e en celular de cada caso: mail nuevo, contraseña mala, ficha cargada, cuenta en otro gimnasio, Google nuevo, Google con ficha, altas apagadas. En producción se prueba solo en un gimnasio [demo], nunca en Temple.
+
+═══ 3. MEMORIA PARA TODOS ═══
+- Con sesión, el link del gimnasio, /ingresar (en cualquier modo) y /hacete-socio llevan directo a su cuenta de ESE gimnasio: socio → /app, equipo → su panel. Si es las dos cosas, a lo último que usó, con un botón para cambiar.
+- En pasegym.com: un gimnasio → entra directo; varios → elige y queda recordado.
+- La sesión se renueva sola en todas las rutas (hoy el proxy no la renueva en "/" ni en /hacete-socio). Solo se cierra con "Salir" o por el bloqueo de inactividad del mostrador.
+- Cada uno encuentra lo suyo como lo dejó: filtros, orden, pestaña, período y borradores.
+- e2e con el token vencido y con el navegador cerrado y vuelto a abrir.
+
+═══ 4. LANDING DE CADA GIMNASIO ═══
+- Con mucho estilo. Arriba: foto o video del gimnasio a pantalla completa (si no tiene, las ilustraciones de Pase con su color), logo, nombre, frase, y el ingreso del punto 2 ahí mismo.
+- Después, en el orden que elija el dueño: planes, clases de la semana, fotos, sobre nosotros, equipo, preguntas, horarios, cómo llegar, WhatsApp e Instagram. Lo vacío no se muestra.
+- UNA sola landing: hoy el editor (Editor.tsx) muestra LandingGimnasio y la publicada es LandingNueva, por eso lo que se edita no se ve. Vista previa y publicada, el mismo componente. Borrá la que sobra.
+- Editor fácil: tocás la foto, el texto o la sección en la vista previa y lo cambiás ahí; arrastrar para ordenar; mostrar y ocultar; vista celular y compu; Deshacer; Guardar y se ve publicado enseguida. e2e que cambia cada campo y lo comprueba en la publicada.
+- Corregí: iniciales pegadas al nombre ("Ttemplegym") y "$11.000por día". Si faltan dirección, horarios o contacto, el editor se lo avisa al dueño.
+- LCP < 2 s en celular.
+
+═══ 5. APP DEL SOCIO Y PANTALLAS, IGUALES A LAS IMÁGENES ═══
+docs/base/diseno: app-socio, app-entrenando, app-progreso (.png y *-referencia.html). Hoy NO coinciden.
+- Inicio: gimnasio y fecha; saludo; tarjeta de estado con plan, racha, hasta cuándo y "Mostrar mi QR para entrar" (se abre al tocar); Pagar / Congelar / Traer amigo; Clases de hoy con cupo y Reservar/Anotada; Mi rutina de hoy con Empezar; "Este mes viniste…". Abajo: Inicio, Clases, Rutina, Pagos, Yo.
+- La bienvenida no empuja la pantalla. Lo que hoy está suelto debajo se ordena en Clases, Pagos y Yo, sin perder nada.
+- Entrenar, a lo ancho: volver, avance, cronómetro y Terminar; cómo se hace; la sugerencia; tabla con los valores de antes ya cargados y ✓ que se tilda; + Serie; discos; descanso con −15/+15/saltar; Saltear, Cambiar, Quitar, Nota; Volver al anterior. Sigue andando sin señal.
+- Mi progreso, igual a su imagen.
+- Después recorré el resto de las comparaciones con el mismo criterio y corregí lo que no coincida.
+- Terminado SOLO si la comparación no tiene otra diferencia que los datos, con un demo cargado (racha, clases, rutina). No escribas "coincide" si no coincide.
+
+═══ 6. PRUEBA FINAL Y CIERRE ═══
+- Lo que faltaba de la 22: cadena e2e completa en verde en UNA corrida, Viajes, topes de velocidad, barrido, barrido-rotos, botones-temple y chequeos contra producción. Si algo falla se arregla la causa; nunca se aparta ni se borra.
+- Cada rol (dueña, encargado, recepción, profe, socio), en compu y celular: que ningún botón quede sin responder, sin texto cortado, encimado o tapado.
+- Reporte en docs/LOG.md con los números antes/después, lo que no se pudo verificar y "LISTO PARA TERMINADO OFICIALMENTE" actualizado. "LISTO, ETAPA 23" y frená el loop.
+
+RITMO: en local solo lo que tocás; la suite completa en Actions mientras seguís; un PR por punto; migraciones desde Actions (prevuelo → aplicar, autoriza_mateo = SI, con copia) antes del merge; merge y /api/salud. Usá grep, no releas archivos enteros. Nunca esperes sin trabajar ni pases una hora sin push.
+REGLAS: manda CLAUDE.md; no pisar; no perder ninguna función; todo cambio llega a los gimnasios que existen y a los que se creen después; nunca tocar ni borrar DATOS de Temple; nada hardcodeado: lo de cada gimnasio sale de datos; estilo con tokens y componentes compartidos; nada de salud; WhatsApp solo por wa.me; nunca vercel --prod; claves nunca en el chat ni en archivos; permisos en negativo en toda función nueva y prueba de carrera si mueve plata o cupos; un solo servidor y una sola build a la vez; si hay menos de 5 GB libres, limpiá lo tuyo de .local.
+```

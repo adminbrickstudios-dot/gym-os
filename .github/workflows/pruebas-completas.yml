@@ -216,6 +216,7 @@ jobs:
             .local/fallas.txt
             .local/caidas.txt
             .local/tiempos.md
+            docs/base/diseno/comparado/*.jpg
             .local/capturas/
             .local/inventario-*.json
             .local/humo/

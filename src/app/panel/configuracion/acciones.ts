@@ -1,4 +1,5 @@
 "use server";
+import { cambioElGimnasio } from "@/lib/panel/refrescar";
 import { revalidatePath } from "next/cache";
 import { contextoPanel, rpc } from "@/lib/panel/servidor";
 import { conflictoDe, versionDe } from "@/lib/panel/version";
@@ -81,7 +82,7 @@ export async function subirImagen(formulario: FormData): Promise<{ error?: strin
       throw e;
     }
     await borrarArchivos([anterior]);
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { datos: await rpc("datos_gimnasio_panel", { p_gimnasio_id: panel.gimnasio.id }) };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -91,7 +92,7 @@ export async function quitarImagen(tipo: TipoImagen, ruta?: string): Promise<{ e
   try {
     const sobra = await rpc<string | null>("quitar_imagen_marca", { p_gimnasio_id: panel.gimnasio.id, p_tipo: tipo, p_ruta: ruta ?? null });
     await borrarArchivos([sobra]);
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { datos: await rpc("datos_gimnasio_panel", { p_gimnasio_id: panel.gimnasio.id }) };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -100,7 +101,7 @@ export async function ordenarFotos(rutas: string[]): Promise<{ error?: string; d
   const panel = await contextoPanel();
   try {
     await rpc("ordenar_fotos", { p_gimnasio_id: panel.gimnasio.id, p_rutas: rutas });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { datos: await rpc("datos_gimnasio_panel", { p_gimnasio_id: panel.gimnasio.id }) };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -110,7 +111,7 @@ export async function guardarHorarios(sedeId: string, franjas: { dia: number; ab
   const panel = await contextoPanel();
   try {
     await rpc("guardar_horarios_apertura", { p_gimnasio_id: panel.gimnasio.id, p_sede_id: sedeId, p_franjas: franjas });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { agenda: await rpc("horarios_apertura_panel", { p_gimnasio_id: panel.gimnasio.id }) };
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -165,7 +166,7 @@ export async function crearCierre(c: { desde: string; hasta: string; motivo: str
     await rpc("crear_cierre", {
       p_gimnasio_id: panel.gimnasio.id, p_desde: c.desde, p_hasta: diaSiguiente(c.hasta), p_motivo: c.motivo, p_sede_id: c.sedeId,
     });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return await listasDeCierres(panel.gimnasio.id);
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -174,7 +175,7 @@ export async function anularCierre(cierreId: string, motivo: string): Promise<{ 
   const panel = await contextoPanel();
   try {
     await rpc("anular_cierre", { p_cierre_id: cierreId, p_motivo: motivo });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return await listasDeCierres(panel.gimnasio.id);
   } catch (e) { return { error: (e as Error).message }; }
 }
@@ -209,7 +210,7 @@ export async function publicarPagina(publicada: boolean): Promise<{ error?: stri
   const panel = await contextoPanel();
   try {
     await rpc("publicar_pagina", { p_gimnasio_id: panel.gimnasio.id, p_publicada: publicada });
-    revalidatePath("/", "layout");
+    cambioElGimnasio();
     return { datos: await rpc("datos_gimnasio_panel", { p_gimnasio_id: panel.gimnasio.id }) };
   } catch (e) { return { error: (e as Error).message }; }
 }

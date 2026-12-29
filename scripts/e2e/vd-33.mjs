@@ -32,7 +32,7 @@ try {
   await m.goto(`${PLATAFORMA}/g/demo`);
   await m.goto(`${PLATAFORMA}/ingresar?modo=socio`);
   chequear(((await m.locator("[data-marca-ingreso]").textContent())?.trim()) === nombreGim, "desde /g/demo también se ve la marca del demo", "desde /g/demo no se ve la marca del demo");
-  chequear(await m.locator("input[type=email]").isVisible() && await m.getByRole("button", { name: /Celular/ }).isVisible()
+  chequear(await m.locator("input[name=email]").isVisible() && await m.getByRole("button", { name: /Celular/ }).isVisible()
     && await m.getByRole("button", { name: /Mail/ }).isVisible() && await m.getByRole("button", { name: /Contraseña/ }).isVisible(),
   "D43: mail y contraseña a la vista y las tres vías (Contraseña, Celular, Mail)", "faltan el campo o los métodos");
   chequear(await sinDesborde(m), "celular 390: ingreso del socio sin desborde", "el ingreso del socio desborda en 390");
@@ -48,7 +48,7 @@ try {
   const e = await pagina(b, CELU);
   const textoError = async (mail) => {
     await e.goto(`${G}/ingresar`);
-    await e.fill("input[type=email]", mail);
+    await e.fill("input[name=email]", mail);
     await e.fill("input[type=password]", "mal-mal-mal");
     await e.click("button[type=submit]");
     return (await e.locator('[role=alert]').filter({ hasText: /\S/ }).first().innerText({ timeout: 30000 })).replace(/^\S+\s*/, "").trim();
@@ -56,7 +56,7 @@ try {
   const conCuenta = await textoError("duena@ejemplo.invalid");
   const sinCuenta = await textoError(`nadie-${Date.now() % 100000}@ejemplo.invalid`);
   // BASE-2: con contraseña mala, si el mail no tiene cuenta se dice con nombre (decisión en PREGUNTAS.md); con cuenta, “no son correctos”.
-  chequear(/no son correctos/.test(conCuenta) && /no tiene cuenta/i.test(sinCuenta), "contraseña mala: con cuenta, “no son correctos”; sin cuenta, lo dice con nombre", `“${conCuenta}” / “${sinCuenta}”`);
+  chequear(/incorrecta/i.test(conCuenta) && /no tenés cuenta/i.test(sinCuenta), "contraseña mala: con cuenta, “Contraseña incorrecta”; sin cuenta, lo dice con nombre", `“${conCuenta}” / “${sinCuenta}”`);
 
   // 2 · Código por mail: se escribe el mail en el mismo campo y el código se verifica solo (sin apretar Entrar).
   const s = await pagina(b, CELU);
@@ -101,7 +101,7 @@ try {
   // 5 · Olvidé mi contraseña de punta a punta (se deja la misma contraseña del demo para no romper los demás e2e).
   const r = await pagina(b, CELU);
   await r.goto(`${G}/ingresar`);
-  await r.getByRole("link", { name: /Te olvidaste la contraseña/ }).click();
+  await r.locator("[data-olvide]").first().click();
   await r.waitForURL(/\/ingresar\/recuperar/, { timeout: 30000 });
   await r.fill("input[name=email]", "duena@ejemplo.invalid");
   await r.getByRole("button", { name: /Mandame el código/ }).click();

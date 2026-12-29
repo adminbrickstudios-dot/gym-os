@@ -62,7 +62,7 @@ try {
   await v.goto(G);
   const crear = v.locator("[data-crear-cuenta]").first();
   chequear(await aparece(crear, 60000), "la portada ofrece “Crear mi cuenta” aunque las altas con plan estén apagadas", "la portada no ofrece “Crear mi cuenta”");
-  chequear(/Crear mi cuenta/.test(await crear.innerText()) && (await crear.getAttribute("class")).includes("boton-principal"), "…es el botón principal", "“Crear mi cuenta” no es el botón principal");
+  chequear(/Crear mi cuenta/.test(await crear.innerText()) && (await crear.boundingBox()).height >= 48, "…es un botón grande, como “Continuar”", "“Crear mi cuenta” quedó chico");
   chequear(await aparece(v.locator("[data-ya-soy-socio]"), 5000), "y “Ya soy socio, entrar” sigue debajo", "falta “Ya soy socio, entrar”");
   await capturar(v, "camino-socio-portada");
   await crear.click();
@@ -92,8 +92,8 @@ try {
   await botones.waitFor({ timeout: 60000 });
   chequear(await botones.getAttribute("data-modo-botones") === "sin-pagar", "el Inicio de la app es el de quien todavía no pagó", "el Inicio no es el de sin pagar");
   const n = await botones.locator("[data-boton-inicio]").count();
-  chequear(n >= 4 && n <= 6, `4 a 6 botones grandes (hay ${n})`, `hay ${n} botones en el Inicio`);
-  for (const k of ["pagar", "qr", "perfil"]) chequear(await botones.locator(`[data-boton-inicio="${k}"]`).count() === 1, `el botón “${k}” está`, `falta el botón “${k}”`);
+  chequear(n >= 1 && n <= 3, `los accesos del Inicio (hay ${n})`, `hay ${n} accesos en el Inicio`);
+  chequear(await botones.locator('[data-boton-inicio="pagar"]').count() === 1 && await v.locator("[data-bloque-qr]").count() === 1 && await v.locator('[data-nav-socio] [data-pestana="pagos"]').count() === 1, "Pagar, su QR y la pestaña Pagos están", "falta Pagar, el QR o la pestaña Pagos");
   chequear(await aparece(v.locator("[data-paga-tu-plan]"), 15000) && await aparece(v.locator("[data-qr-bloqueado]"), 15000), "“Pagá tu plan” y el QR bloqueado están a la vista", "falta “Pagá tu plan” o el QR bloqueado");
   chequear(await v.getByText("No podés entrar").count() > 0, "sin pagar la app dice “No podés entrar” (nunca entra gratis)", "sin pagar no dice “No podés entrar”");
   const ancho = await v.evaluate(() => document.documentElement.scrollWidth);
@@ -106,6 +106,7 @@ try {
   await v.goto(G);
   await v.waitForURL(/\/app/, { timeout: 60000 });
   ok("con la sesión abierta, la dirección del gimnasio lo lleva directo a su app");
+  await v.goto(`${G}/app/yo`);
   const ver = v.locator("[data-ver-pagina-gimnasio]");
   chequear(await aparece(ver, 30000), "en la app hay “Ver la página del gimnasio”", "falta “Ver la página del gimnasio”");
   await ver.click();

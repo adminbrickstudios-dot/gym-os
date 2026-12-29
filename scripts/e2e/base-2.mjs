@@ -49,7 +49,7 @@ try {
   await d.goto(`${G}/dueno`);
   await d.waitForURL(/\/ingresar/, { timeout: 60000 });
   chequear(await d.locator("h1", { hasText: "Ingreso del dueño" }).count() === 1, "/dueno muestra “Ingreso del dueño” con la marca del gimnasio", "el título no dice dueño");
-  await d.fill("input[type=email]", MAIL_DUENO);
+  await d.fill("input[name=email]", MAIL_DUENO);
   await d.fill("input[type=password]", CLAVE_DUENO);
   await d.click("button[type=submit]");
   await d.waitForURL(/\/panel/, { timeout: 60000 });
@@ -80,7 +80,7 @@ try {
   await r.goto(`${G}/recepcion`);
   await r.waitForURL(/\/ingresar/, { timeout: 60000 });
   chequear(await r.locator("h1", { hasText: "Ingreso de la recepción" }).count() === 1, "/recepcion dice “Ingreso de la recepción”", "el título no dice recepción");
-  await r.fill("input[type=email]", MAIL_REC); await r.fill("input[type=password]", CLAVE_REC); await r.click("button[type=submit]");
+  await r.fill("input[name=email]", MAIL_REC); await r.fill("input[type=password]", CLAVE_REC); await r.click("button[type=submit]");
   await r.waitForURL(/\/panel/, { timeout: 60000 });
   ok("la recepcionista entra por /recepcion con la contraseña que le escribió el dueño");
 
@@ -88,7 +88,7 @@ try {
   p.setDefaultNavigationTimeout(120000);
   await p.goto(`${G}/profe`);
   await p.waitForURL(/\/ingresar/, { timeout: 60000 });
-  await p.fill("input[type=email]", MAIL_PROFE); await p.fill("input[type=password]", claveProfe); await p.click("button[type=submit]");
+  await p.fill("input[name=email]", MAIL_PROFE); await p.fill("input[type=password]", claveProfe); await p.click("button[type=submit]");
   await p.waitForURL(/\/panel/, { timeout: 60000 });
   ok("el profe entra por /profe con la contraseña provisoria y cae en su panel");
 
@@ -100,7 +100,7 @@ try {
   const r2 = await pagina(b, COMPU);
   r2.setDefaultNavigationTimeout(120000);
   await r2.goto(`${G}/ingresar`);
-  await r2.fill("input[type=email]", MAIL_REC); await r2.fill("input[type=password]", CLAVE_REC); await r2.click("button[type=submit]");
+  await r2.fill("input[name=email]", MAIL_REC); await r2.fill("input[type=password]", CLAVE_REC); await r2.click("button[type=submit]");
   await r2.waitForTimeout(4000);
   chequear(!/\/panel/.test(r2.url()), "con el acceso sacado, la recepcionista ya no entra al panel", `entró: ${r2.url()}`);
 
@@ -116,7 +116,7 @@ try {
   const r3 = await pagina(b, COMPU);
   r3.setDefaultNavigationTimeout(120000);
   await r3.goto(`${G}/recepcion`);
-  await r3.fill("input[type=email]", MAIL_REC); await r3.fill("input[type=password]", CLAVE_REC2); await r3.click("button[type=submit]");
+  await r3.fill("input[name=email]", MAIL_REC); await r3.fill("input[type=password]", CLAVE_REC2); await r3.click("button[type=submit]");
   await r3.waitForURL(/\/panel/, { timeout: 60000 });
   ok("la recepcionista vuelve a entrar con la contraseña nueva");
   await capturar(r3, "base2-recepcion");

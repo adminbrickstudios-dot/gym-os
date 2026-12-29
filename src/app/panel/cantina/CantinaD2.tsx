@@ -1,6 +1,6 @@
 // Cantina con el diseño 2 (molde docs/base/diseno/cantina-referencia.html): cuatro números arriba, los productos en tarjetas y el pedido de mañana al costado.
 // Cada dato sale de cantina_resumen, pedido_sugerido_cantina, lista_proveedores_cantina y productos_cantina_2: nada propio. Solo la pestaña Productos cambia.
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Icono } from "@/components/ui/Icono";
 import { formatearPesos } from "@/lib/formato";
 import { linkWhatsappSocio } from "@/lib/whatsapp";

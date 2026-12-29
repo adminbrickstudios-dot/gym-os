@@ -1,6 +1,6 @@
 "use client";
 // Lo que comparten Vender (el carrito de siempre) y Cobrar (la hoja flotante de VD-5).
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { useEffect, useState, useTransition } from "react";
 import { comprobante } from "./acciones";
 import { anularVenta, pedirAnulacion } from "../ventas-acciones";

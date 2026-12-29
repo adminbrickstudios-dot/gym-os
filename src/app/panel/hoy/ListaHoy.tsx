@@ -5,7 +5,7 @@
 // interesados ("ya les escribí"). "Avisar a los N" abre los wa.me de a uno, con el mensaje listo: nunca un envío automático.
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { BotonCobrar } from "@/components/panel/cobrar/BotonCobrar";
 import { NombreSocio } from "@/components/panel/NombreSocio";
 import { Icono } from "@/components/ui/Icono";

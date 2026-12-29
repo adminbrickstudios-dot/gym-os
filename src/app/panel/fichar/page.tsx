@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Enlace";
 import { Aviso, Encabezado } from "@/components/panel/Marco";
 import { nombreMes } from "@/lib/gastos";
 import { ETIQUETA_ESTADO, horaLocal, textoMinutos, type HorasMes } from "@/lib/fichaje";
