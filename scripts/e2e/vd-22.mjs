@@ -61,8 +61,10 @@ try {
   chequear(await p1.getByRole("link", { name: /Continuar con Google/ }).isVisible(), "el botón “Continuar con Google” está en el ingreso del socio", "falta el botón de Google");
   chequear(await sinDesborde(p1), "celular 390: el ingreso con el botón de Google no desborda", "el ingreso desborda en 390");
   await p1.getByRole("link", { name: /Continuar con Google/ }).click();
-  await p1.waitForURL(/\/auth\/vincular/, { timeout: 60000 });
-  chequear(true, "primera vez con Google: lleva a vincular, no entra a la app", "");
+  await p1.waitForURL(/\/hacete-socio|\/auth\/vincular/, { timeout: 60000 });
+  chequear(true, "primera vez con Google: crea su cuenta o vincula, no entra a la app", "");
+  // Etapa 23 · 2: quien no está cargado cae en el alta; para vincular una ficha que ya existe, el link de ahí.
+  await p1.goto(`${G}/auth/vincular?sumar=1`);
   chequear(await sinDesborde(p1), "celular 390: vincular sin desborde", "vincular desborda en 390");
   const g1 = await usuarioDe(SUB1);
   chequear(!!g1 && (await duenoDe(socioA)) !== g1 && (await duenoDe(socioB)) !== g1, "no se vinculó por nombre ni por el mail de otra ficha", "el Google quedó vinculado sin DNI ni código");

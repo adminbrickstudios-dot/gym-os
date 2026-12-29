@@ -96,7 +96,7 @@ try {
   await s.fill("input[name=email]", MAIL);
   await s.fill("input[type=password]", VIEJA);
   await s.click("button[type=submit]");
-  await s.locator("[role=alert]", { hasText: /no son correctos/ }).waitFor({ timeout: 30000 });
+  await s.locator("[role=alert]", { hasText: /Contraseña incorrecta/ }).waitFor({ timeout: 30000 });
   ok("la contraseña vieja ya no entra");
   await s.fill("input[type=password]", NUEVA);
   await s.click("button[type=submit]");

@@ -83,7 +83,7 @@ try {
   await s2.fill("input[name=email]", MAIL);
   await s2.fill("input[type=password]", clave);
   await s2.click("button[type=submit]");
-  await s2.locator("[role=alert]", { hasText: /no son correctos/ }).waitFor({ timeout: 30000 });
+  await s2.locator("[role=alert]", { hasText: /Contraseña incorrecta/ }).waitFor({ timeout: 30000 });
   ok("la clave anterior ya no entra");
   await s2.fill("input[type=password]", otra.clave);
   await s2.click("button[type=submit]");

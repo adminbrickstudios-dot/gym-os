@@ -57,7 +57,7 @@ try {
   await vieja.fill("input[name=email]", MAIL);
   await vieja.fill("input[type=password]", CLAVE_DEMO);
   await vieja.click("button[type=submit]");
-  await vieja.getByText("El mail o la contraseña no son correctos").waitFor({ timeout: 30000 });
+  await vieja.getByText("Contraseña incorrecta").waitFor({ timeout: 30000 });
   ok("la contraseña vieja ya no entra");
 
   // Devolver la contraseña de prueba.

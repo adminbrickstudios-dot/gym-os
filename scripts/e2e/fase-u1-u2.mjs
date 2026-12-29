@@ -113,7 +113,7 @@ try {
   await pn.fill("input[name=email]", MAIL_EXISTE);
   await pn.fill("input[type=password]", CLAVE_IGNORADA);
   await pn.click("button[type=submit]");
-  chequear(await aparece(pn.locator("[role=alert]", { hasText: "no son correctos" }), 30000), "la contraseña que no se aplicó NO entra", "la contraseña que no se aplicó entró");
+  chequear(await aparece(pn.locator("[role=alert]", { hasText: /Contraseña incorrecta|no son correctos|Todavía no tenés cuenta/ }), 30000), "la contraseña que no se aplicó NO entra", "la contraseña que no se aplicó entró");
   await pn.context().close();
   const pv = await pagina(b);
   await entrar(pv, MAIL_EXISTE, CLAVE_DEMO, B);

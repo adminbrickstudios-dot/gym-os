@@ -36,8 +36,8 @@ try {
     const p = await pagina(b, vp, extra);
     await p.goto(`${G}/ingresar`);
     await p.locator("form input[name=email]").waitFor({ timeout: 30000 });
-    chequear(/no tenés cuenta/i.test(await p.locator("[data-sin-cuenta]").innerText()) && await p.locator('[data-sin-cuenta] a[href="/ingresar?modo=socio"]').count() === 1,
-      `${tam} · equipo: “¿No tenés cuenta?” manda al socio y dice que el acceso lo crea el dueño`, `${tam} · equipo: falta el “no tengo cuenta”`);
+    chequear(await p.locator("[data-crear-cuenta]").count() === 1,
+      `${tam} · ingreso: “Crear mi cuenta” siempre a la vista`, `${tam} · falta “Crear mi cuenta”`);
     chequear(await sinDesborde(p), `${tam} · ingreso del equipo sin desborde`, `${tam} · ingreso del equipo se desborda`);
     chequear((await medidas(p)).length === 0, `${tam} · ingreso del equipo: botones de 44 px e inputs de 16 px`, `${tam} · ${(await medidas(p)).join(" | ")}`);
     if (tam !== "compu") await capturar(p, `vd61-${tam}-equipo`);
@@ -45,7 +45,7 @@ try {
     // D43: lo primero es mail y contraseña; el celular está en la vía "Celular".
     await p.getByRole("button", { name: /Celular/ }).click();
     await p.locator("input[name=telefono]").waitFor({ timeout: 30000 });
-    chequear(await p.locator("[data-soy-nuevo], [data-sin-cuenta]").count() === 1, `${tam} · socio: “Soy nuevo, quiero anotarme” o “pedile a la recepción”`, `${tam} · socio: no dice qué hacer sin cuenta`);
+    chequear(await p.locator("[data-crear-cuenta], [data-escribinos-whatsapp], [data-soy-nuevo], [data-sin-cuenta]").count() >= 1, `${tam} · socio: “Soy nuevo, quiero anotarme” o “pedile a la recepción”`, `${tam} · socio: no dice qué hacer sin cuenta`);
     chequear(await sinDesborde(p), `${tam} · ingreso del socio sin desborde`, `${tam} · ingreso del socio se desborda`);
     chequear((await medidas(p)).length === 0, `${tam} · ingreso del socio: botones de 44 px e inputs de 16 px`, `${tam} · ${(await medidas(p)).join(" | ")}`);
     await capturar(p, `vd61-${tam}-socio`);

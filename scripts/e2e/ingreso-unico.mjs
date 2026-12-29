@@ -2,7 +2,7 @@
 // y el alta en dos pasos. Nadie se queda sin un botón para seguir. (Google se prueba en vd-22.)
 import { execSync } from "node:child_process";
 import pg from "pg";
-import { CELU, GIMNASIO, chequear, navegador, pagina, resultado } from "./comun.mjs";
+import { CELU, GIMNASIO, chequear, COMPU, entrar, llaveCrearCuenta, navegador, pagina, resultado } from "./comun.mjs";
 
 const G = GIMNASIO();
 const db = new pg.Client({ connectionString: process.env.DB_PRUEBAS_URL || execSync("scripts/db/local.sh url").toString().trim() }); await db.connect();
@@ -51,6 +51,22 @@ try {
   await o.waitForURL(/hacete-socio/, { timeout: 60000 });
   await ve(o, "[data-ya-con-cuenta]", "cuenta de otro gimnasio: sigue con la misma, sin crear otra");
   await o.context().close();
+
+  // 5. Altas apagadas por el gimnasio: se lo dice, sin “Crear mi cuenta” y con el WhatsApp si lo tiene cargado.
+  const d = await pagina(b, COMPU);
+  await entrar(d, "duena@ejemplo.invalid");
+  await llaveCrearCuenta(d, false);
+  try {
+    const c = await pagina(b, CELU);
+    await entrarCon(c, `cerrada${s}@ejemplo.invalid`, "clave-de-prueba-1");
+    await ve(c, "[data-sin-cuenta-aca]", "altas apagadas: lo dice");
+    chequear(await c.locator("[data-crear-cuenta]").count() === 0, "altas apagadas: no ofrece crear la cuenta", "ofrece crear la cuenta con las altas apagadas");
+    const conWa = await c.locator("[data-sin-cuenta-aca] [data-whatsapp-gimnasio]").count();
+    chequear(conWa === 1, "altas apagadas: botón de WhatsApp del gimnasio", "sin botón para seguir con las altas apagadas");
+    await c.context().close();
+  } finally {
+    await llaveCrearCuenta(d, true);
+  }
 } finally {
   await b.close();
   await db.end();
