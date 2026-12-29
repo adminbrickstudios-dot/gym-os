@@ -27,9 +27,11 @@ const gid = (await db.query(`select id from public.gimnasios where es_demo and s
 const socio = (await db.query(`select id from public.socios where gimnasio_id = $1 and dado_de_baja_en is null order by numero limit 1`, [gid])).rows[0].id;
 const b = await navegador();
 const sesiones = {};
+// La comparación mira el diseño como lo ve la gente: con sus mayúsculas y «Más de Entrada» cerrado.
+const COMO_SE_VE = { conMayusculas: true, conMasDeEntrada: false };
 async function sesion(rol, vp) {
   const k = `${rol}|${vp.width}`;
-  if (!sesiones[k]) { const p = await pagina(b, vp); await entrar(p, `${rol}@ejemplo.invalid`); sesiones[k] = p; }
+  if (!sesiones[k]) { const p = await pagina(b, vp, COMO_SE_VE); await entrar(p, `${rol}@ejemplo.invalid`); sesiones[k] = p; }
   return sesiones[k];
 }
 async function capturar(rol, ruta, vp, esperar) {
@@ -42,15 +44,6 @@ async function capturar(rol, ruta, vp, esperar) {
     // La bienvenida del primer día tapa la pantalla: se saltea, como haría el socio.
     const saltear = p.locator("[data-bienvenida-saltear]");
     if (await saltear.count()) { await saltear.first().click(); await p.locator("[data-bienvenida]").waitFor({ state: "detached", timeout: 20000 }).catch(() => {}); }
-    const depurar = await p.evaluate(() => {
-      const el = document.querySelector(".d2-app-estado, .d2-app-card .d2-h2, .d2-ent-nombre, [data-progreso-d2] .d2-h2");
-      if (!el) return null;
-      const reglas = [];
-      const andar = (lista) => { for (const r of lista) { if (r.cssRules && !r.selectorText) andar(r.cssRules); else if (r.selectorText && r.style?.textTransform) { try { if (el.matches(r.selectorText)) reglas.push(`${r.selectorText} => ${r.style.textTransform}`); } catch {} } } };
-      for (const s of document.styleSheets) { try { andar(s.cssRules); } catch {} }
-      return { clase: el.className, transform: getComputedStyle(el).textTransform, reglas };
-    });
-    if (depurar) console.log(`[mayúsculas ${ruta}] ${JSON.stringify(depurar)}`);
   }
   await p.waitForTimeout(600);
   return p.screenshot({ type: "png" });
@@ -58,7 +51,7 @@ async function capturar(rol, ruta, vp, esperar) {
 // Pantallas que necesitan un dispositivo: se vinculan por el panel, como en sus e2e.
 async function conDispositivo(tipo, vp) {
   const d = await sesion("duena", COMPU);
-  const p = await pagina(b, vp);
+  const p = await pagina(b, vp, COMO_SE_VE);
   if (tipo === "TABLET") {
     await d.goto(`${G}/panel/configuracion?pestana=reglas`); await d.locator('fieldset[data-pestana-activa="reglas"]').waitFor({ timeout: 60000 });
     await d.locator('button:has-text("Autorizar una tablet")').click();
