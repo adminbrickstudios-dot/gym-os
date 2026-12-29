@@ -62,7 +62,7 @@ try {
   await v.goto(G);
   const crear = v.locator("[data-crear-cuenta]").first();
   chequear(await aparece(crear, 60000), "la portada ofrece “Crear mi cuenta” aunque las altas con plan estén apagadas", "la portada no ofrece “Crear mi cuenta”");
-  chequear(/Crear mi cuenta/.test(await crear.innerText()) && (await crear.getAttribute("class")).includes("boton-principal"), "…es el botón principal", "“Crear mi cuenta” no es el botón principal");
+  chequear(/Crear mi cuenta/.test(await crear.innerText()) && (await crear.boundingBox()).height >= 48, "…es un botón grande, como “Continuar”", "“Crear mi cuenta” quedó chico");
   chequear(await aparece(v.locator("[data-ya-soy-socio]"), 5000), "y “Ya soy socio, entrar” sigue debajo", "falta “Ya soy socio, entrar”");
   await capturar(v, "camino-socio-portada");
   await crear.click();

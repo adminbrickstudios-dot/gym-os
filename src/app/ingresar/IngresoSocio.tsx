@@ -1,7 +1,7 @@
 "use client";
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { pedirCodigo, pedirCodigoMail, verificarCodigo, verificarCodigoMail } from "./acciones";
-import { FormularioIngreso, type Alta } from "./FormularioIngreso";
+import { BotonCrearCuenta, FormularioIngreso, type Alta } from "./FormularioIngreso";
 import { PasoCodigo } from "@/components/cuentas/PasoCodigo";
 import { Mensaje } from "@/components/ui/Mensaje";
 import { DesafioTurnstile } from "@/components/cuentas/DesafioTurnstile";
@@ -35,6 +35,7 @@ export function IngresoSocio({ google = false, alta, siguiente = "/app", equipo 
     <>
       {google && <div className="mt-6"><BotonGoogle /></div>}
       <PorCodigo key={intento} via={via} setVia={setVia} valor={valor} setValor={setValor} vias={vias} otraVez={() => setIntento((i) => i + 1)} />
+      {alta && <div className="mt-4"><BotonCrearCuenta alta={alta} /></div>}
     </>
   );
 }

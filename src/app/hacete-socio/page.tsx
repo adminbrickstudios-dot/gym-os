@@ -98,7 +98,8 @@ export default async function HaceteSocio({ searchParams }: { searchParams: Prom
   const completo = String(u.user?.user_metadata?.nombre ?? u.user?.user_metadata?.full_name ?? "").trim().split(/\s+/).filter(Boolean);
   // Etapa 23 · 3: quien ya es de este gimnasio va directo a su cuenta.
   const sesion = u.user ? await sesionEnEsteGimnasio() : null;
-  if (sesion) redirect(destinoDeLaCuenta(sesion, (await cookies()).get(COOKIE_ULTIMO)?.value));
+  // El envío del propio formulario vuelve a dibujar esta página ya con sesión: ahí se queda, para mostrar "¡Listo!" con su DNI.
+  if (sesion && !(await headers()).get("next-action")) redirect(destinoDeLaCuenta(sesion, (await cookies()).get(COOKIE_ULTIMO)?.value));
   const cuenta = u.user?.email ? { mail: u.user.email, nombre: completo[0] ?? "", apellido: completo.slice(1).join(" ") } : null;
   const origen = ORIGENES.includes(String(o ?? "").toLowerCase()) ? String(o).toLowerCase() : "";
   const raiz = await raizDelGimnasio();

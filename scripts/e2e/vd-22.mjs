@@ -78,7 +78,7 @@ try {
   chequear((await duenoDe(socioA)) !== g1, "con un código malo no se vincula", "se vinculó con un código malo");
 
   // 3 · DNI + código del celular de la ficha: vincula y entra a la app.
-  await p1.goto(`${G}/auth/vincular`);
+  await p1.goto(`${G}/auth/vincular?sumar=1`);
   await dniYCodigo(p1, DNI_A, TEL_A);
   await p1.waitForURL(/\/app/, { timeout: 60000 });
   chequear((await duenoDe(socioA)) === g1, "DNI + código del celular: la socia A queda vinculada a ese Google y entra a la app", "el Google no quedó vinculado a la socia");
