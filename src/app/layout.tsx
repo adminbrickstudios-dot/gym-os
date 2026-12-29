@@ -32,10 +32,10 @@ const barlowCondensada = localFont({
 });
 
 // Pista: títulos y números grandes en Big Shoulders Display 800, un solo archivo propio (OFL, ver fuentes/LICENCIA-BigShoulders.txt).
-// Con preload (Etapa 23 · 4): el nombre del gimnasio es lo más grande de su página; si la fuente llega tarde, se vuelve a pintar y la página "carga" en 3 s.
+// Sin preload, como cuando convivía con el clásico: el cambio de las fuentes se mide aparte (font-display: swap con respaldo condensado).
 const bigShoulders = localFont({
   src: [{ path: "./fuentes/big-shoulders-display-latin-800-normal.woff2", weight: "800" }],
-  variable: "--font-big-shoulders", display: "swap",
+  variable: "--font-big-shoulders", display: "swap", preload: false,
 });
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
