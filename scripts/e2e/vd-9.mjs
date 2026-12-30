@@ -121,7 +121,8 @@ try {
   ok("la dueña la cuenta después: “Faltaban $50”");
   // La pantalla se actualiza sola al contar: la tarjeta puede salir antes de que se toque "Listo" (el resultado es el mismo: ya no está en Para revisar).
   await d.locator("[data-revisada] button:has-text('Listo')").click({ timeout: 5000 }).catch(() => {});
-  await cerrarHoja(d);
+  // "Listo" actualiza la pantalla y la hoja puede cerrarse sola: no se la cierra a mano, se recarga.
+  await d.waitForLoadState("networkidle").catch(() => {});
   await d.reload();
   if (await d.locator("[data-para-revisar-plegado]").count()) await abrirRevisar(d);
   chequear((await sinContar700()) === n0 - 1, "la que se contó ya no está sin contar en Para revisar", `antes ${n0}, ahora ${await sinContar700()}`);
