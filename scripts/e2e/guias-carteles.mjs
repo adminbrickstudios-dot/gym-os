@@ -58,6 +58,7 @@ try {
   chequear(true, "Ayuda tiene el acceso a las guías de uso", "");
   await d.locator("[data-ayuda-guias]").click();
   await d.waitForURL(/\/panel\/ayuda\/guias$/);
+  await d.locator("[data-guia-link]").first().waitFor({ timeout: 60000 });   // la dirección cambia antes de que la lista se dibuje
   const roles = await d.locator("[data-guia-link]").evaluateAll((l) => l.map((x) => x.getAttribute("data-guia-link")));
   chequear(["recepcion", "dueno", "profe", "socio", "carteles"].every((r) => roles.includes(r)), "el dueño ve las 4 guías y los carteles", `el dueño ve: ${roles.join(", ")}`);
 
