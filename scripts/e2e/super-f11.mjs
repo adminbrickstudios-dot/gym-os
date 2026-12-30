@@ -32,12 +32,15 @@ try {
   // ── TV en modo entradas ──
   await entrar(p, "duena@ejemplo.invalid", undefined, G);
   await abrir(`${G}/panel/clases/tv`);
-  await p.fill('input[aria-label="Nombre de la TV"]', `Puerta e2e ${Date.now().toString().slice(-4)}`);
+  const nombreTv = `Puerta e2e ${Date.now().toString().slice(-4)}`;
+  await p.fill('input[aria-label="Nombre de la TV"]', nombreTv);
   await p.locator("[data-tv-modo]").selectOption("entradas");
   await p.getByRole("button", { name: /^Crear$/ }).click();
   chequear(await aparece(p.locator("[data-link-tv]"), 20000), "se crea la TV de entradas y da su link", "no apareció el link de la TV");
   const link = await p.locator("[data-link-tv] [data-link]").getAttribute("data-link");
-  chequear(/Puerta e2e/.test(await p.locator("main").innerText()) && /entradas/.test(await p.locator("[data-tv-fila]").last().innerText()), "la lista dice que esa TV muestra entradas", "la lista no dice el modo");
+  // El link aparece antes que la lista actualizada: se espera la fila de esa TV.
+  const filaTv = p.locator(`[data-tv-fila="${nombreTv}"]`);
+  chequear(await aparece(filaTv, 20000) && /entradas/.test(await filaTv.innerText()),"la lista dice que esa TV muestra entradas", "la lista no dice el modo");
   const tv = await (await b.newContext()).newPage();
   await tv.goto(link);
   await tv.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});

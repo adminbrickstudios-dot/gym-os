@@ -95,7 +95,7 @@ export async function contarCajaSinContar(turnoId: string, contado: string, nota
   if (!(num(contado) >= 0)) return { error: "Escribí cuánta plata había" };
   try {
     const resumen = await rpc<Resumen>("contar_caja_sin_contar", { p_turno_id: turnoId, p_monto_contado: num(contado), p_nota: nota || null, ...(billetes ? { p_billetes: billetes } : {}) });
-    revalidatePath("/panel/caja");
+    // Sin revalidar acá: la tarjeta saldría de la lista antes de mostrar "Faltaban $X". La actualiza "Listo".
     return { resumen };
   } catch (e) { return { error: (e as Error).message }; }
 }
