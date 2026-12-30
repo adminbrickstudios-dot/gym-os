@@ -107,6 +107,8 @@ try {
   await capturar(d, "vd49-compu-caja-con-cobro");
 
   // ── 3. Un turno que quedó abierto de ayer no recibe plata: se abre otro en la hoja y se sigue ──
+  // La precarga del menú de la dueña cuenta como «mirar» y registraría la caja vieja antes de tiempo: se deja su pestaña quieta.
+  await d.goto("about:blank");
   await db.query(`update public.turnos_caja t set abierto_en = abierto_en - interval '1 day'
                     from public.equipo e where e.id = t.abierto_por and t.cerrado_en is null and e.nombre like 'Ana%'`);
   const nombre2 = `SinCajaB${s5}`;

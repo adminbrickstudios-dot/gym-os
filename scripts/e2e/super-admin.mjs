@@ -83,8 +83,8 @@ try {
 
   await p.context().clearCookies();
   await p.goto(`${B}/g/demo`);
-  await p.locator('a:has-text("Soy socio")').first().waitFor({ timeout: 30000 });
-  ok("página del demo desde la plataforma, con “Soy socio”");
+  await p.locator("[data-ingreso-landing]").first().waitFor({ timeout: 30000 });
+  ok("página del demo desde la plataforma, con el ingreso ahí mismo");
   await entrarSocio(p, "+5490000100002", B);
   ok("el socio entra a la app desde la plataforma");
   const r = await p.goto(`${B}/g/no-existe-xyz`);
