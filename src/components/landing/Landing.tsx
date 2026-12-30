@@ -472,7 +472,7 @@ export function LandingGimnasio({ landing: landingCargada, agenda = null, evento
           <div className="mt-8 flex flex-col gap-3">
             {/* Arriba del ingreso: quien todavía no es socio la ve sin bajar. */}
             {hayProbar && (
-              <p className="mt-4 text-center"><a href="#probar" className="inline-flex items-center gap-2 min-h-11 underline underline-offset-4" data-probar-gratis><Icono nombre="regalo" /> Probá una clase</a></p>
+              <p className="mt-4 text-center"><a href="#probar" className="inline-flex items-center gap-2 min-h-11 underline underline-offset-4" data-probar-gratis><Icono nombre="regalo" /> <span>Probá una clase</span></a></p>
             )}
             {sesion ? (
               <AccesoSocio altas={altas} sesion={sesion} estilo={foto || video ? "!bg-white/15 !text-white !border-white/30" : ""} sinAltasWhatsapp={whatsapp} />
