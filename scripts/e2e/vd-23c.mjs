@@ -24,13 +24,11 @@ try {
   if (await bien.count()) { await bien.locator("[data-bienvenida-saltear], [data-bienvenida-listo]").first().click(); await bien.waitFor({ state: "detached", timeout: 30000 }); }
   ok("el socio vencido ve “No podés entrar”");
 
-  // Orden en la pantalla: semáforo → Pagar → progreso.
+  // Orden en la pantalla: Pagar → semáforo. (Etapa 23: el progreso vive en Yo.)
   const y = async (loc) => (await loc.first().boundingBox())?.y ?? null;
   const ySemaforo = await y(s.getByText("No podés entrar"));
   const yPagar = await y(s.getByText(/Pagar por transferencia|Pagar ahora|Informaste/));
-  const yProgreso = await y(s.locator("[data-progreso]"));
   chequear(yPagar != null && ySemaforo != null && yPagar < ySemaforo, "L3 (14/11): “pagá tu plan” va ARRIBA, antes del semáforo", `orden raro: semáforo ${ySemaforo}, pagar ${yPagar}`);
-  chequear(yPagar != null && yProgreso != null && yPagar < yProgreso, "Pagar queda arriba del progreso", `Pagar (${yPagar}) no está arriba del progreso (${yProgreso})`);
   chequear(yPagar != null && yPagar < CELU.height, "Pagar se ve sin bajar la pantalla", `Pagar a ${yPagar}px: hay que bajar`);
   const ancho = await s.evaluate(() => document.documentElement.scrollWidth);
   chequear(ancho <= CELU.width, `celular 390 px: sin desborde (${ancho}px)`, `desborda: ${ancho}px`);
@@ -49,7 +47,7 @@ try {
   ok(`el dueño guarda la meta en ${nueva}`);
   await campo.fill("40");
   chequear(await d.locator('button:has-text("Guardar meta")').isDisabled(), "una meta de 40 no se puede guardar", "deja guardar 40");
-  await s.reload();
+  await s.goto(`${G}/app/yo`);
   await s.locator("[data-progreso]").first().waitFor({ timeout: 60000 });
   const texto = await s.locator("[data-progreso]").first().innerText();
   chequear(new RegExp(`/${nueva}\\b|\\(${nueva} visitas\\)`).test(texto), `el Inicio del socio muestra la meta ${nueva}`, `el socio no ve la meta ${nueva}: “${texto.replace(/\s+/g, " ").slice(0, 120)}”`);

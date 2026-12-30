@@ -36,7 +36,7 @@ try {
   await entrar(s, "socio@ejemplo.invalid");
 
   await poner(10);
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/yo`);   // Etapa 23: la recomendación vive en Yo
   const reco = s.locator('[data-recomendacion="sin_venir_7_dias"]');
   await reco.waitFor({ timeout: 60000 });
   chequear(/Hace 10 días que no venís\./.test(await reco.innerText()), "última entrada hace 10 días: el Inicio dice “Hace 10 días que no venís.”", `dice: ${(await reco.innerText()).replace(/\n/g, " ")}`);
@@ -46,7 +46,7 @@ try {
   await capturar(s, "q3-recomendacion-celu");
 
   await poner(2);
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/yo`);   // Etapa 23: la recomendación vive en Yo
   await s.locator("nav[data-nav-socio]").waitFor({ timeout: 60000 });
   chequear(await s.locator("[data-recomendacion]").count() === 0, "vino hace 2 días: no hay recomendación", "aparece la recomendación aunque vino hace 2 días");
   if (s.errores.length) falla(s.errores.join(" | "));

@@ -33,7 +33,7 @@ try {
 
   const s = await pagina(b, CELU);
   await entrar(s, "socio@ejemplo.invalid");
-  await s.goto(`${G}/app`);
+  await s.goto(`${G}/app/historial`);   // Etapa 23: pagar vive en Pagos
   const pagar = s.locator("[data-pagar-online]");
   await pagar.waitFor({ timeout: 60000 });
   const monto = (await pagar.locator(".numero").innerText()).trim();

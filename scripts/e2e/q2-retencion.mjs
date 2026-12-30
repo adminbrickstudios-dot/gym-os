@@ -18,13 +18,13 @@ try {
   // 1) Los números de arriba llevan a su lista.
   await d.goto(`${G}/panel/retencion`);
   await d.locator("[data-tablero-retencion]").waitFor({ timeout: 60000 });
-  for (const [clave, patron] of [["al_dia", /\/panel\/socios\?estado=al_dia/], ["altas", /\/panel\/socios\?estado=nuevos/], ["bajas", /\/panel\/socios\?estado=bajas/], ["riesgo", /\/panel\/retencion\?lista=riesgo/]]) {
+  for (const [clave, patron] of [["al_dia", /\/panel\/bloque\/socios\?pestana=socios&estado=al_dia/], ["altas", /\/panel\/bloque\/socios\?pestana=socios&estado=nuevos/], ["bajas", /\/panel\/bloque\/socios\?pestana=socios&estado=bajas/], ["riesgo", /\/panel\/bloque\/socios\?pestana=retencion&lista=riesgo/]]) {
     const a = d.locator(`[data-tablero-link="${clave}"]`);
     const href = await a.getAttribute("href", { timeout: 30000 });
     chequear(patron.test(href ?? ""), `el número de “${clave}” lleva a su lista (${href})`, `el número de ${clave} no lleva a su lista: ${href}`);
   }
   await d.locator('[data-tablero-link="bajas"]').click();
-  await d.waitForURL(/\/panel\/socios\?estado=bajas/, { timeout: 60000 });
+  await d.waitForURL(/\/panel\/bloque\/socios\?pestana=socios&estado=bajas/, { timeout: 60000 });
   await d.locator("main h1").waitFor({ timeout: 60000 });
   ok("tocar Bajas abre Socios filtrado por “Dados de baja”");
 

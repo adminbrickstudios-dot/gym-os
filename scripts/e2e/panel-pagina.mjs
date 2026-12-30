@@ -49,7 +49,7 @@ try {
   await v.locator("h1").first().waitFor({ timeout: 30000 });
   const ls = await revisarLinks(v, "compu");
   const textos = ls.map((l) => l.texto).join(" · ");
-  chequear(/Ya soy socio/.test(textos) && /Soy del equipo/.test(textos), "tiene “Ya soy socio, entrar” y “Soy del equipo”", `faltan accesos: ${textos}`);
+  chequear(/Entrar con un código/.test(textos) && /Soy del equipo/.test(textos), "tiene el ingreso del socio y “Soy del equipo”", `faltan accesos: ${textos}`);
   const planes = await v.locator("section[aria-labelledby=\"planes\"] li.tarjeta").count();
   // L1/H3b: con las altas prendidas cada plan trae “Elegir este” (y “Consultar” a WhatsApp); sin altas, “Lo quiero” a WhatsApp.
   const loQuiero = await v.locator('section[aria-labelledby=\"planes\"] a:has-text("Lo quiero"), section[aria-labelledby=\"planes\"] a:has-text("Elegir este")').count();

@@ -38,8 +38,7 @@ try {
   const p = await pagina(b, CELU_L1);
   await p.goto(`${DIR(hostA)}/`);
   await p.locator("[data-primer-pantallazo]").waitFor({ timeout: 60000 });
-  for (const [sel, nombre] of [["[data-nombre-gimnasio]", "el nombre del gimnasio"], ["[data-quiero-ser-socio]", "“Quiero ser socio”"], ["[data-ya-soy-socio]", "“Ya soy socio, entrar”"],
-    ["[data-dato-direccion]", "la dirección"], ["[data-dato-horario]", "el horario de hoy"], ["[data-dato-whatsapp]", "el WhatsApp"]]) {
+  for (const [sel, nombre] of [["[data-nombre-gimnasio]", "el nombre del gimnasio"], ["[data-ingreso-landing] input[name=email]", "el ingreso"], ["[data-quiero-ser-socio]", "“Crear mi cuenta”"]]) {   // Etapa 23 · 4: el ingreso va en la portada; los datos, debajo
     chequear(await enPantalla(p, sel), `en el primer pantallazo del celular (390×844) se ve ${nombre}`, `${nombre} no está entero en la primera pantalla`);
   }
   const maps = await p.locator("[data-dato-direccion]").getAttribute("href");
@@ -59,7 +58,7 @@ try {
   await q.locator("[data-primer-pantallazo]").waitFor({ timeout: 60000 });
   chequear(await q.locator("[data-quiero-ser-socio]").count() === 0, "con las altas apagadas no aparece “Quiero ser socio”", "aparece “Quiero ser socio” con las altas apagadas");
   chequear(await enPantalla(q, "[data-escribinos-whatsapp]"), "…y en su lugar va “Escribinos por WhatsApp”", "falta “Escribinos por WhatsApp”");
-  chequear(await enPantalla(q, "[data-ya-soy-socio]"), "“Ya soy socio, entrar” sigue a la vista", "falta “Ya soy socio, entrar”");
+  chequear(await enPantalla(q, "[data-ingreso-landing] input[name=email]"), "el ingreso sigue a la vista", "falta el ingreso");
   await q.screenshot({ path: ".local/capturas/l1-celu-altas-apagadas.png" }).catch(() => {});
   await q.context().close();
 

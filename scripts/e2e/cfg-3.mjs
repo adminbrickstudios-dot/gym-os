@@ -74,13 +74,14 @@ try {
   chequear(/Guardado/.test(m), "transferencia con banco se guarda", `banco dio “${m}”`);
   const c = await pagina(b, CELU);
   await entrarSocio(c, "+5490000100002");
+  await c.goto(`${G}/app/historial`);   // Etapa 23: pagar vive en Pagos
   await c.locator("text=Pagar por transferencia").waitFor({ timeout: 30000 });
   chequear(await c.locator("text=Banco Ficticio").count() > 0, "la app del socio muestra el banco junto al alias", "la app no muestra el banco");
   await capturar(c, "cfg3-celu-app-transferencia");
   await medio("Transferencia").uncheck();
   m = await guardar("cobros");
   await c.reload();
-  await c.locator("text=/Al día|Por vencer|No podés entrar/").first().waitFor({ timeout: 30000 });
+  await c.locator("main h1").first().waitFor({ timeout: 30000 });
   chequear(await c.locator("text=Pagar por transferencia").count() === 0, "sin transferencias, la app no ofrece pagar por transferencia", "la app sigue ofreciendo transferencia");
   if (c.errores.length) falla(`app: ${c.errores.join(" | ")}`);
   await c.context().close();

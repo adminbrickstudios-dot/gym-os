@@ -49,7 +49,7 @@ export function InteresadosD2({ lista, embudo, periodo, base, pagina, ahora, con
           <section><h2>Vinieron a probar</h2><b>{embudo.vinieron}</b></section><i>→ {pct(embudo.socios, embudo.vinieron)}</i>
           <section className="bien"><h2><Icono nombre="ok" /> Se hicieron socios</h2><b data-tn="verde">{embudo.socios}</b></section>
           <section className="mal" data-no-volvieron><h2>No volvieron</h2><b data-tn="rojo">{noVolvieron}</b>
-            {embudo.no_vinieron.length > 0 && <p className="d2-mu" data-motivos-no>{embudo.no_vinieron.map((m) => `${MOTIVOS.find(([k]) => k === m.motivo)?.[1] ?? "Sin motivo"} ${m.cantidad}`).join(" · ")}</p>}</section>
+            {embudo.no_vinieron.length > 0 && <p className="d2-mu" data-motivos-no>{embudo.no_vinieron.map((m) => `${MOTIVOS.find(([k]) => k === m.motivo)?.[1] ?? (m.motivo === "sin_contestar" ? "Sin contestar" : m.motivo === "pendiente" ? "Hablando" : "Sin motivo")} ${m.cantidad}`).join(" · ")}</p>}</section>
         </div>
       )}
       <div className="d2-in-pos">

@@ -45,7 +45,7 @@ try {
   const so = await pagina(b, CELU);
   so.setDefaultNavigationTimeout(120000);
   await entrar(so, "socio@ejemplo.invalid");
-  await so.goto(`${G}/app`);
+  await so.goto(`${G}/app/yo`);   // Etapa 23: los eventos viven en Yo
   const tarjeta = so.locator("[data-evento-app]", { hasText: NOMBRE });
   chequear(await aparece(tarjeta, 60000), "la app lista el evento con su flyer", "la app no muestra el evento");
   chequear(/\$3\.000/.test(await tarjeta.innerText()) && (await tarjeta.locator("img").count()) === 1, "la app muestra el precio de socio y el flyer", await tarjeta.innerText());

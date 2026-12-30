@@ -77,12 +77,12 @@ export function Aumento({ planes, hoy, sugerido, zona, gimnasio, avisoDias, esDu
       <fieldset className="space-y-2">
         <legend className="etiqueta mb-2">¿Qué planes?</legend>
         {planes.length === 0 && <p className="texto-tenue">No hay planes a la venta. <Link href="/panel/planes" className="underline">Creá uno</Link>.</p>}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        <div className="grid gap-2 grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
           {planes.map((p) => (
             <label key={p.plan_id} className={`fila cursor-pointer ${datos.planes.includes(p.plan_id) ? "!border-[var(--acento)]" : ""}`}>
               <input type="checkbox" className="w-5 h-5 shrink-0" checked={datos.planes.includes(p.plan_id)} onChange={() => tildar(p.plan_id)} aria-label={p.nombre} />
-              <span className="flex-1 min-w-0 font-semibold">{p.nombre}</span>
-              <span className="numero">{p.precio != null ? formatearPesos(p.precio) : "Sin precio"}</span>
+              <span className="flex-1 min-w-0 flex flex-wrap items-baseline justify-between gap-x-2"><span className="font-semibold">{p.nombre}</span>
+                <span className="numero whitespace-nowrap">{p.precio != null ? formatearPesos(p.precio) : "Sin precio"}</span></span>
             </label>
           ))}
         </div>

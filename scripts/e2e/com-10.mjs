@@ -44,7 +44,7 @@ try {
   await enc.locator('button[aria-label="10 de 10"]').click();
   const resp = so.locator('[data-encuesta="respondida"]');
   await resp.waitFor({ timeout: 30000 });
-  chequear(await resp.locator(`a[href="${LINK}"]`).count() === 1 && await resp.locator('a[href="#referir"]').count() === 1,
+  chequear(await resp.locator(`a[href="${LINK}"]`).count() === 1 && await resp.locator('a[href="/app/yo#referir"]').count() === 1,
     "toca 10: “¡Gracias!” con el botón de la reseña en Google y el de invitar a un amigo", await resp.innerText());
   await capturar(so, "com10-celu-app");
   await so.reload();

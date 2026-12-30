@@ -75,7 +75,7 @@ try {
   const so = await pagina(b, CELU);
   so.setDefaultNavigationTimeout(120000);
   await entrar(so, "socio@ejemplo.invalid");
-  await so.goto(`${G}/app`);
+  await so.goto(`${G}/app/yo`);   // Etapa 23: el grado vive en Yo
   const app = so.locator("[data-grados-app]");
   chequear(await aparece(app, 60000) && (await app.innerText()).includes(`${clase.actividad}: ${BLANCO}`) && (await app.innerText()).includes(`Para ${AMARILLO}`),
     `la app del socio: “Tu grado · ${clase.actividad}: ${BLANCO}” y lo que le falta para ${AMARILLO}`, await app.innerText().catch(() => "no está"));

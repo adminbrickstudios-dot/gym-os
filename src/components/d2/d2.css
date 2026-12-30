@@ -957,7 +957,11 @@ button.d2-en-ck { border-color: var(--d2-ac); cursor: pointer; }
 }
 
 /* Etapa 23 · 5 · Inicio del socio: la barra del gimnasio no va en el Inicio (la fecha y el nombre ya están en el saludo). */
-body:has([data-app-d2]) [data-cab-app] { display: none; }
+/* Sin encabezado, pero el «?» de ayuda queda, al lado de la campana (Etapa 23 · 6). */
+body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] { position: absolute; inset-inline: 0; top: 6px; background: transparent; border: 0; pointer-events: none; }
+body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] > div { justify-content: flex-end; padding-right: 72px; }
+body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] > div > a, body:has([data-app-d2], [data-progreso-d2]) [data-cab-app] > div > div > :not(#ayuda-lugar) { display: none; }
+body:has([data-app-d2], [data-progreso-d2]) #ayuda-lugar { pointer-events: auto; }
 .d2-app-qr > summary { list-style: none; cursor: pointer; min-height: 50px; border-radius: 25px; background: #052E14; color: #BBF7D0; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 16px; margin-top: 6px; }
 .d2-app-qr > summary::-webkit-details-marker { display: none; }
 .d2-app-qr[open] > summary { margin-bottom: 10px; }
@@ -985,7 +989,6 @@ a.d2-en-video .icono-e, a.d2-en-video .icono-svg { width: 56px; height: 56px; fo
 .d2-en-anotar { display: grid; gap: 4px; font-size: 12.5px; color: var(--d2-mu); }
 .d2-en-anotar textarea { min-height: 72px; border-radius: 14px; border: 0; background: var(--d2-card); color: var(--d2-tx); padding: 10px 12px; font: 500 16px var(--fuente); }
 /* Etapa 23 · 5 · Mi progreso: es la pantalla (sin la barra del gimnasio), con el ejercicio a elección. */
-body:has([data-progreso-d2]) [data-cab-app] { display: none; }
 .d2-pg-elegir { display: inline-flex; align-items: center; gap: 8px; }
 .d2-pg-elegir select { min-height: 44px; max-width: 210px; border-radius: 22px; border: 0; background: var(--d2-gris); color: var(--d2-tx); padding: 0 12px; font: 700 16px var(--fuente); }
 /* Etapa 23 · 5 · medidas de la imagen aprobada: accesos bajos y grises en un renglón, la pestaña activa en color (sin bloque) y la racha sin cortar. */
@@ -999,3 +1002,11 @@ html:root .d2-app .d2-app-cab h1 { font: 800 28px/1.15 var(--fuente); text-trans
 /* En el celular, el ejercicio a elección cede lugar y «+5 kg desde octubre» queda en un renglón. */
 [data-grafico-marca] .d2-app-hora { white-space: nowrap; }
 .d2-pg-elegir, .d2-pg-elegir select { min-width: 0; }
+/* Etapa 23 · 6 · Interesados: en columnas angostas el botón baja de renglón en vez de cortarse, y el nombre se lee entero. */
+.d2-in-card > div { flex-wrap: wrap; }
+.d2-in-card b { white-space: normal; overflow-wrap: anywhere; min-width: 0; }
+.d2-in-card > div > .d2-mu { white-space: nowrap; }
+html .d2 .d2-in-card .d2-pildora { padding: 0 12px; font-size: 13px; margin-left: auto; }
+@media (min-width: 1100px) { .d2-in-pos { grid-template-columns: repeat(4, minmax(0, 1fr)) 260px; } .d2-in-col { padding: 10px 8px; } }
+/* Etapa 23 · 6: la bienvenida flota; mientras está, la pantalla deja aire abajo para que nada quede tapado sin poder alcanzarse. */
+body:has([data-bienvenida]) { padding-bottom: 340px; }

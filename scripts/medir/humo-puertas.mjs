@@ -71,10 +71,10 @@ for (const pantalla of Object.keys(PANTALLAS)) {
     const p = await abrir(pantalla);
     try {
       await p.goto(puerta.propia === false ? `${BASE}${puerta.ruta}` : `${BASE}/g/${SLUG}${puerta.ruta}`, { waitUntil: "domcontentloaded" });
-      await p.locator("input[type=email]").waitFor({ timeout: 60000 });
+      await p.locator("input[name=email]").waitFor({ timeout: 60000 });
       await foto(p, `${puerta.rol}-1-ingreso-${pantalla}`);
       chequear(await sinDesborde(p), `${etiqueta}: el ingreso entra en la pantalla`, `${etiqueta}: el ingreso se desborda hacia el costado`);
-      await p.fill("input[type=email]", puerta.mail);
+      await p.fill("input[name=email]", puerta.mail);
       await p.fill("input[type=password]", puerta.clave);
       await p.click("button[type=submit]");
       await p.waitForURL((u) => puerta.aterriza.test(u.pathname), { timeout: 90000 });
