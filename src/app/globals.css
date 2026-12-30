@@ -976,3 +976,6 @@ html[data-navego] .pantalla-entra { animation: 160ms ease-out backwards pantalla
 
 /* Etapa 23 · 2: el alta en dos pasos (los dos viajan en el mismo envío). */
 .paso-oculto { display: none !important; }
+
+/* Etapa 23 · 1: todo botón se ve apretado en el acto (sin esperar al servidor). Lo mide scripts/e2e/botones-reaccion.mjs. */
+:where(button, [role="button"], summary, a.boton):not(:disabled):active { filter: brightness(0.86); }
