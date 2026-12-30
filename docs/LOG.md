@@ -30,6 +30,8 @@
 24. **TV · promos**: ¿querés un bloque de promos propio (precio, vigencia, imagen) o alcanzan las novedades del gimnasio?
 25. **Socios · acciones rápidas** (RESUELTO en la etapa 15): no era un bug de la app. La prueba `acciones-rapidas.mjs` no pedía `conLateral: true` y el arnés marcaba los links de ficha como ficha completa. Con eso corregido, 18 pasos en verde.
 26. **Vuelta final · lo que pide infraestructura**: carga de 10 gimnasios (30 min), cortar internet, exportar/importar un gimnasio, restaurar copias, peso de JS y velocidad contra main.
+27. **Caja · precarga** (Etapa 23): el menú precarga Caja y eso cierra «sin contar» la caja abierta de ayer apenas entra la dueña. ¿Está bien, o solo la cierra quien abre Caja a propósito?
+28. **Landing · LCP** (Etapa 23): simulado 3,1 s (objetivo < 2 s), real 0,3 s. ¿Se invierte en achicar el JavaScript de la página?
 
 ## INFORME FINAL · «PASE · TODO HASTA TERMINAR» (19/12/2026)
 
@@ -44,6 +46,45 @@
 **Lo que quedó para vos**: la lista PARA MATEO de arriba (26 puntos), más: `COPIA_CLAVE`; `VERCEL_DEPLOY_HOOK` si querés publicar sin merge manual; configurar Mercado Pago del mostrador y las llaves de cada función cuando quieras prenderlas en un gimnasio real; limpiar el disco de esta compu (llegó a 224 MB libres durante el trabajo).
 
 **LISTO, TERMINÉ TODO**
+
+---
+
+## 2026-12-30 · Etapa 23: rápido, fácil y perfecto (rama `dia/2026-12-29`, PR #114 a #117 y el del cierre; vuelta atrás: el commit de producción anterior a cada merge)
+
+**QUÉ HICE**
+1. **Velocidad**: clic en el menú de 310–690 ms a 13–37 ms (tope 200), Inicio de 67 a 32 pedidos (recepción 25; tope 40), todo botón se ve apretado antes de 100 ms, 20 gimnasios de 300 socios con p95 de 7 a 27 ms (tope 150). La app del socio había vuelto a 23 viajes y Caja, Cantina y Estadísticas a uno por lectura: corregido (migración `20261229160000`). Tabla en `docs/base/VELOCIDAD.md`.
+2. **Entrar y crear cuenta**: un solo ingreso (mail, DNI o celular), alta en dos pasos, sumarse desde otro gimnasio o con Google, ficha cargada reclamada en el mismo paso, ningún mensaje sin botón. Migración `20261229140000`.
+3. **Memoria**: con sesión se entra directo a la cuenta de ese gimnasio, la sesión se renueva en todas las rutas y se recuerdan filtros y pestañas.
+4. **Landing**: una sola (la que ve el dueño es la que se publica), ingreso arriba, edición tocando la vista previa, avisos de lo que falta.
+5. **App del socio**: Inicio, Entrenar y Mi progreso rehechos según las imágenes; lo suelto quedó en Clases, Pagos y Yo. Migración `20261229150000`.
+6. **Prueba final**: cadena completa en una sola corrida: run 52734234082 sobre `165df7bb` (e2e, barrido, Viajes, topes), en verde; barrido-rotos aparte, run 52688592102, en verde. Las corridas anteriores destaparon pruebas que dependían del momento (guías, QR, TVs, caja sin contar, entradas que cruzaban la medianoche): se arregló la causa, ninguna se apartó. Botones Temple contra producción run 52646779848 y chequeos contra producción run 52646775102, en verde.
+
+**LO QUE ENCONTRÉ SIN PEDIRTELO**
+- **Caja (plata), no lo toqué**: el menú precarga Caja, y abrirla corre `cajas_para_revisar`, que cierra «sin contar» la caja que quedó abierta de ayer. Ahora eso pasa al entrar el dueño al panel, aunque no toque Caja. No cambia montos y en esa caja ya no se podía cobrar, pero recepción puede dejar de ver el aviso «quedó abierta de otro día».
+- **Caja (pantalla), arreglado**: al contar una caja «sin contar», la tarjeta podía irse antes de mostrar «Faltaban $X». Ahora el resultado queda hasta tocar «Listo». No cambia lo que se guarda.
+- En «Subir precios» nombres y precios se encimaban; en Interesados «No volvieron» decía «Sin motivo» tres veces; el «?» de ayuda se había perdido en el inicio de la app; la bienvenida tapaba botones. Arreglado.
+
+**QUÉ CORRÉS VOS**: nada.
+
+**QUÉ CONFIGURÁS VOS**: lo de «PARA MATEO» (abajo y en la lista de arriba, puntos 27 y 28).
+
+**SIN ARREGLAR**
+- **LCP de la landing: 3,1 s simulado (objetivo < 2 s, NO se cumple).** Sin simular se pinta en 0,3 s; rendimiento 93, CLS 0. El elemento es el nombre del gimnasio; lo que falta es achicar el JavaScript de la página, que es un trabajo aparte.
+- **Las comparaciones con las imágenes no son idénticas.** En la app difieren los datos y algunos íconos (rutina, pagos, congelar, saltear, cambiar, nota). En las pantallas del panel quedan diferencias de disposición, emojis y funciones de más que no estaban en el dibujo.
+
+**LO QUE NO PUDE VERIFICAR**
+- El ingreso y el alta nuevos usados a mano en producción (se probaron en Actions con el gimnasio demo).
+- Google real de punta a punta, celulares reales, sin señal en un aparato real, kiosco, puerta y TV físicos, Mercado Pago real.
+
+**PARA MATEO** (Etapa 23)
+- ¿La precarga de Caja puede cerrar la caja de ayer, o preferís que solo la cierre quien abre Caja a propósito?
+- ¿Se invierte en bajar el LCP simulado a menos de 2 s, o alcanza con 0,3 s reales?
+
+**LISTO PARA TERMINADO OFICIALMENTE**
+- Probado: la cadena completa en una corrida, topes de velocidad, barrido, barrido-rotos, botones por rol y chequeos contra producción.
+- No probado o no cumplido: LCP < 2 s, las comparaciones idénticas y lo de «Lo que no pude verificar».
+
+**LISTO, ETAPA 23**
 
 ---
 

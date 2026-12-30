@@ -776,9 +776,9 @@ Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde 
 - [x] 1 · Velocidad (publicado, PR #114–#116; el tope de botones queda en la rama para el próximo PR)
 - [x] 2 · Entrar y crear cuenta (publicado, PR #114)
 - [x] 3 · Memoria para todos (publicado, PR #114)
-- [ ] 4 · Landing de cada gimnasio
-- [ ] 5 · App del socio y pantallas, iguales a las imágenes
-- [ ] 6 · Prueba final y cierre
+- [ ] 4 · Landing de cada gimnasio (publicado, PR #115; falta el LCP < 2 s: 3,1 s simulado, 0,3 s real)
+- [ ] 5 · App del socio y pantallas, iguales a las imágenes (publicado, PR #116; las comparaciones no son idénticas, ver docs/LOG.md)
+- [x] 6 · Prueba final y cierre (cadena completa en verde en una corrida, 52734234082; reporte en docs/LOG.md)
 
 ```
 ETAPA 23 · RÁPIDO, FÁCIL Y PERFECTO. Reemplaza a la Etapa 22, a cualquier versión anterior de la 23 y a sus adendas. Conservá TODO lo hecho. Si había otro loop activo, cancelalo: queda solo este.
