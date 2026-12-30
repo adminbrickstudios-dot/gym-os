@@ -33,10 +33,13 @@ try {
   sede2 = (await q(`insert into public.sedes (gimnasio_id, nombre) values ($1, $2) returning id`, [gim, `Sede Norte ${SELLO}`]))[0].id;
   doble = (await q(`insert into public.socios (gimnasio_id, nombre, apellido, telefono) values ($1,$2,'Prueba','+5490000555001') returning id`, [gim, NOMBRE_DOBLE]))[0].id;
   muchas = (await q(`insert into public.socios (gimnasio_id, nombre, apellido, telefono) values ($1,$2,'Prueba','+5490000555002') returning id`, [gim, NOMBRE_MUCHAS]))[0].id;
-  // Doble: la sede principal y, 10 minutos después, la otra (hace unas horas). Muchas: 5 entradas en la misma media hora (hace ~30 h).
+  // Doble: la sede principal y, 10 minutos después, la otra (hace unas horas). Muchas: 5 entradas ayer al mediodía del
+  // gimnasio (con "hace 30 horas" podían quedar repartidas a los dos lados de la medianoche y no sumar en ningún día).
   await ing(doble, sede1, 190);
   await ing(doble, sede2, 180);
-  for (const m of [1800, 1795, 1790, 1785, 1780]) await ing(muchas, sede1, m);
+  const [{ min }] = await q(`select extract(epoch from now() - ((date_trunc('day', now() at time zone zona_horaria) - interval '12 hours') at time zone zona_horaria))::int / 60 as min
+    from public.gimnasios where id = $1`, [gim]);
+  for (const m of [0, 5, 10, 15, 20]) await ing(muchas, sede1, min - m);
 
   const d = await pagina(b, COMPU);
   d.setDefaultNavigationTimeout(120000);

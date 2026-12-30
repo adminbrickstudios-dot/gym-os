@@ -59,7 +59,9 @@ try {
     c1 = await codigoNuevo(s, c1);                                            // una corrida anterior usó el de esta ventana
   }
   chequear(/Testigo Al Día/.test(await hecho.innerText()), `con el lector entra solo: “${(await hecho.innerText()).replace(/\s+/g, " ").replace(/.*/, "").trim()}”`, `dice: ${await hecho.innerText()}`);
-  await hecho.locator('button:has-text("Deshacer")').click().catch(() => {});
+  // Si ya había entrado hace un momento, el cartel no trae “Deshacer”: esperarlo 30 s dejaba vencer el QR antes de la segunda lectura.
+  const deshacer = hecho.locator('button:has-text("Deshacer")');
+  if (await deshacer.count()) await deshacer.click();
   await buscar.fill(c1); await buscar.press("Enter");
   await r.getByText("ya se usó").waitFor({ timeout: 30000 });
   ok("el mismo código no sirve dos veces");
@@ -85,7 +87,8 @@ try {
   ]).catch(async () => `nada después de 45 s (cámara: ${await r2.locator("[data-camara]").getAttribute("data-camara").catch(() => "cerrada")})`);
   if (leyo) throw new Error(`la cámara: ${leyo}`);
   chequear(/Testigo Al Día/.test(await r2.locator("[data-hecho]").innerText()), "con la cámara lee el QR y entra solo", `dice: ${await r2.locator("[data-hecho]").innerText()}`);
-  await r2.locator('[data-hecho] button:has-text("Deshacer")').click().catch(() => {});
+  const deshacer2 = r2.locator('[data-hecho] button:has-text("Deshacer")');
+  if (await deshacer2.count()) await deshacer2.click();
   await r2.reload();
   await abrirMasEntrada(r2);
   await r2.locator('[data-hoy]').waitFor();
