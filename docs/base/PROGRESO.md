@@ -773,7 +773,7 @@ Mateo ya decidió todo. Un PR por grupo (máx. uno por hora); migraciones desde 
 
 ## Etapa 23 · rápido, fácil y perfecto (29/12) — reemplaza a la Etapa 22
 
-- [ ] 1 · Velocidad
+- [x] 1 · Velocidad (publicado, PR #114–#116; el tope de botones queda en la rama para el próximo PR)
 - [x] 2 · Entrar y crear cuenta (publicado, PR #114)
 - [x] 3 · Memoria para todos (publicado, PR #114)
 - [ ] 4 · Landing de cada gimnasio

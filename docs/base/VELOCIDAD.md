@@ -33,4 +33,9 @@ Qué se cambió:
 - Los links no precargan por estar a la vista; el menú precarga sus secciones de a una con la pantalla quieta, y la que se toca en el acto.
 - Guardar refresca el panel y la página del gimnasio, no el sitio entero, y vuelve a precargar.
 
-Sin medir todavía: los botones (< 100 ms) y 20 gimnasios de 300 socios a la vez (p95 < 150 ms).
+Topes en Actions (30/12):
+- Clic en el menú → pantalla: mediana 13–37 ms en todos los roles (tope 200 ms), `scripts/e2e/velocidad-menu.mjs`.
+- Inicio: 32 pedidos la dueña y el encargado, 25 la recepción (tope 40).
+- Todo botón se ve apretado antes de 100 ms en panel y app, compu y celular, `scripts/e2e/botones-reaccion.mjs`.
+- 20 gimnasios de 300 socios a la vez: p95 de cada lectura 7–27 ms (tope 150 ms), `carga.yml`.
+- Viajes a la base: la app del socio había vuelto a 23 y Caja, Cantina y Estadísticas a uno por lectura (faltaban en el lote); corregido (migración 20261229160000) y con prueba.
